@@ -4,7 +4,7 @@ import { choicesFrom, generateFinalMap, generateMap, isRevealed, mapForFloor, RO
 import { addAugment, augmentOptions, equipSkill, hasFreeSlot, learnSkill, meetsReq, offerSkills, rollAugment, AUGMENT_PITY } from '../src/logic/skills';
 import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
-import { addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { migrate } from '../src/logic/save';
 import { CastSystem } from '../src/logic/castQueue';
 
@@ -101,11 +101,13 @@ describe('skills (GDD 4.2)', () => {
     expect(str / 2000).toBeGreaterThan(0.5);
   });
   it('slots: auto-equip when free, refuse when full unless replacing', () => {
-    let eq: string[] = ['slash', 'spin', 'flameSlash'];
+    const eq: string[] = ['slash', 'spin', 'flameSlash'];
     expect(hasFreeSlot(eq, SKILL_BY_ID.slash)).toBe(false);
     expect(equipSkill(eq, 'fireball')).toContain('fireball');
-    eq = equipSkill(eq, 'fireball');
     expect(learnSkill({}, 'x').x).toBe(1);
+  });
+  it('simple stat passives are removed (owner)', () => {
+    for (const id of ['gale', 'magnet', 'iron']) expect(SKILL_BY_ID[id]).toBeUndefined();
   });
   it('augments: aura never gets cooldown-on-cast, pity guarantees', () => {
     const rng = new Rng(3);
@@ -192,6 +194,18 @@ describe('lineage', () => {
     }
     expect(lost / 400).toBeGreaterThan(0.3);
     expect(lost / 400).toBeLessThan(0.5);
+  });
+  it('bag: equip swaps into bag, bequeathable includes bag', () => {
+    const L = newLegacy();
+    const run = newRun(L, 9);
+    const h = run.hero;
+    equipItem(h, 'knight_sword');
+    expect(h.equipment.weapon).toBe('knight_sword');
+    expect(h.bag).toContain('rusty_sword');
+    equipItem(h, 'rusty_sword');
+    expect(h.bag).toEqual(['knight_sword']);
+    const out = resolveDeath(L, run, 'x', new Rng(1));
+    expect(out.bequeathable).toEqual(expect.arrayContaining(['rusty_sword', 'knight_sword']));
   });
   it('upgrades cost souls', () => {
     const L = newLegacy();

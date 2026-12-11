@@ -58,7 +58,7 @@ export function damageTakenMult(armor = 0): number {
   return 1 - Math.min(0.6, Math.max(0, armor));
 }
 
-/** 다음 레벨까지 필요한 경험치 (GDD 레벨링 목표: 1층 끝 Lv22~25) */
+/** 다음 레벨까지 필요한 경험치 — 오너 피드백(너무 빠름)으로 약 2.5배 느리게 조정. T028에서 검증 */
 export function xpForNextLevel(level: number): number {
-  return Math.round(6 + level * 1.6);
+  return Math.round(14 + level * 4);
 }

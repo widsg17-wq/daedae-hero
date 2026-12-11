@@ -1,17 +1,20 @@
 import type { StatKey } from '../logic/stats';
 
-/** 발동 방식 (GDD 4.1.1): 몸 기술은 큐, 주문은 캐스팅, 오라는 주기 피해, 패시브는 상시 */
+/**
+ * 발동 방식 (GDD 4.1.1). 내부 키 → 화면 표기(오너 지정):
+ * body=액션 스킬(큐), spell=자동 시전 스킬(캐스팅), aura=패시브 스킬(주기 피해), passive=조건부 스킬(칸 없음)
+ */
 export type SkillKind = 'body' | 'spell' | 'aura' | 'passive';
 
 /** 실제 동작 구현 (Battle 씬) */
 export type SkillBehavior = 'slash' | 'spin' | 'flameSlash' | 'dagger' | 'daggerStorm' | 'fireball' | 'chain' | 'aura' | 'passive';
 
-export const KIND_NAME: Record<SkillKind, string> = { body: '몸 기술', spell: '주문', aura: '오라', passive: '패시브' };
+export const KIND_NAME: Record<SkillKind, string> = { body: '액션 스킬', spell: '자동 시전 스킬', aura: '패시브 스킬', passive: '조건부 스킬' };
 
-/** 위력 배율: 몸 기술 > 주문 > 오라 (오너) */
+/** 위력 배율: 액션 > 자동 시전 > 패시브 (오너) */
 export const KIND_POWER: Record<SkillKind, number> = { body: 1.6, spell: 1.0, aura: 0.45, passive: 0 };
 
-/** 장착 칸 수 (제안, GDD 4.2) — 패시브는 칸 없이 상시 적용 */
+/** 장착 칸 수 (제안, GDD 4.2) — 조건부 스킬은 칸 없이 상시 적용 */
 export const SLOTS: Record<Exclude<SkillKind, 'passive'>, number> = { body: 3, spell: 3, aura: 2 };
 
 export interface SecondaryEffect {
@@ -66,11 +69,7 @@ export const SKILLS: SkillDef[] = [
   { id: 'aura', name: '성광 오라', desc: '주기적으로 주변을 성스러운 빛으로 태운다.', kind: 'aura', behavior: 'aura', stat: 'int', scaling: 0.03, base: 8, cooldown: 1.2, castTime: 0, maxLevel: 5, icon: 'flask_big_yellow', family: ['int'] },
   // ── 복합: 선행 스킬 계열 상속 (힘 피해 + 지능 범위) ──
   { id: 'flameSlash', name: '불꽃 검기', desc: '불을 머금은 검기. 지능이 높을수록 범위가 넓어진다.', kind: 'body', behavior: 'flameSlash', stat: 'str', scaling: 0.05, base: 16, cooldown: 1.8, castTime: 0.55, maxLevel: 5, req: { skills: { slash: 3, fireball: 3 } }, secondary: [{ stat: 'int', effect: 'range', per: 0.006 }], icon: 'weapon_lavish_sword', family: ['str', 'int'] },
-  // ── 패시브 (칸 없음) ──
-  { id: 'gale', name: '질풍', desc: '이동 속도 +8% (레벨당)', kind: 'passive', behavior: 'passive', stat: 'dex', scaling: 0, base: 0, cooldown: 0, castTime: 0, maxLevel: 3, icon: 'flask_green', family: ['dex'] },
-  { id: 'iron', name: '강철 피부', desc: '받는 피해 -5% (레벨당)', kind: 'passive', behavior: 'passive', stat: 'str', scaling: 0, base: 0, cooldown: 0, castTime: 0, maxLevel: 3, icon: 'flask_blue', family: ['str'] },
-  { id: 'magnet', name: '자석', desc: '보석 흡수 범위 +40% (레벨당)', kind: 'passive', behavior: 'passive', stat: 'int', scaling: 0, base: 0, cooldown: 0, castTime: 0, maxLevel: 3, icon: 'flask_yellow', family: ['int'] },
-  // ── 조건부 치료 (GDD 4.0) ──
+  // ── 조건부 스킬: 조건부 치료 (GDD 4.0). 단순 수치 패시브는 오너 요청으로 삭제 ──
   { id: 'bloodOath', name: '피의 맹세', desc: '정예·보스를 쓰러뜨리면 최대 HP의 4% 회복 (레벨당)', kind: 'passive', behavior: 'passive', stat: 'str', scaling: 0, base: 0, cooldown: 0, castTime: 0, maxLevel: 3, req: { skills: { slash: 2 } }, icon: 'flask_big_red', family: ['str'] },
   { id: 'lastPrayer', name: '최후의 기도', desc: '방마다 한 번, HP 30% 이하가 되면 최대 HP의 10% 회복 (레벨당 +5%)', kind: 'passive', behavior: 'passive', stat: 'int', scaling: 0, base: 0, cooldown: 0, castTime: 0, maxLevel: 3, req: { stats: { int: 15 } }, icon: 'flask_red', family: ['int'] },
 ];

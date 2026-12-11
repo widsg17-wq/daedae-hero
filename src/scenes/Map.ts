@@ -1,28 +1,34 @@
 import Phaser from 'phaser';
 import { bgm, sfx } from '../audio';
+import { GEN_ROOM_ICONS, genKey } from '../data/genAssets';
 import { choicesFrom, isRevealed, ROOM_INFO, type MapNode } from '../logic/map';
 import { deriveHero } from '../logic/lineage';
 import { state } from '../state';
-import { button, COLORS, fadeTo, H, HOTKEYS, txt, W } from '../ui/ui';
 import { drawHud } from '../ui/hud';
-import { GEN_ROOM_ICONS, genKey } from '../data/genAssets';
+import { button, COLORS, fadeTo, H, HOTKEYS, txt, W } from '../ui/ui';
 
-/** 슬레이 더 스파이어식 지도 (GDD 5) */
+const COL_GAP = 64;
+const MARGIN_X = 56;
+const TOP = 84;
+const MAP_H = 214;
+const NODE_R = 14;
+
+/** 슬레이 더 스파이어식 지도 (GDD 5). 가로로 길어서 좌우 스크롤. */
 export class MapScene extends Phaser.Scene {
+  private entering = false;
+
   constructor() {
     super('Map');
   }
 
+  init(): void {
+    this.entering = false;
+  }
+
   create(): void {
     const run = state.run;
-    if (!run) {
-      this.scene.start('Title');
-      return;
-    }
-    if (!run.starterChosen) {
-      this.scene.start('Starter');
-      return;
-    }
+    if (!run) return void this.scene.start('Title');
+    if (!run.starterChosen) return void this.scene.start('Starter');
     this.cameras.main.fadeIn(300);
     bgm(this, 'bgm_castle');
     const map = run.map;
@@ -30,11 +36,12 @@ export class MapScene extends Phaser.Scene {
     const curCol = run.currentNode ? map.nodes[run.currentNode].col : -1;
     const choices = choicesFrom(map, run.currentNode);
     const choiceIds = new Set(choices.map((c) => c.id));
+    const worldW = Math.max(W, MARGIN_X * 2 + (map.cols - 1) * COL_GAP);
+    const pos = (n: MapNode) => ({ x: MARGIN_X + n.col * COL_GAP, y: TOP + n.y * MAP_H });
 
-    this.add.rectangle(W / 2, H / 2, W, H, 0x1a1424);
-    for (let x = 0; x < W; x += 32) for (let y = 40; y < H; y += 32) this.add.image(x + 16, y + 16, 'dungeon', 'floor_1').setScale(2).setAlpha(0.08);
-
-    const pos = (n: MapNode) => ({ x: 30 + n.col * ((W - 60) / (map.cols - 1)), y: 78 + n.y * 210 });
+    // 배경
+    this.add.rectangle(worldW / 2, H / 2, worldW, H, 0x1a1424);
+    for (let x = 0; x < worldW; x += 32) for (let y = 40; y < H; y += 32) this.add.image(x + 16, y + 16, 'dungeon', 'floor_1').setScale(2).setAlpha(0.07);
 
     // 경로
     const g = this.add.graphics();
@@ -42,65 +49,97 @@ export class MapScene extends Phaser.Scene {
       for (const nx of n.next) {
         const a = pos(n), b = pos(map.nodes[nx]);
         const onPath = n.id === run.currentNode && choiceIds.has(nx);
-        g.lineStyle(onPath ? 2 : 1, onPath ? 0xffe082 : 0x5c4f73, onPath ? 1 : 0.7).lineBetween(a.x, a.y, b.x, b.y);
+        const past = n.col < curCol;
+        g.lineStyle(onPath ? 3 : 1.5, onPath ? 0xffe082 : 0x6b5a8a, onPath ? 1 : past ? 0.25 : 0.6).lineBetween(a.x, a.y, b.x, b.y);
       }
     }
-    if (!run.currentNode) {
-      for (const c of choices) {
-        const b = pos(c);
-        g.lineStyle(2, 0xffe082, 1).lineBetween(14, b.y, b.x, b.y);
-      }
-    }
+    if (!run.currentNode) for (const c of choices) g.lineStyle(3, 0xffe082, 1).lineBetween(8, pos(c).y, pos(c).x - NODE_R, pos(c).y);
 
-    // 노드
+    // 툴팁 (모든 방에 마우스를 올리면 정보 표시 — 오너 요청)
+    const tipBg = this.add.rectangle(0, 0, 10, 16, 0x000000, 0.85).setStrokeStyle(1, 0x6b5a8a).setDepth(100).setVisible(false);
+    const tip = txt(this, 0, 0, '', 10, COLORS.gold).setOrigin(0.5).setDepth(101).setVisible(false);
+    const showTip = (x: number, y: number, s: string) => {
+      tip.setText(s).setPosition(x, y).setVisible(true);
+      tipBg.setPosition(x, y).setSize(tip.width + 10, tip.height + 4).setVisible(true);
+    };
+    const hideTip = () => {
+      tip.setVisible(false);
+      tipBg.setVisible(false);
+    };
+
     choices.forEach((c, i) => {
       if (i < HOTKEYS.length) this.input.keyboard?.on(`keydown-${HOTKEYS[i]}`, () => this.enter(c));
     });
+
     for (const n of Object.values(map.nodes)) {
       const p = pos(n);
       const revealed = isRevealed(map, n, Math.max(0, curCol), d.sight);
       const info = ROOM_INFO[n.type];
-      const visited = curCol >= n.col && n.id === run.currentNode;
+      const here = n.id === run.currentNode;
       const isChoice = choiceIds.has(n.id);
-      const r = n.type === 'boss' ? 12 : map.final ? 14 : 8;
-      const circle = this.add.circle(p.x, p.y, r, visited ? 0x4e3f66 : 0x241c31).setStrokeStyle(isChoice ? 2 : 1, revealed ? info.color : 0x5c4f73);
+      const past = n.col < curCol || (n.col === curCol && !here);
+      const r = n.type === 'boss' ? NODE_R + 6 : NODE_R;
+      const circle = this.add.circle(p.x, p.y, r, here ? 0x4e3f66 : 0x241c31).setStrokeStyle(isChoice ? 3 : 1.5, revealed ? info.color : 0x5c4f73);
       if (revealed) {
         const gk = genKey(GEN_ROOM_ICONS[n.type]);
         const icon = this.textures.exists(gk) ? this.add.image(p.x, p.y, gk) : this.add.image(p.x, p.y, 'dungeon', info.icon);
-        const s = (r * 1.6) / Math.max(icon.width, icon.height);
-        icon.setScale(Math.min(1, s));
-        if (n.col < curCol) icon.setAlpha(0.4);
-      } else txt(this, p.x, p.y, '?', 10, COLORS.dim).setOrigin(0.5);
-      if (visited) this.add.sprite(p.x, p.y - 16, 'dungeon').play('knight_m_idle');
-      if (n.col < curCol) circle.setAlpha(0.4);
-      if (isChoice) {
-        this.tweens.add({ targets: circle, scale: 1.25, yoyo: true, repeat: -1, duration: 500 });
-        const hit = this.add.circle(p.x, p.y, r + 6, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-        hit.on('pointerup', () => this.enter(n));
-        hit.on('pointerover', () => tip.setText(`${revealed ? info.name : '알 수 없는 방'}`).setPosition(p.x, p.y + r + 10).setVisible(true));
-        hit.on('pointerout', () => tip.setVisible(false));
-      }
-    }
-    const tip = txt(this, 0, 0, '', 10, COLORS.gold).setOrigin(0.5, 0).setVisible(false);
+        icon.setScale(((r - 2) * 2) / Math.max(icon.width, icon.height));
+        if (past) icon.setAlpha(0.35);
+      } else txt(this, p.x, p.y, '?', 13, COLORS.dim).setOrigin(0.5);
+      if (past) circle.setAlpha(0.35);
+      if (here) this.add.sprite(p.x, p.y - r - 12, 'dungeon').play(`knight_${run.hero.gender ?? 'm'}_idle`);
+      if (isChoice) this.tweens.add({ targets: circle, scale: 1.18, yoyo: true, repeat: -1, duration: 500 });
 
+      const hit = this.add.circle(p.x, p.y, r + 4, 0xffffff, 0.001).setInteractive({ useHandCursor: isChoice });
+      const label = revealed ? `${info.name}${isChoice ? '  — 클릭해서 입장' : here ? '  (현재 위치)' : ''}` : '알 수 없는 방 (시야 밖)';
+      hit.on('pointerover', () => showTip(p.x, p.y + r + 14, label));
+      hit.on('pointerout', hideTip);
+      if (isChoice) hit.on('pointerup', () => this.enter(n));
+    }
+
+    // 카메라: 가로 스크롤
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, worldW, H);
+    const focusX = curCol >= 0 ? MARGIN_X + curCol * COL_GAP : 0;
+    cam.scrollX = Phaser.Math.Clamp(focusX - 160, 0, worldW - W);
+    const scrollBy = (dx: number) => (cam.scrollX = Phaser.Math.Clamp(cam.scrollX + dx, 0, worldW - W));
+    this.input.on('wheel', (_p: unknown, _o: unknown, dx: number, dy: number) => scrollBy((dx || dy) * 0.6));
+    let dragX: number | null = null;
+    this.input.on('pointerdown', (ptr: Phaser.Input.Pointer) => (dragX = ptr.x));
+    this.input.on('pointerup', () => (dragX = null));
+    this.input.on('pointermove', (ptr: Phaser.Input.Pointer) => {
+      if (dragX === null || !ptr.isDown) return;
+      scrollBy(-(ptr.x - dragX));
+      dragX = ptr.x;
+    });
+    const keys = this.input.keyboard!.addKeys('LEFT,RIGHT,A,D') as Record<string, Phaser.Input.Keyboard.Key>;
+    const pan = () => {
+      const v = (keys.RIGHT.isDown || keys.D.isDown ? 1 : 0) - (keys.LEFT.isDown || keys.A.isDown ? 1 : 0);
+      if (v) scrollBy(v * 8);
+    };
+    this.events.on('update', pan);
+    this.events.once('shutdown', () => this.events.off('update', pan));
+
+    // 고정 UI
     drawHud(this, run, d);
     const where = map.final ? '마왕의 탑 (최종 구간)' : `${run.floor}층 · 보스 ${run.floor - 1}/3 처치`;
-    const roomNo = curCol + 1;
-    txt(this, W / 2, H - 14, `${where}  |  방 ${Math.max(0, roomNo)}/${map.cols - 1}  |  다음 방: 클릭 또는 숫자키 1~${choices.length}  |  [K] 스킬  |  시야 ${d.sight}칸`, 9, COLORS.dim).setOrigin(0.5);
-    button(this, W - 44, 48, 70, 18, '스킬 (K)', () => this.scene.start('Skills', { overlay: false }), { size: 9 });
-    this.input.keyboard?.on('keydown-K', () => this.scene.start('Skills', { overlay: false }));
-    // 범례
-    const keys = Object.keys(ROOM_INFO) as (keyof typeof ROOM_INFO)[];
-    keys.forEach((k, i) => {
-      const x = W / 2 + (i - (keys.length - 1) / 2) * 80;
+    this.add.rectangle(W / 2, H - 22, W, 44, 0x000000, 0.6).setScrollFactor(0);
+    txt(this, W / 2, H - 12, `${where}  |  방 ${Math.max(0, curCol + 1)}/${map.cols - 1}  |  입장: 클릭 또는 숫자키 1~${choices.length}  |  지도 이동: 휠·드래그·←→  |  시야 ${d.sight}칸`, 9, COLORS.dim)
+      .setOrigin(0.5)
+      .setScrollFactor(0);
+    const keysList = Object.keys(ROOM_INFO) as (keyof typeof ROOM_INFO)[];
+    keysList.forEach((k, i) => {
+      const x = W / 2 + (i - (keysList.length - 1) / 2) * 84;
       const gk = genKey(GEN_ROOM_ICONS[k]);
-      const li = this.textures.exists(gk) ? this.add.image(x - 20, H - 32, gk) : this.add.image(x - 20, H - 32, 'dungeon', ROOM_INFO[k].icon);
-      li.setScale(12 / Math.max(li.width, li.height));
-      txt(this, x - 12, H - 32, ROOM_INFO[k].name, 9, COLORS.dim).setOrigin(0, 0.5);
+      const li = this.textures.exists(gk) ? this.add.image(x - 22, H - 32, gk) : this.add.image(x - 22, H - 32, 'dungeon', ROOM_INFO[k].icon);
+      li.setScale(12 / Math.max(li.width, li.height)).setScrollFactor(0);
+      txt(this, x - 13, H - 32, ROOM_INFO[k].name, 9, COLORS.dim).setOrigin(0, 0.5).setScrollFactor(0);
     });
+    button(this, W - 128, 50, 76, 20, '스킬 (K)', () => this.scene.start('Skills', { overlay: false }), { size: 9 }).setScrollFactor(0);
+    button(this, W - 46, 50, 76, 20, '인벤토리 (I)', () => this.scene.start('Inventory'), { size: 9 }).setScrollFactor(0);
+    this.input.keyboard?.on('keydown-K', () => this.scene.start('Skills', { overlay: false }));
+    this.input.keyboard?.on('keydown-I', () => this.scene.start('Inventory'));
   }
-
-  private entering = false;
 
   private enter(n: MapNode): void {
     if (this.entering || !state.run) return;
@@ -108,12 +147,7 @@ export class MapScene extends Phaser.Scene {
     sfx(this, 'select');
     state.run.currentNode = n.id;
     state.save();
-    const t = n.type;
-    if (t === 'battle' || t === 'elite' || t === 'boss') fadeTo(this, 'Battle', { type: t });
-    else fadeTo(this, 'Room', { type: t });
-  }
-
-  init(): void {
-    this.entering = false;
+    if (n.type === 'battle' || n.type === 'elite' || n.type === 'boss') fadeTo(this, 'Battle', { type: n.type });
+    else fadeTo(this, 'Room', { type: n.type });
   }
 }

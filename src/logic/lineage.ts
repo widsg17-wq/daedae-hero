@@ -52,7 +52,9 @@ export interface Hero {
   /** 스킬별 추가 업그레이드 */
   augments: Record<string, Augment[]>;
   equipment: Partial<Record<Slot, string>>;
-  /** 장착 중인 가보 아이템 id (사망 시 소실 위험) */
+  /** 가방 (장착하지 않은 장비) */
+  bag?: string[];
+  /** 이번 세대가 물려받은 가보 아이템 id — 장착한 채 사망하면 소실 위험 */
   heirloomEquipped: string | null;
 }
 
@@ -102,7 +104,7 @@ export function createHeir(legacy: Legacy, rng: Rng, pref: GenderPref = 'random'
     equipment[ITEM_BY_ID[legacy.pendingHeirloom].slot] = legacy.pendingHeirloom;
     heirloomEquipped = legacy.pendingHeirloom;
   }
-  const hero: Hero = { name: heroName(legacy, rng, gender), gender, generation: legacy.generation, base, level: 1, xp: 0, hp: 0, skills: {}, equipped: [], augments: {}, equipment, heirloomEquipped };
+  const hero: Hero = { name: heroName(legacy, rng, gender), gender, generation: legacy.generation, base, level: 1, xp: 0, hp: 0, skills: {}, equipped: [], augments: {}, equipment, bag: [], heirloomEquipped };
   hero.hp = deriveHero(hero, legacy).maxHp;
   return hero;
 }
@@ -125,7 +127,6 @@ export interface Derived {
   enemyHpMult: number;
   damageMult: number;
   sight: number;
-  magnet: number;
   evasion: number;
   castSpeed: number;
   cdSpeed: number;
@@ -161,8 +162,6 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     damageMult *= t.damageMult ?? 1;
     sight += t.sightDelta ?? 0;
   }
-  speedMult *= 1 + 0.08 * (hero.skills.gale ?? 0);
-  armor += 0.05 * (hero.skills.iron ?? 0);
   return {
     stats,
     maxHp: maxHpFor(stats, hpFlat, hpMult),
@@ -173,7 +172,6 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     enemyHpMult,
     damageMult,
     sight: Math.max(1, sight),
-    magnet: 40 * (1 + 0.4 * (hero.skills.magnet ?? 0)),
     evasion: evasionFor(stats),
     castSpeed: castSpeedFor(stats),
     cdSpeed: cooldownSpeedFor(stats),
@@ -199,11 +197,12 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
   legacy.souls += run.soulsThisRun;
   legacy.graves.push({ name: hero.name, generation: hero.generation, floor: run.floor, level: hero.level, cause });
   let heirloomLost: string | null = null;
-  if (!victory && hero.heirloomEquipped && rng.chance(heirloomLossChance(legacy))) {
+  const wearing = Object.values(hero.equipment);
+  if (!victory && hero.heirloomEquipped && wearing.includes(hero.heirloomEquipped) && rng.chance(heirloomLossChance(legacy))) {
     heirloomLost = hero.heirloomEquipped;
     for (const s of Object.keys(hero.equipment) as Slot[]) if (hero.equipment[s] === heirloomLost) delete hero.equipment[s];
   }
-  const bequeathable = Object.values(hero.equipment).filter((x): x is string => !!x && !!ITEM_BY_ID[x]);
+  const bequeathable = [...Object.values(hero.equipment), ...(hero.bag ?? [])].filter((x): x is string => !!x && !!ITEM_BY_ID[x]);
   return { heirloomLost, bequeathable };
 }
 
@@ -236,13 +235,39 @@ export function addTrait(legacy: Legacy, id: string): void {
   if (TRAIT_BY_ID[id] && !legacy.traits.includes(id)) legacy.traits.push(id);
 }
 
+export const BAG_SIZE = 8;
+
+/** 장착. 원래 끼고 있던 것은 가방으로 (가방에서 꺼낸 경우 그 자리는 비움) */
 export function equipItem(hero: Hero, itemId: string): string | undefined {
   const def = ITEM_BY_ID[itemId];
   if (!def) return undefined;
+  hero.bag = hero.bag ?? [];
+  const idx = hero.bag.indexOf(itemId);
+  if (idx >= 0) hero.bag.splice(idx, 1);
   const prev = hero.equipment[def.slot];
   hero.equipment[def.slot] = itemId;
-  if (prev && prev === hero.heirloomEquipped) hero.heirloomEquipped = null;
+  if (prev) hero.bag.push(prev);
   return prev;
+}
+
+export function unequipItem(hero: Hero, slot: Slot): boolean {
+  const it = hero.equipment[slot];
+  hero.bag = hero.bag ?? [];
+  if (!it || hero.bag.length >= BAG_SIZE) return false;
+  delete hero.equipment[slot];
+  hero.bag.push(it);
+  return true;
+}
+
+export function addToBag(hero: Hero, itemId: string): boolean {
+  hero.bag = hero.bag ?? [];
+  if (hero.bag.length >= BAG_SIZE) return false;
+  hero.bag.push(itemId);
+  return true;
+}
+
+export function discardItem(hero: Hero, itemId: string): void {
+  hero.bag = (hero.bag ?? []).filter((x, i, a) => !(x === itemId && a.indexOf(itemId) === i));
 }
 
 /** 방 클리어 시 아이템 회복 (GDD 4.0 — 자동 회복은 없음). 회복량 반환 */

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from '../audio';
 import { ITEMS, ITEM_BY_ID, itemStatText, SLOT_NAME } from '../data/items';
 import { TRAITS } from '../data/traits';
-import { addTrait, applyRoomClearHeal, deriveHero, equipItem } from '../logic/lineage';
+import { addToBag, addTrait, applyRoomClearHeal, BAG_SIZE, deriveHero, equipItem } from '../logic/lineage';
 import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
@@ -164,7 +164,7 @@ export class RoomScene extends Phaser.Scene {
         return { label: `${it.name} [${SLOT_NAME[it.slot]}] ${itemStatText(it)} — 금화 ${price}`, disabled: run.gold < price, run: () => {
           run.gold -= price;
           const prev = equipItem(run.hero, it.id);
-          return `${it.name}을(를) 장착했다.${prev ? ` (${ITEM_BY_ID[prev]?.name} 해제)` : ''}`;
+          return `${it.name}을(를) 장착했다.${prev ? ` (${ITEM_BY_ID[prev]?.name}은(는) 가방으로)` : ''}`;
         } };
       }),
       { label: '그냥 나간다', run: () => this.leave() },
@@ -178,8 +178,9 @@ export class RoomScene extends Phaser.Scene {
     const it = this.rng.pick(pool.length ? pool : ITEMS);
     const cur = run.hero.equipment[it.slot];
     const curDef = cur ? ITEM_BY_ID[cur] : null;
-    this.show('장비 발견!', `${it.name} [${SLOT_NAME[it.slot]}]\n${itemStatText(it)}\n"${it.desc}"\n\n현재: ${curDef ? `${curDef.name} (${itemStatText(curDef)})` : '없음'}${cur && cur === run.hero.heirloomEquipped ? '\n※ 현재 장비는 가보입니다. 교체하면 가보는 버려집니다.' : ''}`, it.frame, [
-      { label: '장착한다', run: () => (equipItem(run.hero, it.id), `${it.name}을(를) 장착했다.`) },
+    this.show('장비 발견!', `${it.name} [${SLOT_NAME[it.slot]}]\n${itemStatText(it)}\n"${it.desc}"\n\n현재: ${curDef ? `${curDef.name} (${itemStatText(curDef)})` : '없음'}${cur && cur === run.hero.heirloomEquipped ? '\n※ 현재 장비는 가보입니다. 교체하면 가방으로 들어갑니다.' : ''}`, it.frame, [
+      { label: '장착한다 (지금 장비는 가방으로)', run: () => (equipItem(run.hero, it.id), `${it.name}을(를) 장착했다.`) },
+      { label: `가방에 넣는다 (${(run.hero.bag ?? []).length}/${BAG_SIZE})`, disabled: (run.hero.bag ?? []).length >= BAG_SIZE, run: () => (addToBag(run.hero, it.id), `${it.name}을(를) 가방에 넣었다. 지도 화면의 [인벤토리]에서 바꿔 낄 수 있다.`) },
       { label: '두고 간다', run: () => this.leave() },
     ]);
   }

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { ROOM_INFO } from '../logic/map';
 import { SKILL_BY_ID } from '../data/skills';
 import { drawHud, type Hud } from '../ui/hud';
-import { COLORS, H, txt, W } from '../ui/ui';
+import { button, COLORS, H, txt, W } from '../ui/ui';
 import type { BattleScene } from './Battle';
 
 /** 전투 위에 겹쳐 그리는 HUD (카메라 줌 영향 없음) */
@@ -30,6 +30,7 @@ export class BattleUIScene extends Phaser.Scene {
       this.bossBar = { bg, fg, name };
     }
     this.queueBox = this.add.container(10, H - 22);
+    button(this, W - 52, 46, 92, 18, '스킬 트리 (TAB)', () => b.openSkillTree(), { size: 8 });
     this.banner = txt(this, W / 2, H / 2 - 30, '', 22, COLORS.gold).setOrigin(0.5).setStroke('#000', 5).setVisible(false);
     b.events.on('room-cleared', () => {
       this.banner.setText(b.kind === 'boss' ? '보스 격파!' : '방 클리어!').setVisible(true).setScale(0.5);
@@ -48,7 +49,7 @@ export class BattleUIScene extends Phaser.Scene {
     if (qk !== this.lastQueue) {
       this.lastQueue = qk;
       this.queueBox.removeAll(true);
-      if (q.length) this.queueBox.add(txt(this, 0, 0, '몸 기술', 8, COLORS.dim).setOrigin(0, 0.5));
+      if (q.length) this.queueBox.add(txt(this, 0, 0, '액션', 8, COLORS.dim).setOrigin(0, 0.5));
       q.forEach((id, i) => {
         const def = SKILL_BY_ID[id];
         if (!def) return;

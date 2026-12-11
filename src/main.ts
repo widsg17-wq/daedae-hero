@@ -12,6 +12,7 @@ import { TitleScene } from './scenes/Title';
 import { SettingsScene } from './scenes/Settings';
 import { SkillsScene } from './scenes/Skills';
 import { StarterScene } from './scenes/Starter';
+import { InventoryScene } from './scenes/Inventory';
 import { volume } from './audio';
 import { settings } from './settings';
 
@@ -29,7 +30,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   physics: { default: 'arcade', arcade: { debug: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, DepartureScene, MapScene, BattleScene, BattleUIScene, LevelUpScene, RoomScene, DeathScene, LegacyScene, SkillsScene, StarterScene, SettingsScene],
+  scene: [BootScene, TitleScene, DepartureScene, MapScene, BattleScene, BattleUIScene, LevelUpScene, RoomScene, DeathScene, LegacyScene, SkillsScene, StarterScene, SettingsScene, InventoryScene],
 });
 
 /** 스모크 테스트·디버깅용 */

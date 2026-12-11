@@ -97,6 +97,14 @@ try {
   await key('Escape');
   await expectScene('Map');
   await sleep(400);
+  // 인벤토리 화면
+  await key('KeyI');
+  await expectScene('Inventory');
+  await sleep(400);
+  await shot('03c-inventory');
+  await key('Escape');
+  await expectScene('Map');
+  await sleep(400);
 
   await key('Digit1');
   await expectScene('Battle');
@@ -105,6 +113,16 @@ try {
   await key('KeyS', 800);
   await sleep(4000);
   await shot('04-battle');
+  // 전투 중 스킬 트리 (일시정지)
+  await key('Tab');
+  await expectScene('Skills');
+  await sleep(300);
+  await shot('04b-battle-skilltree');
+  const pausedInTree = await page.evaluate(() => window.__game.scene.getScene('Battle').paused);
+  if (!pausedInTree) throw new Error('battle should pause while skill tree is open');
+  await key('Escape');
+  await sleep(300);
+  if (await page.evaluate(() => window.__game.scene.getScene('Battle').paused)) throw new Error('battle should resume after closing skill tree');
 
   // 레벨업 강제
   await page.evaluate(() => (window.__game.scene.getScene('Battle').pendingLevels = 1));

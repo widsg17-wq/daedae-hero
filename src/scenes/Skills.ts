@@ -1,35 +1,49 @@
 import Phaser from 'phaser';
 import { sfx } from '../audio';
-import { augmentText, KIND_NAME, SKILLS, SLOTS, type SkillDef } from '../data/skills';
-import { deriveHero } from '../logic/lineage';
-import { equipSkill, equippedOfKind, meetsReq, reqText, unequipSkill } from '../logic/skills';
+import { augmentText, KIND_NAME, KIND_POWER, SKILLS, SLOTS, type SkillDef } from '../data/skills';
+import { deriveHero, type Derived } from '../logic/lineage';
+import { augmentDamageMult, equipSkill, equippedOfKind, meetsReq, reqText, unequipSkill } from '../logic/skills';
+import { skillDamage, STAT_INFO } from '../logic/stats';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, panel, txt, W } from '../ui/ui';
 
-/** 스킬 트리 열람 + 장착 관리 (GDD 4.2). 지도에서는 단독, 레벨업에서는 위에 겹쳐 연다. */
+type Mode = 'manage' | 'view';
+
+/**
+ * 스킬 트리 (GDD 4.2) — 언제든 열람 가능.
+ * - 지도: 장착/해제 가능 (manage)
+ * - 전투·레벨업 중: 보기 전용 (view), 전투는 일시정지
+ * 오른쪽에 선택한 스킬의 자세한 정보(스탯 영향, 쿨다운, 시전 시간, 추가 효과, 해금 조건).
+ */
 export class SkillsScene extends Phaser.Scene {
   private overlay = false;
+  private mode: Mode = 'manage';
   private objs: Phaser.GameObjects.GameObject[] = [];
-  private tip!: Phaser.GameObjects.Text;
+  private detailObjs: Phaser.GameObjects.GameObject[] = [];
+  private selected: string | null = null;
 
   constructor() {
     super('Skills');
   }
 
-  init(data: { overlay?: boolean }): void {
+  init(data: { overlay?: boolean; mode?: Mode }): void {
     this.overlay = !!data.overlay;
+    this.mode = data.mode ?? (this.overlay ? 'view' : 'manage');
     this.objs = [];
+    this.detailObjs = [];
   }
 
   create(): void {
-    this.add.rectangle(W / 2, H / 2, W, H, 0x0d0a12, this.overlay ? 0.94 : 1);
+    this.add.rectangle(W / 2, H / 2, W, H, 0x0d0a12, this.overlay ? 0.95 : 1);
+    const run = state.run;
+    this.selected = run ? (run.hero.equipped[0] ?? Object.keys(run.hero.skills)[0] ?? SKILLS[0].id) : SKILLS[0].id;
     this.render();
-    this.input.keyboard?.on('keydown-ESC', () => this.close());
-    this.input.keyboard?.on('keydown-K', () => this.close());
+    for (const k of ['ESC', 'K', 'TAB']) this.input.keyboard?.on(`keydown-${k}`, () => this.close());
   }
 
   private close(): void {
     state.save();
+    this.events.emit('closed');
     if (this.overlay) this.scene.stop();
     else fadeTo(this, 'Map', undefined, 150);
   }
@@ -40,10 +54,12 @@ export class SkillsScene extends Phaser.Scene {
     const run = state.run;
     if (!run) return;
     const hero = run.hero;
-    const stats = deriveHero(hero, state.legacy).stats;
-    const slots = (Object.keys(SLOTS) as (keyof typeof SLOTS)[]).map((k) => `${KIND_NAME[k]} ${equippedOfKind(hero.equipped, k).length}/${SLOTS[k]}`).join('  ·  ');
-    this.objs.push(txt(this, W / 2, 14, '스킬 트리', 16, COLORS.gold).setOrigin(0.5));
-    this.objs.push(txt(this, W / 2, 34, `장착: ${slots}   (보유 스킬을 클릭하면 장착/해제, 패시브는 항상 적용)`, 9, COLORS.dim).setOrigin(0.5));
+    const d = deriveHero(hero, state.legacy);
+    const slots = (Object.keys(SLOTS) as (keyof typeof SLOTS)[]).map((k) => `${KIND_NAME[k]} ${equippedOfKind(hero.equipped, k).length}/${SLOTS[k]}`).join(' · ');
+    this.objs.push(txt(this, 236, 12, '스킬 트리', 14, COLORS.gold).setOrigin(0.5));
+    const help = this.mode === 'manage' ? '클릭: 장착/해제 · 마우스를 올리면 오른쪽에 상세' : '보기 전용 (장착 변경은 지도 화면에서) · 마우스를 올리면 상세';
+    this.objs.push(txt(this, 236, 30, `${slots}`, 8, COLORS.dim).setOrigin(0.5));
+    this.objs.push(txt(this, 236, 42, help, 8, COLORS.dim).setOrigin(0.5));
 
     const cols: { title: string; filter: (s: SkillDef) => boolean }[] = [
       { title: '힘', filter: (s) => s.family.length === 1 && s.family[0] === 'str' },
@@ -51,45 +67,98 @@ export class SkillsScene extends Phaser.Scene {
       { title: '지능', filter: (s) => s.family.length === 1 && s.family[0] === 'int' },
       { title: '복합', filter: (s) => s.family.length > 1 },
     ];
-    const colW = 150;
+    const colW = 112;
     cols.forEach((c, ci) => {
-      const x = W / 2 + (ci - 1.5) * (colW + 6);
-      this.objs.push(txt(this, x, 52, c.title, 11, COLORS.gold).setOrigin(0.5));
-      SKILLS.filter(c.filter).forEach((s, ri) => this.node(s, x, 74 + ri * 40, colW, hero, stats));
+      const x = 8 + colW / 2 + ci * (colW + 4);
+      this.objs.push(txt(this, x, 58, c.title, 10, COLORS.gold).setOrigin(0.5));
+      SKILLS.filter(c.filter).forEach((s, ri) => this.node(s, x, 80 + ri * 38, colW, d));
     });
-    this.tip = txt(this, W / 2, H - 34, '', 9, COLORS.text).setOrigin(0.5);
-    this.objs.push(this.tip);
-    this.objs.push(button(this, W / 2, H - 12, 140, 18, '닫기 (ESC)', () => this.close(), { size: 9 }));
+    this.objs.push(button(this, 236, H - 14, 150, 18, this.overlay ? '닫기 (ESC / TAB)' : '닫기 (ESC)', () => this.close(), { size: 9 }));
+    this.renderDetail(d);
   }
 
-  private node(s: SkillDef, x: number, y: number, w: number, hero: NonNullable<typeof state.run>['hero'], stats: ReturnType<typeof deriveHero>['stats']): void {
+  private node(s: SkillDef, x: number, y: number, w: number, d: Derived): void {
+    const hero = state.run!.hero;
     const lv = hero.skills[s.id] ?? 0;
     const owned = lv > 0;
     const equipped = s.kind === 'passive' ? owned : hero.equipped.includes(s.id);
-    const unlockable = meetsReq(s, hero.skills, stats);
+    const unlockable = meetsReq(s, hero.skills, d.stats);
     const color = equipped ? COLORS.green : owned ? COLORS.text : unlockable ? '#c5b8e0' : COLORS.dim;
-    const label = owned ? `${s.name} Lv.${lv}${equipped ? (s.kind === 'passive' ? '' : ' [장착]') : ' (보관)'}` : `${s.name}${unlockable ? '' : ' 🔒'}`;
-    const sub = owned ? KIND_NAME[s.kind] : unlockable ? `${KIND_NAME[s.kind]} · 후보로 등장 가능` : reqText(s);
-    const bg = panel(this, x, y, w, 34, equipped ? 0x1f3324 : 0x1c1626).setAlpha(owned || unlockable ? 1 : 0.6);
-    const t1 = txt(this, x - w / 2 + 22, y - 7, label, 9, color).setOrigin(0, 0.5);
-    const t2 = txt(this, x - w / 2 + 22, y + 7, sub, 8, COLORS.dim).setOrigin(0, 0.5);
-    const icon = this.add.image(x - w / 2 + 11, y, 'dungeon', s.icon).setDisplaySize(10, 14).setAlpha(owned ? 1 : 0.5);
+    const label = owned ? `${s.name} Lv.${lv}` : `${s.name}${unlockable ? '' : ' 🔒'}`;
+    const sub = owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '후보로 등장 가능' : '잠김';
+    const sel = this.selected === s.id;
+    const bg = panel(this, x, y, w, 32, equipped ? 0x1f3324 : 0x1c1626).setAlpha(owned || unlockable ? 1 : 0.6);
+    if (sel) bg.setStrokeStyle(2, 0xffe082);
+    const t1 = txt(this, x - w / 2 + 20, y - 7, label, 8, color).setOrigin(0, 0.5);
+    const t2 = txt(this, x - w / 2 + 20, y + 7, sub, 7, COLORS.dim).setOrigin(0, 0.5);
+    const icon = this.add.image(x - w / 2 + 10, y, 'dungeon', s.icon).setDisplaySize(9, 13).setAlpha(owned ? 1 : 0.5);
     this.objs.push(bg, t1, t2, icon);
-    bg.setInteractive({ useHandCursor: owned && s.kind !== 'passive' });
+    bg.setInteractive({ useHandCursor: true });
     bg.on('pointerover', () => {
-      const aug = (hero.augments[s.id] ?? []).map((a) => augmentText(a)).join(' / ');
-      this.tip.setText(`${s.name}: ${s.desc}${aug ? `  |  추가 효과: ${aug}` : ''}`);
+      if (this.selected === s.id) return;
+      this.selected = s.id;
+      this.render();
     });
-    if (owned && s.kind !== 'passive') {
-      bg.on('pointerup', () => {
-        const before = hero.equipped;
-        hero.equipped = equipped ? unequipSkill(hero.equipped, s.id) : equipSkill(hero.equipped, s.id);
-        if (hero.equipped === before && !equipped) this.tip.setText(`${KIND_NAME[s.kind]} 칸이 가득 찼습니다. 다른 스킬을 먼저 해제하세요.`);
-        else {
-          sfx(this, 'select', 0.6);
-          this.render();
-        }
-      });
+    bg.on('pointerup', () => {
+      if (this.mode !== 'manage' || !owned || s.kind === 'passive') return;
+      const before = hero.equipped;
+      hero.equipped = equipped ? unequipSkill(hero.equipped, s.id) : equipSkill(hero.equipped, s.id);
+      if (hero.equipped !== before) sfx(this, 'select', 0.6);
+      this.render();
+    });
+  }
+
+  /** 오른쪽 상세 패널 */
+  private renderDetail(d: Derived): void {
+    this.detailObjs.forEach((o) => o.destroy());
+    this.detailObjs = [];
+    const s = SKILLS.find((x) => x.id === this.selected);
+    if (!s) return;
+    const hero = state.run!.hero;
+    const lv = hero.skills[s.id] ?? 0;
+    const x0 = 474;
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (this.detailObjs.push(o), o);
+    add(panel(this, x0 + 78, H / 2 - 6, 160, H - 24));
+    add(this.add.image(x0 + 10, 22, 'dungeon', s.icon).setDisplaySize(11, 16));
+    add(txt(this, x0 + 22, 22, s.name, 11, COLORS.gold).setOrigin(0, 0.5));
+    const lines: string[] = [];
+    lines.push(`${KIND_NAME[s.kind]} · ${lv ? `Lv.${lv}/${s.maxLevel}` : `최대 Lv.${s.maxLevel}`}`);
+    lines.push('');
+    lines.push(s.desc);
+    if (s.kind !== 'passive') {
+      const useLv = Math.max(1, lv);
+      const dmg = skillDamage(s.base * KIND_POWER[s.kind], d.stats[s.stat], s.scaling, useLv) * d.damageMult * augmentDamageMult(hero.augments[s.id], d.stats);
+      lines.push('');
+      lines.push(`■ 피해: ${STAT_INFO[s.stat].name} 비례`);
+      lines.push(`  ${STAT_INFO[s.stat].name} 1당 +${(s.scaling * 100).toFixed(1)}%`);
+      lines.push(`  현재 약 ${Math.round(dmg)} (Lv.${useLv})`);
+      lines.push(`  레벨당 +35%`);
+      lines.push(`■ 쿨다운: ${s.cooldown.toFixed(1)}초 → ${(s.cooldown / d.cdSpeed).toFixed(2)}초`);
+      lines.push(`  (지능 쿨다운 회복 ${d.cdSpeed.toFixed(2)}배)`);
+      if (s.kind === 'body') {
+        lines.push(`■ 동작 시간: ${s.castTime.toFixed(2)}초 → ${(s.castTime / d.castSpeed).toFixed(2)}초`);
+        lines.push(`  (민첩 시전 속도 ${d.castSpeed.toFixed(2)}배)`);
+        lines.push(`  액션 스킬은 하나씩 순서대로 나감`);
+      } else if (s.kind === 'spell') {
+        lines.push(`■ 캐스팅: ${s.castTime.toFixed(2)}초 → ${(s.castTime / d.castSpeed).toFixed(2)}초`);
+        lines.push(`  (민첩 시전 속도 ${d.castSpeed.toFixed(2)}배)`);
+      } else lines.push('■ 시전 동작 없음 (주기적으로 발동)');
+      for (const sec of s.secondary ?? []) {
+        const n = STAT_INFO[sec.stat].name;
+        if (sec.effect === 'range') lines.push(`■ 보조: ${n} 1당 범위 +${(sec.per * 100).toFixed(1)}% (현재 +${Math.round(d.stats[sec.stat] * sec.per * 100)}%)`);
+        if (sec.effect === 'doubleCast') lines.push(`■ 보조: ${n} 1당 두 번 시전 +${(sec.per * 100).toFixed(1)}% (현재 ${Math.round(Math.min(sec.max ?? 1, d.stats[sec.stat] * sec.per) * 100)}%)`);
+      }
     }
+    const aug = hero.augments[s.id] ?? [];
+    if (aug.length) {
+      lines.push('');
+      lines.push('■ 추가 효과');
+      aug.forEach((a) => lines.push(`  ${augmentText(a)}`));
+    }
+    lines.push('');
+    if (s.req) lines.push(`■ 해금 조건: ${reqText(s)}`);
+    const opens = SKILLS.filter((o) => o.req?.skills && s.id in o.req.skills).map((o) => `${o.name}(${reqText(o)})`);
+    if (opens.length) lines.push(`■ 다음 스킬: ${opens.join(', ')}`);
+    add(txt(this, x0, 38, lines.join('\n'), 8, COLORS.text).setOrigin(0, 0).setWordWrapWidth(150).setAlign('left').setLineSpacing(2));
   }
 }

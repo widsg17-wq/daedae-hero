@@ -95,6 +95,10 @@ export class BattleScene extends Phaser.Scene {
     cam.setRoundPixels(true);
 
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT') as Record<string, Phaser.Input.Keyboard.Key>;
+    // 전투 중 스킬 트리 열람 (TAB / K) — 전투 일시정지
+    this.input.keyboard!.addCapture('TAB');
+    this.input.keyboard!.on('keydown-TAB', () => this.openSkillTree());
+    this.input.keyboard!.on('keydown-K', () => this.openSkillTree());
 
     if (this.kind === 'elite') {
       const e = this.spawn(ENEMIES.ogre, 1.0);
@@ -545,13 +549,12 @@ export class BattleScene extends Phaser.Scene {
 
   private updatePickups(dt: number): void {
     const px = this.player.x, py = this.player.y + 6;
-    const magnet = this.cleared ? 9999 : this.d.magnet;
+    // 경험치·금화·영혼은 범위 없이 자동으로 날아와 쌓인다 (오너)
     for (let i = this.pickups.length - 1; i >= 0; i--) {
       const p = this.pickups[i];
       const dist = Phaser.Math.Distance.Between(p.x, p.y, px, py);
-      if (dist < magnet) p.pulled = true;
-      if (!p.pulled) continue;
-      const sp = (this.cleared ? 400 : 220) * dt;
+      p.pulled = true;
+      const sp = (this.cleared ? 450 : 300) * dt;
       p.x += ((px - p.x) / Math.max(dist, 1)) * sp;
       p.y += ((py - p.y) / Math.max(dist, 1)) * sp;
       if (dist < 8) {
@@ -589,6 +592,22 @@ export class BattleScene extends Phaser.Scene {
     sfx(this, 'levelup', 0.7);
     this.scene.launch('LevelUp');
     this.scene.bringToTop('LevelUp');
+  }
+
+  openSkillTree(): void {
+    if (this.paused || this.dead || this.cleared) return;
+    this.paused = true;
+    this.physics.pause();
+    this.anims.pauseAll();
+    const sk = this.scene.get('Skills');
+    sk.events.once('closed', () => {
+      this.paused = false;
+      this.physics.resume();
+      this.anims.resumeAll();
+      this.invuln = Math.max(this.invuln, 0.5);
+    });
+    this.scene.launch('Skills', { overlay: true, mode: 'view' });
+    this.scene.bringToTop('Skills');
   }
 
   /** 레벨업 완료. 자동 회복 없음 (GDD 4.0) — 최대 HP가 늘어난 만큼만 현재 HP도 늘어남 */
