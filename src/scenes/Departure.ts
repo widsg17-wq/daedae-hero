@@ -5,6 +5,8 @@ import { TRAIT_BY_ID } from '../data/traits';
 import { state } from '../state';
 import { COLORS, fadeTo, H, txt, W } from '../ui/ui';
 import { genKey } from '../data/genAssets';
+import { settings } from '../settings';
+import { opposite } from '../logic/lineage';
 
 /** 출발 연출: 배우자와 아이의 배웅 (GDD 7) */
 export class DepartureScene extends Phaser.Scene {
@@ -18,6 +20,13 @@ export class DepartureScene extends Phaser.Scene {
     const run = state.run ?? state.startRun();
     const L = state.legacy;
     const hero = run.hero;
+    if (!settings.showDepartureScene) {
+      this.scene.start(run.starterChosen ? 'Map' : 'Starter');
+      return;
+    }
+    const g = hero.gender ?? 'm';
+    const sg = opposite(g);
+    const cg = L.nextHeirGender ?? 'm';
 
     const bgKey = genKey('scene_departure');
     if (this.textures.exists(bgKey)) {
@@ -41,11 +50,11 @@ export class DepartureScene extends Phaser.Scene {
 
     const spouse = this.textures.exists(genKey('hero_spouse'))
       ? this.add.image(185, groundY, genKey('hero_spouse')).setScale(1.5)
-      : this.add.sprite(185, groundY, 'dungeon').play('knight_f_idle').setScale(1.5).setFlipX(true);
+      : this.add.sprite(185, groundY, 'dungeon').play(`knight_${sg}_idle`).setScale(1.5).setFlipX(true);
     const child = this.textures.exists(genKey('hero_child'))
       ? this.add.image(205, groundY + 6, genKey('hero_child'))
-      : this.add.sprite(205, groundY + 6, 'dungeon').play('elf_m_idle').setScale(1).setFlipX(true);
-    const heroSpr = this.add.sprite(225, groundY, 'dungeon').play('knight_m_idle').setScale(1.5);
+      : this.add.sprite(205, groundY + 8, 'dungeon').play(`knight_${cg}_idle`).setScale(0.8).setFlipX(true);
+    const heroSpr = this.add.sprite(225, groundY, 'dungeon').play(`knight_${g}_idle`).setScale(1.5);
     // 손 흔들기
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
 
@@ -64,6 +73,7 @@ export class DepartureScene extends Phaser.Scene {
     ];
     if (hero.heirloomEquipped) lines.push(`가보 [${ITEM_BY_ID[hero.heirloomEquipped].name}]을(를) 들고 간다.`);
     else if (weapon) lines.push(`무기: ${weapon.name}`);
+    lines.push(`배웅하는 ${sg === 'f' ? '아내와' : '남편과'} ${cg === 'm' ? '아들' : '딸'} — 이 아이가 다음 세대 용사가 된다.`);
     if (L.traits.length) lines.push('혈통: ' + L.traits.map((t) => TRAIT_BY_ID[t]?.name).filter(Boolean).join(', '));
     const caption = txt(this, W / 2, 40, lines.join('\n'), 12).setOrigin(0.5, 0).setAlpha(0);
     this.tweens.add({ targets: caption, alpha: 1, duration: 600 });
@@ -72,14 +82,14 @@ export class DepartureScene extends Phaser.Scene {
     this.time.delayedCall(700, () => this.tweens.add({ targets: bubble, alpha: 1, duration: 200, hold: 1200, yoyo: true }));
 
     this.time.delayedCall(1600, () => {
-      heroSpr.play('knight_m_run');
+      heroSpr.play(`knight_${g}_run`);
       this.tweens.add({ targets: heroSpr, x: W + 20, duration: 2600 });
     });
     let done = false;
     const go = () => {
       if (done) return;
       done = true;
-      fadeTo(this, 'Map');
+      fadeTo(this, run.starterChosen ? 'Map' : 'Starter');
     };
     this.time.delayedCall(4200, go);
     txt(this, W - 8, H - 8, '클릭/스페이스: 건너뛰기', 9, COLORS.dim).setOrigin(1, 1);

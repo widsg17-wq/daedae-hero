@@ -25,6 +25,8 @@ export interface MapNode {
 export interface FloorMap {
   seed: number;
   floor: number;
+  /** 최종 구간(마왕의 탑) 여부 */
+  final?: boolean;
   cols: number;
   nodes: Record<string, MapNode>;
   columns: string[][];
@@ -32,13 +34,36 @@ export interface FloorMap {
 
 const nid = (c: number, r: number) => `${c}-${r}`;
 
+/** 일반 층 수 (보스 3회 클리어 후 최종 구간) — GDD 5 */
+export const NORMAL_FLOORS = 3;
+export const FINAL_FLOOR = NORMAL_FLOORS + 1;
+/** 한 층의 방 수 (보스 제외) */
+export const ROOMS_PER_FLOOR = 20;
+
+/** 최종 구간: 지도 선택 없이 일직선 (정예 → 정예 → 상점 → 정예 → 마왕) */
+export function generateFinalMap(seed: number): FloorMap {
+  const types: RoomType[] = ['elite', 'elite', 'shop', 'elite', 'boss'];
+  const nodes: Record<string, MapNode> = {};
+  const columns: string[][] = [];
+  types.forEach((type, c) => {
+    const id = nid(c, 0);
+    nodes[id] = { id, col: c, row: 0, y: 0.5, type, next: c < types.length - 1 ? [nid(c + 1, 0)] : [] };
+    columns.push([id]);
+  });
+  return { seed, floor: FINAL_FLOOR, final: true, cols: types.length, nodes, columns };
+}
+
+export function mapForFloor(seed: number, floor: number): FloorMap {
+  return floor >= FINAL_FLOOR ? generateFinalMap(seed) : generateMap(seed, floor);
+}
+
 /**
  * 슬레이 더 스파이어식 지도 생성.
  * - 0열: 시작 선택지(전투 2~3개). 마지막 열: 보스 1개.
  * - 모든 노드는 다음 열로 1개 이상 연결, 다음 열의 모든 노드는 들어오는 길이 1개 이상.
  * - 노드당 나가는 길은 최대 3개 (GDD: 세 개 중 고르기).
  */
-export function generateMap(seed: number, floor = 1, cols = 12): FloorMap {
+export function generateMap(seed: number, floor = 1, cols = ROOMS_PER_FLOOR + 1): FloorMap {
   const rng = new Rng(seed);
   const nodes: Record<string, MapNode> = {};
   const columns: string[][] = [];
@@ -87,8 +112,8 @@ export function generateMap(seed: number, floor = 1, cols = 12): FloorMap {
           ['battle', 45],
           ['event', 20],
           ['encounter', 14],
-          ['shop', c >= 3 ? 9 : 0],
-          ['elite', c >= 4 ? 12 : 0],
+          ['shop', c >= 4 ? 8 : 0],
+          ['elite', c >= 5 ? 10 : 0],
         ];
         n.type = rng.weighted(table, (t) => t[1])[0];
       }
@@ -111,5 +136,5 @@ export function choicesFrom(map: FloorMap, currentId: string | null): MapNode[] 
 
 /** 방 종류가 공개되는지 (현재 열 + sight 칸까지). 보스는 항상 공개. */
 export function isRevealed(map: FloorMap, node: MapNode, currentCol: number, sight: number): boolean {
-  return node.type === 'boss' || node.col <= currentCol + sight;
+  return !!map.final || node.type === 'boss' || node.col <= currentCol + sight;
 }

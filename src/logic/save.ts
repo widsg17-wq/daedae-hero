@@ -11,7 +11,10 @@ export function migrate(raw: unknown): SaveData | null {
   if (!raw || typeof raw !== 'object') return null;
   const d = raw as Partial<SaveData>;
   if (!d.legacy || typeof d.legacy !== 'object') return null;
+  const oldVersion = (d.legacy as { version?: number }).version ?? 1;
   const legacy = { ...newLegacy(), ...d.legacy, version: SAVE_VERSION };
+  // v1 → v2: 스탯 5종 → 3종 개편. 진행 중인 판은 구조가 달라 폐기, 가문 기록·영혼·가보는 유지
+  if (oldVersion < 2) return { legacy, run: null };
   return { legacy, run: d.run ?? null };
 }
 

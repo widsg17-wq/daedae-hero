@@ -46,6 +46,19 @@ const key = async (k, hold = 0) => {
   await sleep(hold || 60);
   await page.keyboard.up(k);
 };
+/** 레벨업 화면 끝까지 진행: 스탯 3포인트 → 스킬 → (교체/추가 업그레이드 화면이 뜨면 1) */
+const finishLevelUp = async (statKey = 'Digit1', skillKey = 'Digit1') => {
+  for (let i = 0; i < 3; i++) {
+    await key(statKey);
+    await sleep(120);
+  }
+  await key(skillKey);
+  await sleep(250);
+  for (let i = 0; i < 3 && (await active()).includes('LevelUp'); i++) {
+    await key('Digit1');
+    await sleep(250);
+  }
+};
 const expectScene = async (k, timeout = 6000) => {
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
@@ -69,9 +82,21 @@ try {
   await sleep(1800);
   await shot('02-departure');
   await key('Space');
+  await expectScene('Starter');
+  await sleep(500);
+  await shot('03a-starter');
+  await key('Digit1');
   await expectScene('Map');
   await sleep(600);
   await shot('03-map');
+  // 스킬 트리 화면
+  await key('KeyK');
+  await expectScene('Skills');
+  await sleep(400);
+  await shot('03b-skills');
+  await key('Escape');
+  await expectScene('Map');
+  await sleep(400);
 
   await key('Digit1');
   await expectScene('Battle');
@@ -86,11 +111,20 @@ try {
   await expectScene('LevelUp');
   await sleep(300);
   await shot('05-levelup-stat');
-  await key('Digit1');
+  await key('Digit2');
+  await sleep(150);
+  await key('Digit2');
+  await sleep(150);
+  await shot('05b-levelup-stat-partial');
+  await key('Digit3');
   await sleep(300);
   await shot('06-levelup-skill');
   await key('Digit1');
   await sleep(300);
+  for (let i = 0; i < 3 && (await active()).includes('LevelUp'); i++) {
+    await key('Digit1');
+    await sleep(250);
+  }
   const paused = await page.evaluate(() => window.__game.scene.getScene('Battle').paused);
   if (paused) throw new Error('battle still paused after level up');
 
@@ -102,11 +136,7 @@ try {
   while (Date.now() - t0 < 6000) {
     const a = await active();
     if (a.includes('Map') || a.includes('Room')) break;
-    if (a.includes('LevelUp')) {
-      await key('Digit1');
-      await sleep(200);
-      await key('Digit1');
-    }
+    if (a.includes('LevelUp')) await finishLevelUp();
     await sleep(200);
   }
   const after = await active();
@@ -138,10 +168,8 @@ try {
     // 두 번째 전투에서도 레벨업이 정상 동작하는지 (씬 재사용 시 리스너 중복 회귀 테스트)
     await page.evaluate(() => (window.__game.scene.getScene('Battle').pendingLevels = 1));
     await expectScene('LevelUp');
-    await key('Digit2');
-    await sleep(250);
-    await key('Digit2');
-    await sleep(300);
+    await finishLevelUp('Digit3', 'Digit2');
+    await sleep(200);
     const st = await page.evaluate(() => ({ p: window.__game.scene.getScene('Battle').paused, n: window.__game.scene.getScene('Battle').pendingLevels }));
     if (st.p || st.n !== 0) throw new Error('second battle level-up broken: ' + JSON.stringify(st));
     await page.evaluate(() => window.__game.scene.getScene('Battle').die());
@@ -166,6 +194,11 @@ try {
   await expectScene('Departure');
   await sleep(1500);
   await shot('14-gen2-departure');
+  // 설정 화면
+  await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Settings'));
+  await expectScene('Settings');
+  await sleep(400);
+  await shot('15-settings');
   const gen = await page.evaluate(() => window.__dd.legacy.generation);
   const heir = await page.evaluate(() => window.__dd.run.hero.heirloomEquipped);
   if (gen !== 2) throw new Error('generation should be 2, got ' + gen);

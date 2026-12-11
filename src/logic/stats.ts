@@ -1,18 +1,20 @@
-export type StatKey = 'str' | 'dex' | 'int' | 'fai' | 'vit';
+/** 스탯 3종 (GDD 4.1). 엔드게임 한 스탯 약 200 기준. */
+export type StatKey = 'str' | 'dex' | 'int';
 export type Stats = Record<StatKey, number>;
 
-export const STAT_KEYS: StatKey[] = ['str', 'dex', 'int', 'fai', 'vit'];
+export const STAT_KEYS: StatKey[] = ['str', 'dex', 'int'];
 
 export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
-  str: { name: '힘', desc: '근접 피해 · 최대 HP 소폭' },
-  dex: { name: '민첩', desc: '투사체 피해 · 이동/공격 속도' },
-  int: { name: '지능', desc: '마법 피해 · 스킬 범위' },
-  fai: { name: '신앙', desc: '성스러운 피해 · 회복' },
-  vit: { name: '체력', desc: '최대 HP · 방어' },
+  str: { name: '힘', desc: '힘 계열 스킬 피해 · 최대 체력' },
+  dex: { name: '민첩', desc: '민첩 계열 스킬 피해 · 이동속도 · 회피 · 시전 속도' },
+  int: { name: '지능', desc: '지능 계열 스킬 피해 · 쿨다운 회복 속도' },
 };
 
+/** 레벨업당 스탯 포인트 (GDD 4.1, 오너) */
+export const POINTS_PER_LEVEL = 3;
+
 export function emptyStats(): Stats {
-  return { str: 0, dex: 0, int: 0, fai: 0, vit: 0 };
+  return { str: 0, dex: 0, int: 0 };
 }
 
 export function addStats(a: Stats, b: Partial<Stats>): Stats {
@@ -21,29 +23,42 @@ export function addStats(a: Stats, b: Partial<Stats>): Stats {
   return r;
 }
 
-/** 스킬 피해 공식 (GDD 4.1): 기본값 × (1 + 주스탯×0.12) × 레벨 배수 */
-export function skillDamage(base: number, mainStat: number, skillLevel: number): number {
-  return base * (1 + mainStat * 0.12) * (1 + 0.35 * (skillLevel - 1));
+/** 스킬 피해 = 기본값 × (1 + 주스탯 × 스킬별 계수) × 레벨 배수 */
+export function skillDamage(base: number, mainStat: number, scaling: number, skillLevel: number): number {
+  return base * (1 + Math.max(0, mainStat) * scaling) * (1 + 0.35 * (skillLevel - 1));
 }
 
+/** 최대 HP = 60 + 힘 × 5 */
 export function maxHpFor(stats: Stats, flatBonus = 0, mult = 1): number {
-  return Math.round((60 + stats.vit * 8 + stats.str * 2 + flatBonus) * mult);
+  return Math.round((60 + Math.max(0, stats.str) * 5 + flatBonus) * mult);
 }
 
+/** 이동속도 = 80 × (1 + 0.40 × ln(1 + 민첩/30)) — 초반 완만, 30쯤 체감 */
 export function moveSpeedFor(stats: Stats, mult = 1): number {
-  return (80 + stats.dex * 2.5) * mult;
+  return 80 * (1 + 0.4 * Math.log(1 + Math.max(0, stats.dex) / 30)) * mult;
 }
 
-/** 공격 쿨다운 배수 (민첩이 높을수록 짧아짐, 하한 0.5) */
-export function cooldownMult(stats: Stats): number {
-  return Math.max(0.5, 1 - stats.dex * 0.015);
+/** 회피율 = 50% × (1 − e^(−민첩/80)) — 50%에 수렴 */
+export function evasionFor(stats: Stats): number {
+  return 0.5 * (1 - Math.exp(-Math.max(0, stats.dex) / 80));
 }
 
-/** 받는 피해 감소 (체력 기반, 상한 40%) */
-export function damageTakenMult(stats: Stats, armorBonus = 0): number {
-  return 1 - Math.min(0.4, stats.vit * 0.01 + armorBonus);
+/** 시전 속도 = 1 + 민첩/100 (시전 시간 = 기본 ÷ 시전 속도) */
+export function castSpeedFor(stats: Stats): number {
+  return 1 + Math.max(0, stats.dex) / 100;
 }
 
+/** 쿨다운 회복 속도 = 1 + 지능/100 (실제 쿨다운 = 기본 ÷ 회복 속도) */
+export function cooldownSpeedFor(stats: Stats): number {
+  return 1 + Math.max(0, stats.int) / 100;
+}
+
+/** 받는 피해 배수 — 방어구·패시브로만 (상한 60%) */
+export function damageTakenMult(armor = 0): number {
+  return 1 - Math.min(0.6, Math.max(0, armor));
+}
+
+/** 다음 레벨까지 필요한 경험치 (GDD 레벨링 목표: 1층 끝 Lv22~25) */
 export function xpForNextLevel(level: number): number {
-  return 5 + level * 4;
+  return Math.round(6 + level * 1.6);
 }

@@ -34,11 +34,12 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
     xp.width = W * Phaser.Math.Clamp(h.xp / xpForNextLevel(h.level), 0, 1);
     res.setText(`금화 ${r.gold}   영혼 ${r.soulsThisRun} (보유 ${state.legacy.souls})`);
     extraTxt.setText(extra);
-    const key = JSON.stringify(h.skills);
+    const shown = Object.entries(h.skills).filter(([id]) => h.equipped.includes(id) || SKILL_BY_ID[id]?.kind === 'passive');
+    const key = JSON.stringify(shown);
     if (key !== lastSkillKey) {
       lastSkillKey = key;
       skills.removeAll(true);
-      Object.entries(h.skills).forEach(([id, lv], i) => {
+      shown.forEach(([id, lv], i) => {
         const def = SKILL_BY_ID[id];
         if (!def) return;
         const x = -i * 18 - 8;

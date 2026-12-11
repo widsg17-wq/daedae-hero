@@ -36,8 +36,8 @@ export interface UpgradeDef {
 }
 
 export const UPGRADES: UpgradeDef[] = [
-  { id: 'training', name: '가문 훈련', desc: '시작 시 모든 스탯 +1', maxLevel: 3, cost: (l) => 25 + l * 25 },
-  { id: 'bloodline', name: '튼튼한 혈통', desc: '최대 HP +8', maxLevel: 5, cost: (l) => 10 + l * 10 },
+  { id: 'training', name: '가문 훈련', desc: '시작 시 모든 스탯 +2', maxLevel: 5, cost: (l) => 20 + l * 20 },
+  { id: 'bloodline', name: '튼튼한 혈통', desc: '최대 HP +10', maxLevel: 5, cost: (l) => 10 + l * 10 },
   { id: 'dwarf_contract', name: '드워프 계약', desc: '장착한 가보 소실 확률 -8%', maxLevel: 4, cost: (l) => 15 + l * 15 },
 ];
 

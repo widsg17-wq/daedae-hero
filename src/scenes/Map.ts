@@ -3,7 +3,7 @@ import { bgm, sfx } from '../audio';
 import { choicesFrom, isRevealed, ROOM_INFO, type MapNode } from '../logic/map';
 import { deriveHero } from '../logic/lineage';
 import { state } from '../state';
-import { COLORS, fadeTo, H, HOTKEYS, txt, W } from '../ui/ui';
+import { button, COLORS, fadeTo, H, HOTKEYS, txt, W } from '../ui/ui';
 import { drawHud } from '../ui/hud';
 import { GEN_ROOM_ICONS, genKey } from '../data/genAssets';
 
@@ -19,6 +19,10 @@ export class MapScene extends Phaser.Scene {
       this.scene.start('Title');
       return;
     }
+    if (!run.starterChosen) {
+      this.scene.start('Starter');
+      return;
+    }
     this.cameras.main.fadeIn(300);
     bgm(this, 'bgm_castle');
     const map = run.map;
@@ -30,7 +34,7 @@ export class MapScene extends Phaser.Scene {
     this.add.rectangle(W / 2, H / 2, W, H, 0x1a1424);
     for (let x = 0; x < W; x += 32) for (let y = 40; y < H; y += 32) this.add.image(x + 16, y + 16, 'dungeon', 'floor_1').setScale(2).setAlpha(0.08);
 
-    const pos = (n: MapNode) => ({ x: 44 + n.col * ((W - 88) / (map.cols - 1)), y: 78 + n.y * 210 });
+    const pos = (n: MapNode) => ({ x: 30 + n.col * ((W - 60) / (map.cols - 1)), y: 78 + n.y * 210 });
 
     // 경로
     const g = this.add.graphics();
@@ -58,7 +62,7 @@ export class MapScene extends Phaser.Scene {
       const info = ROOM_INFO[n.type];
       const visited = curCol >= n.col && n.id === run.currentNode;
       const isChoice = choiceIds.has(n.id);
-      const r = n.type === 'boss' ? 13 : 9;
+      const r = n.type === 'boss' ? 12 : map.final ? 14 : 8;
       const circle = this.add.circle(p.x, p.y, r, visited ? 0x4e3f66 : 0x241c31).setStrokeStyle(isChoice ? 2 : 1, revealed ? info.color : 0x5c4f73);
       if (revealed) {
         const gk = genKey(GEN_ROOM_ICONS[n.type]);
@@ -80,7 +84,11 @@ export class MapScene extends Phaser.Scene {
     const tip = txt(this, 0, 0, '', 10, COLORS.gold).setOrigin(0.5, 0).setVisible(false);
 
     drawHud(this, run, d);
-    txt(this, W / 2, H - 14, `${run.floor}층 · 마왕성  |  다음 방을 고르세요 (클릭 또는 숫자키 1~${choices.length})  |  시야 ${d.sight}칸`, 10, COLORS.dim).setOrigin(0.5);
+    const where = map.final ? '마왕의 탑 (최종 구간)' : `${run.floor}층 · 보스 ${run.floor - 1}/3 처치`;
+    const roomNo = curCol + 1;
+    txt(this, W / 2, H - 14, `${where}  |  방 ${Math.max(0, roomNo)}/${map.cols - 1}  |  다음 방: 클릭 또는 숫자키 1~${choices.length}  |  [K] 스킬  |  시야 ${d.sight}칸`, 9, COLORS.dim).setOrigin(0.5);
+    button(this, W - 44, 48, 70, 18, '스킬 (K)', () => this.scene.start('Skills', { overlay: false }), { size: 9 });
+    this.input.keyboard?.on('keydown-K', () => this.scene.start('Skills', { overlay: false }));
     // 범례
     const keys = Object.keys(ROOM_INFO) as (keyof typeof ROOM_INFO)[];
     keys.forEach((k, i) => {

@@ -2,14 +2,14 @@ import Phaser from 'phaser';
 import { sfx } from '../audio';
 import { ITEMS, ITEM_BY_ID, itemStatText, SLOT_NAME } from '../data/items';
 import { TRAITS } from '../data/traits';
-import { addTrait, deriveHero, equipItem } from '../logic/lineage';
-import { generateMap } from '../logic/map';
+import { addTrait, applyRoomClearHeal, deriveHero, equipItem } from '../logic/lineage';
+import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
 import { drawHud } from '../ui/hud';
 
-type RoomType = 'encounter' | 'event' | 'shop' | 'loot' | 'floorclear';
+type RoomType = 'encounter' | 'event' | 'shop' | 'loot' | 'floorclear' | 'ending';
 
 interface Option {
   label: string;
@@ -48,6 +48,7 @@ export class RoomScene extends Phaser.Scene {
     else if (this.kind === 'event') this.event();
     else if (this.kind === 'shop') this.shop();
     else if (this.kind === 'loot') this.loot();
+    else if (this.kind === 'ending') this.ending();
     else this.floorClear();
   }
 
@@ -76,6 +77,12 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private leave(): void {
+    const run = state.run!;
+    // 비전투 방도 방 클리어로 친다 (전투 후 보상 화면 loot/floorclear는 이미 계산됨)
+    if (this.kind === 'encounter' || this.kind === 'event' || this.kind === 'shop') {
+      run.roomsCleared++;
+      applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
+    }
     state.save();
     fadeTo(this, 'Map');
   }
@@ -109,7 +116,7 @@ export class RoomScene extends Phaser.Scene {
       desc += '\n\n(선택한 축복은 대대손손 계승됩니다)';
       for (const b of picks) opts.push({ label: `[${b.name}] ${b.desc}`, run: () => (addTrait(state.legacy, b.id), `가문의 피에 [${b.name}]이(가) 깃들었다.`) });
     } else {
-      opts.push({ label: '기도를 받는다 (HP 회복)', run: () => `HP를 ${this.heal(0.5)} 회복했다.` });
+      opts.push({ label: '축복을 청한다 (영혼 +4)', run: () => ((state.run!.soulsThisRun += 4), '노인의 기도가 영혼을 모아 주었다.') });
     }
     this.show(title, desc, sprite, opts);
   }
@@ -120,7 +127,7 @@ export class RoomScene extends Phaser.Scene {
     const events = [
       () =>
         this.show('조용한 분수', '맑은 물이 솟는 분수가 있다. 마왕성에 이런 곳이?', 'wall_fountain_mid_blue_anim_f0', [
-          { label: '물을 마신다 (HP 30% 회복)', run: () => `HP를 ${this.heal(0.3)} 회복했다.` },
+          { label: '금화 12를 바치고 마신다 (HP 25% 회복)', disabled: run.gold < 12, run: () => ((run.gold -= 12), `HP를 ${this.heal(0.25)} 회복했다.`) },
           { label: '동전을 던져 소원을 빈다 (금화 -5)', disabled: run.gold < 5, run: () => {
             run.gold -= 5;
             if (r.chance(0.5)) { run.soulsThisRun += 6; return '분수가 빛났다! 영혼 6개를 얻었다.'; }
@@ -179,13 +186,27 @@ export class RoomScene extends Phaser.Scene {
 
   private floorClear(): void {
     const run = state.run!;
-    const healed = this.heal(0.35);
-    this.show(`${run.floor}층 정복!`, `마왕성 ${run.floor}층의 보스를 쓰러뜨렸다.\n잠시 숨을 고른다. (HP +${healed})\n\n더 깊은 곳으로 내려간다…\n(M1 프로토타입: 다음 층은 1층 구성에 적이 더 강해집니다)`, 'knight_m_idle', [
-      { label: `${run.floor + 1}층으로`, run: () => {
-        run.floor += 1;
-        run.map = generateMap(newSeed(), run.floor);
+    const next = run.floor + 1;
+    const toFinal = run.floor >= NORMAL_FLOORS;
+    this.show(`${run.floor}층 보스 격파! (${run.floor}/3)`, toFinal
+      ? '세 번째 수문장이 쓰러졌다.\n마침내 마왕의 탑이 열린다.\n\n짧고 험한 길 끝에 마왕이 기다린다.'
+      : `마왕성 ${run.floor}층의 보스를 쓰러뜨렸다.\n더 깊은 곳으로 내려간다…\n\n(체력은 자동으로 회복되지 않습니다)`, 'big_demon_idle', [
+      { label: toFinal ? '마왕의 탑으로' : `${next}층으로`, run: () => {
+        run.floor = next;
+        run.map = mapForFloor(newSeed(), next);
         run.currentNode = null;
-        this.leave();
+        state.save();
+        fadeTo(this, 'Map');
+      } },
+    ]);
+  }
+
+  private ending(): void {
+    const run = state.run!;
+    const L = state.legacy;
+    this.show('마왕 토벌!', `${run.hero.name}이(가) 마왕을 쓰러뜨렸다!\n${L.familyName} 가문 ${run.hero.generation}대 만의 숙원이 이루어졌다.\n\n드워프들이 이번엔 빈 수레를 끌고 와서 축하해 주었다.`, `knight_${run.hero.gender ?? 'm'}_idle`, [
+      { label: '가문의 연대기에 기록한다', run: () => {
+        fadeTo(this, 'Legacy', { cause: '마왕 토벌 후 은퇴', victory: true });
       } },
     ]);
   }

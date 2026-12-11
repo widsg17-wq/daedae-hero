@@ -18,7 +18,7 @@ export class LegacyScene extends Phaser.Scene {
     super('Legacy');
   }
 
-  create(data: { cause?: string }): void {
+  create(data: { cause?: string; victory?: boolean }): void {
     this.cameras.main.fadeIn(400);
     this.add.rectangle(W / 2, H / 2, W, H, 0x120d1a);
     const run = state.run;
@@ -28,7 +28,7 @@ export class LegacyScene extends Phaser.Scene {
     }
     this.heroName = run.hero.name;
     this.soulsGained = run.soulsThisRun;
-    this.outcome = resolveDeath(state.legacy, run, data.cause ?? '알 수 없음', new Rng(newSeed()));
+    this.outcome = resolveDeath(state.legacy, run, data.cause ?? '알 수 없음', new Rng(newSeed()), !!data.victory);
     state.run = null;
     state.save();
     this.stepHeirloom();

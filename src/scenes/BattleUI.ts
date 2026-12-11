@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ROOM_INFO } from '../logic/map';
+import { SKILL_BY_ID } from '../data/skills';
 import { drawHud, type Hud } from '../ui/hud';
 import { COLORS, H, txt, W } from '../ui/ui';
 import type { BattleScene } from './Battle';
@@ -9,6 +10,8 @@ export class BattleUIScene extends Phaser.Scene {
   private hud!: Hud;
   private bossBar?: { bg: Phaser.GameObjects.Rectangle; fg: Phaser.GameObjects.Rectangle; name: Phaser.GameObjects.Text };
   private banner!: Phaser.GameObjects.Text;
+  private queueBox!: Phaser.GameObjects.Container;
+  private lastQueue = '';
 
   constructor() {
     super('BattleUI');
@@ -26,6 +29,7 @@ export class BattleUIScene extends Phaser.Scene {
       const name = txt(this, W / 2, H - 36, b.boss.def.name, 11, COLORS.red).setOrigin(0.5).setStroke('#000', 3);
       this.bossBar = { bg, fg, name };
     }
+    this.queueBox = this.add.container(10, H - 22);
     this.banner = txt(this, W / 2, H / 2 - 30, '', 22, COLORS.gold).setOrigin(0.5).setStroke('#000', 5).setVisible(false);
     b.events.on('room-cleared', () => {
       this.banner.setText(b.kind === 'boss' ? '보스 격파!' : '방 클리어!').setVisible(true).setScale(0.5);
@@ -38,6 +42,21 @@ export class BattleUIScene extends Phaser.Scene {
     if (!b || !b.run) return;
     const extra = b.kind === 'boss' ? '' : `${Math.max(0, Math.ceil(b.timeLeft))}초`;
     this.hud.update(b.run, b.d, b.cleared ? '' : extra);
+    // 몸 기술 큐 표시 (GDD 4.1.1)
+    const q = [b.cast.action?.id, ...b.cast.queue].filter(Boolean) as string[];
+    const qk = q.join(',');
+    if (qk !== this.lastQueue) {
+      this.lastQueue = qk;
+      this.queueBox.removeAll(true);
+      if (q.length) this.queueBox.add(txt(this, 0, 0, '몸 기술', 8, COLORS.dim).setOrigin(0, 0.5));
+      q.forEach((id, i) => {
+        const def = SKILL_BY_ID[id];
+        if (!def) return;
+        const x = 36 + i * 16;
+        this.queueBox.add(this.add.rectangle(x, 0, 14, 14, i === 0 ? 0x4e3f66 : 0x241c31).setStrokeStyle(1, i === 0 ? 0xffe082 : 0x6b5a8a));
+        this.queueBox.add(this.add.image(x, 0, 'dungeon', def.icon).setDisplaySize(7, 11));
+      });
+    }
     if (this.bossBar) {
       const boss = b.boss;
       const ratio = boss ? Phaser.Math.Clamp(boss.hp / boss.maxHp, 0, 1) : 0;

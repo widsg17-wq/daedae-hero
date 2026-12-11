@@ -1,0 +1,39 @@
+import Phaser from 'phaser';
+import { sfx } from '../audio';
+import { KIND_NAME, SKILLS } from '../data/skills';
+import { STAT_INFO } from '../logic/stats';
+import { state } from '../state';
+import { button, COLORS, fadeTo, H, HOTKEYS, txt, W } from '../ui/ui';
+
+/** 판 시작: 시작 스킬 3지선다 (힘·민첩·지능 대표 스킬, GDD 4.2) */
+export class StarterScene extends Phaser.Scene {
+  constructor() {
+    super('Starter');
+  }
+
+  create(): void {
+    const run = state.run;
+    if (!run) return void this.scene.start('Title');
+    this.cameras.main.fadeIn(300);
+    this.add.rectangle(W / 2, H / 2, W, H, 0x150f1d);
+    txt(this, W / 2, 50, `${run.hero.name}, 어떤 기술로 싸울 것인가?`, 16, COLORS.gold).setOrigin(0.5);
+    txt(this, W / 2, 74, '시작 스킬을 하나 고르세요. 다른 계열 스킬도 레벨업에서 배울 수 있습니다.', 10, COLORS.dim).setOrigin(0.5);
+    const starters = SKILLS.filter((s) => s.starter);
+    let picked = false;
+    starters.forEach((s, i) => {
+      const x = W / 2 + (i - (starters.length - 1) / 2) * 190;
+      const body = `\n\n${s.name}\n[${KIND_NAME[s.kind]} · ${STAT_INFO[s.stat].name}]\n\n${s.desc}`;
+      button(this, x, 190, 176, 170, body, () => {
+        if (picked) return;
+        picked = true;
+        sfx(this, 'levelup', 0.6);
+        run.hero.skills = { [s.id]: 1 };
+        run.hero.equipped = [s.id];
+        run.starterChosen = true;
+        state.save();
+        fadeTo(this, 'Map');
+      }, { size: 10, hotkey: HOTKEYS[i] });
+      this.add.image(x, 126, 'dungeon', s.icon).setScale(1.6);
+    });
+  }
+}

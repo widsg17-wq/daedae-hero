@@ -36,6 +36,7 @@ export class TitleScene extends Phaser.Scene {
       if (!hasRun) state.startRun();
       fadeTo(this, 'Departure');
     }, { hotkey: hasRun ? 'TWO' : 'ONE' });
+    button(this, W / 2, y + 30, 200, 22, '설정', () => fadeTo(this, 'Settings', undefined, 150), { size: 11, hotkey: 'S' });
     if (L.graves.length) txt(this, W / 2, H - 30, `${L.familyName} 가문 · 영면한 용사 ${L.graves.length}명 · 영혼 ${L.souls}`, 10, COLORS.dim).setOrigin(0.5);
     txt(this, W - 6, H - 6, 'v0.1 · M1 프로토타입', 8, COLORS.dim).setOrigin(1, 1);
     txt(this, 6, H - 6, '이동: WASD/방향키 · 선택: 클릭/숫자키', 8, COLORS.dim).setOrigin(0, 1);
