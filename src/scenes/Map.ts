@@ -5,6 +5,7 @@ import { deriveHero } from '../logic/lineage';
 import { state } from '../state';
 import { COLORS, fadeTo, H, HOTKEYS, txt, W } from '../ui/ui';
 import { drawHud } from '../ui/hud';
+import { GEN_ROOM_ICONS, genKey } from '../data/genAssets';
 
 /** 슬레이 더 스파이어식 지도 (GDD 5) */
 export class MapScene extends Phaser.Scene {
@@ -60,7 +61,8 @@ export class MapScene extends Phaser.Scene {
       const r = n.type === 'boss' ? 13 : 9;
       const circle = this.add.circle(p.x, p.y, r, visited ? 0x4e3f66 : 0x241c31).setStrokeStyle(isChoice ? 2 : 1, revealed ? info.color : 0x5c4f73);
       if (revealed) {
-        const icon = this.add.image(p.x, p.y, 'dungeon', info.icon);
+        const gk = genKey(GEN_ROOM_ICONS[n.type]);
+        const icon = this.textures.exists(gk) ? this.add.image(p.x, p.y, gk) : this.add.image(p.x, p.y, 'dungeon', info.icon);
         const s = (r * 1.6) / Math.max(icon.width, icon.height);
         icon.setScale(Math.min(1, s));
         if (n.col < curCol) icon.setAlpha(0.4);
@@ -83,7 +85,9 @@ export class MapScene extends Phaser.Scene {
     const keys = Object.keys(ROOM_INFO) as (keyof typeof ROOM_INFO)[];
     keys.forEach((k, i) => {
       const x = W / 2 + (i - (keys.length - 1) / 2) * 80;
-      this.add.image(x - 20, H - 32, 'dungeon', ROOM_INFO[k].icon).setScale(0.6);
+      const gk = genKey(GEN_ROOM_ICONS[k]);
+      const li = this.textures.exists(gk) ? this.add.image(x - 20, H - 32, gk) : this.add.image(x - 20, H - 32, 'dungeon', ROOM_INFO[k].icon);
+      li.setScale(12 / Math.max(li.width, li.height));
       txt(this, x - 12, H - 32, ROOM_INFO[k].name, 9, COLORS.dim).setOrigin(0, 0.5);
     });
   }

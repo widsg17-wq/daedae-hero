@@ -51,7 +51,8 @@
 - 원본 팩은 `assets-src/cc0/`(이미 받아 둔 것: 0x72 던전 타일셋 II, Foozle Lucifer 이펙트/용암/해골왕/강령술사/픽업, Kenney 오디오 5종, 16x16 RPG 아이템). 게임에 쓰는 파일만 `public/assets/`로 복사.
 - 더 필요하면 `github.com/series-ai/jam-ready-assets`(팩마다 License.txt 확인, CC0만). 이 저장소는 Git LFS라서 `git clone --depth 1 --filter=blob:none --no-checkout` 후 필요한 경로만 `https://media.githubusercontent.com/media/series-ai/jam-ready-assets/main/<URL 인코딩된 경로>`로 받으면 빠르다. 그 외 사이트는 회차 환경에서 막혀 있을 수 있다.
 - 0x72 프레임 좌표는 `assets-src/tile_list_v1.7` → `npm run atlas`로 `public/assets/atlas/dungeon.json` 생성.
-- 오너가 직접 만든 에셋은 `public/assets/custom/` + `manifest.json`으로 들어온다 (같은 키면 기본 에셋을 덮어씀). 오너 에셋 파일은 수정·삭제하지 말 것.
+- **오너 PC 생성기(RTX 5080 + ComfyUI)**: 새 그림이 필요하면 기획 저장소 `asset_requests.json`에 요청 항목(id, category, size, prompt, use)을 추가한다. 생성 결과는 `public/assets/custom/gen/`에 오너가 push하며 Boot가 `gen:<id>` 텍스처로 로드한다. 기존 텍스처를 통째로 대체할 것은 `src/data/genAssets.ts`의 `GEN_REPLACES`에 등록, 그 외는 쓰는 곳에서 `textures.exists('gen:<id>')`로 확인하고 **없으면 기존 에셋으로 폴백**한다. 자세한 규칙은 기획 저장소 `ASSETS.md`.
+- 오너가 넣은 에셋(`public/assets/custom/` 전체, `gen/` 포함)은 수정·삭제하지 말 것.
 
 ## 구조 요약
 ```

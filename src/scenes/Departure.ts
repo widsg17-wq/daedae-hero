@@ -4,6 +4,7 @@ import { ITEM_BY_ID } from '../data/items';
 import { TRAIT_BY_ID } from '../data/traits';
 import { state } from '../state';
 import { COLORS, fadeTo, H, txt, W } from '../ui/ui';
+import { genKey } from '../data/genAssets';
 
 /** 출발 연출: 배우자와 아이의 배웅 (GDD 7) */
 export class DepartureScene extends Phaser.Scene {
@@ -18,22 +19,32 @@ export class DepartureScene extends Phaser.Scene {
     const L = state.legacy;
     const hero = run.hero;
 
-    // 하늘과 땅
-    this.add.rectangle(W / 2, H / 2, W, H, 0x2a2340);
-    this.add.rectangle(W / 2, 290, W, 140, 0x2e3b2a);
-    for (let i = 0; i < 40; i++) this.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(10, 180), 'px').setAlpha(Phaser.Math.FloatBetween(0.2, 0.8)).setScale(0.5);
-    // 멀리 보이는 마왕성
-    this.add.rectangle(560, 190, 70, 90, 0x140f1e);
-    this.add.triangle(560, 130, 0, 30, 35, 0, 70, 30, 0x140f1e);
-    this.add.rectangle(540, 170, 4, 6, 0xff5252);
+    const bgKey = genKey('scene_departure');
+    if (this.textures.exists(bgKey)) {
+      // 오너 PC 생성 배경 (마을 + 멀리 마왕성)
+      this.add.image(W / 2, H / 2, bgKey).setDisplaySize(W, H);
+    } else {
+      // 하늘과 땅
+      this.add.rectangle(W / 2, H / 2, W, H, 0x2a2340);
+      this.add.rectangle(W / 2, 290, W, 140, 0x2e3b2a);
+      for (let i = 0; i < 40; i++) this.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(10, 180), 'px').setAlpha(Phaser.Math.FloatBetween(0.2, 0.8)).setScale(0.5);
+      // 멀리 보이는 마왕성
+      this.add.rectangle(560, 190, 70, 90, 0x140f1e);
+      this.add.triangle(560, 130, 0, 30, 35, 0, 70, 30, 0x140f1e);
+      this.add.rectangle(540, 170, 4, 6, 0xff5252);
+    }
 
     const groundY = 240;
     this.add.image(130, groundY - 24, 'house').setScale(1.5);
     // 묘비: 역대 용사 수만큼
     L.graves.slice(-8).forEach((_, i) => this.add.image(40 + (i % 4) * 16, groundY + 4 + Math.floor(i / 4) * 14, 'tombstone'));
 
-    const spouse = this.add.sprite(185, groundY, 'dungeon').play('knight_f_idle').setScale(1.5).setFlipX(true);
-    const child = this.add.sprite(205, groundY + 6, 'dungeon').play('elf_m_idle').setScale(1).setFlipX(true);
+    const spouse = this.textures.exists(genKey('hero_spouse'))
+      ? this.add.image(185, groundY, genKey('hero_spouse')).setScale(1.5)
+      : this.add.sprite(185, groundY, 'dungeon').play('knight_f_idle').setScale(1.5).setFlipX(true);
+    const child = this.textures.exists(genKey('hero_child'))
+      ? this.add.image(205, groundY + 6, genKey('hero_child'))
+      : this.add.sprite(205, groundY + 6, 'dungeon').play('elf_m_idle').setScale(1).setFlipX(true);
     const heroSpr = this.add.sprite(225, groundY, 'dungeon').play('knight_m_idle').setScale(1.5);
     // 손 흔들기
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });

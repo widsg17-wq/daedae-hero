@@ -12,7 +12,8 @@ export class TitleScene extends Phaser.Scene {
     this.cameras.main.fadeIn(400);
     bgm(this, 'bgm_home');
     // 배경: 흐릿한 성벽 타일
-    for (let x = 0; x < W; x += 16) for (let y = 0; y < H; y += 16) this.add.image(x + 8, y + 8, 'dungeon', 'wall_mid').setAlpha(0.18);
+    if (this.textures.exists('gen:title_bg')) this.add.image(W / 2, H / 2, 'gen:title_bg').setDisplaySize(W, H).setAlpha(0.55);
+    else for (let x = 0; x < W; x += 16) for (let y = 0; y < H; y += 16) this.add.image(x + 8, y + 8, 'dungeon', 'wall_mid').setAlpha(0.18);
 
     if (this.textures.exists('title_logo')) this.add.image(W / 2, 90, 'title_logo');
     else {

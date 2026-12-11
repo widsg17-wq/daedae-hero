@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { GEN_REPLACES, genKey } from '../data/genAssets';
 import { COLORS, H, txt, W } from '../ui/ui';
 
 const AUDIO = ['hit', 'hurt', 'slash', 'pickup', 'select', 'levelup', 'coins', 'cart', 'bgm_castle', 'bgm_sad', 'bgm_home'];
@@ -28,6 +29,8 @@ export class BootScene extends Phaser.Scene {
     for (const a of AUDIO) this.load.audio(a, `assets/audio/${a}.ogg`);
     // 오너 제작 에셋 덮어쓰기용 (없으면 조용히 무시)
     this.load.json('custom_manifest', 'assets/custom/manifest.json');
+    // 오너 PC 생성기(ComfyUI) 결과물 목록
+    this.load.json('gen_manifest', 'assets/custom/gen/_manifest.json');
     this.load.on('loaderror', () => {
       /* manifest 등 선택 파일 누락 허용 */
     });
@@ -35,6 +38,7 @@ export class BootScene extends Phaser.Scene {
 
   async create(): Promise<void> {
     await this.loadCustom();
+    await this.loadGenerated();
     this.makeProceduralTextures();
     this.makeAnims();
     await this.loadFonts();
@@ -65,6 +69,28 @@ export class BootScene extends Phaser.Scene {
     if (!queued) return Promise.resolve();
     return new Promise((res) => {
       this.load.once('complete', () => res());
+      this.load.start();
+    });
+  }
+
+  /** PC 생성 에셋을 'gen:<id>'로 로드하고, GEN_REPLACES에 있는 것은 기존 키를 대체 */
+  private loadGenerated(): Promise<void> {
+    const m = this.cache.json.get('gen_manifest') as Record<string, { final?: string }> | undefined;
+    if (!m || typeof m !== 'object') return Promise.resolve();
+    const entries = Object.entries(m).filter(([, v]) => v && typeof v.final === 'string');
+    if (!entries.length) return Promise.resolve();
+    for (const [id, v] of entries) this.load.image(genKey(id), `assets/custom/gen/${v.final!.replace(/\\/g, '/')}`);
+    return new Promise((res) => {
+      this.load.once('complete', () => {
+        for (const [id, target] of Object.entries(GEN_REPLACES)) {
+          const k = genKey(id);
+          if (!this.textures.exists(k)) continue;
+          if (this.textures.exists(target)) this.textures.remove(target);
+          this.textures.addImage(target, this.textures.get(k).getSourceImage() as HTMLImageElement);
+          this.textures.get(target).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        }
+        res();
+      });
       this.load.start();
     });
   }
