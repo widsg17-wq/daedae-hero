@@ -35,6 +35,7 @@
 - `game-feel` — 타격감(T019), `game-ui-ux` — HUD·메뉴(T017, T018)
 - `roguelike`, `procedural-gen` — 지도·방·드롭 설계, `save-systems` — 세이브(T016)
 - `performance-optimization` — 적이 많을 때 프레임 유지
+작업에 맞는 스킬이 없으면 같은 출처 저장소(`github.com/gamedev-skills/awesome-gamedev-agent-skills`의 `skills/`)에서 게임에 맞는 것을 골라 내용을 검토한 뒤 `.claude/skills/`에 추가하고 이 목록에 적는다 (웹/공통 스킬만, Godot·Unity 전용은 제외).
 스킬 내용과 이 문서가 다르면 **이 문서를 따른다.**
 
 ## 판단 규칙
