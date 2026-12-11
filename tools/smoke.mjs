@@ -1,0 +1,186 @@
+// 스모크 테스트: 빌드된 게임을 헤드리스 크롬으로 열어 핵심 흐름을 자동 진행하고 스크린샷을 남긴다.
+// 사용: npm run build && npm run smoke   (스크린샷: .smoke/*.png)
+// 실패 조건: 페이지 JS 에러, 예상 씬에 도달하지 못함.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import puppeteer from 'puppeteer-core';
+
+const CHROME = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+const PORT = 4173 + Math.floor(Math.random() * 500);
+const OUT = '.smoke';
+fs.mkdirSync(OUT, { recursive: true });
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { stdio: 'ignore', detached: true });
+const killServer = () => {
+  try {
+    process.kill(-server.pid);
+  } catch {
+    /* 이미 종료 */
+  }
+};
+process.on('exit', killServer);
+for (let i = 0; i < 60; i++) {
+  try {
+    const r = await fetch(`http://127.0.0.1:${PORT}/`);
+    if (r.ok) break;
+  } catch {
+    /* 서버 준비 중 */
+  }
+  await new Promise((r) => setTimeout(r, 250));
+}
+
+const errors = [];
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1280, height: 720 });
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => {
+  if (m.type() === 'error' && !/manifest\.json|404|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text());
+});
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const active = () => page.evaluate(() => window.__game.scene.getScenes(true).map((s) => s.scene.key));
+const shot = async (name) => page.screenshot({ path: `${OUT}/${name}.png` });
+const key = async (k, hold = 0) => {
+  await page.keyboard.down(k);
+  await sleep(hold || 60);
+  await page.keyboard.up(k);
+};
+const expectScene = async (k, timeout = 6000) => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    if ((await active()).includes(k)) return;
+    await sleep(150);
+  }
+  throw new Error(`scene ${k} not reached; active=${await active()}`);
+};
+
+let ok = true;
+try {
+  await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'networkidle0' });
+  await expectScene('Title', 10000);
+  await sleep(600);
+  await shot('01-title');
+
+  await key('Digit1');
+  await expectScene('Departure');
+  await sleep(1800);
+  await shot('02-departure');
+  await key('Space');
+  await expectScene('Map');
+  await sleep(600);
+  await shot('03-map');
+
+  await key('Digit1');
+  await expectScene('Battle');
+  await sleep(800);
+  await key('KeyD', 1200);
+  await key('KeyS', 800);
+  await sleep(4000);
+  await shot('04-battle');
+
+  // 레벨업 강제
+  await page.evaluate(() => (window.__game.scene.getScene('Battle').pendingLevels = 1));
+  await expectScene('LevelUp');
+  await sleep(300);
+  await shot('05-levelup-stat');
+  await key('Digit1');
+  await sleep(300);
+  await shot('06-levelup-skill');
+  await key('Digit1');
+  await sleep(300);
+  const paused = await page.evaluate(() => window.__game.scene.getScene('Battle').paused);
+  if (paused) throw new Error('battle still paused after level up');
+
+  // 방 클리어 강제 → 지도 복귀
+  await page.evaluate(() => (window.__game.scene.getScene('Battle').timeLeft = 0.01));
+  await sleep(600);
+  await shot('07-cleared');
+  const t0 = Date.now();
+  while (Date.now() - t0 < 6000) {
+    const a = await active();
+    if (a.includes('Map') || a.includes('Room')) break;
+    if (a.includes('LevelUp')) {
+      await key('Digit1');
+      await sleep(200);
+      await key('Digit1');
+    }
+    await sleep(200);
+  }
+  const after = await active();
+  if (after.includes('Room')) {
+    await shot('08-room');
+    await key('Digit2');
+    await sleep(300);
+    await key('Digit1');
+  }
+  await expectScene('Map');
+  await sleep(500);
+  await shot('08-map2');
+
+  // 다음 방 → 전투에서 사망 강제
+  await key('Digit1');
+  await sleep(1500);
+  const a2 = await active();
+  if (a2.includes('Room')) {
+    await shot('09-room');
+    await key('Digit1');
+    await sleep(400);
+    await key('Digit1');
+    await expectScene('Map');
+    await sleep(500);
+    await key('Digit1');
+    await sleep(1500);
+  }
+  if ((await active()).includes('Battle')) {
+    // 두 번째 전투에서도 레벨업이 정상 동작하는지 (씬 재사용 시 리스너 중복 회귀 테스트)
+    await page.evaluate(() => (window.__game.scene.getScene('Battle').pendingLevels = 1));
+    await expectScene('LevelUp');
+    await key('Digit2');
+    await sleep(250);
+    await key('Digit2');
+    await sleep(300);
+    const st = await page.evaluate(() => ({ p: window.__game.scene.getScene('Battle').paused, n: window.__game.scene.getScene('Battle').pendingLevels }));
+    if (st.p || st.n !== 0) throw new Error('second battle level-up broken: ' + JSON.stringify(st));
+    await page.evaluate(() => window.__game.scene.getScene('Battle').die());
+  } else {
+    // 전투가 아니면 직접 사망 장면으로
+    await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Death', { cause: '테스트' }));
+  }
+  await expectScene('Death', 5000);
+  await sleep(2600);
+  await shot('10-death-cart');
+  await sleep(3500);
+  await expectScene('Legacy', 6000);
+  await sleep(500);
+  await shot('11-legacy-heirloom');
+  await key('Digit1');
+  await sleep(300);
+  await shot('12-legacy-mode');
+  await key('Digit2');
+  await sleep(300);
+  await shot('13-legacy-upgrades');
+  await key('Enter');
+  await expectScene('Departure');
+  await sleep(1500);
+  await shot('14-gen2-departure');
+  const gen = await page.evaluate(() => window.__dd.legacy.generation);
+  const heir = await page.evaluate(() => window.__dd.run.hero.heirloomEquipped);
+  if (gen !== 2) throw new Error('generation should be 2, got ' + gen);
+  console.log('generation 2 heirloom:', heir);
+} catch (e) {
+  ok = false;
+  console.error('SMOKE FAIL:', e.message);
+  await shot('99-fail').catch(() => {});
+}
+
+await browser.close();
+killServer();
+if (errors.length) {
+  ok = false;
+  console.error('Page errors:\n' + errors.join('\n'));
+}
+console.log(ok ? 'SMOKE OK' : 'SMOKE FAILED', `screenshots in ${OUT}/`);
+process.exit(ok ? 0 : 1);

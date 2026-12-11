@@ -1,0 +1,193 @@
+import Phaser from 'phaser';
+import { sfx } from '../audio';
+import { ITEMS, ITEM_BY_ID, itemStatText, SLOT_NAME } from '../data/items';
+import { TRAITS } from '../data/traits';
+import { addTrait, deriveHero, equipItem } from '../logic/lineage';
+import { generateMap } from '../logic/map';
+import { Rng, newSeed } from '../logic/rng';
+import { state } from '../state';
+import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
+import { drawHud } from '../ui/hud';
+
+type RoomType = 'encounter' | 'event' | 'shop' | 'loot' | 'floorclear';
+
+interface Option {
+  label: string;
+  run: () => string | void;
+  disabled?: boolean;
+}
+
+/**
+ * 비전투 방. M1에서는 간단한 선택지 형태.
+ * TODO(T030~T032): 인카운터/이벤트/상점 정식 구현으로 교체
+ */
+export class RoomScene extends Phaser.Scene {
+  private kind: RoomType = 'event';
+  private rarity = 1;
+  private rng = new Rng(1);
+  private objs: Phaser.GameObjects.GameObject[] = [];
+
+  constructor() {
+    super('Room');
+  }
+
+  init(data: { type: RoomType; rarity?: number }): void {
+    this.kind = data.type;
+    this.rarity = data.rarity ?? 1;
+    this.rng = new Rng(newSeed());
+    this.objs = [];
+  }
+
+  create(): void {
+    this.cameras.main.fadeIn(300);
+    this.add.rectangle(W / 2, H / 2, W, H, 0x150f1d);
+    for (let x = 0; x < W; x += 32) for (let y = 40; y < H; y += 32) this.add.image(x + 16, y + 16, 'dungeon', 'floor_1').setScale(2).setAlpha(0.12);
+    const run = state.run!;
+    drawHud(this, run, deriveHero(run.hero, state.legacy));
+    if (this.kind === 'encounter') this.encounter();
+    else if (this.kind === 'event') this.event();
+    else if (this.kind === 'shop') this.shop();
+    else if (this.kind === 'loot') this.loot();
+    else this.floorClear();
+  }
+
+  private show(title: string, desc: string, sprite: string | null, options: Option[]): void {
+    this.objs.forEach((o) => o.destroy());
+    this.objs = [];
+    this.input.keyboard?.removeAllListeners();
+    this.objs.push(panel(this, W / 2, 200, 460, 280));
+    if (sprite) {
+      const s = this.add.sprite(W / 2, 100, 'dungeon').setScale(2);
+      if (this.anims.exists(sprite)) s.play(sprite);
+      else s.setFrame(sprite);
+      this.objs.push(s);
+    }
+    this.objs.push(txt(this, W / 2, sprite ? 130 : 90, title, 16, COLORS.gold).setOrigin(0.5));
+    this.objs.push(txt(this, W / 2, sprite ? 150 : 110, desc, 11).setOrigin(0.5, 0).setWordWrapWidth(420));
+    options.forEach((o, i) => {
+      this.objs.push(
+        button(this, W / 2, 232 + i * 30, 380, 26, `${i + 1}. ${o.label}`, () => {
+          sfx(this, 'select');
+          const result = o.run();
+          if (typeof result === 'string') this.show(title, result, sprite, [{ label: '지도로 돌아간다', run: () => this.leave() }]);
+        }, { size: 11, hotkey: HOTKEYS[i], disabled: o.disabled }),
+      );
+    });
+  }
+
+  private leave(): void {
+    state.save();
+    fadeTo(this, 'Map');
+  }
+
+  private heal(ratio: number): number {
+    const h = state.run!.hero;
+    const max = deriveHero(h, state.legacy).maxHp;
+    const before = h.hp;
+    h.hp = Math.min(max, h.hp + max * ratio);
+    return Math.round(h.hp - before);
+  }
+
+  private encounter(): void {
+    const owned = new Set(state.legacy.traits);
+    const bless = TRAITS.filter((t) => t.kind === 'blessing' && !owned.has(t.id));
+    const curse = TRAITS.filter((t) => t.kind === 'curse' && !owned.has(t.id));
+    const r = this.rng;
+    const opts: Option[] = [];
+    let title = '떠도는 성직자';
+    let desc = '낡은 법의를 입은 노인이 당신 가문의 문장을 알아본다.\n"그 피에 축복을 내려 주지. 대대로 이어질 것이네."';
+    let sprite = 'wizzard_m_idle';
+    if (bless.length && curse.length && r.chance(0.5)) {
+      title = '마녀의 거래';
+      sprite = 'wizzard_f_idle';
+      const b = r.pick(bless), c = r.pick(curse);
+      desc = `"힘을 원하나? 대가는 네 자손들이 치르게 될 거야."\n\n축복 [${b.name}] ${b.desc}\n저주 [${c.name}] ${c.desc}\n(둘 다 대대손손 계승됩니다)`;
+      opts.push({ label: `거래한다 (${b.name} + ${c.name})`, run: () => (addTrait(state.legacy, b.id), addTrait(state.legacy, c.id), `가문의 피에 [${b.name}]과(와) [${c.name}]이(가) 새겨졌다.`) });
+      opts.push({ label: '거절한다', run: () => '마녀가 혀를 차며 사라졌다.' });
+    } else if (bless.length) {
+      const picks = r.shuffle([...bless]).slice(0, 2);
+      desc += '\n\n(선택한 축복은 대대손손 계승됩니다)';
+      for (const b of picks) opts.push({ label: `[${b.name}] ${b.desc}`, run: () => (addTrait(state.legacy, b.id), `가문의 피에 [${b.name}]이(가) 깃들었다.`) });
+    } else {
+      opts.push({ label: '기도를 받는다 (HP 회복)', run: () => `HP를 ${this.heal(0.5)} 회복했다.` });
+    }
+    this.show(title, desc, sprite, opts);
+  }
+
+  private event(): void {
+    const r = this.rng;
+    const run = state.run!;
+    const events = [
+      () =>
+        this.show('조용한 분수', '맑은 물이 솟는 분수가 있다. 마왕성에 이런 곳이?', 'wall_fountain_mid_blue_anim_f0', [
+          { label: '물을 마신다 (HP 30% 회복)', run: () => `HP를 ${this.heal(0.3)} 회복했다.` },
+          { label: '동전을 던져 소원을 빈다 (금화 -5)', disabled: run.gold < 5, run: () => {
+            run.gold -= 5;
+            if (r.chance(0.5)) { run.soulsThisRun += 6; return '분수가 빛났다! 영혼 6개를 얻었다.'; }
+            return '아무 일도 일어나지 않았다.';
+          } },
+        ]),
+      () =>
+        this.show('수상한 보물상자', '방 한가운데에 상자가 덩그러니 놓여 있다.', 'chest_full_open_anim_f0', [
+          { label: '연다', run: () => {
+            if (r.chance(0.3)) { run.hero.hp = Math.max(1, run.hero.hp - 15); return '미믹이었다! 손을 물렸다. (HP -15)'; }
+            const g = r.int(10, 25); run.gold += g; return `금화 ${g}개를 찾았다!`;
+          } },
+          { label: '무시한다', run: () => '현명한 선택일지도.' },
+        ]),
+      () =>
+        this.show('쓰러진 선조의 흔적', `벽에 "${state.legacy.familyName} 가문 여기 잠들다"라는 낙서가 있다.`, 'skull', [
+          { label: '묵념한다 (영혼 +3)', run: () => ((run.soulsThisRun += 3), '선조의 영혼이 힘을 보탰다.') },
+          { label: '주변을 뒤진다', run: () => {
+            const g = r.int(5, 15); run.gold += g; return `선조가 남긴 금화 ${g}개를 찾았다. 조금 미안하다.`;
+          } },
+        ]),
+    ];
+    r.pick(events)();
+  }
+
+  private shop(): void {
+    const run = state.run!;
+    const r = this.rng;
+    const stock = r.shuffle(ITEMS.filter((i) => i.rarity <= 2 && i.id !== 'rusty_sword')).slice(0, 2);
+    const opts: Option[] = [
+      { label: '회복약 (HP 40%) — 금화 15', disabled: run.gold < 15, run: () => ((run.gold -= 15), `HP를 ${this.heal(0.4)} 회복했다.`) },
+      ...stock.map((it) => {
+        const price = 25 + it.rarity * 15;
+        return { label: `${it.name} [${SLOT_NAME[it.slot]}] ${itemStatText(it)} — 금화 ${price}`, disabled: run.gold < price, run: () => {
+          run.gold -= price;
+          const prev = equipItem(run.hero, it.id);
+          return `${it.name}을(를) 장착했다.${prev ? ` (${ITEM_BY_ID[prev]?.name} 해제)` : ''}`;
+        } };
+      }),
+      { label: '그냥 나간다', run: () => this.leave() },
+    ];
+    this.show('고블린 상점', `"킥킥, 금화만 있으면 뭐든 팔지."\n보유 금화: ${run.gold}`, 'goblin_idle', opts);
+  }
+
+  private loot(): void {
+    const run = state.run!;
+    const pool = ITEMS.filter((i) => i.rarity <= this.rarity + 1 && i.rarity >= this.rarity && i.id !== 'rusty_sword');
+    const it = this.rng.pick(pool.length ? pool : ITEMS);
+    const cur = run.hero.equipment[it.slot];
+    const curDef = cur ? ITEM_BY_ID[cur] : null;
+    this.show('장비 발견!', `${it.name} [${SLOT_NAME[it.slot]}]\n${itemStatText(it)}\n"${it.desc}"\n\n현재: ${curDef ? `${curDef.name} (${itemStatText(curDef)})` : '없음'}${cur && cur === run.hero.heirloomEquipped ? '\n※ 현재 장비는 가보입니다. 교체하면 가보는 버려집니다.' : ''}`, it.frame, [
+      { label: '장착한다', run: () => (equipItem(run.hero, it.id), `${it.name}을(를) 장착했다.`) },
+      { label: '두고 간다', run: () => this.leave() },
+    ]);
+  }
+
+  private floorClear(): void {
+    const run = state.run!;
+    const healed = this.heal(0.35);
+    this.show(`${run.floor}층 정복!`, `마왕성 ${run.floor}층의 보스를 쓰러뜨렸다.\n잠시 숨을 고른다. (HP +${healed})\n\n더 깊은 곳으로 내려간다…\n(M1 프로토타입: 다음 층은 1층 구성에 적이 더 강해집니다)`, 'knight_m_idle', [
+      { label: `${run.floor + 1}층으로`, run: () => {
+        run.floor += 1;
+        run.map = generateMap(newSeed(), run.floor);
+        run.currentNode = null;
+        this.leave();
+      } },
+    ]);
+  }
+}
+

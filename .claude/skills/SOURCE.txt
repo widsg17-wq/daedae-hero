@@ -1,0 +1,2 @@
+Source: https://github.com/gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0), commit:
+38c4a0267b7fc7e454a53186992ba30d209f04ac Mon Dec 7 22:23:58 2026 +0545

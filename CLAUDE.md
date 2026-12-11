@@ -1,0 +1,62 @@
+# 대대손손 용사 — 자율 개발 규칙
+
+이 저장소는 **Claude가 혼자 개발하는** 게임이다. 오너(준호)는 가끔 플레이해 보고 기획만 고친다.
+매 회차는 기억 없이 새로 시작하므로, 아래 절차와 문서가 유일한 연속성이다.
+
+## 저장소 두 개
+- **코드 (공개)**: `widsg17-wq/daedae-hero` — 이 저장소. 게임 코드·에셋·빌드.
+- **기획 (비공개)**: `widsg17-wq/daedae-hero-design` — `GDD.md`(기획 원본), `TASKS.md`(작업 목록), `PROGRESS.md`(회차 기록), `ASSETS.md`(에셋 규칙).
+  - 기획 내용(GDD 원문, 작업 목록, 미공개 아이디어)을 **이 공개 저장소에 복사하지 말 것.** 커밋 메시지에도 작업 번호(T0xx)와 짧은 요약만.
+  - 기획 저장소는 보통 이 저장소 옆(`../daedae-hero-design`)에 클론한다. 없으면 클론한다.
+
+## 회차 절차
+1. 두 저장소를 최신으로 받는다. `../daedae-hero-design/PROGRESS.md` 맨 위 기록과 `TASKS.md`를 읽는다. GDD는 해당 작업과 관련된 절만 읽어도 된다.
+2. `npm ci` → `npm test` → `npm run build` 로 현재 상태가 정상인지 확인. 깨져 있으면 **고치는 것이 첫 작업**.
+3. `TASKS.md`에서 `🔥` 항목, 없으면 위에서부터 첫 `[ ]` 항목을 고른다. 한 회차에 1~3개.
+4. 구현한다. 원칙:
+   - 게임 규칙·수치 계산은 `src/logic/`(Phaser 없는 순수 TS)에 두고 `tests/`에 단위 테스트를 추가한다.
+   - 데이터(스킬, 적, 아이템, 저주/축복)는 `src/data/`에 표로 둔다.
+   - 씬은 `src/scenes/`. 새 씬은 `src/main.ts`에 등록.
+   - 사용자 표시 문자열은 한국어.
+5. 검증 (모두 통과해야 커밋):
+   - `npm test`
+   - `npm run build` (타입 체크 포함)
+   - `npm run smoke` — 헤드리스 크롬으로 타이틀→출발→지도→전투→레벨업→클리어→사망→계승→2세대까지 자동 진행. `.smoke/*.png` 스크린샷을 **직접 열어 보고** 화면이 깨지지 않았는지 확인한다. 새 화면을 만들었으면 `tools/smoke.mjs`에 그 화면까지 가는 단계를 추가한다.
+6. 커밋·push (main 브랜치). 메시지 예: `T011: 투척 단검·화염구 레벨별 수치 데이터화`. push하면 GitHub Actions가 테스트 후 Pages에 배포한다.
+7. 기획 저장소 업데이트 후 push:
+   - `TASKS.md`: 끝낸 항목 `[x]` + 커밋 해시. 막힌 항목은 `[!]` + 이유. 새로 발견한 작업 추가.
+   - `PROGRESS.md`: **맨 위에** 회차 기록 추가 (날짜, 한 일, 결정한 것, 오너에게 묻고 싶은 것, 다음 할 일). 길게 쓰지 말 것.
+   - 코드로 임시 그린 에셋을 새로 만들었으면 `ASSETS.md` 표에 추가.
+
+## 참고 스킬 (`.claude/skills/`)
+작업 전에 관련 스킬의 `SKILL.md`를 읽고 따른다 (출처: gamedev-skills/awesome-gamedev-agent-skills, Apache-2.0).
+- `phaser-core` — 씬 구조·로더·씬 간 통신. **이 프로젝트는 Phaser 3.90 고정** (Phaser 4 문법 쓰지 말 것)
+- `phaser-arcade-physics` — 충돌·이동·투사체
+- `game-feel` — 타격감(T019), `game-ui-ux` — HUD·메뉴(T017, T018)
+- `roguelike`, `procedural-gen` — 지도·방·드롭 설계, `save-systems` — 세이브(T016)
+- `performance-optimization` — 적이 많을 때 프레임 유지
+스킬 내용과 이 문서가 다르면 **이 문서를 따른다.**
+
+## 판단 규칙
+- 오너에게 질문하지 말고, GDD 취지에 맞게 결정한 뒤 `PROGRESS.md`의 "결정한 것"에 적는다. 오너가 정해야 할 큰 문제는 GDD 11절 "오너 결정 대기 목록"에 추가.
+- GDD의 `[오너]` 항목은 임의로 바꾸지 않는다. `[제안]` 항목은 개선해도 되며 바꾸면 GDD도 고친다.
+- 한 회차에서 대규모 리팩터링은 피한다. 필요하면 TASKS에 별도 작업으로 추가.
+- 세이브 구조(`src/logic/lineage.ts`의 Legacy/Run)를 바꾸면 `SAVE_VERSION`을 올리고 `src/logic/save.ts`의 `migrate`를 갱신한다.
+- 빌드가 깨진 채로 push하지 않는다. 시간이 부족하면 작업을 되돌리고 진행 상황만 기록한다.
+
+## 에셋 규칙
+- **CC0(또는 OFL 폰트)만** 사용. 새 에셋을 넣으면 `CREDITS.md`에 출처·라이선스를 적는다.
+- 원본 팩은 `assets-src/cc0/`(이미 받아 둔 것: 0x72 던전 타일셋 II, Foozle Lucifer 이펙트/용암/해골왕/강령술사/픽업, Kenney 오디오 5종, 16x16 RPG 아이템). 게임에 쓰는 파일만 `public/assets/`로 복사.
+- 더 필요하면 `github.com/series-ai/jam-ready-assets`(팩마다 License.txt 확인, CC0만). 이 저장소는 Git LFS라서 `git clone --depth 1 --filter=blob:none --no-checkout` 후 필요한 경로만 `https://media.githubusercontent.com/media/series-ai/jam-ready-assets/main/<URL 인코딩된 경로>`로 받으면 빠르다. 그 외 사이트는 회차 환경에서 막혀 있을 수 있다.
+- 0x72 프레임 좌표는 `assets-src/tile_list_v1.7` → `npm run atlas`로 `public/assets/atlas/dungeon.json` 생성.
+- 오너가 직접 만든 에셋은 `public/assets/custom/` + `manifest.json`으로 들어온다 (같은 키면 기본 에셋을 덮어씀). 오너 에셋 파일은 수정·삭제하지 말 것.
+
+## 구조 요약
+```
+src/logic/   순수 로직 (rng, map, stats, skills, lineage, save)  ← 테스트 대상
+src/data/    스킬·적·아이템·저주/축복·업그레이드 표
+src/scenes/  Boot, Title, Departure, Map, Battle(+BattleUI, LevelUp), Room, Death, Legacy
+src/ui/      공용 UI(텍스트·버튼·HUD)
+tools/       atlas 빌드, smoke 테스트
+```
+디버그: 브라우저 콘솔에서 `__dd`(게임 상태), `__game`(Phaser 인스턴스).

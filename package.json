@@ -1,0 +1,33 @@
+{
+  "name": "daedae-hero",
+  "version": "1.0.0",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "atlas": "node tools/build-atlas.mjs",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/widsg17-wq/daedae-hero.git"
+  },
+  "bugs": {
+    "url": "https://github.com/widsg17-wq/daedae-hero/issues"
+  },
+  "homepage": "https://github.com/widsg17-wq/daedae-hero#readme",
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

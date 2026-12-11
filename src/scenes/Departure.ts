@@ -1,0 +1,78 @@
+import Phaser from 'phaser';
+import { bgm } from '../audio';
+import { ITEM_BY_ID } from '../data/items';
+import { TRAIT_BY_ID } from '../data/traits';
+import { state } from '../state';
+import { COLORS, fadeTo, H, txt, W } from '../ui/ui';
+
+/** 출발 연출: 배우자와 아이의 배웅 (GDD 7) */
+export class DepartureScene extends Phaser.Scene {
+  constructor() {
+    super('Departure');
+  }
+
+  create(): void {
+    this.cameras.main.fadeIn(500);
+    bgm(this, 'bgm_home');
+    const run = state.run ?? state.startRun();
+    const L = state.legacy;
+    const hero = run.hero;
+
+    // 하늘과 땅
+    this.add.rectangle(W / 2, H / 2, W, H, 0x2a2340);
+    this.add.rectangle(W / 2, 290, W, 140, 0x2e3b2a);
+    for (let i = 0; i < 40; i++) this.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(10, 180), 'px').setAlpha(Phaser.Math.FloatBetween(0.2, 0.8)).setScale(0.5);
+    // 멀리 보이는 마왕성
+    this.add.rectangle(560, 190, 70, 90, 0x140f1e);
+    this.add.triangle(560, 130, 0, 30, 35, 0, 70, 30, 0x140f1e);
+    this.add.rectangle(540, 170, 4, 6, 0xff5252);
+
+    const groundY = 240;
+    this.add.image(130, groundY - 24, 'house').setScale(1.5);
+    // 묘비: 역대 용사 수만큼
+    L.graves.slice(-8).forEach((_, i) => this.add.image(40 + (i % 4) * 16, groundY + 4 + Math.floor(i / 4) * 14, 'tombstone'));
+
+    const spouse = this.add.sprite(185, groundY, 'dungeon').play('knight_f_idle').setScale(1.5).setFlipX(true);
+    const child = this.add.sprite(205, groundY + 6, 'dungeon').play('elf_m_idle').setScale(1).setFlipX(true);
+    const heroSpr = this.add.sprite(225, groundY, 'dungeon').play('knight_m_idle').setScale(1.5);
+    // 손 흔들기
+    this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
+
+    const weapon = hero.equipment.weapon ? ITEM_BY_ID[hero.equipment.weapon] : null;
+    if (hero.heirloomEquipped) {
+      const shine = this.add.image(heroSpr.x + 8, heroSpr.y, 'dungeon', ITEM_BY_ID[hero.heirloomEquipped].frame).setScale(1.2);
+      this.tweens.add({ targets: shine, alpha: 0.4, yoyo: true, repeat: -1, duration: 300 });
+      const follow = () => shine.setPosition(heroSpr.x + 8, heroSpr.y);
+      this.events.on('update', follow);
+      this.events.once('shutdown', () => this.events.off('update', follow));
+    }
+
+    const lines = [
+      `${L.familyName} 가문 ${hero.generation}대 용사, ${hero.name}`,
+      L.generation === 1 ? '가문의 첫 번째 용사가 마왕성으로 떠난다.' : `선대 ${L.graves.length}명의 뜻을 이어, 다시 마왕성으로.`,
+    ];
+    if (hero.heirloomEquipped) lines.push(`가보 [${ITEM_BY_ID[hero.heirloomEquipped].name}]을(를) 들고 간다.`);
+    else if (weapon) lines.push(`무기: ${weapon.name}`);
+    if (L.traits.length) lines.push('혈통: ' + L.traits.map((t) => TRAIT_BY_ID[t]?.name).filter(Boolean).join(', '));
+    const caption = txt(this, W / 2, 40, lines.join('\n'), 12).setOrigin(0.5, 0).setAlpha(0);
+    this.tweens.add({ targets: caption, alpha: 1, duration: 600 });
+
+    const bubble = txt(this, 195, groundY - 40, '잘 다녀와요!', 10, COLORS.gold).setOrigin(0.5).setAlpha(0);
+    this.time.delayedCall(700, () => this.tweens.add({ targets: bubble, alpha: 1, duration: 200, hold: 1200, yoyo: true }));
+
+    this.time.delayedCall(1600, () => {
+      heroSpr.play('knight_m_run');
+      this.tweens.add({ targets: heroSpr, x: W + 20, duration: 2600 });
+    });
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      fadeTo(this, 'Map');
+    };
+    this.time.delayedCall(4200, go);
+    txt(this, W - 8, H - 8, '클릭/스페이스: 건너뛰기', 9, COLORS.dim).setOrigin(1, 1);
+    this.input.once('pointerup', go);
+    this.input.keyboard?.once('keydown-SPACE', go);
+  }
+}
