@@ -5809,5 +5809,585 @@
     "ref": "item_longsword",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:45:04"
+  },
+  "item_demon_heart": {
+    "final": "items/item_demon_heart.png",
+    "final_hd": "items/item_demon_heart@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a pulsing dark red demon heart pendant, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1177481953
+      },
+      {
+        "variant": 1,
+        "seed": 1178481956
+      },
+      {
+        "variant": 2,
+        "seed": 1179481959
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:45:18"
+  },
+  "item_galaxy_amulet": {
+    "final": "items/item_galaxy_amulet.png",
+    "final_hd": "items/item_galaxy_amulet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an amulet containing a tiny swirling galaxy, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2034451733
+      },
+      {
+        "variant": 1,
+        "seed": 2035451736
+      },
+      {
+        "variant": 2,
+        "seed": 2036451739
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:45:27"
+  },
+  "item_ancestors_charm": {
+    "final": "items/item_ancestors_charm.png",
+    "final_hd": "items/item_ancestors_charm@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a charm with tiny family portraits, gold, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 718217983
+      },
+      {
+        "variant": 1,
+        "seed": 719217986
+      },
+      {
+        "variant": 2,
+        "seed": 720217989
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:45:37"
+  },
+  "item_shadow_amulet": {
+    "final": "items/item_shadow_amulet.png",
+    "final_hd": "items/item_shadow_amulet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black amulet leaking purple smoke, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 854981047
+      },
+      {
+        "variant": 1,
+        "seed": 855981050
+      },
+      {
+        "variant": 2,
+        "seed": 856981053
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:45:46"
+  },
+  "item_first_oath": {
+    "final": "items/item_first_oath.png",
+    "final_hd": "items/item_first_oath@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ancient gold oath medallion, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2408592535
+      },
+      {
+        "variant": 1,
+        "seed": 2409592538
+      },
+      {
+        "variant": 2,
+        "seed": 2410592541
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:45:56"
+  },
+  "event_hidden_demon": {
+    "final": "scenes/event_hidden_demon.png",
+    "final_hd": "scenes/event_hidden_demon@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small wounded red horned demon hiding behind rubble, pleading eyes, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1005094836
+      },
+      {
+        "variant": 1,
+        "seed": 1006094839
+      },
+      {
+        "variant": 2,
+        "seed": 1007094842
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:46:08"
+  },
+  "event_captive_orc": {
+    "final": "scenes/event_captive_orc.png",
+    "final_hd": "scenes/event_captive_orc@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a green orc soldier chained to a stone wall, tired and defiant, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3190191774
+      },
+      {
+        "variant": 1,
+        "seed": 3191191777
+      },
+      {
+        "variant": 2,
+        "seed": 3192191780
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:46:21"
+  },
+  "event_wandering_knight": {
+    "final": "scenes/event_wandering_knight.png",
+    "final_hd": "scenes/event_wandering_knight@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a proud knight in shining silver armor blocking a dungeon corridor with a drawn sword, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 465718433
+      },
+      {
+        "variant": 1,
+        "seed": 466718436
+      },
+      {
+        "variant": 2,
+        "seed": 467718439
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:46:33"
+  },
+  "event_fallen_paladin": {
+    "final": "scenes/event_fallen_paladin.png",
+    "final_hd": "scenes/event_fallen_paladin@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a paladin in white armor corrupted by black smoke, glowing red eyes, kneeling, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2473660574
+      },
+      {
+        "variant": 1,
+        "seed": 2474660577
+      },
+      {
+        "variant": 2,
+        "seed": 2475660580
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:46:45"
+  },
+  "event_necro_apprentice": {
+    "final": "scenes/event_necro_apprentice.png",
+    "final_hd": "scenes/event_necro_apprentice@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a young apprentice necromancer in oversized purple robes trying to raise a skeleton, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3880854460
+      },
+      {
+        "variant": 1,
+        "seed": 3881854463
+      },
+      {
+        "variant": 2,
+        "seed": 3882854466
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:46:58"
+  },
+  "event_mercenaries": {
+    "final": "scenes/event_mercenaries.png",
+    "final_hd": "scenes/event_mercenaries@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a band of stout dwarf mercenaries sitting around a campfire with axes, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 472744473
+      },
+      {
+        "variant": 1,
+        "seed": 473744476
+      },
+      {
+        "variant": 2,
+        "seed": 474744479
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:47:10"
+  },
+  "event_cursed_ancestor": {
+    "final": "scenes/event_cursed_ancestor.png",
+    "final_hd": "scenes/event_cursed_ancestor@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a skeleton knight wearing an old family crest tabard, faint red eye glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2336516693
+      },
+      {
+        "variant": 1,
+        "seed": 2337516696
+      },
+      {
+        "variant": 2,
+        "seed": 2338516699
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:47:22"
+  },
+  "event_imp_riddle": {
+    "final": "scenes/event_imp_riddle.png",
+    "final_hd": "scenes/event_imp_riddle@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a mischievous red imp hanging upside down from the ceiling, grinning, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2199651331
+      },
+      {
+        "variant": 1,
+        "seed": 2200651334
+      },
+      {
+        "variant": 2,
+        "seed": 2201651337
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:47:35"
+  },
+  "event_wounded_dwarf": {
+    "final": "scenes/event_wounded_dwarf.png",
+    "final_hd": "scenes/event_wounded_dwarf@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an injured dwarf porter sitting beside a small cart, bandaged leg, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3177689061
+      },
+      {
+        "variant": 1,
+        "seed": 3178689064
+      },
+      {
+        "variant": 2,
+        "seed": 3179689067
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:47:49"
+  },
+  "event_arena_master": {
+    "final": "scenes/event_arena_master.png",
+    "final_hd": "scenes/event_arena_master@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an underground arena with a big green ogre arena master gesturing, crowd silhouettes, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4196111425
+      },
+      {
+        "variant": 1,
+        "seed": 4197111428
+      },
+      {
+        "variant": 2,
+        "seed": 4198111431
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:48:00"
+  },
+  "event_orphan_witch": {
+    "final": "scenes/event_orphan_witch.png",
+    "final_hd": "scenes/event_orphan_witch@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a frightened little witch girl with a big hat hugging her broom, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3615261419
+      },
+      {
+        "variant": 1,
+        "seed": 3616261422
+      },
+      {
+        "variant": 2,
+        "seed": 3617261425
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:48:13"
+  },
+  "event_demon_broker": {
+    "final": "scenes/event_demon_broker.png",
+    "final_hd": "scenes/event_demon_broker@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a huge dark demon merchant with an open ledger and a goblet of red liquid, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2936288213
+      },
+      {
+        "variant": 1,
+        "seed": 2937288216
+      },
+      {
+        "variant": 2,
+        "seed": 2938288219
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:48:25"
+  },
+  "event_lizard_scout": {
+    "final": "scenes/event_lizard_scout.png",
+    "final_hd": "scenes/event_lizard_scout@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a teal lizardfolk scout aiming a bow from the shadows, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1300397631
+      },
+      {
+        "variant": 1,
+        "seed": 1301397634
+      },
+      {
+        "variant": 2,
+        "seed": 1302397637
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:48:38"
+  },
+  "event_angel_prisoner": {
+    "final": "scenes/event_angel_prisoner.png",
+    "final_hd": "scenes/event_angel_prisoner@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a pale angel with broken white wings bound by black flaming chains, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 783367868
+      },
+      {
+        "variant": 1,
+        "seed": 784367871
+      },
+      {
+        "variant": 2,
+        "seed": 785367874
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:48:50"
+  },
+  "event_collapsing_hall": {
+    "final": "scenes/event_collapsing_hall.png",
+    "final_hd": "scenes/event_collapsing_hall@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dungeon corridor with the ceiling collapsing, falling stone blocks, dust, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 919165975
+      },
+      {
+        "variant": 1,
+        "seed": 920165978
+      },
+      {
+        "variant": 2,
+        "seed": 921165981
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:49:02"
   }
 }
