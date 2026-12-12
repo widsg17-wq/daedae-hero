@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { STORY_EVENTS } from '../src/data/storyEvents';
+import { ENEMIES } from '../src/data/enemies';
+import { applyRewards, checkChance, cleansePrice, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
+import { difficultyAt, waveSize } from '../src/logic/leveling';
+import { Rng } from '../src/logic/rng';
+
+const ctx = (seed = 1): EventCtx => {
+  const legacy = newLegacy();
+  const run = newRun(legacy, seed);
+  run.hero.skills = { slash: 2 };
+  run.hero.equipped = ['slash'];
+  run.hero.hp = 50;
+  return { run, legacy, rng: new Rng(seed) };
+};
+
+describe('story events (owner 2026-12-12)', () => {
+  it('stat check: sure value guarantees, low stat has small chance', () => {
+    expect(checkChance(30, 25)).toBe(1);
+    expect(checkChance(5, 25)).toBeLessThan(0.3);
+    expect(checkChance(24, 25)).toBeLessThanOrEqual(0.6);
+    expect(sureValue(25, 3)).toBeGreaterThan(sureValue(25, 1));
+  });
+  it('label shows sure value and current chance', () => {
+    const c = ctx();
+    const ev = STORY_EVENTS.find((e) => e.id === 'hidden_demon')!;
+    expect(optionLabel(ev.options[2], c)).toMatch(/민첩 \d+ 이상이면 확정 · 지금 \d+%/);
+  });
+  it('rewards: stat, skill up, new skill, item, xp, buff, blessing, curse, gold', () => {
+    const c = ctx(3);
+    const h = c.run.hero;
+    const str0 = h.base.str;
+    const lines = applyRewards(c, [
+      { t: 'stat', stat: 'str', n: 2 },
+      { t: 'skillUp' },
+      { t: 'newSkill' },
+      { t: 'item', minRarity: 'epic' },
+      { t: 'xp', levels: 0.5 },
+      { t: 'buff', id: 'might', battles: 2 },
+      { t: 'blessing' },
+      { t: 'curse' },
+      { t: 'gold', n: 10 },
+    ]);
+    expect(h.base.str).toBe(str0 + 2);
+    expect(h.skills.slash).toBe(3);
+    expect(Object.keys(h.skills).length).toBe(2);
+    expect((h.bag ?? []).some((i) => i.rarity === 'epic')).toBe(true);
+    expect(h.xp).toBeGreaterThan(0);
+    expect(deriveHero(h, c.legacy).damageMult).toBeGreaterThan(1.2);
+    expect(c.legacy.traits.length).toBe(2);
+    expect(c.run.gold).toBe(10);
+    expect(lines.length).toBeGreaterThanOrEqual(9);
+  });
+  it('top-stat options pick the highest stat branch; battle options return battle', () => {
+    const c = ctx(5);
+    c.run.hero.base = { str: 1, dex: 1, int: 50 };
+    const ev = STORY_EVENTS.find((e) => e.id === 'fallen_paladin')!;
+    const r = resolveOption(c, ev.options[0]);
+    expect(r.text).toMatch(/봉인/);
+    const d = STORY_EVENTS.find((e) => e.id === 'hidden_demon')!;
+    expect(resolveOption(c, d.options[1]).battle?.kind).toBe('elite');
+  });
+  it('all story events are well-formed', () => {
+    const ids = new Set<string>();
+    for (const e of STORY_EVENTS) {
+      expect(ids.has(e.id)).toBe(false);
+      ids.add(e.id);
+      expect(e.options.length).toBeGreaterThanOrEqual(2);
+      for (const o of e.options) {
+        expect(!!(o.result || o.success || o.byTopStat)).toBe(true);
+        if (o.check) expect(o.success && o.fail).toBeTruthy();
+        for (const oc of [o.result, o.success, o.fail, ...Object.values(o.byTopStat ?? {})]) if (oc?.battle?.elite) expect(ENEMIES[oc.battle.elite]).toBeTruthy();
+      }
+    }
+    expect(STORY_EVENTS.filter((e) => e.kind === 'encounter').length).toBeGreaterThanOrEqual(12);
+    expect(STORY_EVENTS.filter((e) => e.kind === 'event').length).toBeGreaterThanOrEqual(8);
+  });
+  it('shop curse cleanse doubles each purchase', () => {
+    expect(cleansePrice(1, 1)).toBe(cleansePrice(0, 1) * 2);
+    expect(cleansePrice(2, 1)).toBe(cleansePrice(0, 1) * 4);
+  });
+});
+
+describe('difficulty (owner 2026-12-12)', () => {
+  it('enemy hp/dmg and count grow with progress', () => {
+    const a = difficultyAt(1, 0), b = difficultyAt(1, 19), c = difficultyAt(3, 19);
+    expect(a.hp).toBe(1);
+    expect(b.hp).toBeGreaterThan(4);
+    expect(c.hp).toBeGreaterThan(b.hp * 3);
+    expect(c.dmg).toBeGreaterThan(b.dmg * 2);
+    expect(waveSize('battle', 0, 0, 3)).toBeGreaterThan(waveSize('battle', 0, 0, 1));
+  });
+});

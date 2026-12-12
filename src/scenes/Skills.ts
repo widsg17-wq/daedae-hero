@@ -61,23 +61,37 @@ export class SkillsScene extends Phaser.Scene {
     this.objs.push(txt(this, 236, 30, `${slots}`, 8, COLORS.dim).setOrigin(0.5));
     this.objs.push(txt(this, 236, 42, help, 8, COLORS.dim).setOrigin(0.5));
 
-    const cols: { title: string; filter: (s: SkillDef) => boolean }[] = [
-      { title: '힘', filter: (s) => s.family.length === 1 && s.family[0] === 'str' },
-      { title: '민첩', filter: (s) => s.family.length === 1 && s.family[0] === 'dex' },
-      { title: '지능', filter: (s) => s.family.length === 1 && s.family[0] === 'int' },
-      { title: '복합', filter: (s) => s.family.length > 1 },
-    ];
-    const colW = 112;
-    cols.forEach((c, ci) => {
-      const x = 8 + colW / 2 + ci * (colW + 4);
-      this.objs.push(txt(this, x, 58, c.title, 10, COLORS.gold).setOrigin(0.5));
-      SKILLS.filter(c.filter).forEach((s, ri) => this.node(s, x, 80 + ri * 38, colW, d));
-    });
+    // 지도처럼 왼쪽(시작 스킬)에서 오른쪽으로 갈수록 넓어지는 트리 (오너)
+    const lay = skillTreeLayout(SKILLS);
+    const g = this.add.graphics();
+    this.objs.push(g);
+    const colX = (c: number) => 58 + c * Math.min(118, 400 / Math.max(1, lay.depth));
+    const top = 64, bottom = H - 34;
+    const pos: Record<string, { x: number; y: number }> = {};
+    lay.columns.forEach((col, c) => col.forEach((id, i) => (pos[id] = { x: colX(c), y: top + ((bottom - top) * (i + 0.5)) / col.length })));
+    for (const sk of SKILLS)
+      for (const [pid, lv] of Object.entries(sk.req?.skills ?? {})) {
+        const a = pos[pid], b = pos[sk.id];
+        if (!a || !b) continue;
+        const met = (hero.skills[pid] ?? 0) >= lv;
+        g.lineStyle(1.5, met ? 0xffd54f : 0x4a3f5c, 1);
+        const mx = (a.x + b.x) / 2;
+        g.beginPath();
+        g.moveTo(a.x + 50, a.y);
+        g.lineTo(mx, a.y);
+        g.lineTo(mx, b.y);
+        g.lineTo(b.x - 50, b.y);
+        g.strokePath();
+        this.objs.push(txt(this, mx, (a.y + b.y) / 2, `Lv${lv}`, 7, met ? COLORS.gold : COLORS.dim).setOrigin(0.5).setStroke('#0d0a12', 3));
+      }
+    for (const [cname, c] of [['시작', 0], ['', 1]] as const) if (cname && lay.columns[c]) this.objs.push(txt(this, colX(c), 54, cname, 8, COLORS.dim).setOrigin(0.5));
+    for (const sk of SKILLS) if (pos[sk.id]) this.node(sk, pos[sk.id].x, pos[sk.id].y, 100, d);
     this.objs.push(button(this, 236, H - 14, 150, 18, this.overlay ? '닫기 (ESC / TAB)' : '닫기 (ESC)', () => this.close(), { size: 9 }));
     this.renderDetail(d);
   }
 
   private node(s: SkillDef, x: number, y: number, w: number, d: Derived): void {
+    const fam = s.family.map((f) => STAT_INFO[f].name).join('+');
     const hero = state.run!.hero;
     const lv = hero.skills[s.id] ?? 0;
     const owned = lv > 0;
@@ -85,9 +99,9 @@ export class SkillsScene extends Phaser.Scene {
     const unlockable = meetsReq(s, hero.skills, d.stats);
     const color = equipped ? COLORS.green : owned ? COLORS.text : unlockable ? '#c5b8e0' : COLORS.dim;
     const label = owned ? `${s.name} Lv.${lv}` : `${s.name}${unlockable ? '' : ' 🔒'}`;
-    const sub = owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '후보로 등장 가능' : '잠김';
+    const sub = `${fam} · ${owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '등장 가능' : '잠김'}`;
     const sel = this.selected === s.id;
-    const bg = panel(this, x, y, w, 32, equipped ? 0x1f3324 : 0x1c1626).setAlpha(owned || unlockable ? 1 : 0.6);
+    const bg = panel(this, x, y, w, 30, equipped ? 0x1f3324 : 0x1c1626).setAlpha(owned || unlockable ? 1 : 0.6);
     if (sel) bg.setStrokeStyle(2, 0xffe082);
     const t1 = txt(this, x - w / 2 + 20, y - 7, label, 8, color).setOrigin(0, 0.5);
     const t2 = txt(this, x - w / 2 + 20, y + 7, sub, 7, COLORS.dim).setOrigin(0, 0.5);
@@ -161,4 +175,38 @@ export class SkillsScene extends Phaser.Scene {
     if (opens.length) lines.push(`■ 다음 스킬: ${opens.join(', ')}`);
     add(txt(this, x0, 38, lines.join('\n'), 8, COLORS.text).setOrigin(0, 0).setWordWrapWidth(150).setAlign('left').setLineSpacing(2));
   }
+}
+
+/**
+ * 스킬 트리 배치: 선행 스킬 깊이로 열을 나누고(왼→오), 열 안에서는 부모 위치 평균 순으로 정렬.
+ * 스탯 조건만 있는 스킬은 같은 계열 시작 스킬 뒤에 붙는다.
+ */
+export function skillTreeLayout(skills: SkillDef[]): { columns: string[][]; depth: number } {
+  const by = Object.fromEntries(skills.map((s) => [s.id, s]));
+  const famOrder = { str: 0, dex: 1, int: 2 } as const;
+  const memo: Record<string, number> = {};
+  const parents = (s: SkillDef) => Object.keys(s.req?.skills ?? {}).filter((k) => by[k]);
+  const depth = (s: SkillDef): number => {
+    if (s.id in memo) return memo[s.id];
+    memo[s.id] = 0;
+    const ps = parents(s);
+    const d = ps.length ? Math.max(...ps.map((p) => depth(by[p]) + 1)) : s.req?.stats ? 1 : 0;
+    return (memo[s.id] = d);
+  };
+  const columns: string[][] = [];
+  for (const s of skills) (columns[depth(s)] ??= []).push(s.id);
+  for (let c = 0; c < columns.length; c++) columns[c] ??= [];
+  const rank: Record<string, number> = {};
+  columns.forEach((col, c) => {
+    const key = (id: string) => {
+      const s = by[id];
+      const ps = parents(s);
+      if (c === 0 || !ps.length) return famOrder[s.family[0]] * 100 + (c === 0 ? 0 : 50);
+      return ps.reduce((a, p) => a + (rank[p] ?? 0), 0) / ps.length;
+    };
+    col.sort((a, b) => key(a) - key(b));
+    // 다음 열 정렬 기준: 이 열 안 상대 위치(0~300)
+    col.forEach((id, i) => (rank[id] = ((i + 0.5) / col.length) * 300));
+  });
+  return { columns, depth: columns.length - 1 };
 }

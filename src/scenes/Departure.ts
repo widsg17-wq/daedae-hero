@@ -84,10 +84,12 @@ export class DepartureScene extends Phaser.Scene {
     else if (weapon) lines.push(`무기: ${itemName(weapon)}`);
     lines.push(`배웅하는 ${sg === 'f' ? '아내와' : '남편과'} ${cg === 'm' ? '아들' : '딸'} — 이 아이가 다음 세대 용사가 된다.`);
     drawTraitBar(this, L, 4);
-    const caption = txt(this, W / 2, 40, lines.join('\n'), 12).setOrigin(0.5, 0).setAlpha(0);
-    this.tweens.add({ targets: caption, alpha: 1, duration: 600 });
+    const caption = txt(this, W / 2, 40, lines.join('\n'), 12).setOrigin(0.5, 0).setAlpha(0).setDepth(11).setStroke('#000000', 3);
+    // 밝은 배경에서도 읽히도록 어두운 띠 (오너 피드백)
+    const capBg = this.add.rectangle(W / 2, 40 + caption.height / 2, caption.width + 24, caption.height + 12, 0x0d0a12, 0.72).setStrokeStyle(1, 0x6b5a8a, 0.8).setDepth(10).setAlpha(0);
+    this.tweens.add({ targets: [caption, capBg], alpha: 1, duration: 600 });
 
-    const bubble = txt(this, 195, groundY - 40, '잘 다녀와요!', 10, COLORS.gold).setOrigin(0.5).setAlpha(0);
+    const bubble = txt(this, 195, groundY - 40, '잘 다녀와요!', 10, COLORS.gold).setOrigin(0.5).setAlpha(0).setStroke('#000000', 4).setDepth(11);
     this.time.delayedCall(700, () => this.tweens.add({ targets: bubble, alpha: 1, duration: 200, hold: 1200, yoyo: true }));
 
     this.time.delayedCall(1600, () => {
@@ -101,7 +103,7 @@ export class DepartureScene extends Phaser.Scene {
       fadeTo(this, run.starterChosen ? 'Map' : 'Starter');
     };
     this.time.delayedCall(4200, go);
-    txt(this, W - 8, H - 8, '클릭/스페이스: 건너뛰기', 9, COLORS.dim).setOrigin(1, 1);
+    txt(this, W - 8, H - 8, '클릭/스페이스: 건너뛰기', 9, '#e0d8f0').setOrigin(1, 1).setStroke('#000000', 4).setDepth(11);
     this.input.once('pointerup', go);
     this.input.keyboard?.once('keydown-SPACE', go);
   }

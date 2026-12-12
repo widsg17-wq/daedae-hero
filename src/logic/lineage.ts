@@ -9,7 +9,7 @@ import { Rng } from './rng';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 /** 가보함에서 한 번에 들고 갈 수 있는 수 [제안] */
 export const VAULT_CARRY = 2;
 
@@ -79,6 +79,34 @@ export interface Hero {
   startBase?: Stats;
   /** 가문 비전 스킬: 지난 용사에게 이어받은 스킬 (장착 칸·스킬 트리와 무관) */
   legacySkill?: { id: string; lv: number } | null;
+  /** 이벤트 버프/약화: 남은 전투 수만큼 유지 */
+  buffs?: Buff[];
+}
+
+export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail';
+export interface Buff {
+  id: BuffId;
+  battles: number;
+}
+/** 이벤트 버프 표 (전투 방 N번 동안) */
+export const BUFFS: Record<BuffId, { name: string; desc: string; good: boolean; dmg?: number; speed?: number; taken?: number }> = {
+  might: { name: '투지', desc: '주는 피해 +25%', good: true, dmg: 1.25 },
+  swift: { name: '신속', desc: '이동 속도 +20%', good: true, speed: 1.2 },
+  ward: { name: '가호', desc: '받는 피해 -25%', good: true, taken: 0.75 },
+  weak: { name: '쇠약', desc: '주는 피해 -20%', good: false, dmg: 0.8 },
+  frail: { name: '상처', desc: '받는 피해 +25%', good: false, taken: 1.25 },
+};
+
+export function addBuff(hero: Hero, id: BuffId, battles: number): void {
+  const list = (hero.buffs ??= []);
+  const b = list.find((x) => x.id === id);
+  if (b) b.battles = Math.max(b.battles, battles);
+  else list.push({ id, battles });
+}
+
+/** 전투 방이 끝날 때 버프 1회 소모 */
+export function tickBuffs(hero: Hero): void {
+  hero.buffs = (hero.buffs ?? []).map((b) => ({ ...b, battles: b.battles - 1 })).filter((b) => b.battles > 0);
 }
 
 export interface Run {
@@ -95,6 +123,10 @@ export interface Run {
   starterChosen: boolean;
   /** 출발 전 가보함을 확인했는지 */
   vaultChecked?: boolean;
+  /** 이번 판에서 본 이야기 이벤트 (중복 방지) */
+  seenEvents?: string[];
+  /** 상점 저주 해주 구매 횟수 (살 때마다 비싸짐) */
+  cleanses?: number;
 }
 
 const GIVEN_M = ['철수', '돌쇠', '길동', '복남', '몽룡', '덕배', '만수', '칠복', '갑돌', '귀동', '만복', '용팔'];
@@ -189,17 +221,25 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     damageMult *= traitMult(t, 'damageMult', lv);
     sight += (t.sightDelta ?? 0) * lv;
   }
+  let bDmg = 1, bSpeed = 1, bTaken = 1;
+  for (const b of hero.buffs ?? []) {
+    const d = BUFFS[b.id];
+    if (!d) continue;
+    bDmg *= d.dmg ?? 1;
+    bSpeed *= d.speed ?? 1;
+    bTaken *= d.taken ?? 1;
+  }
   return {
     stats,
     maxHp: maxHpFor(stats, hpFlat, hpMult),
-    speed: moveSpeedFor(stats, speedMult) * (1 + tot.moveSpd),
+    speed: moveSpeedFor(stats, speedMult) * (1 + tot.moveSpd) * bSpeed,
     def: tot.def,
-    takenMult: tot.dmgRedKeep,
+    takenMult: tot.dmgRedKeep * bTaken,
     atk: tot.atk,
     goldMult,
     soulMult,
     enemyHpMult,
-    damageMult: damageMult * tot.dmgMult,
+    damageMult: damageMult * tot.dmgMult * bDmg,
     sight: Math.max(1, sight),
     evasion: Math.min(0.75, 1 - (1 - evasionFor(stats)) * tot.evadeKeep),
     castSpeed: castSpeedFor(stats) / tot.castKeep,

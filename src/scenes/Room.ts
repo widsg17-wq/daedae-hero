@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { STORY_EVENTS } from '../data/storyEvents';
+import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
 import { effectText, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, type Item, type Rarity } from '../data/equipment';
@@ -13,7 +15,7 @@ import { state } from '../state';
 import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
 import { drawHud } from '../ui/hud';
 
-type RoomType = 'encounter' | 'event' | 'shop' | 'loot' | 'floorclear' | 'ending';
+type RoomType = 'encounter' | 'event' | 'shop' | 'loot' | 'floorclear' | 'ending' | 'result';
 
 interface Option {
   label: string;
@@ -38,8 +40,12 @@ export class RoomScene extends Phaser.Scene {
     super('Room');
   }
 
-  init(data: { type: RoomType; item?: Item; boss?: boolean; next?: 'floorclear' | 'ending' }): void {
+  /** 이벤트 전투 뒤 결과 문장 */
+  private resultText = '';
+
+  init(data: { type: RoomType; item?: Item; boss?: boolean; next?: 'floorclear' | 'ending'; text?: string }): void {
     this.kind = data.type;
+    this.resultText = data.text ?? '';
     this.item = data.item ?? null;
     this.boss = !!data.boss;
     this.next = data.next ?? null;
@@ -58,6 +64,7 @@ export class RoomScene extends Phaser.Scene {
     else if (this.kind === 'shop') this.shop();
     else if (this.kind === 'loot') this.loot();
     else if (this.kind === 'ending') this.ending();
+    else if (this.kind === 'result') this.show('승리!', this.resultText, null, [{ label: '지도로 돌아간다', run: () => this.leave() }]);
     else this.floorClear();
   }
 
@@ -84,11 +91,11 @@ export class RoomScene extends Phaser.Scene {
     this.btnY = by;
     options.forEach((o, i) => {
       this.objs.push(
-        button(this, W / 2, by + i * 30, 380, 26, `${i + 1}. ${o.label}`, () => {
+        button(this, W / 2, by + i * 30, 448, 26, `${i + 1}. ${o.label}`, () => {
           sfx(this, 'select');
           const result = o.run();
           if (typeof result === 'string') this.show(title, result, sprite, [{ label: '지도로 돌아간다', run: () => this.leave() }]);
-        }, { size: 11, hotkey: HOTKEYS[i], disabled: o.disabled }),
+        }, { size: o.label.length > 46 ? 8 : o.label.length > 34 ? 9 : 11, hotkey: HOTKEYS[i], disabled: o.disabled }),
       );
     });
   }
@@ -186,7 +193,42 @@ export class RoomScene extends Phaser.Scene {
         { label: `위에 놓인 금화만 챙긴다 (+${small})`, run: () => ((run.gold += small), '조심스럽게 금화만 챙겼다.') },
       ]);
     });
-    r.pick(kinds)();
+    // 이야기 인카운터(사람·존재와의 선택)가 대부분, 축복·저주 인카운터는 가끔
+    if (!this.playStory('encounter', 0.7)) r.pick(kinds)();
+  }
+
+  /** 이야기 이벤트 하나를 띄운다 (확률 p). 이번 판에서 본 것은 되도록 다시 안 나옴 */
+  private playStory(kind: 'encounter' | 'event', p: number): boolean {
+    const run = state.run!;
+    const ctx: EventCtx = { run, legacy: state.legacy, rng: this.rng };
+    const pool = availableEvents(STORY_EVENTS, kind, ctx, run.seenEvents ?? []);
+    if (!pool.length || !this.rng.chance(p)) return false;
+    const ev = this.rng.pick(pool);
+    (run.seenEvents ??= []).push(ev.id);
+    const opts = ev.options.filter((o) => !o.when || o.when(ctx));
+    // 떠나기 선택지 필수: 아무 결과 없는 선택지가 없으면 '그냥 지나간다' 추가
+    if (!opts.some(isNeutralOption)) opts.push({ label: '그냥 지나간다', result: { text: '발걸음을 돌렸다.' } });
+    const desc = ev.desc.replaceAll('{family}', state.legacy.familyName).replaceAll('{hero}', run.hero.name);
+    this.show(
+      ev.title,
+      desc,
+      ev.sprite,
+      opts.map((o) => ({
+        label: optionLabel(o, ctx),
+        disabled: optionDisabled(o, ctx),
+        run: () => {
+          const res = resolveOption(ctx, o);
+          state.save();
+          if (res.battle) {
+            const b = res.battle;
+            this.show(ev.title, `${res.text}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`, ev.sprite, [{ label: '싸운다!', run: () => void fadeTo(this, 'Battle', { type: b.kind, event: b }) }]);
+            return;
+          }
+          return `${res.text}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`;
+        },
+      })),
+    );
+    return true;
   }
 
   /** 저주·축복을 지우거나 강화하는 이벤트 (오너). 조건이 맞는 것만 후보 */
@@ -260,7 +302,9 @@ export class RoomScene extends Phaser.Scene {
     const run = state.run!;
     const traitEv = this.traitEvents();
     // 저주·축복 이벤트는 조건이 맞으면 40% 확률로 등장
-    if (traitEv.length && r.chance(0.4)) return void r.pick(traitEv)();
+    if (traitEv.length && r.chance(0.25)) return void r.pick(traitEv)();
+    // 이야기 이벤트(스탯 판정·선택)가 대부분
+    if (this.playStory('event', 0.8)) return;
     const events = [
       () =>
         this.show('조용한 분수', '맑은 물이 솟는 분수가 있다. 마왕성에 이런 곳이?', 'wall_fountain_mid_blue_anim_f0', [
@@ -299,6 +343,7 @@ export class RoomScene extends Phaser.Scene {
     const render = (msg = '') => {
       const opts: Option[] = [
         { label: '회복약 (HP 40%) — 금화 15', disabled: run.gold < 15, run: () => ((run.gold -= 15), this.heal(0.4), render(`HP를 회복했다.`)) },
+        ...this.cleanseOption(render),
         ...stock.map((it) => {
           const price = itemPrice(it);
           const done = sold.has(it.uid);
@@ -320,11 +365,34 @@ export class RoomScene extends Phaser.Scene {
       this.show('고블린 상점', `"킥킥, 금화만 있으면 뭐든 팔지."  보유 금화: ${run.gold}${msg ? `\n${msg}` : ''}${fx ? `\n${fx}` : ''}`, 'goblin_idle', opts);
       stock.forEach((it, i) => {
         if (sold.has(it.uid)) return;
-        const ic = itemIcon(this, W / 2 - 205, this.btnY + (i + 1) * 30, it, 20);
+        const ic = itemIcon(this, W / 2 - 236, this.btnY + (opts.length - stock.length - 1 + i) * 30, it, 20);
         this.objs.push(ic);
       });
     };
     render();
+  }
+
+  /** 상점 저주 해주 (오너): 살 때마다 2배로 비싸짐 (이번 판 기준) */
+  private cleanseOption(render: (msg?: string) => void): Option[] {
+    const run = state.run!;
+    const L = state.legacy;
+    const curses = L.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'curse');
+    if (!curses.length) return [];
+    const price = cleansePrice(run.cleanses ?? 0, run.floor);
+    return [
+      {
+        label: `저주 해주 (무작위 저주 하나 제거) — 금화 ${price}`,
+        disabled: run.gold < price,
+        run: () => {
+          run.gold -= price;
+          run.cleanses = (run.cleanses ?? 0) + 1;
+          const id = this.rng.pick(curses);
+          removeTrait(L, id);
+          state.save();
+          render(`저주 [${TRAIT_BY_ID[id].name}]이(가) 풀렸다. 다음 해주는 금화 ${cleansePrice(run.cleanses, run.floor)}.`);
+        },
+      },
+    ];
   }
 
   /** 장비 발견: 장착 / 가방 / 두고 가기 */

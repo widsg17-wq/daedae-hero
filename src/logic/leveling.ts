@@ -29,17 +29,32 @@ export function waveInterval(kind: CombatKind, intensity: number): number {
   return base - Math.min(1, Math.max(0, intensity)) * 0.5;
 }
 
-/** 웨이브 하나의 적 수. col = 층 안에서 방 위치(0~19) */
-export function waveSize(kind: CombatKind, col: number, intensity: number): number {
-  const n = 2 + Math.floor(col / 5) + Math.floor(Math.min(1, Math.max(0, intensity)) * 3) + (kind === 'elite' ? -1 : 0);
+/** 웨이브 하나의 적 수. col = 층 안에서 방 위치(0~19), floor = 층 (층마다 +1, 오너: 진행될수록 몹 수 증가) */
+export function waveSize(kind: CombatKind, col: number, intensity: number, floor = 1): number {
+  const n = 2 + Math.floor(col / 5) + (Math.max(1, floor) - 1) + Math.floor(Math.min(1, Math.max(0, intensity)) * 3) + (kind === 'elite' ? -1 : 0);
   return Math.max(1, n);
+}
+
+/**
+ * 진행도별 적 강화 (오너 피드백 2026-12-12: 영웅이 너무 빨리 세져 몹이 금방 죽음)
+ * p = 지나온 방 수 (층×20 + 방 위치). 체력·공격력이 진행에 따라 가속해서 오른다.
+ * - 체력 배율: 1층 끝 ≈5.3배, 2층 끝 ≈13배, 3층 끝 ≈24배, 마왕성 ≈30배+
+ * - 공격력 배율: 1층 끝 ≈2.4배, 2층 끝 ≈4.6배, 3층 끝 ≈7.3배
+ */
+export const DIFFICULTY = { hpLin: 0.15, hpQuad: 0.004, dmgLin: 0.06, dmgQuad: 0.0008, eliteHp: 3, eliteDmg: 1.5, bossHp: 1.5 };
+export function progressIndex(floor: number, col: number): number {
+  return (Math.max(1, floor) - 1) * 20 + Math.max(0, col) * (floor > NORMAL_FLOORS ? 4 : 1);
+}
+export function difficultyAt(floor: number, col: number): { hp: number; dmg: number } {
+  const p = progressIndex(floor, col);
+  return { hp: 1 + DIFFICULTY.hpLin * p + DIFFICULTY.hpQuad * p * p, dmg: 1 + DIFFICULTY.dmgLin * p + DIFFICULTY.dmgQuad * p * p };
 }
 
 /**
  * 층별 경험치 배수 (1층, 2층, 3층, 최종 구간).
  * 최종 구간은 정예 3방뿐이라 배수를 크게 둬서 마왕전 Lv75 안팎이 되게 한다.
  */
-export const FLOOR_XP_MULT = [1, 2, 2.6, 7];
+export const FLOOR_XP_MULT = [1, 2.25, 2.45, 5.5];
 
 /** 적 1마리 경험치 = 기본 경험치 × 층 배수 (보스·정예 포함) */
 export function enemyXp(baseXp: number, floor: number): number {
@@ -95,13 +110,13 @@ export interface SimOptions {
 }
 
 /** 방 하나에서 출현하는 일반 적 수 기댓값 (웨이브 규칙을 시간 순으로 따라감) */
-export function roomSpawns(kind: CombatKind, col: number): number {
+export function roomSpawns(kind: CombatKind, col: number, floor = 1): number {
   const total = kind === 'boss' ? BOSS_FIGHT_TIME : kind === 'elite' ? ELITE_TIME : BATTLE_TIME;
   let t = 0.5; // 첫 웨이브
   let n = 0;
   while (t < total) {
     const intensity = intensityAt(kind, t);
-    n += waveSize(kind, col, intensity);
+    n += waveSize(kind, col, intensity, floor);
     t += waveInterval(kind, intensity);
   }
   return n;
@@ -111,7 +126,7 @@ export function roomSpawns(kind: CombatKind, col: number): number {
 export function roomXp(kind: CombatKind, floor: number, col: number, opts: SimOptions = {}): number {
   const killRate = opts.killRate ?? 0.7;
   const base = opts.avgBaseXp ?? 1.05;
-  let xp = roomSpawns(kind, col) * killRate * enemyXp(base, floor);
+  let xp = roomSpawns(kind, col, floor) * killRate * enemyXp(base, floor);
   if (kind === 'elite') xp += enemyXp(ELITE_XP, floor) * (col >= 12 || floor > NORMAL_FLOORS ? 2 : 1);
   if (kind === 'boss') xp += enemyXp(BOSS_XP[Math.min(floor, NORMAL_FLOORS + 1)] ?? 0, floor);
   return xp;

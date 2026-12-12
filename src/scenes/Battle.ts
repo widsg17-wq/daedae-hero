@@ -6,19 +6,20 @@ import { KIND_POWER, SKILL_BY_ID, type SkillDef } from '../data/skills';
 import { bossConfig } from '../data/bosses';
 import { bossPhase, byPhase, chooseBossPattern, newBossBrain, ringAngles, type BossBrain, type BossConfig } from '../logic/boss';
 import { CastSystem } from '../logic/castQueue';
-import { applyRoomClearHeal, deriveHero, type Derived, type Run } from '../logic/lineage';
+import { applyRoomClearHeal, deriveHero, tickBuffs, type Derived, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { augmentDamageMult } from '../logic/skills';
 import { effectSum } from '../logic/equipment';
 import { skillDamage, xpForNextLevel } from '../logic/stats';
-import { BATTLE_TIME, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
+import { applyRewards, type EventBattle } from '../logic/events';
+import { BATTLE_TIME, DIFFICULTY, difficultyAt, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
 import { settings } from '../settings';
 import { state } from '../state';
 import { UI_ZOOM } from '../ui/ui';
 
 type RoomKind = 'battle' | 'elite' | 'boss';
 
-type Enemy = Phaser.Physics.Arcade.Sprite & { def: EnemyDef; hp: number; maxHp: number; dmg: number; isBoss?: boolean; isElite?: boolean; hitCd: number; special: number };
+type Enemy = Phaser.Physics.Arcade.Sprite & { def: EnemyDef; hp: number; maxHp: number; dmg: number; isBoss?: boolean; isElite?: boolean; hitCd: number; special: number; shielded?: boolean };
 /** 보스 패턴 상태: busy 동안 제자리(예고·시전), 끝나면 action 실행 */
 type BossAction = { kind: 'charge'; dx: number; dy: number } | { kind: 'ring'; waves: number; offset: number } | { kind: 'summon'; spots: { x: number; y: number }[] };
 type BossState = { busy: number; action: BossAction | null; charging: number; tele: Phaser.GameObjects.GameObject[] };
@@ -53,6 +54,7 @@ export class BattleScene extends Phaser.Scene {
   kills = 0;
   /** 이번 방에서 출현한 일반 적 수 (레벨링 검증용 — __dd/스모크에서 처치율 확인) */
   spawned = 0;
+  private diff = { hp: 1, dmg: 1 };
   private elapsed = 0;
   lastHitBy = '마왕성의 함정';
   private spawnTimer = 0;
@@ -76,8 +78,12 @@ export class BattleScene extends Phaser.Scene {
     super('Battle');
   }
 
-  init(data: { type?: RoomKind }): void {
+  /** 이벤트 선택에서 이어진 전투 (이기면 이벤트 보상) */
+  private eventBattle: EventBattle | null = null;
+
+  init(data: { type?: RoomKind; event?: EventBattle }): void {
     this.kind = data.type ?? 'battle';
+    this.eventBattle = data.event ?? null;
     this.pickups = [];
     this.cast = new CastSystem();
     this.timeLeft = this.kind === 'elite' ? ELITE_TIME : BATTLE_TIME;
@@ -107,7 +113,9 @@ export class BattleScene extends Phaser.Scene {
     this.rng = new Rng(newSeed());
     const node = this.run.currentNode ? this.run.map.nodes[this.run.currentNode] : null;
     this.col = node?.col ?? 0;
-    this.mult = (1 + 0.6 * (this.run.floor - 1)) * (1 + 0.03 * this.col) * this.d.enemyHpMult;
+    // 진행도별 적 강화 (logic/leveling DIFFICULTY)
+    this.diff = difficultyAt(this.run.floor, this.col);
+    this.mult = this.diff.hp * this.d.enemyHpMult;
 
     this.cameras.main.fadeIn(300);
     bgm(this, 'bgm_castle');
@@ -138,17 +146,13 @@ export class BattleScene extends Phaser.Scene {
     this.input.keyboard!.on('keydown-K', () => this.openSkillTree());
 
     if (this.kind === 'elite') {
-      const e = this.spawn(ENEMIES.ogre, 1.0);
-      if (e) e.isElite = true;
-      if (this.col >= 12 || this.run.map.final) {
-        const e2 = this.spawn(ENEMIES.ogre, 1.0);
-        if (e2) e2.isElite = true;
-      }
+      const n = this.col >= 12 || this.run.map.final ? 2 : 1;
+      for (let i = 0; i < n; i++) this.time.delayedCall(600 + i * 900, () => this.spawnElite());
     }
     if (this.kind === 'boss') {
       const def = this.run.map.final ? ENEMIES.boss_final : bossForFloor(this.run.floor);
       // 보스 체력은 데이터 값 그대로 (방 위치 배율 제외)
-      this.boss = this.spawn(def, this.d.enemyHpMult / this.mult, WORLD_W / 2, 110);
+      this.boss = this.spawn(def, (this.d.enemyHpMult * DIFFICULTY.bossHp) / this.mult, WORLD_W / 2, 110);
       if (this.boss) this.boss.isBoss = true;
       this.bossCfg = bossConfig(def.id);
       this.bossBrain = newBossBrain(2.5);
@@ -194,7 +198,8 @@ export class BattleScene extends Phaser.Scene {
     e.play(`${def.anim}_run`);
     e.def = def;
     e.maxHp = e.hp = Math.round(def.hp * this.mult * hpScale);
-    e.dmg = def.damage * (1 + 0.5 * (this.run.floor - 1));
+    e.dmg = def.damage * this.diff.dmg;
+    e.shielded = false;
     e.hitCd = 0;
     e.special = 3;
     if (def.scale) e.setScale(def.scale);
@@ -206,6 +211,34 @@ export class BattleScene extends Phaser.Scene {
     e.setAlpha(0);
     this.tweens.add({ targets: e, alpha: 1, duration: 250 });
     return e;
+  }
+
+  /**
+   * 정예 등장 (오너: 등장하기도 전에 죽음): 바닥 경고 → 1.2초 무적 등장, 체력·공격력 크게 강화
+   */
+  private spawnElite(): void {
+    if (this.cleared || this.dead) return;
+    const ang = this.rng.next() * Math.PI * 2;
+    const x = Phaser.Math.Clamp(this.player.x + Math.cos(ang) * 120, 40, WORLD_W - 40);
+    const y = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * 120, 56, WORLD_H - 40);
+    const warn = this.add.circle(x, y, 22, 0xff5252, 0.25).setStrokeStyle(1, 0xff5252, 0.9).setDepth(4);
+    this.tweens.add({ targets: warn, scale: { from: 0.4, to: 1.2 }, alpha: { from: 0.8, to: 0.2 }, duration: 600, yoyo: true });
+    this.floatText(x, y - 20, '정예 출현!', '#ff8a80');
+    const def = ENEMIES[this.eventBattle?.elite ?? 'ogre'] ?? ENEMIES.ogre;
+    // 작은 적이 정예로 나오면 체력 보정 (오거 기준)
+    const hpFix = def.hp < ENEMIES.ogre.hp ? ENEMIES.ogre.hp / def.hp : 1;
+    const e = this.spawn(def, DIFFICULTY.eliteHp * hpFix, x, y);
+    if (!e) return warn.destroy();
+    e.isElite = true;
+    e.dmg *= DIFFICULTY.eliteDmg;
+    e.shielded = true;
+    e.setScale((def.scale ?? 1) * (def.hp < ENEMIES.ogre.hp ? 1.8 : 1.3)).setTint(0xff8a80);
+    this.time.delayedCall(1200, () => {
+      warn.destroy();
+      if (!e.active) return;
+      e.shielded = false;
+      e.clearTint();
+    });
   }
 
   update(_t: number, dtMs: number): void {
@@ -262,7 +295,7 @@ export class BattleScene extends Phaser.Scene {
     const kind = this.kind === 'boss' || this.kind === 'elite' ? this.kind : 'battle';
     const intensity = intensityAt(kind, this.elapsed);
     this.spawnTimer = waveInterval(kind, intensity);
-    const n = waveSize(kind, this.col, intensity);
+    const n = waveSize(kind, this.col, intensity, this.run.floor);
     const table = spawnTable(this.run.floor);
     for (let i = 0; i < n; i++) if (this.spawn(ENEMIES[this.rng.weighted(table, (t) => t[1])[0]], 1)) this.spawned++;
   }
@@ -802,6 +835,7 @@ export class BattleScene extends Phaser.Scene {
 
   hurtEnemy(e: Enemy, dmg: number, knock: Phaser.Math.Vector2 | null): void {
     if (!e.active || e.hp <= 0) return;
+    if (e.shielded) return void this.floatText(e.x, e.y - 10, '무적', '#90a4ae');
     const crit = this.rng.chance(0.05);
     const amount = Math.max(1, Math.round(dmg * this.effectDamageMult() * (crit ? 1.8 : 1)));
     e.hp -= amount;
@@ -993,8 +1027,14 @@ export class BattleScene extends Phaser.Scene {
     const run = this.run;
     run.roomsCleared++;
     applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
+    tickBuffs(run.hero);
     state.save();
     this.scene.stop('BattleUI');
+    if (this.eventBattle) {
+      const lines = applyRewards({ run, legacy: state.legacy, rng: this.rng }, this.eventBattle.reward);
+      state.save();
+      return void this.scene.start('Room', { type: 'result', text: `${this.eventBattle.winText}\n\n${lines.join('\n')}` });
+    }
     // 장비 드랍 (GDD 6.4): 보스는 에픽 이상 확정, 그 외 방 클리어당 15%
     if (this.kind === 'boss') this.scene.start('Room', { type: 'loot', boss: true, next: run.map.final ? 'ending' : 'floorclear' });
     else if (this.rng.chance(ROOM_DROP_CHANCE)) this.scene.start('Room', { type: 'loot' });

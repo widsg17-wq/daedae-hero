@@ -112,11 +112,12 @@ export function generateMap(seed: number, floor = 1, cols = ROOMS_PER_FLOOR + 1)
       else if (c === cols - 2) n.type = rng.chance(0.5) ? 'shop' : 'event';
       else {
         const table: [RoomType, number][] = [
-          ['battle', 45],
-          ['event', 20],
-          ['encounter', 14],
-          ['shop', c >= 4 ? 8 : 0],
-          ['elite', c >= 5 ? 10 : 0],
+          // 오너 피드백(2026-12-12): 전투를 줄이고 인카운터·이벤트·상점을 늘림
+          ['battle', 30],
+          ['event', 24],
+          ['encounter', 22],
+          ['shop', c >= 3 ? 13 : 0],
+          ['elite', c >= 5 ? 9 : 0],
         ];
         n.type = rng.weighted(table, (t) => t[1])[0];
       }

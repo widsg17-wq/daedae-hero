@@ -62,20 +62,21 @@ describe('레벨링 곡선 (T028, GDD 4.1 레벨링 목표)', () => {
   test('보스 직전 평균 레벨이 목표 표 안 (무작위 경로, 처치율 0.7)', () => {
     const [f1, f2, f3, fin] = averageBossLevels(RUNS);
     if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.LEVELSIM_PRINT) printTable();
-    expect(f1).toBeGreaterThanOrEqual(22);
+    // 2026-12-12: 전투 방 비중을 줄여(오너) 1층은 전투 경험치만으로 Lv18 안팎 — 이벤트 경험치 보상으로 보충
+    expect(f1).toBeGreaterThanOrEqual(17);
     expect(f1).toBeLessThanOrEqual(25);
-    expect(f2).toBeGreaterThanOrEqual(45);
+    expect(f2).toBeGreaterThanOrEqual(42);
     expect(f2).toBeLessThanOrEqual(50);
-    expect(f3).toBeGreaterThanOrEqual(65);
+    expect(f3).toBeGreaterThanOrEqual(62);
     expect(f3).toBeLessThanOrEqual(70);
     expect(fin).toBeGreaterThanOrEqual(73);
     expect(fin).toBeLessThanOrEqual(80);
   });
 
-  test('처치율이 달라도(0.55~0.85) 크게 무너지지 않음 — 1층 보스 직전 Lv19~28', () => {
+  test('처치율이 달라도(0.55~0.85) 크게 무너지지 않음 — 1층 보스 직전 Lv15~28', () => {
     for (const killRate of [0.55, 0.85]) {
       const [f1] = averageBossLevels(100, { killRate });
-      expect(f1).toBeGreaterThanOrEqual(19);
+      expect(f1).toBeGreaterThanOrEqual(15);
       expect(f1).toBeLessThanOrEqual(28);
     }
   });

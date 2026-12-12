@@ -313,6 +313,41 @@ try {
   await sleep(200);
   await shot('26-trait-tooltip');
 
+  // 이야기 인카운터 → 선택 → 전투 → 이벤트 보상 (오너 2026-12-12)
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.scene.getScenes(true).forEach((sc) => g.scene.stop(sc.scene.key));
+    g.scene.start('Room', { type: 'encounter' });
+  });
+  await expectScene('Room');
+  await sleep(300);
+  await page.evaluate(() => {
+    const room = window.__game.scene.getScene('Room');
+    window.__dd.run.seenEvents = [];
+    room.rng.chance = () => true;
+    const ids = ['hidden_demon'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner'];
+    window.__dd.run.seenEvents = all.filter((x) => !ids.includes(x));
+    room.playStory('encounter', 1);
+  });
+  await sleep(300);
+  await shot('29-story-encounter');
+  await key('Digit2'); // 죽이고 장비를 빼앗는다 → 전투
+  await sleep(300);
+  await shot('30-story-to-battle');
+  await key('Digit1');
+  await expectScene('Battle');
+  await sleep(1400);
+  await shot('31-event-elite');
+  await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.cleared = true;
+    b.finish();
+  });
+  await expectScene('Room');
+  await sleep(400);
+  await shot('32-event-reward');
+
   // 보스전 (T010): 해골 왕 — 패턴·탄막·체력바·처치 후 층 클리어 화면
   await page.evaluate(() => {
     const r = window.__dd.run;

@@ -1,0 +1,284 @@
+/**
+ * 이야기 이벤트·인카운터 규칙 (오너 2026-12-12)
+ * - 스탯 판정: 기준 스탯이 '확정치' 이상이면 100% 성공, 모자라면 낮은 확률 (최대 60%)
+ * - 가장 높은 스탯에 따라 결과가 갈리는 선택지
+ * - 보상: 금화·HP·스탯·스킬 레벨업·새 스킬·장비·경험치·버프·축복·저주·영혼, 그리고 전투로 이어지는 선택
+ */
+import { itemName, RARITY_INFO, type ItemCategory, type Rarity } from '../data/equipment';
+import { SKILL_BY_ID } from '../data/skills';
+import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
+import { generateItem, rollRarity } from './equipment';
+import { addBuff, addToBag, addTrait, BUFFS, deriveHero, equipItem, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
+import type { Rng } from './rng';
+import { equipSkill, hasFreeSlot, offerSkills } from './skills';
+import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
+
+export type Reward =
+  | { t: 'gold'; n: number }
+  /** 최대 HP 비율만큼 회복(+) 또는 피해(−). 피해로는 죽지 않음 (최소 1) */
+  | { t: 'hp'; ratio: number }
+  | { t: 'stat'; stat: StatKey | 'top' | 'random'; n: number }
+  | { t: 'skillUp'; n?: number }
+  | { t: 'newSkill' }
+  | { t: 'item'; rarity?: Rarity; category?: ItemCategory; minRarity?: Rarity }
+  /** 다음 레벨 경험치의 비율 */
+  | { t: 'xp'; levels: number }
+  | { t: 'buff'; id: BuffId; battles: number }
+  | { t: 'blessing' }
+  | { t: 'curse' }
+  | { t: 'souls'; n: number }
+  | { t: 'removeCurse' }
+  /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
+  | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
+
+/** 선택지가 전투로 이어질 때 */
+export interface EventBattle {
+  kind: 'battle' | 'elite';
+  /** 정예로 나올 적 id (기본 오거) */
+  elite?: string;
+  /** 이기면 받는 보상 */
+  reward: Reward[];
+  winText: string;
+}
+
+export interface Outcome {
+  text: string;
+  rewards?: Reward[];
+  battle?: EventBattle;
+}
+
+export interface EventOption {
+  label: string;
+  /** 선택 비용 (금화가 모자라면 선택 불가, 1층 기준 — 층마다 커짐) */
+  gold?: number;
+  /** 스탯 판정 (확정치는 1층 기준, 층마다 커짐) */
+  check?: { stat: StatKey; sure: number; text?: string };
+  success?: Outcome;
+  fail?: Outcome;
+  /** 판정 없는 결과 */
+  result?: Outcome;
+  /** 가장 높은 스탯에 따라 다른 결과 */
+  byTopStat?: Partial<Record<StatKey, Outcome>>;
+  /** 보일 조건 */
+  when?: (ctx: EventCtx) => boolean;
+}
+
+export interface StoryEvent {
+  id: string;
+  kind: 'encounter' | 'event';
+  title: string;
+  sprite: string;
+  desc: string;
+  options: EventOption[];
+  /** 등장 조건 */
+  when?: (ctx: EventCtx) => boolean;
+  /** 이 층부터 */
+  minFloor?: number;
+}
+
+export interface EventCtx {
+  run: Run;
+  legacy: Legacy;
+  rng: Rng;
+}
+
+export const STAT_NAME: Record<StatKey, string> = { str: '힘', dex: '민첩', int: '지능' };
+
+/** 확정치: 1층 기준값 × (1 + 1.2 × (층 − 1)) — 레벨업으로 스탯이 크게 오르므로 층마다 키움 */
+export function sureValue(base: number, floor: number): number {
+  return Math.round(base * (1 + 1.2 * (Math.max(1, Math.min(floor, 4)) - 1)));
+}
+
+/** 성공 확률: 확정치 이상이면 100%, 아니면 10% + (스탯/확정치) × 50% (최대 60%) */
+export function checkChance(stat: number, sure: number): number {
+  if (stat >= sure) return 1;
+  return Math.min(0.6, 0.1 + 0.5 * Math.max(0, stat / sure));
+}
+
+export function topStat(stats: Record<StatKey, number>): StatKey {
+  return STAT_KEYS.reduce((a, k) => (stats[k] > stats[a] ? k : a), STAT_KEYS[0]);
+}
+
+/** 금화·영혼·경험치 보상은 층에 따라 커짐 */
+const floorScale = (floor: number) => 1 + 0.6 * (Math.max(1, floor) - 1);
+
+/** 선택지 라벨 뒤에 붙는 설명: 비용·판정 확률 */
+export function optionLabel(o: EventOption, ctx: EventCtx): string {
+  const parts: string[] = [];
+  if (o.gold) parts.push(`금화 ${scaledGold(o.gold, ctx.run.floor)}`);
+  if (o.check) {
+    const d = deriveHero(ctx.run.hero, ctx.legacy);
+    const sure = sureValue(o.check.sure, ctx.run.floor);
+    const p = checkChance(d.stats[o.check.stat], sure);
+    parts.push(p >= 1 ? `${STAT_NAME[o.check.stat]} ${sure} 이상 — 확정` : `${STAT_NAME[o.check.stat]} ${sure} 이상이면 확정 · 지금 ${Math.round(p * 100)}%`);
+  }
+  if (o.byTopStat) parts.push('가장 높은 스탯에 따라 결과가 다름');
+  return parts.length ? `${o.label}  (${parts.join(' · ')})` : o.label;
+}
+
+export const scaledGold = (n: number, floor: number) => Math.round(n * floorScale(floor));
+
+/** 새 축복·저주. 더 얻을 게 없으면 가진 것 하나가 강화 */
+export function gainTrait(legacy: Legacy, rng: Rng, kind: 'blessing' | 'curse'): string {
+  const word = kind === 'curse' ? '저주' : '축복';
+  const fresh = TRAITS.filter((t) => t.kind === kind && !legacy.traits.includes(t.id));
+  if (fresh.length) {
+    const t = rng.pick(fresh);
+    addTrait(legacy, t.id);
+    return `${word} [${t.name}]이(가) 가문의 피에 새겨졌다.`;
+  }
+  const up = TRAITS.filter((t) => t.kind === kind && legacy.traits.includes(t.id) && traitLevel(legacy, t.id) < MAX_TRAIT_LV);
+  if (up.length) {
+    const t = rng.pick(up);
+    upgradeTrait(legacy, t.id);
+    return `${word} [${t.name}]이(가) 더 짙어졌다.`;
+  }
+  return '';
+}
+
+/** 보상 적용 → 결과 문장들 */
+export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
+  const { run, legacy, rng } = ctx;
+  const h = run.hero;
+  const out: string[] = [];
+  for (const r of rewards) {
+    switch (r.t) {
+      case 'gold': {
+        const n = scaledGold(Math.abs(r.n), run.floor) * Math.sign(r.n);
+        run.gold = Math.max(0, run.gold + n);
+        out.push(n >= 0 ? `금화 +${n}` : `금화 ${n}`);
+        break;
+      }
+      case 'hp': {
+        const max = deriveHero(h, legacy).maxHp;
+        const before = h.hp;
+        h.hp = Math.max(1, Math.min(max, h.hp + max * r.ratio));
+        const d = Math.round(h.hp - before);
+        out.push(d >= 0 ? `HP +${d}` : `HP ${d}`);
+        break;
+      }
+      case 'stat': {
+        const d = deriveHero(h, legacy);
+        const k = r.stat === 'top' ? topStat(d.stats) : r.stat === 'random' ? rng.pick(STAT_KEYS) : r.stat;
+        h.base[k] += r.n;
+        out.push(`${STAT_NAME[k]} ${r.n > 0 ? '+' : ''}${r.n}`);
+        break;
+      }
+      case 'skillUp': {
+        const owned = Object.keys(h.skills).filter((id) => SKILL_BY_ID[id] && h.skills[id] < SKILL_BY_ID[id].maxLevel);
+        const pref = owned.filter((id) => h.equipped.includes(id));
+        const pool = pref.length ? pref : owned;
+        if (!pool.length) {
+          out.push('더 강해질 스킬이 없다 — 경험치로 대신 받았다');
+          out.push(...applyRewards(ctx, [{ t: 'xp', levels: 0.8 }]));
+          break;
+        }
+        const id = rng.pick(pool);
+        h.skills[id] = Math.min(SKILL_BY_ID[id].maxLevel, h.skills[id] + (r.n ?? 1));
+        out.push(`[${SKILL_BY_ID[id].name}] Lv.${h.skills[id]}`);
+        break;
+      }
+      case 'newSkill': {
+        const d = deriveHero(h, legacy);
+        const cands = offerSkills(rng, h.skills, h.equipped, d.stats, 3).filter((s) => !(h.skills[s.id] > 0));
+        if (!cands.length) {
+          out.push(...applyRewards(ctx, [{ t: 'skillUp' }]));
+          break;
+        }
+        const s = cands[0];
+        h.skills[s.id] = 1;
+        if (s.kind !== 'passive' && hasFreeSlot(h.equipped, s)) h.equipped = equipSkill(h.equipped, s.id);
+        out.push(`새 스킬 [${s.name}]${s.kind !== 'passive' && !h.equipped.includes(s.id) ? ' (칸이 가득 차 보관 — 스킬 트리에서 장착)' : ''}`);
+        break;
+      }
+      case 'item': {
+        let rarity = r.rarity ?? rollRarity(rng);
+        if (r.minRarity) {
+          const order: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+          if (order.indexOf(rarity) < order.indexOf(r.minRarity)) rarity = r.minRarity;
+        }
+        const it = generateItem(rng, run.floor, rarity, { category: r.category });
+        if (!addToBag(h, it)) equipItem(h, it);
+        out.push(`장비 획득: [${RARITY_INFO[it.rarity].name}] ${itemName(it)}`);
+        break;
+      }
+      case 'xp': {
+        const n = Math.max(1, Math.round(xpForNextLevel(h.level) * r.levels));
+        h.xp += n;
+        out.push(`경험치 +${n}${h.xp >= xpForNextLevel(h.level) ? ' (다음 전투에서 레벨업)' : ''}`);
+        break;
+      }
+      case 'buff':
+        addBuff(h, r.id, r.battles);
+        out.push(`${BUFFS[r.id].good ? '버프' : '약화'} [${BUFFS[r.id].name}] ${BUFFS[r.id].desc} (전투 ${r.battles}번)`);
+        break;
+      case 'blessing':
+      case 'curse': {
+        const t = gainTrait(legacy, rng, r.t);
+        if (t) out.push(t);
+        break;
+      }
+      case 'souls': {
+        const n = Math.round(r.n * floorScale(run.floor));
+        run.soulsThisRun = Math.max(0, run.soulsThisRun + n);
+        out.push(n >= 0 ? `영혼 +${n}` : `영혼 ${n}`);
+        break;
+      }
+      case 'removeCurse': {
+        const curses = legacy.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'curse');
+        if (!curses.length) break;
+        const id = rng.pick(curses);
+        removeTrait(legacy, id);
+        out.push(`저주 [${TRAIT_BY_ID[id].name}]이(가) 사라졌다`);
+        break;
+      }
+      case 'chance': {
+        const ok = rng.chance(r.p);
+        if (ok && r.yesText) out.push(r.yesText);
+        if (!ok && r.noText) out.push(r.noText);
+        out.push(...applyRewards(ctx, ok ? r.yes : (r.no ?? [])));
+        break;
+      }
+    }
+  }
+  return out.filter(Boolean);
+}
+
+/** 선택지 실행 → 결과 (전투로 이어지면 battle 포함) */
+export function resolveOption(ctx: EventCtx, o: EventOption): { text: string; lines: string[]; battle?: EventBattle } {
+  let oc: Outcome | undefined;
+  if (o.gold) ctx.run.gold = Math.max(0, ctx.run.gold - scaledGold(o.gold, ctx.run.floor));
+  if (o.byTopStat) {
+    const k = topStat(deriveHero(ctx.run.hero, ctx.legacy).stats);
+    oc = o.byTopStat[k] ?? Object.values(o.byTopStat)[0];
+  } else if (o.check) {
+    const d = deriveHero(ctx.run.hero, ctx.legacy);
+    const ok = ctx.rng.chance(checkChance(d.stats[o.check.stat], sureValue(o.check.sure, ctx.run.floor)));
+    oc = ok ? o.success : o.fail;
+  } else oc = o.result;
+  if (!oc) return { text: '', lines: [] };
+  const lines = applyRewards(ctx, oc.rewards ?? []);
+  return { text: oc.text, lines, battle: oc.battle };
+}
+
+/** 상점 저주 해주 가격: 40 × 2^(이번 판 구매 횟수) × 층 배율 (오너: 살 때마다 비싸짐) */
+export function cleansePrice(bought: number, floor: number): number {
+  return scaledGold(40 * 2 ** bought, floor);
+}
+
+/** 아무것도 걸지 않는 선택지 (떠나기) */
+export function isNeutralOption(o: EventOption): boolean {
+  return !o.gold && !o.check && !o.byTopStat && !!o.result && !o.result.battle && !(o.result.rewards ?? []).length;
+}
+
+/** 선택 가능 여부 (금화 부족 등) */
+export function optionDisabled(o: EventOption, ctx: EventCtx): boolean {
+  return !!o.gold && ctx.run.gold < scaledGold(o.gold, ctx.run.floor);
+}
+
+/** 이 방에 나올 수 있는 이야기 이벤트 */
+export function availableEvents(all: StoryEvent[], kind: 'encounter' | 'event', ctx: EventCtx, seen: string[] = []): StoryEvent[] {
+  const list = all.filter((e) => e.kind === kind && (e.minFloor ?? 1) <= ctx.run.floor && (!e.when || e.when(ctx)));
+  const fresh = list.filter((e) => !seen.includes(e.id));
+  return fresh.length ? fresh : list;
+}
