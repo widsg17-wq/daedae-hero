@@ -11,6 +11,7 @@ import { CastSystem } from '../logic/castQueue';
 import { applyRoomClearHeal, deriveHero, tickBuffs, type Derived, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { augmentDamageMult } from '../logic/skills';
+import { newChargeState, splitOffsets, stealAmount, stepCharge, THIEF_FLEE_SPEED, THIEF_FLEE_TIME, type ChargeState } from '../logic/monsters';
 import { effectSum } from '../logic/equipment';
 import { skillDamage, xpForNextLevel } from '../logic/stats';
 import { applyRewards, type EventBattle } from '../logic/events';
@@ -21,7 +22,13 @@ import { UI_ZOOM } from '../ui/ui';
 
 type RoomKind = 'battle' | 'elite' | 'boss';
 
-type Enemy = Phaser.Physics.Arcade.Sprite & { def: EnemyDef; hp: number; maxHp: number; dmg: number; isBoss?: boolean; isElite?: boolean; hitCd: number; special: number; shielded?: boolean };
+type Enemy = Phaser.Physics.Arcade.Sprite & {
+  def: EnemyDef; hp: number; maxHp: number; dmg: number; isBoss?: boolean; isElite?: boolean; hitCd: number; special: number; shielded?: boolean;
+  /** 돌진형 상태 (T076) */
+  chg?: ChargeState; chgDir?: Phaser.Math.Vector2; chgLine?: Phaser.GameObjects.Rectangle;
+  /** 도둑형: 훔친 금화, 달아나는 남은 시간 */
+  stolen?: number; fleeT?: number;
+};
 /** 보스 패턴 상태: busy 동안 제자리(예고·시전), 끝나면 action 실행 */
 type BossAction = { kind: 'charge'; dx: number; dy: number } | { kind: 'ring'; waves: number; offset: number } | { kind: 'summon'; spots: { x: number; y: number }[] };
 type BossState = { busy: number; action: BossAction | null; charging: number; tele: Phaser.GameObjects.GameObject[] };
@@ -246,6 +253,9 @@ export class BattleScene extends Phaser.Scene {
     e.shielded = false;
     e.hitCd = 0;
     e.special = 3;
+    e.chg = def.charge ? newChargeState(1 + this.rng.next()) : undefined;
+    e.stolen = 0;
+    e.fleeT = 0;
     if (def.scale) e.setScale(def.scale);
     if (def.tint) e.setTint(def.tint);
     const r = def.radius;
@@ -655,6 +665,14 @@ export class BattleScene extends Phaser.Scene {
         this.rangedLogic(e, dt);
         continue;
       }
+      if (e.def.charge && e.chg) {
+        this.chargeLogic(e, dt);
+        continue;
+      }
+      if (e.fleeT! > 0) {
+        this.thiefFlee(e, dt);
+        continue;
+      }
       this.physics.moveToObject(e, this.player, e.def.speed);
       this.faceEnemy(e, this.player.x);
       e.setDepth(e.y);
@@ -670,6 +688,68 @@ export class BattleScene extends Phaser.Scene {
     this.hpFg.setPosition(x - 10, y).setSize(20 * ratio, 2).setFillStyle(ratio > 0.5 ? 0x66bb6a : ratio > 0.25 ? 0xffca28 : 0xff5370);
     const showShield = this.shield > 0;
     this.hpBg.setStrokeStyle(1, showShield ? 0x81d4fa : 0x000000);
+  }
+
+  /** 돌진형 (T076): 추적 → 사거리 안이면 붉게 멈칫(예고선) → 직선 돌진 → 빈틈 */
+  private chargeLogic(e: Enemy, dt: number): void {
+    const cfg = e.def.charge!;
+    const st = e.chg!;
+    const d = Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y);
+    const ev = stepCharge(st, dt, d, cfg);
+    e.setDepth(e.y);
+    if (ev === 'windup') {
+      e.chgDir = new Phaser.Math.Vector2(this.player.x - e.x, this.player.y - e.y).normalize();
+      const len = cfg.range * 1.4;
+      e.chgLine?.destroy();
+      e.chgLine = this.add.rectangle(e.x, e.y + 4, len, 6, 0xff1744, 0.22).setOrigin(0, 0.5).setRotation(e.chgDir.angle()).setDepth(5);
+      this.tweens.add({ targets: e.chgLine, alpha: 0.5, yoyo: true, repeat: -1, duration: 110 });
+      e.setTint(0xff8a80);
+      this.faceEnemy(e, this.player.x);
+    } else if (ev === 'dash') {
+      this.endChargeFx(e);
+      e.setVelocity(e.chgDir!.x * cfg.speed, e.chgDir!.y * cfg.speed);
+    } else if (ev === 'end') e.setVelocity(0, 0);
+    if (st.phase === 'chase') {
+      this.physics.moveToObject(e, this.player, e.def.speed);
+      this.faceEnemy(e, this.player.x);
+    } else if (st.phase !== 'dash') e.setVelocity(0, 0);
+  }
+
+  private endChargeFx(e: Enemy): void {
+    e.chgLine?.destroy();
+    e.chgLine = undefined;
+    if (e.shielded) return;
+    if (e.def.tint) e.setTint(e.def.tint);
+    else e.clearTint();
+  }
+
+  /** 도둑형: 금화를 들고 플레이어 반대쪽으로 달아나다가 시간이 지나면 사라짐 */
+  private thiefFlee(e: Enemy, dt: number): void {
+    e.fleeT! -= dt;
+    const a = Math.atan2(e.y - this.player.y, e.x - this.player.x);
+    const v = e.def.speed * THIEF_FLEE_SPEED;
+    e.setVelocity(Math.cos(a) * v, Math.sin(a) * v);
+    this.faceEnemy(e, e.x + Math.cos(a));
+    e.setDepth(e.y);
+    if (e.fleeT! > 0) return;
+    // 놓침: 금화와 함께 사라짐
+    this.floatText(e.x, e.y - 12, `금화 ${e.stolen}을(를) 들고 도망쳤다`, '#ffcc80');
+    e.hp = 0;
+    e.body!.enable = false;
+    this.tweens.add({ targets: e, alpha: 0, duration: 300, onComplete: () => e.destroy() });
+  }
+
+  /** 도둑형 접촉: 금화를 훔치고 달아나기 시작 (한 번만) */
+  private thiefSteal(e: Enemy): void {
+    if (e.stolen! > 0 || e.fleeT! > 0) return;
+    const amt = stealAmount(this.run.gold, this.run.floor);
+    if (amt <= 0) return;
+    this.run.gold -= amt;
+    e.stolen = amt;
+    e.fleeT = THIEF_FLEE_TIME;
+    e.setTint(0xffd54f);
+    sfx(this, 'coins', 0.5, 1.3);
+    this.floatText(e.x, e.y - 12, `금화 -${amt} 도둑!`, '#ffd54f');
   }
 
   /** 원거리형: 사거리 안이면 멈춰서 투사체, 너무 가까우면 물러남 (T070) */
@@ -853,6 +933,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.invuln > 0 || this.dead || this.cleared || e.hp <= 0) return;
     // 회피 (보스 돌진은 회피 불가)
     const charging = !!e.isBoss && this.bossSt.charging > 0;
+    if (e.def.behavior === 'thief' && !e.isElite) this.thiefSteal(e);
     this.takeHit(e.dmg, e.def.name, !charging);
   }
 
@@ -976,6 +1057,32 @@ export class BattleScene extends Phaser.Scene {
         for (const o of [...this.enemies.getChildren()]) {
           const t = o as Enemy;
           if (t !== e && Phaser.Math.Distance.Between(t.x, t.y, x, y) <= 26 + t.def.radius) this.hurtEnemy(t, dmg, null);
+        }
+      });
+    }
+    // 도둑: 훔친 금화 돌려받기
+    if (e.stolen! > 0) {
+      const back = e.stolen!;
+      e.stolen = 0;
+      this.dropPickup(e.x, e.y - 4, 'gold', back);
+      this.floatText(e.x, e.y - 18, `금화 ${back} 되찾음`, '#ffd54f');
+    }
+    this.endChargeFx(e);
+    // 분열: 새끼 몹 (다음 틱에 — 물리 처리 중 생성 방지)
+    if (def.split && !e.isBoss) {
+      const kid = ENEMIES[def.split.into];
+      const x = e.x, y = e.y;
+      if (kid) this.huntPending++;
+      if (kid) this.time.delayedCall(0, () => {
+        this.huntPending--;
+        if (this.cleared || this.dead) return;
+        for (const o of splitOffsets(def.split!.count)) {
+          const c = this.spawn(kid, 1, Phaser.Math.Clamp(x + o.x, 24, WORLD_W - 24), Phaser.Math.Clamp(y + o.y, 40, WORLD_H - 24));
+          if (c) {
+            c.setAlpha(1);
+            c.hitCd = 0.35;
+            c.setVelocity(o.x * 12, o.y * 12);
+          }
         }
       });
     }

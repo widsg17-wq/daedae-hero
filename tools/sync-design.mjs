@@ -160,14 +160,22 @@ function enemies() {
     if (!/^#[0-9a-fA-F]{6}$/.test(v)) errors.push(`${w}: 색조 형식 "${v}" (#rrggbb)`);
     return parseInt(v.slice(1), 16);
   };
-  const BEHAVIOR = { 추적: 'chase', 원거리: 'ranged' };
+  const BEHAVIOR = { 추적: 'chase', 원거리: 'ranged', 돌진: 'charge', 분열: 'split', 도둑: 'thief' };
   const monsters = t.monsters.map((r) => {
     const w = `몬스터 ${r.id}`;
-    const behavior = BEHAVIOR[r.행동] ?? r.행동;
+    // 행동 칸: '추적' / '원거리' / '돌진' / '도둑' / '분열 <몹id> <마리>'
+    const [bname, ...bargs] = String(r.행동 ?? '').trim().split(/\s+/);
+    const behavior = BEHAVIOR[bname] ?? bname;
     const m = { id: r.id, name: r.이름, anim: r.그림, hp: num(r.체력, w), speed: num(r.속도, w), damage: num(r.공격력, w), xp: num(r.경험치, w), radius: num(r.크기, w), behavior, desc: r.설명 };
     if (opt(r.배율)) m.scale = opt(r.배율);
     if (r.색조) m.tint = tint(r.색조, w);
     if (behavior === 'ranged') m.ranged = { range: num(r.사거리, w), cd: num(r.쿨다운, w), speed: num(r['투사체 속도'], w), proj: r['투사체 그림'] };
+    // 돌진: 사거리 = 돌진 시작 거리, 쿨다운, 투사체 속도 칸 = 돌진 속도(비우면 이동 속도×4)
+    if (behavior === 'charge') m.charge = { range: num(r.사거리, w), cd: num(r.쿨다운, w), speed: opt(r['투사체 속도']) ?? m.speed * 4 };
+    if (behavior === 'split') {
+      if (bargs.length !== 2) errors.push(`${w}: 분열 형식은 "분열 <몹id> <마리>"`);
+      m.split = { into: bargs[0], count: num(bargs[1], w) };
+    }
     return m;
   });
   const bosses = t.bosses.map((r) => {
@@ -179,6 +187,8 @@ function enemies() {
     return b;
   });
   const ids = new Set([...monsters, ...bosses].map((m) => m.id));
+  for (const m of monsters) if (m.split && !ids.has(m.split.into)) errors.push(`몬스터 ${m.id}: 분열 몹 "${m.split.into}" 없음`);
+  for (const m of monsters) if (m.split?.into === m.id) errors.push(`몬스터 ${m.id}: 자기 자신으로 분열 불가`);
   const spawns = {};
   for (const r of t.spawns) {
     if (!ids.has(r.몬스터)) errors.push(`출현표: 몬스터 "${r.몬스터}" 없음`);

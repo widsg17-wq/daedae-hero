@@ -1,3 +1,5 @@
+import type { ChargeCfg, SplitCfg } from '../logic/monsters';
+
 export interface EnemyDef {
   id: string;
   name: string;
@@ -18,7 +20,11 @@ export interface EnemyDef {
   sheet?: boolean;
   /** 원거리형: 거리를 두고 투사체를 쏜다. proj = 오너 투사체 그림 id (gen:proj_*, 없으면 기본 탄) */
   ranged?: { range: number; cd: number; speed: number; proj: string };
-  /** 행동: chase(추적) / ranged(원거리). 그 밖의 이름은 아직 구현 전 → 추적 */
+  /** 돌진형 (T076): 사거리 안이면 예고 후 직선 돌진 */
+  charge?: ChargeCfg;
+  /** 분열형 (T076): 죽으면 into 몹 count마리 */
+  split?: SplitCfg;
+  /** 행동: chase(추적) / ranged(원거리) / charge(돌진) / split(분열) / thief(도둑). 그 밖의 이름은 아직 구현 전 → 추적 */
   behavior?: string;
   desc?: string;
 }

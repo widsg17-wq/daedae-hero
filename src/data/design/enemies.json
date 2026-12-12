@@ -46,8 +46,8 @@
    "damage": 5,
    "xp": 1,
    "radius": 5,
-   "behavior": "chase",
-   "desc": "빠른 편"
+   "behavior": "thief",
+   "desc": "부딪히면 금화를 훔쳐 달아난다. 잡으면 돌려받음"
   },
   {
    "id": "ogre",
@@ -82,8 +82,13 @@
    "damage": 10,
    "xp": 1,
    "radius": 6,
-   "behavior": "chase",
-   "desc": "단단한 근접"
+   "behavior": "charge",
+   "desc": "단단한 근접, 돌진",
+   "charge": {
+    "range": 90,
+    "cd": 3.2,
+    "speed": 190
+   }
   },
   {
    "id": "orc_shaman",
@@ -112,8 +117,13 @@
    "damage": 11,
    "xp": 1,
    "radius": 6,
-   "behavior": "chase",
-   "desc": "3층 빠른 악마"
+   "behavior": "charge",
+   "desc": "3층 빠른 악마, 돌진",
+   "charge": {
+    "range": 100,
+    "cd": 3,
+    "speed": 230
+   }
   },
   {
    "id": "big_zombie",
@@ -124,8 +134,12 @@
    "damage": 16,
    "xp": 4,
    "radius": 11,
-   "behavior": "chase",
-   "desc": "느리고 아주 단단함"
+   "behavior": "split",
+   "desc": "느리고 아주 단단함. 죽으면 좀비 2마리로 갈라짐",
+   "split": {
+    "into": "zombie",
+    "count": 2
+   }
   },
   {
    "id": "wogol",
@@ -172,8 +186,13 @@
    "damage": 7,
    "xp": 1,
    "radius": 5,
-   "behavior": "chase",
-   "desc": "빠른 근접"
+   "behavior": "charge",
+   "desc": "가까워지면 잠깐 멈췄다가 돌진",
+   "charge": {
+    "range": 80,
+    "cd": 3.5,
+    "speed": 200
+   }
   },
   {
    "id": "skelet_archer",
@@ -245,8 +264,12 @@
    "damage": 12,
    "xp": 2,
    "radius": 7,
-   "behavior": "chase",
-   "desc": "아주 느리고 단단함"
+   "behavior": "split",
+   "desc": "아주 느리고 단단함. 죽으면 꼬마 민달팽이 3마리로 갈라짐",
+   "split": {
+    "into": "tiny_slug",
+    "count": 3
+   }
   },
   {
    "id": "ice_zombie",

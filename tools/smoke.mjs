@@ -297,6 +297,7 @@ try {
     const r = window.__dd.run;
     const it = JSON.parse(JSON.stringify(r.hero.equipment.weapon1));
     it.uid = 'smoke-vault-1';
+    L.vault.length = 0; // 사망 때 저장된 유품이 앞에 있으면 첫 칸이 그것이 됨
     L.vault.push(it);
     r.vaultChecked = false;
     window.__game.scene.getScenes(true)[0].scene.start('Departure');
@@ -384,6 +385,67 @@ try {
   await sleep(1500);
   const huntCleared = await page.evaluate(() => window.__game.scene.getScene('Battle').cleared || !window.__game.scene.isActive('Battle'));
   if (!huntCleared) throw new Error('사냥 전투: 몹을 다 잡았는데 끝나지 않음');
+
+  // 몬스터 행동 (T076): 돌진·분열·도둑
+  const huntWith = async (mobs, count) => {
+    await page.evaluate(({ mobs, count }) => {
+      const g = window.__game;
+      g.scene.getScenes(true).forEach((sc) => g.scene.stop(sc.scene.key));
+      g.scene.start('Battle', { type: 'battle', event: { kind: 'battle', mobs, count, reward: [] } });
+    }, { mobs, count });
+    await expectScene('Battle');
+    await sleep(900);
+    // 스킬로 금방 죽지 않게 체력을 크게, 용사도 안 죽게
+    await page.evaluate(() => {
+      const b = window.__game.scene.getScene('Battle');
+      b.run.hero.hp = 99999;
+      b.enemies.getChildren().forEach((e) => { e.hp = e.maxHp = 99999; });
+    });
+  };
+  await huntWith(['pumpkin_dude'], 2);
+  let sawWindup = false, sawDash = false;
+  for (let i = 0; i < 60 && !(sawWindup && sawDash); i++) {
+    const ph = await page.evaluate(() => window.__game.scene.getScene('Battle').enemies.getChildren().map((e) => e.chg?.phase));
+    if (ph.includes('windup') && !sawWindup) { sawWindup = true; await shot('35-charge-windup'); }
+    if (ph.includes('dash')) sawDash = true;
+    await sleep(100);
+  }
+  console.log('charge', { sawWindup, sawDash });
+  if (!sawWindup || !sawDash) throw new Error('돌진형: 예고/돌진이 일어나지 않음');
+
+  await huntWith(['slug'], 1);
+  const kids = await page.evaluate(async () => {
+    const b = window.__game.scene.getScene('Battle');
+    const s = b.enemies.getChildren().find((e) => e.active && e.def.id === 'slug');
+    s.hp = 1;
+    b.hurtEnemy(s, 5, null);
+    await new Promise((r) => setTimeout(r, 300));
+    return b.enemies.getChildren().filter((e) => e.active && e.hp > 0).map((e) => e.def.id);
+  });
+  console.log('split', kids);
+  if (kids.filter((k) => k === 'tiny_slug').length !== 3) throw new Error('분열형: 새끼가 3마리가 아님 ' + kids);
+  await shot('36-split');
+  const notCleared = await page.evaluate(() => !window.__game.scene.getScene('Battle').cleared);
+  if (!notCleared) throw new Error('분열형: 새끼가 남았는데 사냥이 끝남');
+
+  await huntWith(['goblin'], 1);
+  const thief = await page.evaluate(async () => {
+    const b = window.__game.scene.getScene('Battle');
+    b.run.gold = 100;
+    const gob = b.enemies.getChildren().find((e) => e.active && e.def.id === 'goblin');
+    b.invuln = 0;
+    b.onTouch(gob);
+    const after = b.run.gold;
+    const stolen = gob.stolen;
+    await new Promise((r) => setTimeout(r, 500));
+    gob.hp = 1;
+    b.hurtEnemy(gob, 5, null);
+    for (let i = 0; i < 30 && (b.pickups.length || !b.cleared); i++) await new Promise((r) => setTimeout(r, 100));
+    return { after, stolen, back: b.run.gold };
+  });
+  console.log('thief', JSON.stringify(thief));
+  if (!(thief.stolen > 0 && thief.after === 100 - thief.stolen && thief.back >= thief.after + thief.stolen)) throw new Error('도둑형 이상: ' + JSON.stringify(thief));
+  await shot('37-thief');
 
   // 이야기 인카운터 → 선택 → 전투 → 이벤트 보상 (오너 2026-12-12)
   await page.evaluate(() => {
