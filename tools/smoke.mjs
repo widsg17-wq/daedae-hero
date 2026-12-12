@@ -347,19 +347,18 @@ try {
   await sleep(200);
   await shot('26-trait-tooltip');
 
-  // 새 몬스터·원거리형 + 용사 외형(엘프) 확인
+  // 새 몬스터·원거리형 확인
   await page.evaluate(() => {
     const g = window.__game;
     g.scene.getScenes(true).forEach((sc) => g.scene.stop(sc.scene.key));
     localStorage.setItem('daedae-hero/settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('daedae-hero/settings') || '{}') }));
-    window.__settings && (window.__settings.heroLook = 'elf');
     window.__dd.run.floor = 2;
     g.scene.start('Battle', { type: 'battle' });
   });
   await expectScene('Battle');
   await sleep(6000);
   await shot('33-new-monsters');
-  await page.evaluate(() => { window.__settings && (window.__settings.heroLook = 'knight'); window.__dd.run.floor = 1; });
+  await page.evaluate(() => { window.__dd.run.floor = 1; });
 
   // 이야기 인카운터 → 선택 → 전투 → 이벤트 보상 (오너 2026-12-12)
   await page.evaluate(() => {

@@ -79,7 +79,7 @@ export class BattleScene extends Phaser.Scene {
   private facing = new Phaser.Math.Vector2(1, 0);
   private col = 0;
   private mult = 1;
-  /** 용사 스프라이트 접두사 (외형 설정) */
+  /** 용사 스프라이트 접두사 (인간 기사 + 성별) */
   private look = 'knight_m';
 
   constructor() {
