@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { heroSpriteKey } from '../settings';
+import { genKey } from '../data/genAssets';
 import { bgm, sfx } from '../audio';
 import { bossForFloor, ENEMIES, spawnTable, type EnemyDef } from '../data/enemies';
 import { ROOM_DROP_CHANCE } from '../data/equipment';
@@ -55,6 +57,7 @@ export class BattleScene extends Phaser.Scene {
   /** 이번 방에서 출현한 일반 적 수 (레벨링 검증용 — __dd/스모크에서 처치율 확인) */
   spawned = 0;
   private diff = { hp: 1, dmg: 1 };
+  private enemyShots!: Phaser.Physics.Arcade.Group;
   private elapsed = 0;
   lastHitBy = '마왕성의 함정';
   private spawnTimer = 0;
@@ -72,7 +75,8 @@ export class BattleScene extends Phaser.Scene {
   private facing = new Phaser.Math.Vector2(1, 0);
   private col = 0;
   private mult = 1;
-  private g: 'm' | 'f' = 'm';
+  /** 용사 스프라이트 접두사 (외형 설정) */
+  private look = 'knight_m';
 
   constructor() {
     super('Battle');
@@ -107,7 +111,7 @@ export class BattleScene extends Phaser.Scene {
   create(): void {
     this.run = state.run!;
     this.d = deriveHero(this.run.hero, state.legacy);
-    this.g = this.run.hero.gender ?? 'm';
+    this.look = heroSpriteKey(this.run.hero);
     // 장비 효과 '수호막': 방 시작 시 최대 HP 비례 보호막
     this.shield = this.d.maxHp * effectSum(this.d.effects, 'barrier');
     this.rng = new Rng(newSeed());
@@ -121,7 +125,7 @@ export class BattleScene extends Phaser.Scene {
     bgm(this, 'bgm_castle');
     this.buildRoom();
 
-    this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, 'dungeon', `knight_${this.g}_idle_anim_f0`).play(`knight_${this.g}_idle`);
+    this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, 'dungeon', `${this.look}_idle_anim_f0`).play(`${this.look}_idle`);
     this.player.body!.setSize(10, 10).setOffset(3, 16);
     this.player.setCollideWorldBounds(true);
     this.physics.world.setBounds(16, 32, WORLD_W - 32, WORLD_H - 48);
@@ -134,6 +138,14 @@ export class BattleScene extends Phaser.Scene {
     // 보스 탄막 (풀링)
     this.bossShots = this.physics.add.group({ defaultKey: 'boss_shot', maxSize: 160 });
     this.physics.add.overlap(this.player, this.bossShots, (_p, s) => this.onBossShot(s as Phaser.Physics.Arcade.Image));
+    // 원거리 몹 투사체 (오너 그림 gen:proj_*)
+    this.enemyShots = this.physics.add.group();
+    this.physics.add.overlap(this.player, this.enemyShots, (_p, o) => {
+      const s = o as Phaser.Physics.Arcade.Image & { dmg: number; src: string };
+      if (!s.active || this.invuln > 0 || this.dead || this.cleared) return;
+      s.destroy();
+      this.takeHit(s.dmg, s.src, true);
+    });
 
     const cam = this.cameras.main;
     cam.setZoom(2 * UI_ZOOM).setBounds(0, 0, WORLD_W, WORLD_H).startFollow(this.player, true, 0.15, 0.15);
@@ -194,7 +206,10 @@ export class BattleScene extends Phaser.Scene {
       y = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * dist, 40, WORLD_H - 24);
       if (Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 90) return null;
     }
-    const e = (def.sheet ? this.enemies.create(x, y, `${def.anim}_idle`, 0) : this.enemies.create(x, y, 'dungeon', `${def.anim}_idle_anim_f0`)) as Enemy;
+    const tex = this.textures.get('dungeon');
+    // 0x72 목록에는 zombie_anim_f0이 f10으로 오타 — 있는 첫 프레임 사용
+    const frame0 = [`${def.anim}_idle_anim_f0`, `${def.anim}_anim_f0`, `${def.anim}_anim_f1`].find((f) => tex.has(f)) ?? `${def.anim}_anim_f1`;
+    const e = (def.sheet ? this.enemies.create(x, y, `${def.anim}_idle`, 0) : this.enemies.create(x, y, 'dungeon', frame0)) as Enemy;
     e.play(`${def.anim}_run`);
     e.def = def;
     e.maxHp = e.hp = Math.round(def.hp * this.mult * hpScale);
@@ -283,11 +298,11 @@ export class BattleScene extends Phaser.Scene {
       // 몸 기술 동작 중 이동속도 -30% (GDD 4.1.1)
       const sp = this.d.speed * (this.cast.busy ? 0.7 : 1) * (this.hasteT > 0 ? 1 + effectSum(this.d.effects, 'haste') : 1);
       this.player.setVelocity(v.x * sp, v.y * sp);
-      this.player.anims.play(`knight_${this.g}_run`, true);
+      this.player.anims.play(`${this.look}_run`, true);
       if (v.x !== 0) this.player.setFlipX(v.x < 0);
     } else {
       this.player.setVelocity(0, 0);
-      this.player.anims.play(`knight_${this.g}_idle`, true);
+      this.player.anims.play(`${this.look}_idle`, true);
     }
   }
 
@@ -604,11 +619,47 @@ export class BattleScene extends Phaser.Scene {
         continue;
       }
       if (e.hitCd > 0.15) continue;
+      if (e.def.ranged) {
+        this.rangedLogic(e, dt);
+        continue;
+      }
       this.physics.moveToObject(e, this.player, e.def.speed);
       this.faceEnemy(e, this.player.x);
       e.setDepth(e.y);
     }
     this.updateBossShots();
+    if (this.cleared && this.enemyShots.countActive()) this.enemyShots.clear(true, true);
+  }
+
+  /** 원거리형: 사거리 안이면 멈춰서 투사체, 너무 가까우면 물러남 (T070) */
+  private rangedLogic(e: Enemy, dt: number): void {
+    const r = e.def.ranged!;
+    const d = Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y);
+    if (d > r.range) this.physics.moveToObject(e, this.player, e.def.speed);
+    else if (d < r.range * 0.5) {
+      const a = Math.atan2(e.y - this.player.y, e.x - this.player.x);
+      e.setVelocity(Math.cos(a) * e.def.speed * 0.8, Math.sin(a) * e.def.speed * 0.8);
+    } else e.setVelocity(0, 0);
+    this.faceEnemy(e, this.player.x);
+    e.setDepth(e.y);
+    e.special -= dt;
+    if (e.special <= 0 && d <= r.range * 1.1) {
+      e.special = r.cd * (0.8 + this.rng.next() * 0.4);
+      this.fireEnemyShot(e, r);
+    }
+  }
+
+  private fireEnemyShot(e: Enemy, r: NonNullable<EnemyDef['ranged']>): void {
+    const key = genKey(r.proj);
+    const ang = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+    const s = this.enemyShots.create(e.x, e.y, this.textures.exists(key) ? key : 'boss_shot') as Phaser.Physics.Arcade.Image & { dmg: number; src: string };
+    if (this.textures.exists(key)) s.setDisplaySize(10, 10);
+    s.setDepth(460).setRotation(ang);
+    (s.body as Phaser.Physics.Arcade.Body).setCircle(Math.min(s.width, s.height) / 2.5);
+    s.setVelocity(Math.cos(ang) * r.speed, Math.sin(ang) * r.speed);
+    s.dmg = e.dmg * 0.8;
+    s.src = e.def.name;
+    this.time.delayedCall(3500, () => s.active && s.destroy());
   }
 
   /** 전용 시트는 프레임 크기(48/64)가 동작마다 달라 — 캐릭터는 프레임 가운데에 있으므로 판정 원을 중심 기준으로 맞춘다 */

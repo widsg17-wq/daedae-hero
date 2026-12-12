@@ -81,6 +81,8 @@ export interface Hero {
   legacySkill?: { id: string; lv: number } | null;
   /** 이벤트 버프/약화: 남은 전투 수만큼 유지 */
   buffs?: Buff[];
+  /** 외형 (설정이 '세대마다 무작위'일 때 사용) */
+  look?: 'knight' | 'elf' | 'wizzard' | 'lizard' | 'dwarf';
 }
 
 export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail';
@@ -166,6 +168,7 @@ export function createHeir(legacy: Legacy, rng: Rng, pref: GenderPref = 'random'
   }
   const legacySkill = legacy.carry?.skill && SKILL_BY_ID[legacy.carry.skill.id] ? legacy.carry.skill : null;
   const hero: Hero = { name: heroName(legacy, rng, gender), gender, generation: legacy.generation, base, startBase, level: 1, xp: legacy.carry?.xp ?? 0, hp: 0, skills: {}, equipped: [], augments: {}, equipment, bag: [], heirloomEquipped, legacySkill };
+  hero.look = rng.pick(['knight', 'elf', 'wizzard', 'lizard', 'dwarf'] as const);
   hero.hp = deriveHero(hero, legacy).maxHp;
   return hero;
 }

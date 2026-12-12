@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { heroSpriteKey } from '../settings';
 import { bgm, sfx } from '../audio';
 import { GEN_ROOM_ICONS, genKey } from '../data/genAssets';
 import { choicesFrom, isRevealed, ROOM_INFO, type MapNode } from '../logic/map';
@@ -87,7 +88,7 @@ export class MapScene extends Phaser.Scene {
         if (past) icon.setAlpha(0.35);
       } else txt(this, p.x, p.y, '?', 13, COLORS.dim).setOrigin(0.5);
       if (past) circle.setAlpha(0.35);
-      if (here) this.add.sprite(p.x, p.y - r - 12, 'dungeon').play(`knight_${run.hero.gender ?? 'm'}_idle`);
+      if (here) this.add.sprite(p.x, p.y - r - 12, 'dungeon').play(`${heroSpriteKey(run.hero)}_idle`);
       if (isChoice) this.tweens.add({ targets: circle, scale: 1.18, yoyo: true, repeat: -1, duration: 500 });
 
       const hit = this.add.circle(p.x, p.y, r + 4, 0xffffff, 0.001).setInteractive({ useHandCursor: isChoice });

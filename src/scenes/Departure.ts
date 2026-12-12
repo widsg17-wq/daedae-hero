@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { heroSpriteKey } from '../settings';
 import { bgm } from '../audio';
 import { BASE_BY_ID, itemName } from '../data/equipment';
 import { equippedItems } from '../logic/equipment';
@@ -56,11 +57,11 @@ export class DepartureScene extends Phaser.Scene {
 
     const spouse = this.textures.exists(genKey('hero_spouse'))
       ? this.add.image(185, groundY, genKey('hero_spouse')).setScale(1.5)
-      : this.add.sprite(185, groundY, 'dungeon').play(`knight_${sg}_idle`).setScale(1.5).setFlipX(true);
+      : this.add.sprite(185, groundY, 'dungeon').play(`${heroSpriteKey(hero, sg)}_idle`).setScale(1.5).setFlipX(true);
     const child = this.textures.exists(genKey('hero_child'))
       ? this.add.image(205, groundY + 6, genKey('hero_child'))
-      : this.add.sprite(205, groundY + 8, 'dungeon').play(`knight_${cg}_idle`).setScale(0.8).setFlipX(true);
-    const heroSpr = this.add.sprite(225, groundY, 'dungeon').play(`knight_${g}_idle`).setScale(1.5);
+      : this.add.sprite(205, groundY + 8, 'dungeon').play(`${heroSpriteKey(hero, cg)}_idle`).setScale(0.8).setFlipX(true);
+    const heroSpr = this.add.sprite(225, groundY, 'dungeon').play(`${heroSpriteKey(hero, g)}_idle`).setScale(1.5);
     // 손 흔들기
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
 
@@ -93,7 +94,7 @@ export class DepartureScene extends Phaser.Scene {
     this.time.delayedCall(700, () => this.tweens.add({ targets: bubble, alpha: 1, duration: 200, hold: 1200, yoyo: true }));
 
     this.time.delayedCall(1600, () => {
-      heroSpr.play(`knight_${g}_run`);
+      heroSpr.play(`${heroSpriteKey(hero, g)}_run`);
       this.tweens.add({ targets: heroSpr, x: W + 20, duration: 2600 });
     });
     let done = false;

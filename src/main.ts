@@ -42,3 +42,4 @@ game.events.once('ready', () => {
 
 /** 스모크 테스트·디버깅용 */
 (globalThis as Record<string, unknown>).__game = game;
+(globalThis as Record<string, unknown>).__settings = settings;

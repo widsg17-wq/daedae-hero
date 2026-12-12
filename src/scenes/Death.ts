@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { heroSpriteKey } from '../settings';
 import { bgm, sfx } from '../audio';
 import { COLORS, fadeTo, H, txt, W } from '../ui/ui';
 import { state } from '../state';
@@ -31,7 +32,7 @@ export class DeathScene extends Phaser.Scene {
     this.add.ellipse(W / 2, groundY + 8, 220, 40, 0xfff8e1, 0.06);
 
     const g = hero.gender ?? 'm';
-    const body = this.add.sprite(W / 2, groundY, 'dungeon', `knight_${g}_hit_anim_f0`).setScale(2).setAngle(90).setTint(0x9e9e9e);
+    const body = this.add.sprite(W / 2, groundY, 'dungeon', `${heroSpriteKey(hero, g)}_hit_anim_f0`).setScale(2).setAngle(90).setTint(0x9e9e9e);
     txt(this, W / 2, 50, `${hero.name}, 여기 쓰러지다`, 16, COLORS.text).setOrigin(0.5);
     txt(this, W / 2, 72, `${state.run!.floor}층 · Lv.${hero.level} · 사인: ${this.cause}`, 10, COLORS.dim).setOrigin(0.5);
 
@@ -68,7 +69,7 @@ export class DeathScene extends Phaser.Scene {
           delay: 400,
           onComplete: () => {
             body.setVisible(false);
-            const onCart = this.add.image(0, -10, 'dungeon', `knight_${g}_hit_anim_f0`).setAngle(90).setScale(1.6).setTint(0x9e9e9e);
+            const onCart = this.add.image(0, -10, 'dungeon', `${heroSpriteKey(hero, g)}_hit_anim_f0`).setAngle(90).setScale(1.6).setTint(0x9e9e9e);
             team.addAt(onCart, 1);
             [d1, d2, d3].forEach((d) => d.play(d === d2 ? 'dwarf_f_run' : 'dwarf_m_run'));
             sfx(this, 'cart', 0.6);

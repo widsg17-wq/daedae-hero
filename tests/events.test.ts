@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
 import { applyRewards, checkChance, cleansePrice, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
@@ -90,5 +91,20 @@ describe('difficulty (owner 2026-12-12)', () => {
     expect(c.hp).toBeGreaterThan(b.hp * 3);
     expect(c.dmg).toBeGreaterThan(b.dmg * 2);
     expect(waveSize('battle', 0, 0, 3)).toBeGreaterThan(waveSize('battle', 0, 0, 1));
+  });
+});
+
+describe('monsters (owner 2026-12-12)', () => {
+  it('spawn tables reference real enemies with atlas frames, 7+ kinds per normal floor', async () => {
+    const { ENEMIES, FLOOR_SPAWNS } = await import('../src/data/enemies');
+    const frames = new Set(tileList.split('\n').map((l: string) => l.split(' ')[0]));
+    for (const [f, list] of Object.entries(FLOOR_SPAWNS)) {
+      if (Number(f) <= 3) expect(list.length).toBeGreaterThanOrEqual(7);
+      for (const [id] of list) {
+        const d = ENEMIES[id];
+        expect(d).toBeTruthy();
+        expect(frames.has(`${d.anim}_idle_anim_f0`) || frames.has(`${d.anim}_anim_f0`) || frames.has(`${d.anim}_anim_f1`)).toBe(true);
+      }
+    }
   });
 });
