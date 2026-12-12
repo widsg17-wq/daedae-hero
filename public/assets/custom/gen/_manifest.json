@@ -89,7 +89,7 @@
       28
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, kind village woman in simple dress and apron, waving goodbye, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -116,7 +116,7 @@
       18
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, small cheerful child in a simple tunic, waving goodbye with both open hands raised, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -305,7 +305,7 @@
       180
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, bright sunny morning, lush green grass meadow in lower third, clear blue sky with fluffy white clouds, small cozy cottage with red roof on the left, tiny distant castle silhouette on far right horizon, peaceful village, no people, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 1,
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -332,7 +332,7 @@
       180
     ],
     "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, wide game scene illustration, side view, dark demon king castle on a cliff under a big blue moon at night, in the foreground a few small cute monsters from the game: a skeleton warrior, a little red imp with a pitchfork, a black bat flying, a green slime, no humans, no heroes, wide empty space in the center for the game title, cold blue moonlit gothic sky with crimson accents, each creature in its own distinct natural colors, readable silhouette",
-    "picked": 0,
+    "picked": 1,
     "style": "moon_cute_4",
     "candidates": [
       {
