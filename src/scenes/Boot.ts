@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BOSS_SHEETS } from '../data/enemies';
 import { GEN_REPLACES, genKey } from '../data/genAssets';
 import { COLORS, H, txt, W } from '../ui/ui';
 
@@ -26,6 +27,8 @@ export class BootScene extends Phaser.Scene {
     this.add.rectangle(W / 2, H / 2, 204, 10).setStrokeStyle(1, COLORS.panelEdge);
     this.load.on('progress', (p: number) => (bar.width = 200 * p));
     this.load.atlas('dungeon', 'assets/atlas/dungeon.png', 'assets/atlas/dungeon.json');
+    // 보스 전용 스프라이트시트 (Foozle Lucifer, CC0) — src/data/enemies.ts BOSS_SHEETS
+    for (const sh of BOSS_SHEETS) this.load.spritesheet(sh.key, `assets/boss/${sh.file}`, { frameWidth: sh.size, frameHeight: sh.size });
     for (const a of AUDIO) this.load.audio(a, `assets/audio/${a}.ogg`);
     // 오너 제작 에셋 덮어쓰기용 (없으면 조용히 무시)
     this.load.json('custom_manifest', 'assets/custom/manifest.json');
@@ -129,6 +132,7 @@ export class BootScene extends Phaser.Scene {
       g.lineStyle(1, 0xb3e5fc, 0.8).beginPath().arc(16, 16, 10, -0.9, 0.9).strokePath();
     });
     gen('ring', 64, 64, () => g.lineStyle(2, 0xffffff, 1).strokeCircle(32, 32, 30));
+    gen('boss_shot', 8, 8, () => g.fillStyle(0x7e57c2).fillCircle(4, 4, 4).fillStyle(0xe1bee7).fillCircle(4, 4, 2));
     gen('fireball', 8, 8, () => g.fillStyle(0xff7043).fillCircle(4, 4, 4).fillStyle(0xffecb3).fillCircle(4, 4, 2));
     gen('tombstone', 12, 14, () => {
       g.fillStyle(0x78909c).fillRoundedRect(1, 0, 10, 13, { tl: 5, tr: 5, bl: 0, br: 0 });
@@ -157,6 +161,10 @@ export class BootScene extends Phaser.Scene {
         const frames = [0, 1, 2, 3].map((i) => `${c}_${kind}_anim_f${i}`).filter((f) => tex.has(f));
         if (frames.length) this.anims.create({ key: `${c}_${kind}`, frames: frames.map((frame) => ({ key: 'dungeon', frame })), frameRate: kind === 'run' ? 10 : 6, repeat: -1 });
       }
+    }
+    for (const sh of BOSS_SHEETS) {
+      if (!this.textures.exists(sh.key)) continue;
+      this.anims.create({ key: sh.key, frames: this.anims.generateFrameNumbers(sh.key), frameRate: sh.fps, repeat: sh.loop ? -1 : 0 });
     }
     const coin = [0, 1, 2, 3].map((i) => `coin_anim_f${i}`).filter((f) => tex.has(f));
     if (coin.length) this.anims.create({ key: 'coin_spin', frames: coin.map((frame) => ({ key: 'dungeon', frame })), frameRate: 8, repeat: -1 });

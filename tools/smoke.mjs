@@ -221,6 +221,55 @@ try {
   const heir = await page.evaluate(() => window.__dd.run.hero.heirloomEquipped);
   if (gen !== 2) throw new Error('generation should be 2, got ' + gen);
   console.log('generation 2 heirloom:', heir);
+
+  // 보스전 (T010): 해골 왕 — 패턴·탄막·체력바·처치 후 층 클리어 화면
+  await page.evaluate(() => {
+    const r = window.__dd.run;
+    r.currentNode = r.map.columns[r.map.columns.length - 1][0];
+    window.__game.scene.getScenes(true)[0].scene.start('Battle', { type: 'boss' });
+  });
+  await expectScene('Battle');
+  const invuln = () => page.evaluate(() => (window.__game.scene.getScene('Battle').invuln = 99));
+  await invuln();
+  await sleep(1500);
+  await shot('16-boss');
+  const bossInfo = await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    return { name: b.boss?.def.name, tex: b.boss?.texture.key };
+  });
+  if (bossInfo.name !== '해골 왕' || !String(bossInfo.tex).startsWith('skking')) throw new Error('boss should be skeleton king: ' + JSON.stringify(bossInfo));
+  // 원형 탄막 강제 발동
+  await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.runBossAction(b.boss, { kind: 'ring', waves: 1, offset: 0 }, 1);
+  });
+  await sleep(350);
+  await shot('17-boss-ring');
+  const shots = await page.evaluate(() => window.__game.scene.getScene('Battle').bossShots.countActive());
+  if (shots < 8) throw new Error('boss ring should fire bullets, active=' + shots);
+  // 패턴 선택 → 예고 연출
+  await page.evaluate(() => (window.__game.scene.getScene('Battle').bossBrain.timer = 0));
+  await sleep(250);
+  await shot('18-boss-pattern');
+  await invuln();
+  await sleep(2500);
+  // 처치 → 층 클리어
+  await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.hurtEnemy(b.boss, 1e9, null);
+  });
+  await sleep(700);
+  await shot('19-boss-dead');
+  const t1 = Date.now();
+  while (Date.now() - t1 < 8000) {
+    const a = await active();
+    if (a.includes('Room')) break;
+    if (a.includes('LevelUp')) await finishLevelUp();
+    await sleep(200);
+  }
+  await expectScene('Room');
+  await sleep(500);
+  await shot('20-floorclear');
 } catch (e) {
   ok = false;
   console.error('SMOKE FAIL:', e.message);

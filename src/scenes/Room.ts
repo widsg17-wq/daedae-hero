@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
 import { ITEMS, ITEM_BY_ID, itemStatText, SLOT_NAME } from '../data/items';
 import { TRAITS } from '../data/traits';
@@ -58,16 +59,21 @@ export class RoomScene extends Phaser.Scene {
     this.input.keyboard?.removeAllListeners();
     this.objs.push(panel(this, W / 2, 200, 460, 280));
     if (sprite) {
-      const s = this.add.sprite(W / 2, 100, 'dungeon').setScale(2);
+      // 발끝을 제목 위에 고정 (큰 보스 시트도 제목을 가리지 않게)
+      const s = this.add.sprite(W / 2, 118, 'dungeon').setOrigin(0.5, 1);
       if (this.anims.exists(sprite)) s.play(sprite);
       else s.setFrame(sprite);
+      s.setScale(s.height > 40 ? 1.4 : 2);
       this.objs.push(s);
     }
-    this.objs.push(txt(this, W / 2, sprite ? 130 : 90, title, 16, COLORS.gold).setOrigin(0.5));
-    this.objs.push(txt(this, W / 2, sprite ? 150 : 110, desc, 11).setOrigin(0.5, 0).setWordWrapWidth(420));
+    this.objs.push(txt(this, W / 2, sprite ? 132 : 90, title, 16, COLORS.gold).setOrigin(0.5));
+    const d = txt(this, W / 2, sprite ? 150 : 110, desc, 11).setOrigin(0.5, 0).setWordWrapWidth(420);
+    this.objs.push(d);
+    // 설명이 길면 버튼을 그만큼 아래로
+    const by = Math.max(232, Math.ceil(d.y + d.height + 22));
     options.forEach((o, i) => {
       this.objs.push(
-        button(this, W / 2, 232 + i * 30, 380, 26, `${i + 1}. ${o.label}`, () => {
+        button(this, W / 2, by + i * 30, 380, 26, `${i + 1}. ${o.label}`, () => {
           sfx(this, 'select');
           const result = o.run();
           if (typeof result === 'string') this.show(title, result, sprite, [{ label: '지도로 돌아간다', run: () => this.leave() }]);
@@ -191,7 +197,7 @@ export class RoomScene extends Phaser.Scene {
     const toFinal = run.floor >= NORMAL_FLOORS;
     this.show(`${run.floor}층 보스 격파! (${run.floor}/3)`, toFinal
       ? '세 번째 수문장이 쓰러졌다.\n마침내 마왕의 탑이 열린다.\n\n짧고 험한 길 끝에 마왕이 기다린다.'
-      : `마왕성 ${run.floor}층의 보스를 쓰러뜨렸다.\n더 깊은 곳으로 내려간다…\n\n(체력은 자동으로 회복되지 않습니다)`, 'big_demon_idle', [
+      : `마왕성 ${run.floor}층의 보스를 쓰러뜨렸다.\n더 깊은 곳으로 내려간다…\n\n(체력은 자동으로 회복되지 않습니다)`, `${bossForFloor(run.floor).anim}_idle`, [
       { label: toFinal ? '마왕의 탑으로' : `${next}층으로`, run: () => {
         run.floor = next;
         run.map = mapForFloor(newSeed(), next);

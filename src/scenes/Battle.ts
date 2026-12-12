@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { bgm, sfx } from '../audio';
 import { bossForFloor, ENEMIES, spawnTable, type EnemyDef } from '../data/enemies';
 import { KIND_POWER, SKILL_BY_ID, type SkillDef } from '../data/skills';
+import { bossConfig } from '../data/bosses';
+import { bossPhase, byPhase, chooseBossPattern, newBossBrain, ringAngles, type BossBrain, type BossConfig } from '../logic/boss';
 import { CastSystem } from '../logic/castQueue';
 import { applyRoomClearHeal, deriveHero, type Derived, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
@@ -14,6 +16,9 @@ import { state } from '../state';
 type RoomKind = 'battle' | 'elite' | 'boss';
 
 type Enemy = Phaser.Physics.Arcade.Sprite & { def: EnemyDef; hp: number; maxHp: number; dmg: number; isBoss?: boolean; isElite?: boolean; hitCd: number; special: number };
+/** 보스 패턴 상태: busy 동안 제자리(예고·시전), 끝나면 action 실행 */
+type BossAction = { kind: 'charge'; dx: number; dy: number } | { kind: 'ring'; waves: number; offset: number } | { kind: 'summon'; spots: { x: number; y: number }[] };
+type BossState = { busy: number; action: BossAction | null; charging: number; tele: Phaser.GameObjects.GameObject[] };
 type Proj = Phaser.Physics.Arcade.Image & { dmg: number; pierce: number; kind: 'dagger' | 'fireball'; life: number; hitSet: Set<Enemy>; skillId: string };
 type Pickup = Phaser.GameObjects.Image & { kind: 'xp' | 'soul' | 'gold'; value: number; pulled: boolean };
 
@@ -37,6 +42,10 @@ export class BattleScene extends Phaser.Scene {
   dead = false;
   paused = false;
   boss: Enemy | null = null;
+  private bossBrain: BossBrain = newBossBrain();
+  private bossCfg: BossConfig = bossConfig('');
+  private bossSt: BossState = { busy: 0, action: null, charging: 0, tele: [] };
+  private bossShots!: Phaser.Physics.Arcade.Group;
   pendingLevels = 0;
   kills = 0;
   /** 이번 방에서 출현한 일반 적 수 (레벨링 검증용 — __dd/스모크에서 처치율 확인) */
@@ -94,6 +103,9 @@ export class BattleScene extends Phaser.Scene {
     this.physics.add.collider(this.enemies, this.enemies);
     this.physics.add.overlap(this.player, this.enemies, (_p, e) => this.onTouch(e as Enemy));
     this.physics.add.overlap(this.projs, this.enemies, (p, e) => this.onProjHit(p as Proj, e as Enemy));
+    // 보스 탄막 (풀링)
+    this.bossShots = this.physics.add.group({ defaultKey: 'boss_shot', maxSize: 160 });
+    this.physics.add.overlap(this.player, this.bossShots, (_p, s) => this.onBossShot(s as Phaser.Physics.Arcade.Image));
 
     const cam = this.cameras.main;
     cam.setZoom(2).setBounds(0, 0, WORLD_W, WORLD_H).startFollow(this.player, true, 0.15, 0.15);
@@ -116,8 +128,11 @@ export class BattleScene extends Phaser.Scene {
     if (this.kind === 'boss') {
       const def = this.run.map.final ? ENEMIES.boss_final : bossForFloor(this.run.floor);
       // 보스 체력은 데이터 값 그대로 (방 위치 배율 제외)
-      this.boss = this.spawn(def, this.d.enemyHpMult / this.mult, WORLD_W / 2, 70);
+      this.boss = this.spawn(def, this.d.enemyHpMult / this.mult, WORLD_W / 2, 110);
       if (this.boss) this.boss.isBoss = true;
+      this.bossCfg = bossConfig(def.id);
+      this.bossBrain = newBossBrain(2.5);
+      this.bossSt = { busy: 0, action: null, charging: 0, tele: [] };
     }
     this.scene.launch('BattleUI');
     this.events.once('shutdown', () => this.scene.stop('BattleUI'));
@@ -155,7 +170,7 @@ export class BattleScene extends Phaser.Scene {
       y = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * dist, 40, WORLD_H - 24);
       if (Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 90) return null;
     }
-    const e = this.enemies.create(x, y, 'dungeon', `${def.anim}_idle_anim_f0`) as Enemy;
+    const e = (def.sheet ? this.enemies.create(x, y, `${def.anim}_idle`, 0) : this.enemies.create(x, y, 'dungeon', `${def.anim}_idle_anim_f0`)) as Enemy;
     e.play(`${def.anim}_run`);
     e.def = def;
     e.maxHp = e.hp = Math.round(def.hp * this.mult * hpScale);
@@ -166,6 +181,7 @@ export class BattleScene extends Phaser.Scene {
     if (def.tint) e.setTint(def.tint);
     const r = def.radius;
     e.body!.setCircle(r, e.width / 2 - r, e.height - r * 2 - 1);
+    this.fitSheetBody(e);
     e.setDepth(9);
     e.setAlpha(0);
     this.tweens.add({ targets: e, alpha: 1, duration: 250 });
@@ -431,47 +447,183 @@ export class BattleScene extends Phaser.Scene {
         e.setVelocity(0, 0);
         continue;
       }
+      if (e.isBoss) {
+        this.bossLogic(e, dt);
+        continue;
+      }
       if (e.hitCd > 0.15) continue;
       this.physics.moveToObject(e, this.player, e.def.speed);
-      e.setFlipX(this.player.x < e.x);
+      this.faceEnemy(e, this.player.x);
       e.setDepth(e.y);
-      if (e.isBoss) this.bossLogic(e, dt);
+    }
+    this.updateBossShots();
+  }
+
+  /** 전용 시트는 프레임 크기(48/64)가 동작마다 달라 — 캐릭터는 프레임 가운데에 있으므로 판정 원을 중심 기준으로 맞춘다 */
+  private fitSheetBody(e: Enemy): void {
+    if (!e.def.sheet || !e.body) return;
+    const w = e.frame.width;
+    (e.body as Phaser.Physics.Arcade.Body).setOffset(w / 2 - e.def.radius, w / 2 + 6 - e.def.radius);
+  }
+
+  /** 아틀라스 적은 오른쪽, 전용 시트 보스는 왼쪽을 보고 그려져 있음 */
+  private faceEnemy(e: Enemy, targetX: number): void {
+    e.setFlipX(e.def.sheet ? targetX > e.x : targetX < e.x);
+  }
+
+  // ───────── 보스 (T010: 패턴 선택은 logic/boss.ts, 여기는 연출만) ─────────
+  private bossLogic(b: Enemy, dt: number): void {
+    b.setDepth(b.y);
+    this.fitSheetBody(b);
+    const st = this.bossSt;
+    const phase = bossPhase(this.bossCfg, b.hp / b.maxHp);
+    if (st.charging > 0) {
+      st.charging -= dt;
+      if (st.charging <= 0) {
+        b.setVelocity(0, 0);
+        st.busy = 0.45; // 돌진 후 빈틈
+        this.playBoss(b, 'idle');
+      }
+      return;
+    }
+    if (st.busy > 0) {
+      st.busy -= dt;
+      b.setVelocity(0, 0);
+      if (st.busy <= 0 && st.action) {
+        const a = st.action;
+        st.action = null;
+        this.clearTele();
+        this.runBossAction(b, a, phase);
+      }
+      return;
+    }
+    this.physics.moveToObject(b, this.player, b.def.speed * (phase === 2 ? 1.25 : 1));
+    this.faceEnemy(b, this.player.x);
+    this.playBoss(b, 'run');
+    this.bossBrain.timer -= dt;
+    if (this.bossBrain.timer > 0) return;
+    const minions = this.enemies.countActive() - 1;
+    const distance = Phaser.Math.Distance.Between(b.x, b.y, this.player.x, this.player.y);
+    const pattern = chooseBossPattern(this.rng, this.bossCfg, this.bossBrain, { hpRatio: b.hp / b.maxHp, distance, minions });
+    b.setVelocity(0, 0);
+    if (pattern === 'charge') {
+      const dir = new Phaser.Math.Vector2(this.player.x - b.x, this.player.y - b.y).normalize();
+      const len = this.bossCfg.charge.speed * this.bossCfg.charge.duration;
+      const line = this.add.rectangle(b.x, b.y, len, 10, 0xff1744, 0.28).setOrigin(0, 0.5).setRotation(dir.angle()).setDepth(5);
+      this.tweens.add({ targets: line, alpha: 0.55, yoyo: true, repeat: -1, duration: 120 });
+      st.tele.push(line);
+      b.setTint(0xff8a80);
+      this.faceEnemy(b, this.player.x);
+      this.playBoss(b, 'idle');
+      st.busy = byPhase(this.bossCfg.charge.telegraph, phase);
+      st.action = { kind: 'charge', dx: dir.x, dy: dir.y };
+    } else if (pattern === 'ring') {
+      const glow = this.add.circle(b.x, b.y, 10, 0x7e57c2, 0.35).setDepth(5);
+      this.tweens.add({ targets: glow, scale: 3, alpha: 0.1, duration: this.bossCfg.ring.windup * 1000 });
+      st.tele.push(glow);
+      this.playBoss(b, 'cast');
+      st.busy = this.bossCfg.ring.windup;
+      st.action = { kind: 'ring', waves: byPhase(this.bossCfg.ring.waves, phase), offset: this.rng.next() * Math.PI };
+    } else {
+      const n = byPhase(this.bossCfg.summon.count, phase);
+      const spots = ringAngles(n, this.rng.next() * Math.PI).map((a) => ({
+        x: Phaser.Math.Clamp(b.x + Math.cos(a) * 40, 24, WORLD_W - 24),
+        y: Phaser.Math.Clamp(b.y + Math.sin(a) * 32, 40, WORLD_H - 24),
+      }));
+      for (const p of spots) {
+        const mark = this.add.ellipse(p.x, p.y + 4, 16, 6, 0x9575cd, 0.5).setDepth(4);
+        this.tweens.add({ targets: mark, scaleX: 1.4, alpha: 0.9, yoyo: true, repeat: -1, duration: 160 });
+        st.tele.push(mark);
+      }
+      this.playBoss(b, 'cast');
+      st.busy = 0.8;
+      st.action = { kind: 'summon', spots };
     }
   }
 
-  /** 임시 보스 패턴: 주기적 돌진 + 졸개 소환 (T010에서 보스별 패턴으로 교체 예정) */
-  private bossLogic(b: Enemy, dt: number): void {
-    b.special -= dt;
-    if (b.special > 0) return;
-    b.special = this.run.map.final ? 3 : 4;
-    if (this.rng.chance(0.5)) {
-      b.setTint(0xff8a80);
-      this.time.delayedCall(450, () => {
-        if (!b.active) return;
-        if (b.def.tint) b.setTint(b.def.tint);
-        else b.clearTint();
-        this.physics.moveToObject(b, this.player, 220);
-        b.hitCd = 0.9;
-      });
+  private runBossAction(b: Enemy, a: BossAction, phase: 1 | 2): void {
+    const st = this.bossSt;
+    if (b.def.tint) b.setTint(b.def.tint);
+    else b.clearTint();
+    if (a.kind === 'charge') {
+      b.setVelocity(a.dx * this.bossCfg.charge.speed, a.dy * this.bossCfg.charge.speed);
+      st.charging = this.bossCfg.charge.duration;
+      this.playBoss(b, 'slash');
+      sfx(this, 'slash', 0.6, 0.6);
+    } else if (a.kind === 'ring') {
+      const speed = byPhase(this.bossCfg.ring.speed, phase);
+      for (const ang of ringAngles(byPhase(this.bossCfg.ring.bullets, phase), a.offset)) this.fireBossShot(b.x, b.y, ang, speed);
+      sfx(this, 'hit', 0.5, 0.5);
+      if (a.waves > 1) {
+        // 다음 웨이브는 탄 사이로 엇갈리게
+        st.busy = 0.35;
+        st.action = { kind: 'ring', waves: a.waves - 1, offset: a.offset + Math.PI / byPhase(this.bossCfg.ring.bullets, phase) };
+      }
     } else {
-      const minion = spawnTable(Math.min(this.run.floor, 4))[0][0];
-      for (let i = 0; i < 4; i++) this.spawn(ENEMIES[minion], 1, b.x + this.rng.int(-30, 30), b.y + this.rng.int(-20, 30));
+      const minion = ENEMIES[this.bossCfg.summon.minion] ?? ENEMIES[spawnTable(Math.min(this.run.floor, 4))[0][0]];
+      for (const p of a.spots) this.spawn(minion, 1, p.x, p.y);
     }
+  }
+
+  /** 보스 애니메이션 (전용 시트가 있을 때만; 아틀라스 보스는 run만 있음) */
+  private playBoss(b: Enemy, kind: 'idle' | 'run' | 'slash' | 'cast'): void {
+    if (!b.def.sheet) return;
+    const key = `${b.def.anim}_${kind}`;
+    if (!this.anims.exists(key)) return;
+    const cur = b.anims.currentAnim?.key;
+    // 일회성 동작(베기·시전)이 재생 중이면 걷기로 덮지 않음
+    if (kind === 'run' && cur && (cur.endsWith('_slash') || cur.endsWith('_cast')) && b.anims.isPlaying) return;
+    b.play(key, true);
+  }
+
+  private clearTele(): void {
+    for (const t of this.bossSt.tele) t.destroy();
+    this.bossSt.tele = [];
+  }
+
+  private fireBossShot(x: number, y: number, ang: number, speed: number): void {
+    const s = this.bossShots.get(x, y) as Phaser.Physics.Arcade.Image | null;
+    if (!s) return;
+    s.enableBody(true, x, y, true, true);
+    s.setDepth(460);
+    (s.body as Phaser.Physics.Arcade.Body).setCircle(3, 1, 1);
+    s.setVelocity(Math.cos(ang) * speed, Math.sin(ang) * speed);
+  }
+
+  private updateBossShots(): void {
+    for (const o of this.bossShots.getChildren()) {
+      const s = o as Phaser.Physics.Arcade.Image;
+      if (!s.active) continue;
+      if (this.cleared || s.x < -8 || s.y < -8 || s.x > WORLD_W + 8 || s.y > WORLD_H + 8) s.disableBody(true, true);
+    }
+  }
+
+  private onBossShot(s: Phaser.Physics.Arcade.Image): void {
+    if (!s.active || this.invuln > 0 || this.dead || this.cleared) return;
+    s.disableBody(true, true);
+    const dmg = (this.boss?.dmg ?? 10) * 0.6;
+    this.takeHit(dmg, this.boss?.def.name ?? '보스의 탄막', true);
   }
 
   private onTouch(e: Enemy): void {
     if (this.invuln > 0 || this.dead || this.cleared || e.hp <= 0) return;
     // 회피 (보스 돌진은 회피 불가)
-    const charging = e.isBoss && e.hitCd > 0.15;
-    if (!charging && this.rng.chance(this.d.evasion)) {
+    const charging = !!e.isBoss && this.bossSt.charging > 0;
+    this.takeHit(e.dmg, e.def.name, !charging);
+  }
+
+  /** 플레이어 피격 공통 처리 (접촉·탄막) */
+  private takeHit(rawDmg: number, source: string, dodgeable: boolean): void {
+    if (this.invuln > 0 || this.dead || this.cleared) return;
+    if (dodgeable && this.rng.chance(this.d.evasion)) {
       this.invuln = 0.2;
       this.floatText(this.player.x, this.player.y - 12, '회피', '#80deea');
       return;
     }
-    const dmg = e.dmg * damageTakenMult(this.d.armor);
+    const dmg = rawDmg * damageTakenMult(this.d.armor);
     const h = this.run.hero;
     h.hp -= dmg;
-    this.lastHitBy = e.def.name;
+    this.lastHitBy = source;
     this.invuln = 0.6;
     sfx(this, 'hurt', 0.8);
     if (settings.screenShake) this.cameras.main.shake(100, 0.004);
@@ -531,8 +683,14 @@ export class BattleScene extends Phaser.Scene {
     const oath = this.run.hero.skills.bloodOath ?? 0;
     if (oath > 0 && (e.isBoss || e.isElite)) this.heal(this.d.maxHp * 0.04 * oath, '피의 맹세');
     e.body!.enable = false;
-    this.tweens.add({ targets: e, alpha: 0, scaleY: 0.2, duration: 220, onComplete: () => e.destroy() });
+    if (e.isBoss && def.sheet && this.anims.exists(`${def.anim}_death`)) {
+      e.setVelocity(0, 0);
+      e.play(`${def.anim}_death`);
+      this.tweens.add({ targets: e, alpha: 0, delay: 1100, duration: 500, onComplete: () => e.destroy() });
+    } else this.tweens.add({ targets: e, alpha: 0, scaleY: 0.2, duration: 220, onComplete: () => e.destroy() });
     if (e.isBoss) {
+      this.clearTele();
+      this.bossSt.charging = 0;
       this.boss = null;
       this.cameras.main.flash(300, 255, 255, 255);
       this.clearRoom();
