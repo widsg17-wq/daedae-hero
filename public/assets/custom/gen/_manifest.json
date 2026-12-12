@@ -4069,5 +4069,585 @@
     "ref": "item_longsword",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:35:47"
+  },
+  "item_crownless_helm": {
+    "final": "items/item_crownless_helm.png",
+    "final_hd": "items/item_crownless_helm@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a regal helmet missing its crown, gold and steel, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 628981182
+      },
+      {
+        "variant": 1,
+        "seed": 629981185
+      },
+      {
+        "variant": 2,
+        "seed": 630981188
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:36:00"
+  },
+  "item_stargazer_hat": {
+    "final": "items/item_stargazer_hat.png",
+    "final_hd": "items/item_stargazer_hat@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tall hat with a tiny glowing constellation, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3971398916
+      },
+      {
+        "variant": 1,
+        "seed": 3972398919
+      },
+      {
+        "variant": 2,
+        "seed": 3973398922
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:36:09"
+  },
+  "item_shadow_mask": {
+    "final": "items/item_shadow_mask.png",
+    "final_hd": "items/item_shadow_mask@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black half mask with purple smoke, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1615211130
+      },
+      {
+        "variant": 1,
+        "seed": 1616211133
+      },
+      {
+        "variant": 2,
+        "seed": 1617211136
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:36:18"
+  },
+  "item_blood_crown": {
+    "final": "items/item_blood_crown.png",
+    "final_hd": "items/item_blood_crown@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a crown made of red crystal spikes, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3175708688
+      },
+      {
+        "variant": 1,
+        "seed": 3176708691
+      },
+      {
+        "variant": 2,
+        "seed": 3177708694
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:36:27"
+  },
+  "item_ancestor_helm": {
+    "final": "items/item_ancestor_helm.png",
+    "final_hd": "items/item_ancestor_helm@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an old family helmet with a faded crest, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3497063551
+      },
+      {
+        "variant": 1,
+        "seed": 3498063554
+      },
+      {
+        "variant": 2,
+        "seed": 3499063557
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:36:36"
+  },
+  "item_hunter_vest": {
+    "final": "items/item_hunter_vest.png",
+    "final_hd": "items/item_hunter_vest@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a green hunters leather vest, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1509686250
+      },
+      {
+        "variant": 1,
+        "seed": 1510686253
+      },
+      {
+        "variant": 2,
+        "seed": 1511686256
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:36:45"
+  },
+  "item_guard_mail": {
+    "final": "items/item_guard_mail.png",
+    "final_hd": "items/item_guard_mail@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a royal guard chainmail with blue tabard, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 113320332
+      },
+      {
+        "variant": 1,
+        "seed": 114320335
+      },
+      {
+        "variant": 2,
+        "seed": 115320338
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:36:54"
+  },
+  "item_mage_robe": {
+    "final": "items/item_mage_robe.png",
+    "final_hd": "items/item_mage_robe@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a purple mage robe with silver runes, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2240768660
+      },
+      {
+        "variant": 1,
+        "seed": 2241768663
+      },
+      {
+        "variant": 2,
+        "seed": 2242768666
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:37:03"
+  },
+  "item_thorn_armor": {
+    "final": "items/item_thorn_armor.png",
+    "final_hd": "items/item_thorn_armor@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dark armor covered in thorns, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1225611191
+      },
+      {
+        "variant": 1,
+        "seed": 1226611194
+      },
+      {
+        "variant": 2,
+        "seed": 1227611197
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:37:12"
+  },
+  "item_pilgrim_coat": {
+    "final": "items/item_pilgrim_coat.png",
+    "final_hd": "items/item_pilgrim_coat@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a warm beige pilgrim coat, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2608079013
+      },
+      {
+        "variant": 1,
+        "seed": 2609079016
+      },
+      {
+        "variant": 2,
+        "seed": 2610079019
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:37:20"
+  },
+  "item_dragonscale": {
+    "final": "items/item_dragonscale.png",
+    "final_hd": "items/item_dragonscale@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a suit of red dragon scale armor, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1446919480
+      },
+      {
+        "variant": 1,
+        "seed": 1447919483
+      },
+      {
+        "variant": 2,
+        "seed": 1448919486
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:37:29"
+  },
+  "item_night_robe": {
+    "final": "items/item_night_robe.png",
+    "final_hd": "items/item_night_robe@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a night sky robe with stars, deep blue, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 593852863
+      },
+      {
+        "variant": 1,
+        "seed": 594852866
+      },
+      {
+        "variant": 2,
+        "seed": 595852869
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:37:39"
+  },
+  "item_wind_leather": {
+    "final": "items/item_wind_leather.png",
+    "final_hd": "items/item_wind_leather@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a light leather armor with wind feathers, teal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 739889332
+      },
+      {
+        "variant": 1,
+        "seed": 740889335
+      },
+      {
+        "variant": 2,
+        "seed": 741889338
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:37:47"
+  },
+  "item_martyr_armor": {
+    "final": "items/item_martyr_armor.png",
+    "final_hd": "items/item_martyr_armor@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a white and gold battered holy armor, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 746979831
+      },
+      {
+        "variant": 1,
+        "seed": 747979834
+      },
+      {
+        "variant": 2,
+        "seed": 748979837
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:37:56"
+  },
+  "item_first_hero_plate": {
+    "final": "items/item_first_hero_plate.png",
+    "final_hd": "items/item_first_hero_plate@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ancient heroic plate armor glowing gold, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3007802358
+      },
+      {
+        "variant": 1,
+        "seed": 3008802361
+      },
+      {
+        "variant": 2,
+        "seed": 3009802364
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:38:06"
+  },
+  "item_scout_pants": {
+    "final": "items/item_scout_pants.png",
+    "final_hd": "items/item_scout_pants@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: light green scout trousers, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3106990328
+      },
+      {
+        "variant": 1,
+        "seed": 3107990331
+      },
+      {
+        "variant": 2,
+        "seed": 3108990334
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:38:15"
+  },
+  "item_plate_greaves": {
+    "final": "items/item_plate_greaves.png",
+    "final_hd": "items/item_plate_greaves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: polished steel greaves, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3010184927
+      },
+      {
+        "variant": 1,
+        "seed": 3011184930
+      },
+      {
+        "variant": 2,
+        "seed": 3012184933
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:38:24"
+  },
+  "item_spellthread_pants": {
+    "final": "items/item_spellthread_pants.png",
+    "final_hd": "items/item_spellthread_pants@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: trousers stitched with glowing blue thread, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3956825355
+      },
+      {
+        "variant": 1,
+        "seed": 3957825358
+      },
+      {
+        "variant": 2,
+        "seed": 3958825361
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:38:33"
+  },
+  "item_gladiator_greaves": {
+    "final": "items/item_gladiator_greaves.png",
+    "final_hd": "items/item_gladiator_greaves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: bronze gladiator greaves, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 565671348
+      },
+      {
+        "variant": 1,
+        "seed": 566671351
+      },
+      {
+        "variant": 2,
+        "seed": 567671354
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:38:42"
+  },
+  "item_silver_pants": {
+    "final": "items/item_silver_pants.png",
+    "final_hd": "items/item_silver_pants@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: shimmering silver cloth trousers, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1007950824
+      },
+      {
+        "variant": 1,
+        "seed": 1008950827
+      },
+      {
+        "variant": 2,
+        "seed": 1009950830
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:38:51"
   }
 }
