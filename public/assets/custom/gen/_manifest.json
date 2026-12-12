@@ -170,7 +170,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, horned orc skull with red eyes symbol",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -197,7 +197,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, mysterious hooded figure silhouette with glowing eye",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -251,7 +251,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, coin pouch with gold coins symbol",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -359,7 +359,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, golden halo with white feather, blessing symbol, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -566,222 +566,6 @@
     ],
     "generated_at": "2026-12-12 16:34:07"
   },
-  "hero_elf_m": {
-    "final": "characters/hero_elf_m.png",
-    "final_hd": "characters/hero_elf_m@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, male young elf hero with pointed ears, green hooded tunic and short bow on back, leaf green and brown colors, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 2068634929
-      },
-      {
-        "variant": 1,
-        "seed": 2069634932
-      },
-      {
-        "variant": 2,
-        "seed": 2070634935
-      }
-    ],
-    "generated_at": "2026-12-12 16:34:25"
-  },
-  "hero_elf_f": {
-    "final": "characters/hero_elf_f.png",
-    "final_hd": "characters/hero_elf_f@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, female young elf hero with pointed ears, green hooded tunic and short bow on back, leaf green and brown colors, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 2529821237
-      },
-      {
-        "variant": 1,
-        "seed": 2530821240
-      },
-      {
-        "variant": 2,
-        "seed": 2531821243
-      }
-    ],
-    "generated_at": "2026-12-12 16:34:43"
-  },
-  "hero_wizzard_m": {
-    "final": "characters/hero_wizzard_m.png",
-    "final_hd": "characters/hero_wizzard_m@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, male young wizard hero with tall pointed hat and wooden staff, purple robe with gold trim, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 111942277
-      },
-      {
-        "variant": 1,
-        "seed": 112942280
-      },
-      {
-        "variant": 2,
-        "seed": 113942283
-      }
-    ],
-    "generated_at": "2026-12-12 16:35:05"
-  },
-  "hero_wizzard_f": {
-    "final": "characters/hero_wizzard_f.png",
-    "final_hd": "characters/hero_wizzard_f@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, female young wizard hero with tall pointed hat and wooden staff, purple robe with gold trim, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 193156774
-      },
-      {
-        "variant": 1,
-        "seed": 194156777
-      },
-      {
-        "variant": 2,
-        "seed": 195156780
-      }
-    ],
-    "generated_at": "2026-12-12 16:35:27"
-  },
-  "hero_lizard_m": {
-    "final": "characters/hero_lizard_m.png",
-    "final_hd": "characters/hero_lizard_m@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, male friendly lizardfolk hero with teal scales, leather vest and curved short sword, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 754934262
-      },
-      {
-        "variant": 1,
-        "seed": 755934265
-      },
-      {
-        "variant": 2,
-        "seed": 756934268
-      }
-    ],
-    "generated_at": "2026-12-12 16:35:53"
-  },
-  "hero_lizard_f": {
-    "final": "characters/hero_lizard_f.png",
-    "final_hd": "characters/hero_lizard_f@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, female friendly lizardfolk hero with teal scales, leather vest and curved short sword, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 2072486999
-      },
-      {
-        "variant": 1,
-        "seed": 2073487002
-      },
-      {
-        "variant": 2,
-        "seed": 2074487005
-      }
-    ],
-    "generated_at": "2026-12-12 16:36:11"
-  },
-  "hero_dwarf_m": {
-    "final": "characters/hero_dwarf_m.png",
-    "final_hd": "characters/hero_dwarf_m@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, male stout bearded dwarf hero with round helmet and small axe, red and brown clothing, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 4253730683
-      },
-      {
-        "variant": 1,
-        "seed": 4254730686
-      },
-      {
-        "variant": 2,
-        "seed": 4255730689
-      }
-    ],
-    "generated_at": "2026-12-12 16:36:30"
-  },
-  "hero_dwarf_f": {
-    "final": "characters/hero_dwarf_f.png",
-    "final_hd": "characters/hero_dwarf_f@3x.png",
-    "hd_scale": 3,
-    "size": [
-      16,
-      24
-    ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, female stout bearded dwarf hero with round helmet and small axe, red and brown clothing, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
-    "style": "pastel_storybook",
-    "candidates": [
-      {
-        "variant": 0,
-        "seed": 4037641612
-      },
-      {
-        "variant": 1,
-        "seed": 4038641615
-      },
-      {
-        "variant": 2,
-        "seed": 4039641618
-      }
-    ],
-    "generated_at": "2026-12-12 16:36:47"
-  },
   "hero_portrait_frame": {
     "final": "icons/hero_portrait_frame.png",
     "final_hd": "icons/hero_portrait_frame@3x.png",
@@ -817,7 +601,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a glowing curved sword slash arc, bright white and light blue, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster swinging its sword in a wide glowing white and light blue slash arc. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -834,7 +618,9 @@
         "seed": 1212681967
       }
     ],
-    "generated_at": "2026-12-12 16:37:31"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:58:05"
   },
   "icon_skill_spin": {
     "final": "icons/icon_skill_spin.png",
@@ -844,7 +630,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a spinning circular sword whirlwind, silver blades in a ring, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster spinning around with its sword, a ring of silver blade whirlwind around it. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -861,7 +647,9 @@
         "seed": 1559951708
       }
     ],
-    "generated_at": "2026-12-12 16:37:49"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:58:15"
   },
   "icon_skill_dagger": {
     "final": "icons/icon_skill_dagger.png",
@@ -871,7 +659,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, three small throwing daggers flying in a row, steel gray with motion lines, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster throwing three small steel daggers forward, motion lines. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -888,7 +676,9 @@
         "seed": 3822556798
       }
     ],
-    "generated_at": "2026-12-12 16:38:13"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:58:36"
   },
   "icon_skill_daggerStorm": {
     "final": "icons/icon_skill_daggerStorm.png",
@@ -898,7 +688,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, many throwing daggers bursting outward in all directions, steel and teal, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster in the middle of many throwing daggers bursting outward in all directions, steel and teal. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -915,7 +705,9 @@
         "seed": 3985530893
       }
     ],
-    "generated_at": "2026-12-12 16:38:31"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:58:46"
   },
   "icon_skill_fireball": {
     "final": "icons/icon_skill_fireball.png",
@@ -925,7 +717,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a round blazing fireball, orange and yellow flames, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster casting a round blazing orange and yellow fireball from its paws. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -942,7 +734,9 @@
         "seed": 1194030991
       }
     ],
-    "generated_at": "2026-12-12 16:38:49"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:58:59"
   },
   "icon_skill_chain": {
     "final": "icons/icon_skill_chain.png",
@@ -952,7 +746,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a jagged chain lightning bolt jumping between three points, bright cyan and white, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster raising its sword as a jagged bright cyan chain lightning bolt jumps from it. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -969,7 +763,9 @@
         "seed": 2634773748
       }
     ],
-    "generated_at": "2026-12-12 16:39:15"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:59:12"
   },
   "icon_skill_flameSlash": {
     "final": "icons/icon_skill_flameSlash.png",
@@ -979,7 +775,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a fiery sword slash arc made of flames, red and orange, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster swinging a sword wrapped in red and orange flames, fiery slash arc. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -996,7 +792,9 @@
         "seed": 2626084083
       }
     ],
-    "generated_at": "2026-12-12 16:39:39"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:59:24"
   },
   "icon_skill_bloodOath": {
     "final": "icons/icon_skill_bloodOath.png",
@@ -1006,7 +804,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a dripping red blood drop above a crossed sword, deep crimson, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster holding its sword up solemnly with a glowing deep crimson blood drop above it. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -1023,7 +821,9 @@
         "seed": 1667990725
       }
     ],
-    "generated_at": "2026-12-12 16:40:00"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:59:34"
   },
   "icon_skill_lastPrayer": {
     "final": "icons/icon_skill_lastPrayer.png",
@@ -1033,7 +833,7 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, two hands praying with a soft golden halo glow, game skill icon, square framed, no creature",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster praying with closed eyes and joined paws, a soft golden halo glow around it. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -1050,7 +850,9 @@
         "seed": 627879760
       }
     ],
-    "generated_at": "2026-12-12 16:40:21"
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-12 16:59:52"
   },
   "icon_kind_action": {
     "final": "icons/icon_kind_action.png",
@@ -1115,7 +917,7 @@
       32
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, a cute chubby golden hamster hero standing upright, round fluffy body, big shiny eyes, rosy cheeks, tiny steel helmet, short red cape, holding a small sword, full body, facing viewer, simple clear silhouette, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
