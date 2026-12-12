@@ -6969,5 +6969,581 @@
     "ref": "event_dying_comrade",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:53:20"
+  },
+  "scene_shop": {
+    "final": "scenes/scene_shop.png",
+    "final_hd": "scenes/scene_shop@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, a cozy goblin merchant stall in a dungeon with potions and weapons on shelves, lanterns",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1743905401
+      },
+      {
+        "variant": 1,
+        "seed": 1744905404
+      },
+      {
+        "variant": 2,
+        "seed": 1745905407
+      }
+    ],
+    "generated_at": "2026-12-12 17:53:48"
+  },
+  "scene_loot": {
+    "final": "scenes/scene_loot.png",
+    "final_hd": "scenes/scene_loot@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, an opened treasure chest spilling golden light in a dark room",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 13225434
+      },
+      {
+        "variant": 1,
+        "seed": 14225437
+      },
+      {
+        "variant": 2,
+        "seed": 15225440
+      }
+    ],
+    "generated_at": "2026-12-12 17:54:09"
+  },
+  "boss_necromancer_boss": {
+    "final": "bosses/boss_necromancer_boss.png",
+    "final_hd": "bosses/boss_necromancer_boss@3x.png",
+    "hd_scale": 3,
+    "size": [
+      64,
+      64
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tall necromancer in tattered purple robes holding a skull staff, green ghost fire, full body, menacing but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1817149081
+      },
+      {
+        "variant": 1,
+        "seed": 1818149084
+      },
+      {
+        "variant": 2,
+        "seed": 1819149087
+      }
+    ],
+    "ref": "boss_skeleton_king",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:54:20"
+  },
+  "boss_great_demon": {
+    "final": "bosses/boss_great_demon.png",
+    "final_hd": "bosses/boss_great_demon@3x.png",
+    "hd_scale": 3,
+    "size": [
+      64,
+      64
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a huge red horned demon with bat wings and burning eyes, full body, menacing but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 502246855
+      },
+      {
+        "variant": 1,
+        "seed": 503246858
+      },
+      {
+        "variant": 2,
+        "seed": 504246861
+      }
+    ],
+    "ref": "boss_skeleton_king",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:54:30"
+  },
+  "boss_demon_king": {
+    "final": "bosses/boss_demon_king.png",
+    "final_hd": "bosses/boss_demon_king@3x.png",
+    "hd_scale": 3,
+    "size": [
+      64,
+      64
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: the demon king on a dark throne, purple armor, crown of black horns, red cape, full body, menacing but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3220646275
+      },
+      {
+        "variant": 1,
+        "seed": 3221646278
+      },
+      {
+        "variant": 2,
+        "seed": 3222646281
+      }
+    ],
+    "ref": "boss_skeleton_king",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:54:40"
+  },
+  "enemy_tiny_zombie": {
+    "final": "enemies/enemy_tiny_zombie.png",
+    "final_hd": "enemies/enemy_tiny_zombie@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tiny green zombie, pale green, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2363894821
+      },
+      {
+        "variant": 1,
+        "seed": 2364894824
+      },
+      {
+        "variant": 2,
+        "seed": 2365894827
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:54:49"
+  },
+  "enemy_zombie": {
+    "final": "enemies/enemy_zombie.png",
+    "final_hd": "enemies/enemy_zombie@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a shambling zombie, gray green, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2903241982
+      },
+      {
+        "variant": 1,
+        "seed": 2904241985
+      },
+      {
+        "variant": 2,
+        "seed": 2905241988
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:54:58"
+  },
+  "enemy_imp": {
+    "final": "enemies/enemy_imp.png",
+    "final_hd": "enemies/enemy_imp@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small red imp with horns, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3198432352
+      },
+      {
+        "variant": 1,
+        "seed": 3199432355
+      },
+      {
+        "variant": 2,
+        "seed": 3200432358
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:55:07"
+  },
+  "enemy_goblin": {
+    "final": "enemies/enemy_goblin.png",
+    "final_hd": "enemies/enemy_goblin@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sneaky goblin, olive green, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1217587653
+      },
+      {
+        "variant": 1,
+        "seed": 1218587656
+      },
+      {
+        "variant": 2,
+        "seed": 1219587659
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:55:16"
+  },
+  "enemy_tiny_slug": {
+    "final": "enemies/enemy_tiny_slug.png",
+    "final_hd": "enemies/enemy_tiny_slug@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tiny slug, yellow, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1325678521
+      },
+      {
+        "variant": 1,
+        "seed": 1326678524
+      },
+      {
+        "variant": 2,
+        "seed": 1327678527
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:55:25"
+  },
+  "enemy_pumpkin_dude": {
+    "final": "enemies/enemy_pumpkin_dude.png",
+    "final_hd": "enemies/enemy_pumpkin_dude@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a creature with a carved pumpkin head, orange, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3894595862
+      },
+      {
+        "variant": 1,
+        "seed": 3895595865
+      },
+      {
+        "variant": 2,
+        "seed": 3896595868
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:55:34"
+  },
+  "enemy_skelet_archer": {
+    "final": "enemies/enemy_skelet_archer.png",
+    "final_hd": "enemies/enemy_skelet_archer@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a skeleton throwing bones, beige, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3170399123
+      },
+      {
+        "variant": 1,
+        "seed": 3171399126
+      },
+      {
+        "variant": 2,
+        "seed": 3172399129
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:55:44"
+  },
+  "enemy_masked_orc": {
+    "final": "enemies/enemy_masked_orc.png",
+    "final_hd": "enemies/enemy_masked_orc@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an orc wearing a tribal mask, dark green, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4193605389
+      },
+      {
+        "variant": 1,
+        "seed": 4194605392
+      },
+      {
+        "variant": 2,
+        "seed": 4195605395
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:55:53"
+  },
+  "enemy_orc_warrior": {
+    "final": "enemies/enemy_orc_warrior.png",
+    "final_hd": "enemies/enemy_orc_warrior@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a muscular orc warrior, green with brown armor, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2350873211
+      },
+      {
+        "variant": 1,
+        "seed": 2351873214
+      },
+      {
+        "variant": 2,
+        "seed": 2352873217
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:56:02"
+  },
+  "enemy_orc_shaman": {
+    "final": "enemies/enemy_orc_shaman.png",
+    "final_hd": "enemies/enemy_orc_shaman@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an orc shaman with a bone staff, green and purple, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 856350313
+      },
+      {
+        "variant": 1,
+        "seed": 857350316
+      },
+      {
+        "variant": 2,
+        "seed": 858350319
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:56:10"
+  },
+  "enemy_swampy": {
+    "final": "enemies/enemy_swampy.png",
+    "final_hd": "enemies/enemy_swampy@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a swamp monster dripping mud and weeds, moss green, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 631798701
+      },
+      {
+        "variant": 1,
+        "seed": 632798704
+      },
+      {
+        "variant": 2,
+        "seed": 633798707
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:56:19"
+  },
+  "enemy_muddy": {
+    "final": "enemies/enemy_muddy.png",
+    "final_hd": "enemies/enemy_muddy@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a lumpy mud golem, dark brown, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 63011955
+      },
+      {
+        "variant": 1,
+        "seed": 64011958
+      },
+      {
+        "variant": 2,
+        "seed": 65011961
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:56:29"
+  },
+  "enemy_doc": {
+    "final": "enemies/enemy_doc.png",
+    "final_hd": "enemies/enemy_doc@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a plague doctor with a beak mask, black and white, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3803196019
+      },
+      {
+        "variant": 1,
+        "seed": 3804196022
+      },
+      {
+        "variant": 2,
+        "seed": 3805196025
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:56:38"
+  },
+  "enemy_slug": {
+    "final": "enemies/enemy_slug.png",
+    "final_hd": "enemies/enemy_slug@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a large poison slug, toxic purple, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1119147787
+      },
+      {
+        "variant": 1,
+        "seed": 1120147790
+      },
+      {
+        "variant": 2,
+        "seed": 1121147793
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:56:47"
+  },
+  "enemy_ogre": {
+    "final": "enemies/enemy_ogre.png",
+    "final_hd": "enemies/enemy_ogre@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a big ogre with a club, tan skin, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2431339807
+      },
+      {
+        "variant": 1,
+        "seed": 2432339810
+      },
+      {
+        "variant": 2,
+        "seed": 2433339813
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:56:57"
   }
 }
