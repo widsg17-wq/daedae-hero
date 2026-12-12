@@ -934,5 +934,302 @@
       }
     ],
     "generated_at": "2026-12-12 16:51:14"
+  },
+  "icon_kind_passive": {
+    "final": "icons/icon_kind_passive.png",
+    "final_hd": "icons/icon_kind_passive@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small heart shaped amulet with green glow, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1878913423
+      },
+      {
+        "variant": 1,
+        "seed": 1879913426
+      },
+      {
+        "variant": 2,
+        "seed": 1880913429
+      }
+    ],
+    "generated_at": "2026-12-12 17:09:29"
+  },
+  "icon_heritage": {
+    "final": "icons/icon_heritage.png",
+    "final_hd": "icons/icon_heritage@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small glowing family tree with golden leaves, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2536646979
+      },
+      {
+        "variant": 1,
+        "seed": 2537646982
+      },
+      {
+        "variant": 2,
+        "seed": 2538646985
+      }
+    ],
+    "generated_at": "2026-12-12 17:09:47"
+  },
+  "icon_trait_dragon_blood": {
+    "final": "icons/icon_trait_dragon_blood.png",
+    "final_hd": "icons/icon_trait_dragon_blood@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a drop of glowing red dragon blood with tiny scales, red and gold, small status icon, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3700222925
+      },
+      {
+        "variant": 1,
+        "seed": 3701222928
+      },
+      {
+        "variant": 2,
+        "seed": 3702222931
+      }
+    ],
+    "generated_at": "2026-12-12 17:10:05"
+  },
+  "icon_buff_might": {
+    "final": "icons/icon_buff_might.png",
+    "final_hd": "icons/icon_buff_might@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a red fist with orange glow, small status icon, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2804320008
+      },
+      {
+        "variant": 1,
+        "seed": 2805320011
+      },
+      {
+        "variant": 2,
+        "seed": 2806320014
+      }
+    ],
+    "generated_at": "2026-12-12 17:10:23"
+  },
+  "icon_stat_hp": {
+    "final": "icons/icon_stat_hp.png",
+    "final_hd": "icons/icon_stat_hp@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a red heart, tiny stat icon, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 215438654
+      },
+      {
+        "variant": 1,
+        "seed": 216438657
+      },
+      {
+        "variant": 2,
+        "seed": 217438660
+      }
+    ],
+    "generated_at": "2026-12-12 17:10:41"
+  },
+  "icon_effect_berserk": {
+    "final": "icons/icon_effect_berserk.png",
+    "final_hd": "icons/icon_effect_berserk@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a red angry eye with flames, small status icon, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3502346335
+      },
+      {
+        "variant": 1,
+        "seed": 3503346338
+      },
+      {
+        "variant": 2,
+        "seed": 3504346341
+      }
+    ],
+    "generated_at": "2026-12-12 17:10:59"
+  },
+  "item_longsword": {
+    "final": "items/item_longsword.png",
+    "final_hd": "items/item_longsword@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a steel longsword, game item icon, plain",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2188171752
+      },
+      {
+        "variant": 1,
+        "seed": 2189171755
+      },
+      {
+        "variant": 2,
+        "seed": 2190171758
+      }
+    ],
+    "generated_at": "2026-12-12 17:11:17"
+  },
+  "event_dying_comrade": {
+    "final": "scenes/event_dying_comrade.png",
+    "final_hd": "scenes/event_dying_comrade@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, a wounded female knight from another family slumped against a dungeon wall, bandages, dim torchlight, small dungeon vignette illustration, dark moonlit gothic but cute",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 692629520
+      },
+      {
+        "variant": 1,
+        "seed": 693629523
+      },
+      {
+        "variant": 2,
+        "seed": 694629526
+      }
+    ],
+    "generated_at": "2026-12-12 17:11:38"
+  },
+  "boss_skeleton_king": {
+    "final": "bosses/boss_skeleton_king.png",
+    "final_hd": "bosses/boss_skeleton_king@3x.png",
+    "hd_scale": 3,
+    "size": [
+      64,
+      64
+    ],
+    "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, single large boss monster, full body, facing viewer, three-quarter top-down view, simple bold readable shapes, same pixel detail level as small monsters, centered, isolated on a plain flat solid magenta background, strong contrast, bright readable colors, a skeleton king with a rusty crown and a big greatsword, bone white and gold, full body, menacing but cute, each creature in its own distinct natural colors, readable silhouette",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2674107605
+      },
+      {
+        "variant": 1,
+        "seed": 2675107608
+      },
+      {
+        "variant": 2,
+        "seed": 2676107611
+      }
+    ],
+    "generated_at": "2026-12-12 17:11:57"
+  },
+  "enemy_skelet": {
+    "final": "enemies/enemy_skelet.png",
+    "final_hd": "enemies/enemy_skelet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, single monster, full body, facing viewer, three-quarter top-down view, iconic instantly recognizable classic design, clear distinctive silhouette, centered, isolated on a plain flat solid magenta background, strong contrast, bright readable colors, a small skeleton soldier, bone white, full body, facing right, readable silhouette, each creature in its own distinct natural colors, readable silhouette",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3131526880
+      },
+      {
+        "variant": 1,
+        "seed": 3132526883
+      },
+      {
+        "variant": 2,
+        "seed": 3133526886
+      }
+    ],
+    "generated_at": "2026-12-12 17:12:15"
+  },
+  "tile_floor_1": {
+    "final": "tiles/tile_floor_1.png",
+    "final_hd": "tiles/tile_floor_1@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, simple seamless top-down floor, large plain smooth light gray stone flagstones with thin darker gaps, minimal detail, no cracks, no moss, no symbols, flat even lighting, tileable, a plain light gray large stone floor tile, low contrast, each creature in its own distinct natural colors, readable silhouette",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2294239789
+      },
+      {
+        "variant": 1,
+        "seed": 2295239792
+      },
+      {
+        "variant": 2,
+        "seed": 2296239795
+      }
+    ],
+    "generated_at": "2026-12-12 17:12:33"
   }
 }
