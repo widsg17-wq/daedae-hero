@@ -104,6 +104,13 @@ try {
   await key('Escape');
   await expectScene('Map');
   await sleep(400);
+  // 지도 일시정지 메뉴 (T017)
+  await key('Escape');
+  await expectScene('Pause');
+  await sleep(200);
+  await key('Escape');
+  await sleep(300);
+  if ((await active()).includes('Pause') || (await page.evaluate(() => window.__game.scene.isPaused('Map')))) throw new Error('map should resume after pause menu');
   // 인벤토리 화면
   await key('KeyI');
   await expectScene('Inventory');
@@ -113,6 +120,8 @@ try {
   await expectScene('Map');
   await sleep(400);
 
+  // HUD 버프 줄 확인용 (T018): 이벤트 버프 2개
+  await page.evaluate(() => (window.__dd.run.hero.buffs = [{ id: 'might', battles: 2 }, { id: 'frail', battles: 1 }]));
   await key('Digit1');
   await expectScene('Battle');
   await sleep(800);
@@ -130,6 +139,22 @@ try {
   await key('Escape');
   await sleep(300);
   if (await page.evaluate(() => window.__game.scene.getScene('Battle').paused)) throw new Error('battle should resume after closing skill tree');
+
+  // 일시정지 메뉴 (T017): ESC → 볼륨 변경 → ESC로 계속
+  await key('Escape');
+  await expectScene('Pause');
+  await sleep(300);
+  const pst = await page.evaluate(() => ({ sys: window.__game.scene.isPaused('Battle'), t: window.__game.scene.getScene('Battle').timeLeft, v: window.__settings.bgmVolume }));
+  if (!pst.sys) throw new Error('battle scene should be paused under pause menu');
+  await key('Digit2');
+  await sleep(500);
+  await shot('04c-pause');
+  const pst2 = await page.evaluate(() => ({ t: window.__game.scene.getScene('Battle').timeLeft, v: window.__settings.bgmVolume }));
+  if (pst2.t !== pst.t) throw new Error('battle timer ran while paused');
+  if (pst2.v === pst.v) throw new Error('pause menu volume change failed');
+  await key('Escape');
+  await sleep(300);
+  if ((await active()).includes('Pause') || (await page.evaluate(() => window.__game.scene.isPaused('Battle') || window.__game.scene.getScene('Battle').paused))) throw new Error('battle should resume after pause menu');
 
   // 레벨업 강제
   await page.evaluate(() => (window.__game.scene.getScene('Battle').pendingLevels = 1));
@@ -208,7 +233,13 @@ try {
     await sleep(200);
     const st = await page.evaluate(() => ({ p: window.__game.scene.getScene('Battle').paused, n: window.__game.scene.getScene('Battle').pendingLevels }));
     if (st.p || st.n !== 0) throw new Error('second battle level-up broken: ' + JSON.stringify(st));
-    await page.evaluate(() => window.__game.scene.getScene('Battle').die());
+    // 일시정지 메뉴에서 여정 포기 → 사망 처리 (T017)
+    await key('Escape');
+    await expectScene('Pause');
+    await key('Digit5');
+    await sleep(300);
+    await shot('09b-pause-giveup');
+    await key('Digit1');
   } else {
     // 전투가 아니면 직접 사망 장면으로
     await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Death', { cause: '테스트' }));

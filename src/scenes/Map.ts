@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { heroSpriteKey } from '../settings';
+import { heroSpriteKey, settings } from '../settings';
 import { bgm, sfx } from '../audio';
 import { GEN_ROOM_ICONS, genKey } from '../data/genAssets';
 import { choicesFrom, isRevealed, ROOM_INFO, type MapNode } from '../logic/map';
@@ -144,6 +144,24 @@ export class MapScene extends Phaser.Scene {
     button(this, W - 46, 50, 76, 20, '인벤토리 (I)', () => this.scene.start('Inventory'), { size: 9 }).setScrollFactor(0);
     this.input.keyboard?.on('keydown-K', () => this.scene.start('Skills', { overlay: false }));
     this.input.keyboard?.on('keydown-I', () => this.scene.start('Inventory'));
+    this.input.keyboard?.on('keydown-ESC', () => this.openPause());
+  }
+
+  /** 일시정지 메뉴 (T017) — 지도에서도 옵션·포기 */
+  private openPause(): void {
+    if (this.entering || !state.run) return;
+    const p = this.scene.get('Pause');
+    const cleanup = () => (p.events.off('closed', onClosed), p.events.off('giveup', onGiveUp));
+    const onClosed = () => (cleanup(), this.scene.resume(), this.input.keyboard?.resetKeys());
+    const onGiveUp = () => {
+      cleanup();
+      this.scene.start(settings.showDeathScene ? 'Death' : 'Legacy', { cause: '스스로 여정을 포기' });
+    };
+    p.events.on('closed', onClosed);
+    p.events.on('giveup', onGiveUp);
+    this.scene.pause();
+    this.scene.launch('Pause', { from: 'Map' });
+    this.scene.bringToTop('Pause');
   }
 
   private enter(n: MapNode): void {

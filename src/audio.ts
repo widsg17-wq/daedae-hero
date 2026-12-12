@@ -25,3 +25,13 @@ export function bgm(scene: Phaser.Scene, key: string): void {
     /* noop */
   }
 }
+
+/** 배경음 볼륨 변경 — 지금 재생 중인 곡에도 바로 반영 (일시정지 메뉴·설정) */
+export function setBgmVolume(v: number): void {
+  volume.bgm = v;
+  try {
+    (currentBgm as (Phaser.Sound.BaseSound & { setVolume?: (v: number) => unknown }) | null)?.setVolume?.(v);
+  } catch {
+    /* noop */
+  }
+}

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { sfx, volume } from '../audio';
+import { setBgmVolume, sfx, volume } from '../audio';
+import { nextVolume } from '../logic/options';
 import { saveSettings, settings, type GenderSetting } from '../settings';
 import { button, COLORS, fadeTo, H, txt, W } from '../ui/ui';
 
@@ -34,14 +35,14 @@ export class SettingsScene extends Phaser.Scene {
       [`출발 연출 (가족 배웅): ${on(settings.showDepartureScene)}`, () => (settings.showDepartureScene = !settings.showDepartureScene)],
       [`용사 성별: ${genderName[settings.heroGender]}`, () => (settings.heroGender = nextGender[settings.heroGender])],
       [`화면 흔들림: ${on(settings.screenShake)}`, () => (settings.screenShake = !settings.screenShake)],
-      [`배경음 볼륨: ${Math.round(settings.bgmVolume * 100)}%`, () => (settings.bgmVolume = settings.bgmVolume >= 0.99 ? 0 : Math.round((settings.bgmVolume + 0.25) * 4) / 4)],
-      [`효과음 볼륨: ${Math.round(settings.sfxVolume * 100)}%`, () => (settings.sfxVolume = settings.sfxVolume >= 0.99 ? 0 : Math.round((settings.sfxVolume + 0.25) * 4) / 4)],
+      [`배경음 볼륨: ${Math.round(settings.bgmVolume * 100)}%`, () => (settings.bgmVolume = nextVolume(settings.bgmVolume))],
+      [`효과음 볼륨: ${Math.round(settings.sfxVolume * 100)}%`, () => (settings.sfxVolume = nextVolume(settings.sfxVolume))],
     ];
     this.objs.push(txt(this, W / 2, 40, '설정', 18, COLORS.gold).setOrigin(0.5));
     rows.forEach(([label, fn], i) => {
       this.objs.push(button(this, W / 2, 80 + i * 30, 360, 24, label, () => {
         fn();
-        volume.bgm = settings.bgmVolume;
+        setBgmVolume(settings.bgmVolume);
         volume.sfx = settings.sfxVolume;
         saveSettings();
         sfx(this, 'select');

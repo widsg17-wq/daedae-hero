@@ -176,6 +176,9 @@ export class BattleScene extends Phaser.Scene {
     this.input.keyboard!.addCapture('TAB');
     this.input.keyboard!.on('keydown-TAB', () => this.openSkillTree());
     this.input.keyboard!.on('keydown-K', () => this.openSkillTree());
+    // 일시정지 메뉴 (T017)
+    this.input.keyboard!.on('keydown-ESC', () => this.openPause());
+    this.input.keyboard!.on('keydown-P', () => this.openPause());
 
     // 사냥 전투 (오너): 정예 방·이벤트 전투는 해당 몹만 나오고, 다 잡아야 끝나며, 시간 제한이 없다
     this.hunt = this.kind === 'elite' || !!this.eventBattle;
@@ -1176,6 +1179,36 @@ export class BattleScene extends Phaser.Scene {
     });
     this.scene.launch('Skills', { overlay: true, mode: 'view' });
     this.scene.bringToTop('Skills');
+  }
+
+  /** 일시정지 메뉴 (T017): 씬 자체를 멈춤 → 물리·타이머·트윈·입력 정지 */
+  openPause(): void {
+    if (this.paused || this.dead || this.cleared) return;
+    this.paused = true;
+    const p = this.scene.get('Pause');
+    const cleanup = () => {
+      p.events.off('closed', onClosed);
+      p.events.off('giveup', onGiveUp);
+    };
+    const onClosed = () => {
+      cleanup();
+      this.scene.resume();
+      this.input.keyboard?.resetKeys();
+      this.paused = false;
+      this.invuln = Math.max(this.invuln, 0.5);
+    };
+    const onGiveUp = () => {
+      cleanup();
+      this.scene.resume();
+      this.paused = false;
+      this.lastHitBy = '스스로 여정을 포기';
+      this.die();
+    };
+    p.events.on('closed', onClosed);
+    p.events.on('giveup', onGiveUp);
+    this.scene.pause();
+    this.scene.launch('Pause', { from: 'Battle' });
+    this.scene.bringToTop('Pause');
   }
 
   /** 레벨업 완료. 자동 회복 없음 (GDD 4.0) — 최대 HP가 늘어난 만큼만 현재 HP도 늘어남 */

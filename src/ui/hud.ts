@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { SKILL_BY_ID } from '../data/skills';
-import type { Derived, Run } from '../logic/lineage';
+import { BUFFS, type Derived, type Run } from '../logic/lineage';
+import { genKey } from '../data/genAssets';
+import { skillIcon } from './genArt';
 import { xpForNextLevel } from '../logic/stats';
 import { state } from '../state';
 import { COLORS, txt, W } from './ui';
@@ -11,7 +13,7 @@ export interface Hud {
   container: Phaser.GameObjects.Container;
 }
 
-/** 상단 HUD: 이름·레벨, HP바, 경험치바, 금화/영혼, 스킬 아이콘 */
+/** 상단 HUD: 이름·레벨, HP바, 경험치바(수치), 금화/영혼, 스킬 아이콘, 이벤트 버프(남은 전투 수) */
 export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
   const c = scene.add.container(0, 0).setScrollFactor(0).setDepth(1000);
   c.add(scene.add.rectangle(W / 2, 16, W, 32, 0x000000, 0.55));
@@ -19,20 +21,50 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
   const hpBg = scene.add.rectangle(8, 22, 140, 6, 0x3b1f2b).setOrigin(0, 0.5);
   const hp = scene.add.rectangle(8, 22, 140, 6, 0xff5370).setOrigin(0, 0.5);
   const hpTxt = txt(scene, 152, 22, '', 8).setOrigin(0, 0.5);
-  const xpBg = scene.add.rectangle(0, 31, W, 2, 0x1a2b3a).setOrigin(0, 0.5);
-  const xp = scene.add.rectangle(0, 31, 0, 2, 0x4fc3f7).setOrigin(0, 0.5);
+  const xpBg = scene.add.rectangle(0, 31, W, 3, 0x1a2b3a).setOrigin(0, 0.5);
+  const xp = scene.add.rectangle(0, 31, 0, 3, 0x4fc3f7).setOrigin(0, 0.5);
+  const xpTxt = txt(scene, 200, 22, '', 8, COLORS.soul).setOrigin(0, 0.5);
+  const buffs = scene.add.container(8, 54);
   const res = txt(scene, W - 8, 4, '', 10, COLORS.gold).setOrigin(1, 0);
   const extraTxt = txt(scene, W / 2, 8, '', 12).setOrigin(0.5, 0);
   const skills = scene.add.container(W - 8, 22);
-  c.add([name, hpBg, hp, hpTxt, xpBg, xp, res, extraTxt, skills]);
+  c.add([name, hpBg, hp, hpTxt, xpBg, xp, xpTxt, res, extraTxt, skills, buffs]);
 
   let lastSkillKey = '';
+  let lastBuffKey = '';
   const update = (r: Run, dd: Derived, extra = '') => {
     const h = r.hero;
     name.setText(`${h.name} (${h.generation}대) Lv.${h.level}`);
     hp.width = 140 * Phaser.Math.Clamp(h.hp / dd.maxHp, 0, 1);
     hpTxt.setText(`${Math.ceil(h.hp)}/${dd.maxHp}`);
-    xp.width = W * Phaser.Math.Clamp(h.xp / xpForNextLevel(h.level), 0, 1);
+    // 체력 30% 미만: HP바 깜빡임 (위험 경고)
+    const low = h.hp > 0 && h.hp / dd.maxHp < 0.3;
+    hp.setFillStyle(low && Math.floor(scene.time.now / 250) % 2 ? 0xffcdd2 : 0xff5370);
+    const need = xpForNextLevel(h.level);
+    xp.width = W * Phaser.Math.Clamp(h.xp / need, 0, 1);
+    xpTxt.setX(hpTxt.x + hpTxt.width + 10).setText(`경험치 ${Math.floor(h.xp)}/${need}`);
+    // 이벤트 버프/약화 (남은 전투 수)
+    const bl = (h.buffs ?? []).filter((b) => BUFFS[b.id]);
+    const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',');
+    if (bkey !== lastBuffKey) {
+      lastBuffKey = bkey;
+      buffs.removeAll(true);
+      let x = 0;
+      for (const b of bl) {
+        const def = BUFFS[b.id];
+        const label = txt(scene, 0, 0, `${def.name} ${b.battles}전`, 8, def.good ? '#b9f6ca' : '#ff8a80').setOrigin(0, 0.5);
+        const gk = genKey(`icon_buff_${b.id}`);
+        const icon = scene.textures.exists(gk) ? scene.add.image(x + 6, 0, gk).setDisplaySize(10, 10) : null;
+        const lx = x + (icon ? 13 : 4);
+        const w = lx - x + label.width + 4;
+        const bg = scene.add.rectangle(x, 0, w, 13, def.good ? 0x14301f : 0x3a1420, 0.9).setOrigin(0, 0.5).setStrokeStyle(1, def.good ? 0x3fae6a : 0xb23a48);
+        label.setX(lx);
+        buffs.add(icon ? [bg, icon, label] : [bg, label]);
+        x += w + 4;
+      }
+      // 저주·축복 줄과 겹치지 않게 한 줄 아래 (가문 혈통이 없으면 그 자리)
+      buffs.setY(state.legacy.traits.length ? 54 : 40);
+    }
     res.setText(`금화 ${r.gold}   영혼 ${r.soulsThisRun} (보유 ${state.legacy.souls})`);
     extraTxt.setText(extra);
     const shown = Object.entries(h.skills).filter(([id]) => h.equipped.includes(id) || SKILL_BY_ID[id]?.kind === 'passive');
@@ -45,7 +77,7 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
         if (!def) return;
         const x = -i * 18 - 8;
         skills.add(scene.add.rectangle(x, 2, 16, 12, 0x241c31).setStrokeStyle(1, 0x6b5a8a));
-        skills.add(scene.add.image(x, 2, 'dungeon', def.icon).setDisplaySize(8, 10));
+        skills.add(skillIcon(scene, x, 2, def, 11));
         skills.add(txt(scene, x + 6, 8, String(lv), 7, COLORS.gold).setOrigin(1, 1));
       });
     }

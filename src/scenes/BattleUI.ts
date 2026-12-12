@@ -35,6 +35,7 @@ export class BattleUIScene extends Phaser.Scene {
     this.barKey = '';
     this.slots = {};
     button(this, W - 52, 46, 92, 18, '스킬 트리 (TAB)', () => b.openSkillTree(), { size: 8 });
+    button(this, W - 52, 67, 92, 18, '일시정지 (ESC)', () => b.openPause(), { size: 8 });
     this.banner = txt(this, W / 2, H / 2 - 30, '', 22, COLORS.gold).setOrigin(0.5).setStroke('#000', 5).setVisible(false);
     b.events.on('room-cleared', () => {
       this.banner.setText(b.kind === 'boss' ? '보스 격파!' : '방 클리어!').setVisible(true).setScale(0.5);
