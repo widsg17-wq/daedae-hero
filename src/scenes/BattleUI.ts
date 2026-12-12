@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { skillIcon } from '../ui/genArt';
 import { ROOM_INFO } from '../logic/map';
 import { SKILL_BY_ID } from '../data/skills';
 import { drawHud, type Hud } from '../ui/hud';
@@ -78,7 +79,7 @@ export class BattleUIScene extends Phaser.Scene {
           const def = SKILL_BY_ID[id];
           const x = 52 + i * (S + 4);
           this.bar.add(this.add.rectangle(x, y, S, S, 0x241c31));
-          this.bar.add(this.add.image(x, y, 'dungeon', def.icon).setDisplaySize(10, 15));
+          this.bar.add(skillIcon(this, x, y, def, 16));
           const cover = this.add.rectangle(x - S / 2, y + S / 2, S, 0, 0x000000, 0.65).setOrigin(0, 1);
           const edge = this.add.rectangle(x, y, S, S).setStrokeStyle(1, 0x6b5a8a);
           const label = txt(this, x, y, '', 8).setOrigin(0.5).setStroke('#000', 3);

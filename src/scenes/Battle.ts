@@ -58,6 +58,7 @@ export class BattleScene extends Phaser.Scene {
   spawned = 0;
   private diff = { hp: 1, dmg: 1 };
   private enemyShots!: Phaser.Physics.Arcade.Group;
+  private lastShake = -9;
   private elapsed = 0;
   lastHitBy = '마왕성의 함정';
   private spawnTimer = 0;
@@ -106,6 +107,7 @@ export class BattleScene extends Phaser.Scene {
     this.curSrc = null;
     this.shield = 0;
     this.hasteT = 0;
+    this.lastShake = -9;
   }
 
   create(): void {
@@ -841,7 +843,11 @@ export class BattleScene extends Phaser.Scene {
     this.lastHitBy = source;
     this.invuln = 0.6;
     sfx(this, 'hurt', 0.8);
-    if (settings.screenShake) this.cameras.main.shake(100, 0.004);
+    // 피격 흔들림 (오너: 멀미 — 풀HD·3배 줌 이후 진폭이 커져 크게 줄임, 연속 피격 시 0.5초에 한 번만)
+    if (settings.screenShake && this.elapsed - this.lastShake > 0.5) {
+      this.lastShake = this.elapsed;
+      this.cameras.main.shake(70, 0.0006);
+    }
     this.player.setTintFill(0xffffff);
     this.time.delayedCall(80, () => this.player.clearTint());
     this.floatText(this.player.x, this.player.y - 12, `-${Math.round(dmg)}`, '#ff5370');

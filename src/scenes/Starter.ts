@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { skillIcon } from '../ui/genArt';
 import { sfx } from '../audio';
 import { KIND_NAME, SKILLS } from '../data/skills';
 import { STAT_INFO } from '../logic/stats';
@@ -33,7 +34,7 @@ export class StarterScene extends Phaser.Scene {
         state.save();
         fadeTo(this, 'Map');
       }, { size: 10, hotkey: HOTKEYS[i] });
-      this.add.image(x, 126, 'dungeon', s.icon).setScale(1.6);
+      skillIcon(this, x, 126, s, 26);
     });
   }
 }

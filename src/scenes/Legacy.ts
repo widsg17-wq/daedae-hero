@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { genKey } from '../data/genAssets';
 import { sfx } from '../audio';
 import { itemName, RARITY_INFO, type Item } from '../data/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
@@ -109,7 +110,8 @@ export class LegacyScene extends Phaser.Scene {
   private renderUpgrades(): void {
     this.reset();
     const L = state.legacy;
-    this.header(`영혼 업그레이드 트리 · 보유 영혼 ${L.souls}  (노드 클릭: 1레벨 올리기)`);
+    if (this.textures.exists(genKey('scene_heritage'))) this.objs.push(this.add.image(W / 2, H / 2, genKey('scene_heritage')).setDisplaySize(W, H).setAlpha(0.35));
+    this.header(`헤리티지 · 보유 영혼 ${L.souls}  (노드 클릭: 1레벨 올리기)`);
     const memo: Record<string, number> = {};
     const cols: UpgradeDef[][] = [];
     for (const u of UPGRADES) (cols[this.depth(u, memo)] ??= []).push(u);
@@ -143,6 +145,12 @@ export class LegacyScene extends Phaser.Scene {
           this.renderUpgrades();
         }
       }, { size: 9, disabled: !can, color: maxed ? COLORS.green : can ? COLORS.gold : undefined });
+      // 노드 아이콘 (오너 생성 gen:icon_heritage_<id>)
+      const ik = genKey(`icon_heritage_${u.id}`);
+      if (this.textures.exists(ik)) {
+        b.add(this.add.image(-50, 0, ik).setDisplaySize(18, 18).setAlpha(open ? 1 : 0.45));
+        (b.list[1] as Phaser.GameObjects.Text).setX(8);
+      }
       (b.list[0] as Phaser.GameObjects.Rectangle).setStrokeStyle(maxed ? 2 : 1, maxed ? 0x81c784 : open ? 0xffd54f : 0x4a3f5c);
       b.setInteractive();
       b.on('pointerover', () => {

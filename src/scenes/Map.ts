@@ -88,7 +88,11 @@ export class MapScene extends Phaser.Scene {
         if (past) icon.setAlpha(0.35);
       } else txt(this, p.x, p.y, '?', 13, COLORS.dim).setOrigin(0.5);
       if (past) circle.setAlpha(0.35);
-      if (here) this.add.sprite(p.x, p.y - r - 12, 'dungeon').play(`${heroSpriteKey(run.hero)}_idle`);
+      if (here) {
+        const hk = genKey(`hero_${heroSpriteKey(run.hero)}`);
+        if (this.textures.exists(hk)) this.add.image(p.x, p.y - r - 12, hk);
+        else this.add.sprite(p.x, p.y - r - 12, 'dungeon').play(`${heroSpriteKey(run.hero)}_idle`);
+      }
       if (isChoice) this.tweens.add({ targets: circle, scale: 1.18, yoyo: true, repeat: -1, duration: 500 });
 
       const hit = this.add.circle(p.x, p.y, r + 4, 0xffffff, 0.001).setInteractive({ useHandCursor: isChoice });

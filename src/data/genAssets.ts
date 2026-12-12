@@ -11,6 +11,7 @@ export const GEN_REPLACES: Record<string, string> = {
   dwarf_cart: 'cart',
   house: 'house',
   tombstone: 'tombstone',
+  gem_xp: 'gem_xp',
 };
 
 /** 지도 방 아이콘: 생성 에셋 id (없으면 0x72 아틀라스 프레임 사용) */

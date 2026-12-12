@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { genKey } from '../data/genAssets';
 import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
@@ -16,6 +17,22 @@ import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
 import { drawHud } from '../ui/hud';
 
 type RoomType = 'encounter' | 'event' | 'shop' | 'loot' | 'floorclear' | 'ending' | 'result';
+
+/** 기존(이야기 이벤트 이전) 방 제목 → 삽화 id (gen:<id>) */
+const TITLE_ART: Record<string, string> = {
+  '떠도는 성직자': 'event_priest',
+  '마녀의 거래': 'event_witch',
+  '운명의 점쟁이': 'event_fortune',
+  '봉인된 관': 'event_coffin',
+  '정화의 제단': 'event_purify_altar',
+  '피의 성배': 'event_blood_grail',
+  '타락한 우상': 'event_corrupt_idol',
+  '망각의 샘': 'event_lethe_spring',
+  '조용한 분수': 'event_fountain',
+  '수상한 보물상자': 'event_chest',
+  '쓰러진 선조의 흔적': 'event_ancestor_mark',
+  '고블린 상점': 'scene_shop',
+};
 
 interface Option {
   label: string;
@@ -46,6 +63,7 @@ export class RoomScene extends Phaser.Scene {
   init(data: { type: RoomType; item?: Item; boss?: boolean; next?: 'floorclear' | 'ending'; text?: string }): void {
     this.kind = data.type;
     this.resultText = data.text ?? '';
+    this.art = null;
     this.item = data.item ?? null;
     this.boss = !!data.boss;
     this.next = data.next ?? null;
@@ -68,13 +86,23 @@ export class RoomScene extends Phaser.Scene {
     else this.floorClear();
   }
 
-  private show(title: string, desc: string, sprite: string | null, options: Option[]): void {
+  /** 이번 화면의 삽화 id (gen:event_<id>, 없으면 스프라이트) */
+  private art: string | null = null;
+
+  private show(title: string, desc: string, sprite: string | null, options: Option[], art?: string | null): void {
+    art = this.art = art !== undefined ? art : (TITLE_ART[title] ?? this.art);
     // 고를 수 있는 선택지가 하나도 없으면 막히지 않게 '떠난다'를 추가
     if (options.length && options.every((o) => o.disabled)) options = [...options, { label: '그냥 떠난다', run: () => this.leave() }];
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
     this.input.keyboard?.removeAllListeners();
     this.objs.push(panel(this, W / 2, 200, 460, 280));
+    const artKey = art ? genKey(art) : '';
+    const hasArt = !!art && this.textures.exists(artKey) && options.length <= 4;
+    if (hasArt) {
+      this.objs.push(this.add.image(W / 2, 102, artKey).setDisplaySize(128, 72));
+      sprite = null;
+    }
     if (sprite) {
       // 발끝을 제목 위에 고정 (큰 보스 시트도 제목을 가리지 않게)
       const s = this.add.sprite(W / 2, 118, 'dungeon').setOrigin(0.5, 1);
@@ -83,8 +111,9 @@ export class RoomScene extends Phaser.Scene {
       s.setScale(s.height > 40 ? 1.4 : 2);
       this.objs.push(s);
     }
-    this.objs.push(txt(this, W / 2, sprite ? 132 : 90, title, 16, COLORS.gold).setOrigin(0.5));
-    const d = txt(this, W / 2, sprite ? 150 : 110, desc, 11).setOrigin(0.5, 0).setWordWrapWidth(420);
+    const ty = hasArt ? 150 : sprite ? 132 : 90;
+    this.objs.push(txt(this, W / 2, ty, title, 16, COLORS.gold).setOrigin(0.5));
+    const d = txt(this, W / 2, ty + 18, desc, 11).setOrigin(0.5, 0).setWordWrapWidth(420);
     this.objs.push(d);
     // 선택지가 많으면 위로, 설명이 길면 아래로
     const by = Math.max(Math.min(232, 334 - (options.length - 1) * 30), Math.ceil(d.y + d.height + 14));
@@ -209,6 +238,7 @@ export class RoomScene extends Phaser.Scene {
     // 떠나기 선택지 필수: 아무 결과 없는 선택지가 없으면 '그냥 지나간다' 추가
     if (!opts.some(isNeutralOption)) opts.push({ label: '그냥 지나간다', result: { text: '발걸음을 돌렸다.' } });
     const desc = ev.desc.replaceAll('{family}', state.legacy.familyName).replaceAll('{hero}', run.hero.name);
+    this.art = `event_${ev.id}`;
     this.show(
       ev.title,
       desc,

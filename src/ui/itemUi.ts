@@ -1,3 +1,4 @@
+import { genKey } from '../data/genAssets';
 import Phaser from 'phaser';
 import { BASE_BY_ID, CATEGORY_NAME, effectText, itemName, itemStatText, RARITY_INFO, type Item } from '../data/equipment';
 
@@ -5,7 +6,9 @@ import { BASE_BY_ID, CATEGORY_NAME, effectText, itemName, itemStatText, RARITY_I
 export function itemIcon(scene: Phaser.Scene, x: number, y: number, it: Item, size = 18): Phaser.GameObjects.Container {
   const r = RARITY_INFO[it.rarity];
   const bg = scene.add.rectangle(0, 0, size, size, 0x15101d).setStrokeStyle(it.rarity === 'common' ? 1 : 2, r.hex);
-  const icon = scene.add.image(0, 0, 'items', BASE_BY_ID[it.base]?.icon ?? 0).setDisplaySize(size - 4, size - 4);
+  // 오너 생성 그림 gen:item_<id> 우선, 없으면 16x16 RPG Item Pack
+  const gk = genKey(`item_${it.base}`);
+  const icon = scene.textures.exists(gk) ? scene.add.image(0, 0, gk).setDisplaySize(size - 4, size - 4) : scene.add.image(0, 0, 'items', BASE_BY_ID[it.base]?.icon ?? 0).setDisplaySize(size - 4, size - 4);
   return scene.add.container(x, y, [bg, icon]);
 }
 

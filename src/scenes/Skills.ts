@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { skillIcon } from '../ui/genArt';
 import { sfx } from '../audio';
 import { augmentText, KIND_NAME, KIND_POWER, SKILLS, SLOTS, type SkillDef } from '../data/skills';
 import { deriveHero, type Derived } from '../logic/lineage';
@@ -105,7 +106,7 @@ export class SkillsScene extends Phaser.Scene {
     if (sel) bg.setStrokeStyle(2, 0xffe082);
     const t1 = txt(this, x - w / 2 + 20, y - 7, label, 8, color).setOrigin(0, 0.5);
     const t2 = txt(this, x - w / 2 + 20, y + 7, sub, 7, COLORS.dim).setOrigin(0, 0.5);
-    const icon = this.add.image(x - w / 2 + 10, y, 'dungeon', s.icon).setDisplaySize(9, 13).setAlpha(owned ? 1 : 0.5);
+    const icon = skillIcon(this, x - w / 2 + 10, y, s, 14).setAlpha(owned ? 1 : 0.5);
     this.objs.push(bg, t1, t2, icon);
     bg.setInteractive({ useHandCursor: true });
     bg.on('pointerover', () => {
@@ -133,7 +134,7 @@ export class SkillsScene extends Phaser.Scene {
     const x0 = 474;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (this.detailObjs.push(o), o);
     add(panel(this, x0 + 78, H / 2 - 6, 160, H - 24));
-    add(this.add.image(x0 + 10, 22, 'dungeon', s.icon).setDisplaySize(11, 16));
+    add(skillIcon(this, x0 + 10, 22, s, 16));
     add(txt(this, x0 + 22, 22, s.name, 11, COLORS.gold).setOrigin(0, 0.5));
     const lines: string[] = [];
     lines.push(`${KIND_NAME[s.kind]} · ${lv ? `Lv.${lv}/${s.maxLevel}` : `최대 Lv.${s.maxLevel}`}`);

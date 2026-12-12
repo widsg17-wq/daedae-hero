@@ -50,18 +50,22 @@ export class DepartureScene extends Phaser.Scene {
       this.add.rectangle(540, 170, 4, 6, 0xff5252);
     }
 
-    const groundY = 240;
-    this.add.image(130, groundY - 24, 'house').setScale(1.5);
+    // 발끝 기준선 (오너: 땅 위를 걷게) — 생성 배경은 땅이 화면 아래쪽(약 y 288)
+    const hasBg = this.textures.exists(bgKey);
+    const groundY = hasBg ? 290 : 252;
+    this.add.image(130, groundY + 2, 'house').setScale(1.5).setOrigin(0.5, 1);
     // 묘비: 역대 용사 수만큼
-    L.graves.slice(-8).forEach((_, i) => this.add.image(40 + (i % 4) * 16, groundY + 4 + Math.floor(i / 4) * 14, 'tombstone'));
+    L.graves.slice(-8).forEach((_, i) => this.add.image(40 + (i % 4) * 16, groundY - Math.floor(i / 4) * 10, 'tombstone').setOrigin(0.5, 1));
 
     const spouse = this.textures.exists(genKey('hero_spouse'))
-      ? this.add.image(185, groundY, genKey('hero_spouse')).setScale(1.5)
-      : this.add.sprite(185, groundY, 'dungeon').play(`${heroSpriteKey(hero, sg)}_idle`).setScale(1.5).setFlipX(true);
+      ? this.add.image(185, groundY, genKey('hero_spouse')).setScale(1.5).setOrigin(0.5, 1)
+      : this.add.sprite(185, groundY, 'dungeon').play(`${heroSpriteKey(hero, sg)}_idle`).setScale(1.5).setFlipX(true).setOrigin(0.5, 1);
     const child = this.textures.exists(genKey('hero_child'))
-      ? this.add.image(205, groundY + 6, genKey('hero_child'))
-      : this.add.sprite(205, groundY + 8, 'dungeon').play(`${heroSpriteKey(hero, cg)}_idle`).setScale(0.8).setFlipX(true);
-    const heroSpr = this.add.sprite(225, groundY, 'dungeon').play(`${heroSpriteKey(hero, g)}_idle`).setScale(1.5);
+      ? this.add.image(205, groundY, genKey('hero_child')).setOrigin(0.5, 1)
+      : this.add.sprite(205, groundY, 'dungeon').play(`${heroSpriteKey(hero, cg)}_idle`).setScale(0.8).setFlipX(true).setOrigin(0.5, 1);
+    // 생성 정지 그림 gen:hero_<외형>_<성별> 있으면 사용 (걷기는 통통 튀는 트윈)
+    const heroGen = genKey(`hero_${heroSpriteKey(hero, g)}`);
+    const heroSpr = (this.textures.exists(heroGen) ? this.add.image(225, groundY, heroGen).setScale(1.5) : this.add.sprite(225, groundY, 'dungeon').play(`${heroSpriteKey(hero, g)}_idle`).setScale(1.5)).setOrigin(0.5, 1);
     // 손 흔들기
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
 
@@ -90,11 +94,12 @@ export class DepartureScene extends Phaser.Scene {
     const capBg = this.add.rectangle(W / 2, 40 + caption.height / 2, caption.width + 24, caption.height + 12, 0x0d0a12, 0.72).setStrokeStyle(1, 0x6b5a8a, 0.8).setDepth(10).setAlpha(0);
     this.tweens.add({ targets: [caption, capBg], alpha: 1, duration: 600 });
 
-    const bubble = txt(this, 195, groundY - 40, '잘 다녀와요!', 10, COLORS.gold).setOrigin(0.5).setAlpha(0).setStroke('#000000', 4).setDepth(11);
+    const bubble = txt(this, 195, groundY - 62, '잘 다녀와요!', 10, COLORS.gold).setOrigin(0.5).setAlpha(0).setStroke('#000000', 4).setDepth(11);
     this.time.delayedCall(700, () => this.tweens.add({ targets: bubble, alpha: 1, duration: 200, hold: 1200, yoyo: true }));
 
     this.time.delayedCall(1600, () => {
-      heroSpr.play(`${heroSpriteKey(hero, g)}_run`);
+      if (heroSpr instanceof Phaser.GameObjects.Sprite) heroSpr.play(`${heroSpriteKey(hero, g)}_run`);
+      else this.tweens.add({ targets: heroSpr, y: '-=2', yoyo: true, repeat: -1, duration: 120 });
       this.tweens.add({ targets: heroSpr, x: W + 20, duration: 2600 });
     });
     let done = false;

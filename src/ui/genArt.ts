@@ -1,0 +1,29 @@
+import Phaser from 'phaser';
+import { genKey } from '../data/genAssets';
+
+/**
+ * 오너 PC 생성 그림(gen:<id>)이 있으면 그걸, 없으면 기존 그림으로 (요청서: 기획 저장소 asset_requests.json)
+ * 생성 그림은 정사각형 안에 맞춰(size) 그리고, 폴백은 원래 크기 비율대로 그린다.
+ */
+export function hasGen(scene: Phaser.Scene, id: string): boolean {
+  return scene.textures.exists(genKey(id));
+}
+
+/** 생성 그림 또는 아틀라스 프레임 */
+export function genOrFrame(scene: Phaser.Scene, x: number, y: number, id: string, fallbackFrame: string, size: number, fallbackSize?: { w: number; h: number }): Phaser.GameObjects.Image {
+  if (hasGen(scene, id)) return scene.add.image(x, y, genKey(id)).setDisplaySize(size, size);
+  const img = scene.add.image(x, y, 'dungeon', fallbackFrame);
+  if (fallbackSize) img.setDisplaySize(fallbackSize.w, fallbackSize.h);
+  return img;
+}
+
+/** 스킬 아이콘: gen:icon_skill_<id> → 0x72 무기 그림 */
+export function skillIcon(scene: Phaser.Scene, x: number, y: number, skill: { id: string; icon: string }, size: number): Phaser.GameObjects.Image {
+  return genOrFrame(scene, x, y, `icon_skill_${skill.id}`, skill.icon, size, { w: size * 0.65, h: size * 0.95 });
+}
+
+/** 정지 그림(생성)이 있으면 이미지, 없으면 애니메이션 스프라이트 */
+export function genOrAnim(scene: Phaser.Scene, x: number, y: number, id: string, anim: string): Phaser.GameObjects.Image | Phaser.GameObjects.Sprite {
+  if (hasGen(scene, id)) return scene.add.image(x, y, genKey(id));
+  return scene.add.sprite(x, y, 'dungeon').play(anim);
+}

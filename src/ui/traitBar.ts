@@ -1,3 +1,4 @@
+import { genKey } from '../data/genAssets';
 import Phaser from 'phaser';
 import { lvMark, MAX_TRAIT_LV, TRAIT_BY_ID, traitDesc } from '../data/traits';
 import { traitLevel, type Legacy } from '../logic/lineage';
@@ -30,6 +31,15 @@ export function drawTraitBar(scene: Phaser.Scene, legacy: Legacy, y = 36, x0 = 8
       if (x + w > maxX) break;
       const bg = scene.add.rectangle(x, y, w, 13, curse ? 0x3a1420 : 0x14301f, 0.9).setOrigin(0, 0.5).setStrokeStyle(1, curse ? 0xb23a48 : 0x3fae6a);
       label.setPosition(x + 4, y);
+      // 생성 아이콘 gen:icon_trait_<id> 있으면 이름표 앞에
+      const gk = genKey(`icon_trait_${id}`);
+      if (scene.textures.exists(gk)) {
+        const ic = scene.add.image(x + 6, y, gk).setDisplaySize(10, 10).setScrollFactor(0).setDepth(2000.6);
+        objs.push(ic);
+        label.setX(x + 13);
+        bg.setSize(w + 9, 13);
+        x += 9;
+      }
       bg.setScrollFactor(0).setDepth(2000);
       label.setScrollFactor(0).setDepth(2000.5);
       bg.setInteractive();

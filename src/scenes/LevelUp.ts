@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { skillIcon } from '../ui/genArt';
 import { sfx } from '../audio';
 import { augmentText, KIND_NAME, SKILL_BY_ID, type Augment, type SkillDef } from '../data/skills';
 import { deriveHero } from '../logic/lineage';
@@ -120,7 +121,7 @@ export class LevelUpScene extends Phaser.Scene {
     const aug = (hero.augments[s.id] ?? []).map((a) => `+ ${augmentText(a)}`).join('\n');
     const body = `\n\n${s.name}\n[${KIND_NAME[s.kind]} · ${family}]\n\n${s.desc}\n${aug ? `\n${aug}\n` : ''}\n${tag}${full ? '\n⚠ 칸 가득 — 고르면 교체 필요' : ''}`;
     this.items.push(button(this, x, y, 172, 190, body, () => this.pickSkill(s), { size: 9, hotkey: HOTKEYS[i], color: isNew ? COLORS.text : COLORS.green }));
-    this.items.push(this.add.image(x, y - 76, 'dungeon', s.icon).setScale(1.2));
+    this.items.push(skillIcon(this, x, y - 76, s, 20));
     this.items.push(txt(this, x - 80, y - 90, String(i + 1), 9, COLORS.dim));
   }
 
