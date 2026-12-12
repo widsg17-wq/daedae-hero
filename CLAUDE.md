@@ -5,12 +5,12 @@
 
 ## 저장소 두 개
 - **코드 (공개)**: `widsg17-wq/daedae-hero` — 이 저장소. 게임 코드·에셋·빌드.
-- **기획 (비공개)**: `widsg17-wq/daedae-hero-design` — `GDD.md`(기획 원본), `TASKS.md`(작업 목록), `PROGRESS.md`(회차 기록), `ASSETS.md`(에셋 규칙).
+- **기획 (비공개)**: `widsg17-wq/daedae-hero-design` — `GDD.md`(목차·판 구조·지도·적), 분야별 기획 `docs/STORY.md`(스토리·연출) `docs/SKILLTREE.md`(스킬 트리) `docs/HERITAGE.md`(헤리티지·계승) `docs/ITEMS.md`(아이템 라이브러리) `docs/CORE.md`(스탯·계산식 코어), `TASKS.md`(작업 목록), `PROGRESS.md`(회차 기록), `ASSETS.md`(에셋 규칙).
   - 기획 내용(GDD 원문, 작업 목록, 미공개 아이디어)을 **이 공개 저장소에 복사하지 말 것.** 커밋 메시지에도 작업 번호(T0xx)와 짧은 요약만.
   - 기획 저장소는 보통 이 저장소 옆(`../daedae-hero-design`)에 클론한다. 없으면 클론한다.
 
 ## 회차 절차
-1. 두 저장소를 최신으로 받는다. `../daedae-hero-design/PROGRESS.md` 맨 위 기록과 `TASKS.md`를 읽는다. GDD는 해당 작업과 관련된 절만 읽어도 된다.
+1. 두 저장소를 최신으로 받는다. `../daedae-hero-design/PROGRESS.md` 맨 위 기록과 `TASKS.md`를 읽는다. GDD.md 목차를 보고 해당 작업의 분야 문서(`docs/*.md`)만 읽어도 된다. 기획을 고칠 때도 해당 분야 문서를 고친다.
 2. `npm ci` → **`npm run sync-design`**(기획 저장소 `data/*.md` 표 → `src/data/design/*.json`) → `npm test` → `npm run build` 로 현재 상태가 정상인지 확인. sync로 json이 바뀌었으면 오너가 md를 고친 것이니 그대로 커밋한다(`design: md 동기화`). 깨져 있으면 **고치는 것이 첫 작업**.
 3. `TASKS.md`에서 `🔥` 항목, 없으면 위에서부터 첫 `[ ]` 항목을 고른다. 한 회차에 1~3개. `(진행 중)` 표시가 붙은 항목은 다른 세션이 작업 중이므로 건너뛴다. 큰 작업을 시작하기 전과 push 직전에 `git fetch`로 다른 세션이 같은 작업을 올렸는지 확인한다.
 4. 구현한다. 원칙:
@@ -58,7 +58,7 @@
 - 원본 팩은 `assets-src/cc0/`(이미 받아 둔 것: 0x72 던전 타일셋 II, Foozle Lucifer 이펙트/용암/해골왕/강령술사/픽업, Kenney 오디오 5종, 16x16 RPG 아이템). 게임에 쓰는 파일만 `public/assets/`로 복사.
 - 더 필요하면 `github.com/series-ai/jam-ready-assets`(팩마다 License.txt 확인, CC0만). 이 저장소는 Git LFS라서 `git clone --depth 1 --filter=blob:none --no-checkout` 후 필요한 경로만 `https://media.githubusercontent.com/media/series-ai/jam-ready-assets/main/<URL 인코딩된 경로>`로 받으면 빠르다. 그 외 사이트는 회차 환경에서 막혀 있을 수 있다.
 - 0x72 프레임 좌표는 `assets-src/tile_list_v1.7` → `npm run atlas`로 `public/assets/atlas/dungeon.json` 생성.
-- **오너 PC 생성기(RTX 5080 + ComfyUI)**: 새 그림이 필요하면 기획 저장소 `asset_requests.json`에 요청 항목(id, category, size, prompt, use)을 추가한다. 생성 결과는 `public/assets/custom/gen/`에 오너가 push하며 Boot가 `gen:<id>` 텍스처로 로드한다. 기존 텍스처를 통째로 대체할 것은 `src/data/genAssets.ts`의 `GEN_REPLACES`에 등록, 그 외는 쓰는 곳에서 `textures.exists('gen:<id>')`로 확인하고 **없으면 기존 에셋으로 폴백**한다. 자세한 규칙은 기획 저장소 `ASSETS.md`.
+- **오너 PC 생성기(RTX 5080 + ComfyUI)**: 새 그림이 필요하면 기획 저장소 `asset_requests.json`에 요청 항목(id, category, size, prompt, use, **what·where·how** — 무엇인지·어디에 어떻게 쓰이는지·보이는 크기를 한국어로 정확히, 오너 규칙)을 추가한다. 생성 결과는 `public/assets/custom/gen/`에 오너가 push하며 Boot가 `gen:<id>` 텍스처로 로드한다. 기존 텍스처를 통째로 대체할 것은 `src/data/genAssets.ts`의 `GEN_REPLACES`에 등록, 그 외는 쓰는 곳에서 `textures.exists('gen:<id>')`로 확인하고 **없으면 기존 에셋으로 폴백**한다. 자세한 규칙은 기획 저장소 `ASSETS.md`.
 - 오너가 넣은 에셋(`public/assets/custom/` 전체, `gen/` 포함)은 수정·삭제하지 말 것.
 
 ## 구조 요약
