@@ -862,7 +862,7 @@
       12,
       12
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small crossed swords emblem, silver, no creature",
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small crossed swords emblem, silver, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -879,7 +879,9 @@
         "seed": 2909197859
       }
     ],
-    "generated_at": "2026-12-12 16:40:44"
+    "ref": "icon_kind_passive",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:20:04"
   },
   "icon_kind_spell": {
     "final": "icons/icon_kind_spell.png",
@@ -889,7 +891,7 @@
       12,
       12
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small open spellbook with blue glowing rune, no creature",
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small open spellbook with blue glowing rune, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -906,7 +908,9 @@
         "seed": 1031261734
       }
     ],
-    "generated_at": "2026-12-12 16:41:05"
+    "ref": "icon_kind_passive",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:20:13"
   },
   "ref_skill_hero": {
     "final": "characters/ref_skill_hero.png",
@@ -1231,5 +1235,519 @@
       }
     ],
     "generated_at": "2026-12-12 17:12:33"
+  },
+  "icon_lock": {
+    "final": "icons/icon_lock.png",
+    "final_hd": "icons/icon_lock@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small closed iron padlock, gray, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2423395176
+      },
+      {
+        "variant": 1,
+        "seed": 2424395179
+      },
+      {
+        "variant": 2,
+        "seed": 2425395182
+      }
+    ],
+    "generated_at": "2026-12-12 17:20:32"
+  },
+  "icon_augment": {
+    "final": "icons/icon_augment.png",
+    "final_hd": "icons/icon_augment@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small glowing four pointed star spark, gold, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 987013876
+      },
+      {
+        "variant": 1,
+        "seed": 988013879
+      },
+      {
+        "variant": 2,
+        "seed": 989013882
+      }
+    ],
+    "generated_at": "2026-12-12 17:20:50"
+  },
+  "icon_heritage_memory": {
+    "final": "icons/icon_heritage_memory.png",
+    "final_hd": "icons/icon_heritage_memory@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an old family portrait locket glowing softly, gold and pale blue, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3953050731
+      },
+      {
+        "variant": 1,
+        "seed": 3954050734
+      },
+      {
+        "variant": 2,
+        "seed": 3955050737
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:21:01"
+  },
+  "icon_heritage_bloodline": {
+    "final": "icons/icon_heritage_bloodline.png",
+    "final_hd": "icons/icon_heritage_bloodline@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a red heart with a small family crest shield, crimson and gold, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 325586894
+      },
+      {
+        "variant": 1,
+        "seed": 326586897
+      },
+      {
+        "variant": 2,
+        "seed": 327586900
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:21:09"
+  },
+  "icon_heritage_training": {
+    "final": "icons/icon_heritage_training.png",
+    "final_hd": "icons/icon_heritage_training@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a wooden training dummy with a practice sword, brown and tan, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4018947423
+      },
+      {
+        "variant": 1,
+        "seed": 4019947426
+      },
+      {
+        "variant": 2,
+        "seed": 4020947429
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:21:18"
+  },
+  "icon_heritage_keepsake": {
+    "final": "icons/icon_heritage_keepsake.png",
+    "final_hd": "icons/icon_heritage_keepsake@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: two small treasure items on an open velvet cloth, choose one, purple and gold, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 70515632
+      },
+      {
+        "variant": 1,
+        "seed": 71515635
+      },
+      {
+        "variant": 2,
+        "seed": 72515638
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:21:26"
+  },
+  "icon_heritage_dwarf_contract": {
+    "final": "icons/icon_heritage_dwarf_contract.png",
+    "final_hd": "icons/icon_heritage_dwarf_contract@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a rolled parchment contract with a dwarf axe wax seal, beige and red, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1239672139
+      },
+      {
+        "variant": 1,
+        "seed": 1240672142
+      },
+      {
+        "variant": 2,
+        "seed": 1241672145
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:21:35"
+  },
+  "icon_heritage_second_keepsake": {
+    "final": "icons/icon_heritage_second_keepsake.png",
+    "final_hd": "icons/icon_heritage_second_keepsake@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small wooden chest with a second glowing item inside, brown and gold, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3554295064
+      },
+      {
+        "variant": 1,
+        "seed": 3555295067
+      },
+      {
+        "variant": 2,
+        "seed": 3556295070
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:21:43"
+  },
+  "icon_heritage_secret_art": {
+    "final": "icons/icon_heritage_secret_art.png",
+    "final_hd": "icons/icon_heritage_secret_art@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ancient glowing scroll with a sword technique diagram, parchment and cyan glow, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 757614478
+      },
+      {
+        "variant": 1,
+        "seed": 758614481
+      },
+      {
+        "variant": 2,
+        "seed": 759614484
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:21:52"
+  },
+  "icon_heritage_coffer": {
+    "final": "icons/icon_heritage_coffer.png",
+    "final_hd": "icons/icon_heritage_coffer@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sturdy iron bound family coin chest with gold coins, gold and dark iron, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 633787363
+      },
+      {
+        "variant": 1,
+        "seed": 634787366
+      },
+      {
+        "variant": 2,
+        "seed": 635787369
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:22:01"
+  },
+  "icon_heritage_journal": {
+    "final": "icons/icon_heritage_journal.png",
+    "final_hd": "icons/icon_heritage_journal@3x.png",
+    "hd_scale": 3,
+    "size": [
+      20,
+      20
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a thick leather training journal with a bookmark, brown leather and gold, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 988529259
+      },
+      {
+        "variant": 1,
+        "seed": 989529262
+      },
+      {
+        "variant": 2,
+        "seed": 990529265
+      }
+    ],
+    "ref": "icon_heritage",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:22:09"
+  },
+  "scene_heritage": {
+    "final": "scenes/scene_heritage.png",
+    "final_hd": "scenes/scene_heritage@3x.png",
+    "hd_scale": 3,
+    "size": [
+      640,
+      360
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, a candle lit ancestral hall with family portraits on stone walls, a large glowing family tree mural, warm gold light, cozy and solemn",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 213635077
+      },
+      {
+        "variant": 1,
+        "seed": 214635080
+      },
+      {
+        "variant": 2,
+        "seed": 215635083
+      }
+    ],
+    "generated_at": "2026-12-12 17:22:32"
+  },
+  "ui_heritage_node": {
+    "final": "icons/ui_heritage_node.png",
+    "final_hd": "icons/ui_heritage_node@3x.png",
+    "hd_scale": 3,
+    "size": [
+      40,
+      24
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, an ornate rounded rectangle plaque frame with gold border and dark purple center, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 884680614
+      },
+      {
+        "variant": 1,
+        "seed": 885680617
+      },
+      {
+        "variant": 2,
+        "seed": 886680620
+      }
+    ],
+    "generated_at": "2026-12-12 17:22:50"
+  },
+  "icon_trait_lucky_hand": {
+    "final": "icons/icon_trait_lucky_hand.png",
+    "final_hd": "icons/icon_trait_lucky_hand@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an open hand holding a shining gold coin and a four leaf clover, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3513659851
+      },
+      {
+        "variant": 1,
+        "seed": 3514659854
+      },
+      {
+        "variant": 2,
+        "seed": 3515659857
+      }
+    ],
+    "ref": "icon_trait_dragon_blood",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:23:00"
+  },
+  "icon_trait_hero_spirit": {
+    "final": "icons/icon_trait_hero_spirit.png",
+    "final_hd": "icons/icon_trait_hero_spirit@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a heroic flaming sword emblem with golden aura, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 8714387
+      },
+      {
+        "variant": 1,
+        "seed": 9714390
+      },
+      {
+        "variant": 2,
+        "seed": 10714393
+      }
+    ],
+    "ref": "icon_trait_dragon_blood",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:23:09"
+  },
+  "icon_trait_far_sight": {
+    "final": "icons/icon_trait_far_sight.png",
+    "final_hd": "icons/icon_trait_far_sight@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a hawk eye emblem with golden iris, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1946907603
+      },
+      {
+        "variant": 1,
+        "seed": 1947907606
+      },
+      {
+        "variant": 2,
+        "seed": 1948907609
+      }
+    ],
+    "ref": "icon_trait_dragon_blood",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:23:18"
+  },
+  "icon_trait_heavy_feet": {
+    "final": "icons/icon_trait_heavy_feet.png",
+    "final_hd": "icons/icon_trait_heavy_feet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an iron ball and chain shackle, dark gray with purple glow, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3550268723
+      },
+      {
+        "variant": 1,
+        "seed": 3551268726
+      },
+      {
+        "variant": 2,
+        "seed": 3552268729
+      }
+    ],
+    "ref": "icon_trait_dragon_blood",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:23:26"
+  },
+  "icon_trait_near_sight": {
+    "final": "icons/icon_trait_near_sight.png",
+    "final_hd": "icons/icon_trait_near_sight@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cracked monocle with dark fog, gray and purple, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1695289419
+      },
+      {
+        "variant": 1,
+        "seed": 1696289422
+      },
+      {
+        "variant": 2,
+        "seed": 1697289425
+      }
+    ],
+    "ref": "icon_trait_dragon_blood",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:23:35"
   }
 }
