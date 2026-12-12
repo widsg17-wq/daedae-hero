@@ -14,6 +14,7 @@ import { damageTakenMult, skillDamage, xpForNextLevel } from '../logic/stats';
 import { BATTLE_TIME, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
 import { settings } from '../settings';
 import { state } from '../state';
+import { UI_ZOOM } from '../ui/ui';
 
 type RoomKind = 'battle' | 'elite' | 'boss';
 
@@ -120,7 +121,7 @@ export class BattleScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.bossShots, (_p, s) => this.onBossShot(s as Phaser.Physics.Arcade.Image));
 
     const cam = this.cameras.main;
-    cam.setZoom(2).setBounds(0, 0, WORLD_W, WORLD_H).startFollow(this.player, true, 0.15, 0.15);
+    cam.setZoom(2 * UI_ZOOM).setBounds(0, 0, WORLD_W, WORLD_H).startFollow(this.player, true, 0.15, 0.15);
     cam.setRoundPixels(true);
 
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT') as Record<string, Phaser.Input.Keyboard.Key>;
@@ -954,7 +955,7 @@ export class BattleScene extends Phaser.Scene {
     this.player.setTint(0x888888);
     this.player.anims.stop();
     this.tweens.add({ targets: this.player, angle: 90, duration: 400 });
-    this.cameras.main.zoomTo(3, 900);
+    this.cameras.main.zoomTo(3 * UI_ZOOM, 900);
     this.time.delayedCall(1100, () => {
       this.scene.stop('BattleUI');
       this.scene.start(settings.showDeathScene ? 'Death' : 'Legacy', { cause: this.lastHitBy });
@@ -962,7 +963,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   floatText(x: number, y: number, s: string, color: string): void {
-    const t = this.add.text(x, y, s, { fontFamily: 'Galmuri9, monospace', fontSize: '8px', color, stroke: '#000', strokeThickness: 2 }).setOrigin(0.5).setDepth(900).setResolution(4);
+    const t = this.add.text(x, y, s, { fontFamily: 'Galmuri9, monospace', fontSize: '8px', color, stroke: '#000', strokeThickness: 2 }).setOrigin(0.5).setDepth(900).setResolution(2 * UI_ZOOM);
     this.tweens.add({ targets: t, y: y - 12, alpha: 0, duration: 500, onComplete: () => t.destroy() });
   }
 }

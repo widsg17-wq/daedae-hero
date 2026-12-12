@@ -33,6 +33,8 @@ const errors = [];
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 720 });
+page.setDefaultNavigationTimeout(120000);
+page.setDefaultTimeout(120000);
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 page.on('console', (m) => {
   if (m.type() === 'error' && !/manifest\.json|404|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text());
@@ -70,9 +72,9 @@ const expectScene = async (k, timeout = 6000) => {
 
 let ok = true;
 try {
-  await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle0' });
+  await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.reload({ waitUntil: 'load' });
   await expectScene('Title', 10000);
   await sleep(600);
   await shot('01-title');

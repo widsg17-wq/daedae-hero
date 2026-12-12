@@ -5,7 +5,7 @@ import { choicesFrom, isRevealed, ROOM_INFO, type MapNode } from '../logic/map';
 import { deriveHero } from '../logic/lineage';
 import { state } from '../state';
 import { drawHud } from '../ui/hud';
-import { button, COLORS, fadeTo, H, HOTKEYS, txt, W } from '../ui/ui';
+import { button, COLORS, fadeTo, H, HOTKEYS, txt, UI_ZOOM, W } from '../ui/ui';
 
 const COL_GAP = 64;
 const MARGIN_X = 56;
@@ -99,18 +99,18 @@ export class MapScene extends Phaser.Scene {
 
     // 카메라: 가로 스크롤
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, worldW, H);
     const focusX = curCol >= 0 ? MARGIN_X + curCol * COL_GAP : 0;
     cam.scrollX = Phaser.Math.Clamp(focusX - 160, 0, worldW - W);
     const scrollBy = (dx: number) => (cam.scrollX = Phaser.Math.Clamp(cam.scrollX + dx, 0, worldW - W));
     this.input.on('wheel', (_p: unknown, _o: unknown, dx: number, dy: number) => scrollBy((dx || dy) * 0.6));
     let dragX: number | null = null;
-    this.input.on('pointerdown', (ptr: Phaser.Input.Pointer) => (dragX = ptr.x));
+    // 포인터 좌표는 화면 픽셀 → 논리 좌표로 나눔
+    this.input.on('pointerdown', (ptr: Phaser.Input.Pointer) => (dragX = ptr.x / UI_ZOOM));
     this.input.on('pointerup', () => (dragX = null));
     this.input.on('pointermove', (ptr: Phaser.Input.Pointer) => {
       if (dragX === null || !ptr.isDown) return;
-      scrollBy(-(ptr.x - dragX));
-      dragX = ptr.x;
+      scrollBy(-(ptr.x / UI_ZOOM - dragX));
+      dragX = ptr.x / UI_ZOOM;
     });
     const keys = this.input.keyboard!.addKeys('LEFT,RIGHT,A,D') as Record<string, Phaser.Input.Keyboard.Key>;
     const pan = () => {
