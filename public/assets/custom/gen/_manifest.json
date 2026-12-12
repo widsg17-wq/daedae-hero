@@ -142,24 +142,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, crossed swords symbol",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, crossed swords symbol",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 2388947815
+        "seed": 2388955734
       },
       {
         "variant": 1,
-        "seed": 2389947818
+        "seed": 2389955737
       },
       {
         "variant": 2,
-        "seed": 2390947821
+        "seed": 2390955740
       }
     ],
-    "generated_at": "2026-12-12 10:24:38"
+    "generated_at": "2026-12-12 16:14:15"
   },
   "map_room_elite": {
     "final": "icons/map_room_elite.png",
@@ -169,24 +169,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, horned orc skull with red eyes symbol",
-    "picked": 1,
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, horned orc skull with red eyes symbol",
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 2352228695
+        "seed": 2352236614
       },
       {
         "variant": 1,
-        "seed": 2353228698
+        "seed": 2353236617
       },
       {
         "variant": 2,
-        "seed": 2354228701
+        "seed": 2354236620
       }
     ],
-    "generated_at": "2026-12-12 10:25:07"
+    "generated_at": "2026-12-12 16:14:38"
   },
   "map_room_encounter": {
     "final": "icons/map_room_encounter.png",
@@ -196,24 +196,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, mysterious hooded figure silhouette with glowing eye",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, mysterious hooded figure silhouette with glowing eye",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 710181200
+        "seed": 710189119
       },
       {
         "variant": 1,
-        "seed": 711181203
+        "seed": 711189122
       },
       {
         "variant": 2,
-        "seed": 712181206
+        "seed": 712189125
       }
     ],
-    "generated_at": "2026-12-12 10:25:30"
+    "generated_at": "2026-12-12 16:15:17"
   },
   "map_room_event": {
     "final": "icons/map_room_event.png",
@@ -223,24 +223,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, question mark on old scroll symbol",
-    "picked": 2,
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, question mark on old scroll symbol",
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 996425578
+        "seed": 996433497
       },
       {
         "variant": 1,
-        "seed": 997425581
+        "seed": 997433500
       },
       {
         "variant": 2,
-        "seed": 998425584
+        "seed": 998433503
       }
     ],
-    "generated_at": "2026-12-12 10:25:56"
+    "generated_at": "2026-12-12 16:15:44"
   },
   "map_room_shop": {
     "final": "icons/map_room_shop.png",
@@ -250,24 +250,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, coin pouch with gold coins symbol",
-    "picked": 2,
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, coin pouch with gold coins symbol",
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 3654147007
+        "seed": 3654154926
       },
       {
         "variant": 1,
-        "seed": 3655147010
+        "seed": 3655154929
       },
       {
         "variant": 2,
-        "seed": 3656147013
+        "seed": 3656154932
       }
     ],
-    "generated_at": "2026-12-12 10:26:17"
+    "generated_at": "2026-12-12 16:16:07"
   },
   "map_room_boss": {
     "final": "icons/map_room_boss.png",
@@ -277,24 +277,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, isolated on a plain flat solid magenta background, menacing horned demon skull icon with glowing red eyes, sharp fangs, cracked bone, dark red aura, scary",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, menacing horned demon skull icon with glowing red eyes, sharp fangs, cracked bone, dark red aura, scary",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 4123322039
+        "seed": 4123329958
       },
       {
         "variant": 1,
-        "seed": 4124322042
+        "seed": 4124329961
       },
       {
         "variant": 2,
-        "seed": 4125322045
+        "seed": 4125329964
       }
     ],
-    "generated_at": "2026-12-12 10:40:23"
+    "generated_at": "2026-12-12 16:16:27"
   },
   "scene_departure": {
     "final": "scenes/scene_departure.png",
@@ -358,24 +358,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, golden halo with white feather, blessing symbol, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 2,
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, golden halo with white feather, blessing symbol, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 3574410817
+        "seed": 3574418736
       },
       {
         "variant": 1,
-        "seed": 3575410820
+        "seed": 3575418739
       },
       {
         "variant": 2,
-        "seed": 3576410823
+        "seed": 3576418742
       }
     ],
-    "generated_at": "2026-12-12 10:27:42"
+    "generated_at": "2026-12-12 16:16:47"
   },
   "icon_curse": {
     "final": "icons/icon_curse.png",
@@ -385,24 +385,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, isolated on a plain flat solid magenta background, cursed sigil icon, dark purple and black skull wrapped in heavy iron chains, dripping blood red ooze, sickly green glowing eye sockets, ominous",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, cursed sigil icon, dark purple and black skull wrapped in heavy iron chains, dripping blood red ooze, sickly green glowing eye sockets, ominous",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 3989941834
+        "seed": 3989949753
       },
       {
         "variant": 1,
-        "seed": 3990941837
+        "seed": 3990949756
       },
       {
         "variant": 2,
-        "seed": 3991941840
+        "seed": 3991949759
       }
     ],
-    "generated_at": "2026-12-12 10:41:14"
+    "generated_at": "2026-12-12 16:17:08"
   },
   "proj_bone": {
     "final": "projectile/proj_bone.png",
