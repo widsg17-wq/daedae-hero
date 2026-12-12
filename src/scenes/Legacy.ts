@@ -5,7 +5,7 @@ import { itemName, RARITY_INFO, type Item } from '../data/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
 import { lvMark, TRAIT_BY_ID, UPGRADES, upgradeCost, upgradeDesc, type UpgradeDef } from '../data/traits';
 import { SKILL_BY_ID } from '../data/skills';
-import { bequeath, buyUpgrade, computeCarry, heirloomLossChance, nextGeneration, traitLevel, resolveDeath, upgradeUnlocked, type DeathOutcome, type Run } from '../logic/lineage';
+import { bequeath, buyUpgrade, computeCarry, nextGeneration, traitLevel, resolveDeath, upgradeUnlocked, type DeathOutcome, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
@@ -53,7 +53,12 @@ export class LegacyScene extends Phaser.Scene {
     this.objs.push(txt(this, W / 2, 46, sub, 10, COLORS.dim).setOrigin(0.5));
   }
 
-  /** 계승 장비는 장착+가방 중 랜덤 1개 (GDD 6.2, 오너) → 보관/장착만 선택 */
+  /**
+   * 유품 (오너 2026-12-12): 들고 있던 장비 중 무작위 1개가 가보함에 저장되었다고 알린다.
+   * 헤리티지 '유품 고르기'가 있으면 후보 중 하나를 고르고, 고른 것이 가보함에 저장된다.
+   * 시작 장비(녹슨 검)는 대상이 아니므로 장비를 얻기 전에 죽으면 아무것도 없다.
+   * 들고 갈지는 다음 출발 전 가보함에서 고른다.
+   */
   private stepHeirloom(): void {
     this.reset();
     const o = this.outcome;
@@ -61,39 +66,36 @@ export class LegacyScene extends Phaser.Scene {
     if (o.heirloomsLost.length) sub += `\n들고 나간 가보 ${o.heirloomsLost.map((x) => `[${itemName(x)}]`).join(', ')}은(는) 마왕성에서 잃어버렸다…`;
     if (o.heirloomsReturned.length) sub += `\n드워프들이 가보 ${o.heirloomsReturned.map((x) => `[${itemName(x)}]`).join(', ')}을(를) 가보함에 되돌려 놓았다.`;
     this.header(sub);
-    const it = o.inherited;
     this.objs.push(panel(this, W / 2, 200, 540, 230));
-    if (!it) {
-      this.objs.push(txt(this, W / 2, 150, '남은 장비가 없어 물려줄 것이 없다.', 12).setOrigin(0.5));
+    const cands = o.candidates;
+    if (o.extra) this.objs.push(txt(this, W / 2, 300, `두 번째 유품: [${itemName(o.extra)}]도 가보함에 저장되었다.`, 9, COLORS.green).setOrigin(0.5));
+    if (!cands.length) {
+      this.objs.push(txt(this, W / 2, 150, '장비를 얻기 전에 쓰러져, 남길 유품이 없다.', 12).setOrigin(0.5));
       this.objs.push(button(this, W / 2, 220, 200, 28, '계속', () => this.stepUpgrades(null), { size: 11, hotkey: 'ONE' }));
       return;
     }
-    const loss = Math.round(heirloomLossChance(state.legacy) * 100);
-    const cands = o.candidates.length ? o.candidates : [it];
-    if (o.extra) this.objs.push(txt(this, W / 2, 300, `두 번째 유품: [${itemName(o.extra)}]은(는) 가보함에 들어갔다.`, 9, COLORS.green).setOrigin(0.5));
     if (cands.length === 1) {
-      this.objs.push(txt(this, W / 2, 98, '드워프들이 유품 하나를 챙겨 집으로 보냈다', 12).setOrigin(0.5));
+      const it = cands[0];
+      this.objs.push(txt(this, W / 2, 98, '드워프들이 유품 하나를 챙겨 왔다', 12).setOrigin(0.5));
       this.objs.push(itemIcon(this, W / 2, 128, it, 30));
       this.objs.push(txt(this, W / 2, 150, itemDesc(it), 10, RARITY_INFO[it.rarity].color).setOrigin(0.5, 0));
-      this.objs.push(button(this, W / 2, 232, 500, 30, `1. 가보로 보관한다 — 안전하게 가문 창고에 둔다`, () => this.stepUpgrades({ item: it, mode: 'vault' }), { size: 11, hotkey: 'ONE' }));
-      this.objs.push(button(this, W / 2, 268, 500, 30, `2. 바로 들고 간다 — 강하지만 사망 시 ${loss}% 확률로 잃는다`, () => this.stepUpgrades({ item: it, mode: 'equip' }), { size: 11, hotkey: 'TWO', color: COLORS.gold }));
+      this.objs.push(txt(this, W / 2, 236, `✦ 가보함에 저장되었다. 다음 용사가 출발할 때 가보함에서 골라 들고 갈 수 있다.`, 10, COLORS.gold).setOrigin(0.5));
+      this.objs.push(button(this, W / 2, 268, 200, 28, '확인', () => this.stepUpgrades(it), { size: 11, hotkey: 'ONE' }));
       return;
     }
-    // 영혼 '유품 고르기': 후보 중 하나 선택
-    this.objs.push(txt(this, W / 2, 92, `드워프들이 유품 ${cands.length}개를 챙겨 왔다. 하나만 물려줄 수 있다.`, 12).setOrigin(0.5));
+    // 헤리티지 '유품 고르기': 후보 중 하나를 골라 가보함에 저장
+    this.objs.push(txt(this, W / 2, 92, `드워프들이 유품 ${cands.length}개를 챙겨 왔다. 가보함에 남길 하나를 고르자.`, 12).setOrigin(0.5));
     const cw = 520 / cands.length;
     cands.forEach((c, i) => {
       const x = W / 2 - 260 + cw * (i + 0.5);
       this.objs.push(itemIcon(this, x, 122, c, 26));
       this.objs.push(txt(this, x, 140, itemDesc(c), 8, RARITY_INFO[c.rarity].color).setOrigin(0.5, 0).setWordWrapWidth(cw - 16));
-      const k = i * 2;
-      this.objs.push(button(this, x, 236, cw - 16, 26, `${k + 1}. 보관`, () => this.stepUpgrades({ item: c, mode: 'vault' }), { size: 10, hotkey: HOTKEYS[k] }));
-      this.objs.push(button(this, x, 266, cw - 16, 26, `${k + 2}. 들고 간다 (소실 ${loss}%)`, () => this.stepUpgrades({ item: c, mode: 'equip' }), { size: 10, hotkey: HOTKEYS[k + 1], color: COLORS.gold }));
+      this.objs.push(button(this, x, 256, cw - 16, 26, `${i + 1}. 가보함에 남긴다`, () => this.stepUpgrades(c), { size: 10, hotkey: HOTKEYS[i] }));
     });
   }
 
-  private stepUpgrades(choice: { item: Item; mode: 'vault' | 'equip' } | null): void {
-    bequeath(state.legacy, choice?.item ?? null, choice?.mode ?? 'vault');
+  private stepUpgrades(item: Item | null): void {
+    bequeath(state.legacy, item, 'vault');
     state.save();
     sfx(this, 'select');
     this.renderUpgrades();
@@ -165,7 +167,6 @@ export class LegacyScene extends Phaser.Scene {
     this.tip = txt(this, 20, 262, '노드에 마우스를 올리면 효과', 9).setOrigin(0, 0).setAlign('left');
     this.objs.push(this.tip);
     const info: string[] = [];
-    if (L.pendingHeirloom) info.push(`다음 용사가 들고 갈 가보: ${itemName(L.pendingHeirloom)}`);
     if (L.vault.length) info.push(`가보함: ${L.vault.length}개`);
     if (L.traits.length) info.push(`혈통: ${L.traits.map((t) => `${TRAIT_BY_ID[t].name}${lvMark(traitLevel(L, t))}`).join(', ')}`);
     this.objs.push(txt(this, W / 2, 304, info.join(' · '), 9, COLORS.dim).setOrigin(0.5, 0));

@@ -301,7 +301,8 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
       heirloomsReturned.push(it);
     }
   }
-  const all = [...equippedItems(hero.equipment), ...(hero.bag ?? [])];
+  // 시작 장비(녹슨 검)는 물려줄 대상이 아님 — 장비를 얻기 전에 죽으면 아무것도 없다 (오너)
+  const all = [...equippedItems(hero.equipment), ...(hero.bag ?? [])].filter((x) => !isStarterItem(x));
   const pickN = Math.max(1, soulValue(legacy, 'heirChoice'));
   const candidates = rng.shuffle([...all]).slice(0, pickN);
   let extra: Item | null = null;
@@ -347,11 +348,20 @@ export function computeCarry(legacy: Legacy, run: Run, rng: Rng): Carry {
 }
 
 /** 계승 결정: 아이템 하나를 보관 또는 다음 세대 장착 */
-export function bequeath(legacy: Legacy, item: Item | null, mode: 'vault' | 'equip'): void {
+/**
+ * 유품은 항상 가보함에 저장된다 (오너 2026-12-12): 사망 → "가보함에 저장됨" 알림 → 출발 전 가보함에서 골라 들고 감.
+ * mode 'equip'은 옛 방식 호환용 (지금은 쓰지 않음)
+ */
+export function bequeath(legacy: Legacy, item: Item | null, mode: 'vault' | 'equip' = 'vault'): void {
   legacy.pendingHeirloom = null;
   if (!item) return;
   if (mode === 'vault') legacy.vault.push(item);
   else legacy.pendingHeirloom = item;
+}
+
+/** 시작 장비 (녹슨 검 일반) */
+export function isStarterItem(it: Item): boolean {
+  return it.base === 'rusty_sword' && it.rarity === 'common';
 }
 
 export function nextGeneration(legacy: Legacy): void {

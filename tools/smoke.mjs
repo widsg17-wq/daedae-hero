@@ -220,7 +220,7 @@ try {
   await expectScene('Legacy', 6000);
   await sleep(500);
   await shot('11-legacy-heirloom');
-  await key('Digit2'); // 랜덤 계승 장비를 바로 들고 간다
+  await key('Digit1'); // 유품은 가보함에 저장됨 (확인/계속)
   await sleep(300);
   // 영혼 트리: 영혼을 주고 루트 노드 → 자식 노드 찍기
   await page.evaluate(() => { window.__dd.legacy.souls = 200; window.__game.scene.getScene('Legacy').renderUpgrades(); });
@@ -239,6 +239,12 @@ try {
   const ups = await page.evaluate(() => window.__dd.legacy.upgrades);
   if (!ups.memory || !ups.coffer) throw new Error('soul tree purchase failed: ' + JSON.stringify(ups));
   await key('Enter');
+  await sleep(1200);
+  // 가보함에 유품이 있으면 출발 전 가보함 화면이 먼저 나옴
+  if ((await active()).includes('Vault')) {
+    await shot('13b-vault-after-death');
+    await key('Enter');
+  }
   await expectScene('Departure');
   await sleep(1500);
   await shot('14-gen2-departure');

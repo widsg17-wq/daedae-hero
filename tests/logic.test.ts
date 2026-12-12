@@ -344,7 +344,23 @@ describe('lineage', () => {
     }
     expect(seen.has('band_ring')).toBe(true);
     expect(seen.has('iron_helm')).toBe(true);
-    expect(seen.has('rusty_sword')).toBe(true);
+    // 시작 장비(녹슨 검)는 유품 대상 아님 (오너)
+    expect(seen.has('rusty_sword')).toBe(false);
+  });
+  it('dying before finding gear leaves no heirloom; inherited goes to vault', () => {
+    const L = newLegacy();
+    const run = newRun(L, 3);
+    const out = resolveDeath(L, run, 'x', new Rng(1));
+    expect(out.inherited).toBeNull();
+    const L2 = newLegacy();
+    const r2 = newRun(L2, 4);
+    run.hero.bag = [];
+    const ring = gen('rare', 'band_ring', 9);
+    r2.hero.bag!.push(ring);
+    const o2 = resolveDeath(L2, r2, 'x', new Rng(2));
+    bequeath(L2, o2.inherited);
+    expect(L2.vault.map((x) => x.uid)).toContain(ring.uid);
+    expect(L2.pendingHeirloom).toBeNull();
   });
   it('soul tree: prerequisites gate nodes, costs souls (owner)', () => {
     const L = newLegacy();
