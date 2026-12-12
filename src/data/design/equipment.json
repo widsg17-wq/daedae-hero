@@ -1,0 +1,2956 @@
+{
+ "_": "// 자동 생성 — 원본은 기획 저장소 data/*.md. 직접 고치지 말 것",
+ "substats": [
+  {
+   "id": "hp",
+   "name": "최대 체력",
+   "unit": "수치",
+   "base": 12,
+   "growth": 0.8,
+   "calc": "add",
+   "desc": "최대 HP +"
+  },
+  {
+   "id": "def",
+   "name": "방어력",
+   "unit": "수치",
+   "base": 1,
+   "growth": 0.8,
+   "calc": "add",
+   "desc": "받는 피해를 한 대당 절대치로 감소 (최소 1은 받음)"
+  },
+  {
+   "id": "evade",
+   "name": "회피율",
+   "unit": "%",
+   "base": 0.02,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "민첩 회피와 곱연산: 1 − (1−민첩 회피)×Π(1−장비 회피), 최대 75%"
+  },
+  {
+   "id": "cdr",
+   "name": "재사용 대기시간 감소",
+   "unit": "%",
+   "base": 0.03,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "쿨다운 × Π(1−값)"
+  },
+  {
+   "id": "castRed",
+   "name": "시전 시간 감소",
+   "unit": "%",
+   "base": 0.03,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "액션 동작·자동 시전 캐스팅 시간 × Π(1−값)"
+  },
+  {
+   "id": "dmgPct",
+   "name": "피해량",
+   "unit": "%",
+   "base": 0.04,
+   "growth": 0.4,
+   "calc": "mul",
+   "desc": "주는 피해 × Π(1+값)"
+  },
+  {
+   "id": "dmgRed",
+   "name": "피해 감소",
+   "unit": "%",
+   "base": 0.03,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "받는 피해 × Π(1−값), 최대 80%"
+  },
+  {
+   "id": "atk",
+   "name": "공격력",
+   "unit": "수치",
+   "base": 2,
+   "growth": 1,
+   "calc": "add",
+   "desc": "스킬 피해 계산에서 주스탯(힘·민첩·지능)에 더해지는 수치 — 모든 스킬에 들어가므로 비싸다"
+  },
+  {
+   "id": "moveSpd",
+   "name": "이동 속도",
+   "unit": "%",
+   "base": 0.04,
+   "growth": 0.2,
+   "calc": "add",
+   "desc": "이동 속도 +"
+  }
+ ],
+ "rarity": {
+  "common": {
+   "name": "일반",
+   "weight": 50,
+   "bossWeight": 0,
+   "mult": 1,
+   "randomOpts": 0,
+   "effectMult": 0,
+   "priceMult": 1
+  },
+  "rare": {
+   "name": "희귀",
+   "weight": 30,
+   "bossWeight": 0,
+   "mult": 1.6,
+   "randomOpts": 1,
+   "effectMult": 0,
+   "priceMult": 2
+  },
+  "epic": {
+   "name": "에픽",
+   "weight": 15,
+   "bossWeight": 75,
+   "mult": 2.4,
+   "randomOpts": 0,
+   "effectMult": 1,
+   "priceMult": 4
+  },
+  "legendary": {
+   "name": "전설",
+   "weight": 5,
+   "bossWeight": 25,
+   "mult": 3.5,
+   "randomOpts": 0,
+   "effectMult": 1.3,
+   "priceMult": 8
+  }
+ },
+ "slots": {
+  "weapon1h": {
+   "base": [
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ]
+  },
+  "weapon2h": {
+   "base": [
+    {
+     "id": "atk",
+     "w": 1.8
+    }
+   ],
+   "random": [
+    {
+     "id": "dmgPct",
+     "w": 1.5
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ]
+  },
+  "helmet": {
+   "base": [
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ]
+  },
+  "chest": {
+   "base": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "dmgRed",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ]
+  },
+  "legs": {
+   "base": [
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ]
+  },
+  "gloves": {
+   "base": [
+    {
+     "id": "def",
+     "w": 0.5
+    }
+   ],
+   "random": [
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ]
+  },
+  "boots": {
+   "base": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "evade",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ]
+  },
+  "ring": {
+   "base": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ]
+  },
+  "necklace": {
+   "base": [
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "dmgRed",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ]
+  }
+ },
+ "bases": [
+  {
+   "id": "rusty_sword",
+   "name": "녹슨 검",
+   "category": "weapon1h",
+   "icon": 1
+  },
+  {
+   "id": "dagger",
+   "name": "단검",
+   "category": "weapon1h",
+   "icon": 0
+  },
+  {
+   "id": "longsword",
+   "name": "장검",
+   "category": "weapon1h",
+   "icon": 5
+  },
+  {
+   "id": "wand",
+   "name": "마법봉",
+   "category": "weapon1h",
+   "icon": 22
+  },
+  {
+   "id": "hatchet",
+   "name": "손도끼",
+   "category": "weapon1h",
+   "icon": 12
+  },
+  {
+   "id": "greatsword",
+   "name": "대검",
+   "category": "weapon2h",
+   "icon": 7
+  },
+  {
+   "id": "longbow",
+   "name": "장궁",
+   "category": "weapon2h",
+   "icon": 18
+  },
+  {
+   "id": "staff",
+   "name": "지팡이",
+   "category": "weapon2h",
+   "icon": 23
+  },
+  {
+   "id": "warhammer",
+   "name": "전쟁 망치",
+   "category": "weapon2h",
+   "icon": 14
+  },
+  {
+   "id": "leather_cap",
+   "name": "가죽 모자",
+   "category": "helmet",
+   "icon": 44
+  },
+  {
+   "id": "iron_helm",
+   "name": "철투구",
+   "category": "helmet",
+   "icon": 46
+  },
+  {
+   "id": "wizard_hat",
+   "name": "마법사 모자",
+   "category": "helmet",
+   "icon": 52
+  },
+  {
+   "id": "leather_vest",
+   "name": "가죽 조끼",
+   "category": "chest",
+   "icon": 56
+  },
+  {
+   "id": "chainmail",
+   "name": "사슬 갑옷",
+   "category": "chest",
+   "icon": 58
+  },
+  {
+   "id": "robe",
+   "name": "로브",
+   "category": "chest",
+   "icon": 55
+  },
+  {
+   "id": "leather_pants",
+   "name": "가죽 바지",
+   "category": "legs",
+   "icon": 57
+  },
+  {
+   "id": "greaves",
+   "name": "판금 각반",
+   "category": "legs",
+   "icon": 59
+  },
+  {
+   "id": "cloth_pants",
+   "name": "천 바지",
+   "category": "legs",
+   "icon": 54
+  },
+  {
+   "id": "leather_gloves",
+   "name": "가죽 장갑",
+   "category": "gloves",
+   "icon": 60
+  },
+  {
+   "id": "gauntlets",
+   "name": "건틀릿",
+   "category": "gloves",
+   "icon": 63
+  },
+  {
+   "id": "silk_gloves",
+   "name": "비단 장갑",
+   "category": "gloves",
+   "icon": 62
+  },
+  {
+   "id": "leather_boots",
+   "name": "가죽 장화",
+   "category": "boots",
+   "icon": 49
+  },
+  {
+   "id": "iron_boots",
+   "name": "철 장화",
+   "category": "boots",
+   "icon": 51
+  },
+  {
+   "id": "mage_shoes",
+   "name": "마법사 신발",
+   "category": "boots",
+   "icon": 48
+  },
+  {
+   "id": "plain_ring",
+   "name": "반지",
+   "category": "ring",
+   "icon": 41
+  },
+  {
+   "id": "gem_ring",
+   "name": "보석 반지",
+   "category": "ring",
+   "icon": 42
+  },
+  {
+   "id": "band_ring",
+   "name": "가락지",
+   "category": "ring",
+   "icon": 43
+  },
+  {
+   "id": "pendant",
+   "name": "펜던트",
+   "category": "necklace",
+   "icon": 32
+  },
+  {
+   "id": "star_pendant",
+   "name": "별 목걸이",
+   "category": "necklace",
+   "icon": 33
+  },
+  {
+   "id": "bone_necklace",
+   "name": "뼈 목걸이",
+   "category": "necklace",
+   "icon": 35
+  }
+ ],
+ "effects": [
+  {
+   "id": "hitField",
+   "name": "여진",
+   "base": 6,
+   "max": 999,
+   "desc": "스킬 한 번에 적 5명 이상 적중 시 3초간 주변 지속 피해 (초당 {v} + {s} 비례)"
+  },
+  {
+   "id": "wave",
+   "name": "파동",
+   "base": 10,
+   "max": 999,
+   "desc": "{s} 계열 스킬 발동 시 주변에 파동 (피해 {v} + {s} 비례)"
+  },
+  {
+   "id": "echo",
+   "name": "메아리",
+   "base": 0.15,
+   "max": 0.6,
+   "desc": "자동 시전 스킬이 {v}% 확률로 한 번 더 시전"
+  },
+  {
+   "id": "deathBurst",
+   "name": "폭발",
+   "base": 0.2,
+   "max": 0.6,
+   "desc": "적 처치 시 {v}% 확률로 폭발"
+  },
+  {
+   "id": "clearHeal",
+   "name": "순례",
+   "base": 0.05,
+   "max": 0.2,
+   "desc": "방 클리어 시 최대 HP의 {v}% 회복"
+  },
+  {
+   "id": "berserk",
+   "name": "광기",
+   "base": 0.25,
+   "max": 2,
+   "desc": "HP 50% 이하일 때 주는 피해 +{v}%"
+  },
+  {
+   "id": "haste",
+   "name": "질주",
+   "base": 0.3,
+   "max": 1.5,
+   "desc": "적 처치 시 2초간 이동 속도 +{v}%"
+  },
+  {
+   "id": "barrier",
+   "name": "수호막",
+   "base": 0.15,
+   "max": 0.6,
+   "desc": "방 시작 시 최대 HP의 {v}% 보호막 (먼저 깎임)"
+  },
+  {
+   "id": "opening",
+   "name": "선제",
+   "base": 0.4,
+   "max": 3,
+   "desc": "방 시작 후 6초간 주는 피해 +{v}%"
+  },
+  {
+   "id": "counter",
+   "name": "반격",
+   "base": 12,
+   "max": 999,
+   "desc": "회피 시 주변 적에게 피해 ({v} + {s} 비례)"
+  }
+ ],
+ "named": [
+  {
+   "id": "wolf_fang",
+   "name": "늑대이빨 단검",
+   "rarity": "epic",
+   "category": "weapon1h",
+   "icon": 0,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "order_sword",
+   "name": "기사단의 장검",
+   "rarity": "epic",
+   "category": "weapon1h",
+   "icon": 5,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "starlight_wand",
+   "name": "별빛 마법봉",
+   "rarity": "epic",
+   "category": "weapon1h",
+   "icon": 22,
+   "family": "int",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "bloody_hatchet",
+   "name": "피에 젖은 손도끼",
+   "rarity": "epic",
+   "category": "weapon1h",
+   "icon": 12,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.3
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "priest_mace",
+   "name": "성직자의 철퇴",
+   "rarity": "epic",
+   "category": "weapon1h",
+   "icon": 1,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "shadow_fang",
+   "name": "그림자 송곳니",
+   "rarity": "legendary",
+   "category": "weapon1h",
+   "icon": 0,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.3
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    },
+    {
+     "id": "evade",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "counter",
+     "k": 1
+    },
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "dragonslayer",
+   "name": "용살자의 검",
+   "rarity": "legendary",
+   "category": "weapon1h",
+   "icon": 5,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.6
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    },
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "archsage_rod",
+   "name": "대현자의 홀",
+   "rarity": "legendary",
+   "category": "weapon1h",
+   "icon": 22,
+   "family": "int",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.3
+    },
+    {
+     "id": "castRed",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "executioner_axe",
+   "name": "마왕성 처형도끼",
+   "rarity": "legendary",
+   "category": "weapon1h",
+   "icon": 12,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.8
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "deathBurst",
+     "k": 1
+    },
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "first_hero_sword",
+   "name": "첫 용사의 검",
+   "rarity": "legendary",
+   "category": "weapon1h",
+   "icon": 1,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "opening",
+     "k": 1
+    },
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "giant_blade",
+   "name": "거인의 대검",
+   "rarity": "epic",
+   "category": "weapon2h",
+   "icon": 7,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.8
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "hunter_bow",
+   "name": "사냥꾼의 장궁",
+   "rarity": "epic",
+   "category": "weapon2h",
+   "icon": 18,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.6
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "ember_staff",
+   "name": "불씨 지팡이",
+   "rarity": "epic",
+   "category": "weapon2h",
+   "icon": 23,
+   "family": "int",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.6
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "deathBurst",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "earth_hammer",
+   "name": "대지의 망치",
+   "rarity": "epic",
+   "category": "weapon2h",
+   "icon": 14,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.9
+    },
+    {
+     "id": "def",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "pilgrim_staff",
+   "name": "순례자의 지팡이",
+   "rarity": "epic",
+   "category": "weapon2h",
+   "icon": 23,
+   "family": "int",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.5
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "mountain_cleaver",
+   "name": "산을 가르는 대검",
+   "rarity": "legendary",
+   "category": "weapon2h",
+   "icon": 7,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 2.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "hitField",
+     "k": 1
+    },
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "wind_song",
+   "name": "바람의 노래",
+   "rarity": "legendary",
+   "category": "weapon2h",
+   "icon": 18,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 2
+    },
+    {
+     "id": "castRed",
+     "w": 1.2
+    },
+    {
+     "id": "moveSpd",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "doom_staff",
+   "name": "종말의 지팡이",
+   "rarity": "legendary",
+   "category": "weapon2h",
+   "icon": 23,
+   "family": "int",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "deathBurst",
+     "k": 1
+    },
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "thunder_hammer",
+   "name": "천둥 망치",
+   "rarity": "legendary",
+   "category": "weapon2h",
+   "icon": 14,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 2.4
+    },
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    },
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "hermit_staff",
+   "name": "은둔 현자의 지팡이",
+   "rarity": "legendary",
+   "category": "weapon2h",
+   "icon": 23,
+   "family": "int",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.8
+    },
+    {
+     "id": "cdr",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "opening",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "wolf_hood",
+   "name": "늑대 가죽 두건",
+   "rarity": "epic",
+   "category": "helmet",
+   "icon": 44,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "knight_helm",
+   "name": "기사의 투구",
+   "rarity": "epic",
+   "category": "helmet",
+   "icon": 46,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.5
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "astrologer_hat",
+   "name": "점성술사의 모자",
+   "rarity": "epic",
+   "category": "helmet",
+   "icon": 52,
+   "family": "int",
+   "opts": [
+    {
+     "id": "def",
+     "w": 0.6
+    },
+    {
+     "id": "cdr",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "berserker_helm",
+   "name": "광전사의 투구",
+   "rarity": "epic",
+   "category": "helmet",
+   "icon": 46,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "monk_hood",
+   "name": "수도사의 두건",
+   "rarity": "epic",
+   "category": "helmet",
+   "icon": 44,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "crownless_helm",
+   "name": "왕관 없는 왕의 투구",
+   "rarity": "legendary",
+   "category": "helmet",
+   "icon": 46,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 2
+    },
+    {
+     "id": "hp",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "stargazer_hat",
+   "name": "별을 읽는 자의 고깔",
+   "rarity": "legendary",
+   "category": "helmet",
+   "icon": 52,
+   "family": "int",
+   "opts": [
+    {
+     "id": "cdr",
+     "w": 1.6
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "opening",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "shadow_mask",
+   "name": "그림자 가면",
+   "rarity": "legendary",
+   "category": "helmet",
+   "icon": 44,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "evade",
+     "w": 1.5
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "counter",
+     "k": 1
+    },
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "blood_crown",
+   "name": "피의 왕관",
+   "rarity": "legendary",
+   "category": "helmet",
+   "icon": 46,
+   "family": "str",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.5
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    },
+    {
+     "id": "deathBurst",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "ancestor_helm",
+   "name": "선조의 투구",
+   "rarity": "legendary",
+   "category": "helmet",
+   "icon": 46,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "hunter_vest",
+   "name": "사냥꾼의 가죽 조끼",
+   "rarity": "epic",
+   "category": "chest",
+   "icon": 56,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "guard_mail",
+   "name": "근위병의 사슬 갑옷",
+   "rarity": "epic",
+   "category": "chest",
+   "icon": 58,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "def",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "mage_robe",
+   "name": "마도사의 로브",
+   "rarity": "epic",
+   "category": "chest",
+   "icon": 55,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 0.8
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "thorn_armor",
+   "name": "가시 갑옷",
+   "rarity": "epic",
+   "category": "chest",
+   "icon": 58,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.4
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "pilgrim_coat",
+   "name": "순례자의 외투",
+   "rarity": "epic",
+   "category": "chest",
+   "icon": 55,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.4
+    },
+    {
+     "id": "dmgRed",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "dragonscale",
+   "name": "용비늘 갑옷",
+   "rarity": "legendary",
+   "category": "chest",
+   "icon": 58,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 2
+    },
+    {
+     "id": "def",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "night_robe",
+   "name": "밤하늘 로브",
+   "rarity": "legendary",
+   "category": "chest",
+   "icon": 55,
+   "family": "int",
+   "opts": [
+    {
+     "id": "cdr",
+     "w": 1.5
+    },
+    {
+     "id": "castRed",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "wind_leather",
+   "name": "바람 가죽 갑옷",
+   "rarity": "legendary",
+   "category": "chest",
+   "icon": 56,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "evade",
+     "w": 1.5
+    },
+    {
+     "id": "moveSpd",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    },
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "martyr_armor",
+   "name": "순교자의 갑옷",
+   "rarity": "legendary",
+   "category": "chest",
+   "icon": 58,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 2.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    },
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "first_hero_plate",
+   "name": "첫 용사의 갑주",
+   "rarity": "legendary",
+   "category": "chest",
+   "icon": 58,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.6
+    },
+    {
+     "id": "def",
+     "w": 1.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "opening",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "scout_pants",
+   "name": "정찰병의 바지",
+   "rarity": "epic",
+   "category": "legs",
+   "icon": 57,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "moveSpd",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "plate_greaves",
+   "name": "판금 각반",
+   "rarity": "epic",
+   "category": "legs",
+   "icon": 59,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.6
+    },
+    {
+     "id": "hp",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "spellthread_pants",
+   "name": "마법 실 바지",
+   "rarity": "epic",
+   "category": "legs",
+   "icon": 54,
+   "family": "int",
+   "opts": [
+    {
+     "id": "def",
+     "w": 0.6
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "gladiator_greaves",
+   "name": "투사의 각반",
+   "rarity": "epic",
+   "category": "legs",
+   "icon": 59,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "silver_pants",
+   "name": "은빛 천 바지",
+   "rarity": "epic",
+   "category": "legs",
+   "icon": 54,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "dmgRed",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "gale_greaves",
+   "name": "질풍의 각반",
+   "rarity": "legendary",
+   "category": "legs",
+   "icon": 57,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.5
+    },
+    {
+     "id": "evade",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    },
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "giant_greaves",
+   "name": "거인의 각반",
+   "rarity": "legendary",
+   "category": "legs",
+   "icon": 59,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 2
+    },
+    {
+     "id": "hp",
+     "w": 1.5
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "wave",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "shadowsilk_pants",
+   "name": "그림자 비단 바지",
+   "rarity": "legendary",
+   "category": "legs",
+   "icon": 54,
+   "family": "int",
+   "opts": [
+    {
+     "id": "evade",
+     "w": 1.6
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "counter",
+     "k": 1
+    },
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "warfield_greaves",
+   "name": "피의 전장 각반",
+   "rarity": "legendary",
+   "category": "legs",
+   "icon": 59,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.4
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    },
+    {
+     "id": "deathBurst",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "ancestor_pants",
+   "name": "선조의 바지",
+   "rarity": "legendary",
+   "category": "legs",
+   "icon": 57,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.6
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    },
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "pickpocket_gloves",
+   "name": "소매치기 장갑",
+   "rarity": "epic",
+   "category": "gloves",
+   "icon": 60,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "castRed",
+     "w": 1.2
+    },
+    {
+     "id": "evade",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "smith_gauntlets",
+   "name": "대장장이 건틀릿",
+   "rarity": "epic",
+   "category": "gloves",
+   "icon": 63,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "silk_hands",
+   "name": "비단결 장갑",
+   "rarity": "epic",
+   "category": "gloves",
+   "icon": 62,
+   "family": "int",
+   "opts": [
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "brawler_gloves",
+   "name": "격투가의 장갑",
+   "rarity": "epic",
+   "category": "gloves",
+   "icon": 63,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 0.8
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "healer_gloves",
+   "name": "치유사의 장갑",
+   "rarity": "epic",
+   "category": "gloves",
+   "icon": 62,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "thousand_blades",
+   "name": "천 개의 칼날 장갑",
+   "rarity": "legendary",
+   "category": "gloves",
+   "icon": 60,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "castRed",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "giant_fist",
+   "name": "거인의 주먹",
+   "rarity": "legendary",
+   "category": "gloves",
+   "icon": 63,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "def",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    },
+    {
+     "id": "deathBurst",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "manaflow_gloves",
+   "name": "마력 흐름 장갑",
+   "rarity": "legendary",
+   "category": "gloves",
+   "icon": 62,
+   "family": "int",
+   "opts": [
+    {
+     "id": "castRed",
+     "w": 1.6
+    },
+    {
+     "id": "cdr",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "opening",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "slaughter_gauntlets",
+   "name": "학살자의 건틀릿",
+   "rarity": "legendary",
+   "category": "gloves",
+   "icon": 63,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    },
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "guardian_touch",
+   "name": "수호자의 손길",
+   "rarity": "legendary",
+   "category": "gloves",
+   "icon": 60,
+   "family": "str",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.4
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "hunter_boots",
+   "name": "사냥꾼의 장화",
+   "rarity": "epic",
+   "category": "boots",
+   "icon": 49,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    },
+    {
+     "id": "evade",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "ironclad_boots",
+   "name": "무쇠 장화",
+   "rarity": "epic",
+   "category": "boots",
+   "icon": 51,
+   "family": "str",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 0.8
+    },
+    {
+     "id": "def",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "sorcerer_shoes",
+   "name": "마도사의 신발",
+   "rarity": "epic",
+   "category": "boots",
+   "icon": 48,
+   "family": "int",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "charger_boots",
+   "name": "돌격병의 장화",
+   "rarity": "epic",
+   "category": "boots",
+   "icon": 51,
+   "family": "str",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "opening",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "pilgrim_shoes",
+   "name": "순례자의 신발",
+   "rarity": "epic",
+   "category": "boots",
+   "icon": 48,
+   "family": "int",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "windwalk",
+   "name": "바람 걸음",
+   "rarity": "legendary",
+   "category": "boots",
+   "icon": 49,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.8
+    },
+    {
+     "id": "evade",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    },
+    {
+     "id": "counter",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "earthstride",
+   "name": "대지를 딛는 장화",
+   "rarity": "legendary",
+   "category": "boots",
+   "icon": 51,
+   "family": "str",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1.6
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "wave",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "blink_shoes",
+   "name": "순간이동 신발",
+   "rarity": "legendary",
+   "category": "boots",
+   "icon": 48,
+   "family": "int",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.4
+    },
+    {
+     "id": "castRed",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "opening",
+     "k": 1
+    },
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "war_hooves",
+   "name": "전쟁의 발굽",
+   "rarity": "legendary",
+   "category": "boots",
+   "icon": 51,
+   "family": "str",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    },
+    {
+     "id": "deathBurst",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "homecoming_boots",
+   "name": "귀향의 장화",
+   "rarity": "legendary",
+   "category": "boots",
+   "icon": 49,
+   "family": "int",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    },
+    {
+     "id": "hp",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    },
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "might_ring",
+   "name": "힘의 반지",
+   "rarity": "epic",
+   "category": "ring",
+   "icon": 41,
+   "family": "str",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "wind_ring",
+   "name": "바람의 반지",
+   "rarity": "epic",
+   "category": "ring",
+   "icon": 43,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "wisdom_ring",
+   "name": "지혜의 반지",
+   "rarity": "epic",
+   "category": "ring",
+   "icon": 42,
+   "family": "int",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "wrath_ring",
+   "name": "분노의 반지",
+   "rarity": "epic",
+   "category": "ring",
+   "icon": 41,
+   "family": "str",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "life_ring",
+   "name": "생명의 반지",
+   "rarity": "epic",
+   "category": "ring",
+   "icon": 42,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "king_seal",
+   "name": "왕의 인장",
+   "rarity": "legendary",
+   "category": "ring",
+   "icon": 41,
+   "family": "str",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "wave",
+     "k": 1
+    },
+    {
+     "id": "opening",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "storm_loop",
+   "name": "폭풍의 고리",
+   "rarity": "legendary",
+   "category": "ring",
+   "icon": 43,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    },
+    {
+     "id": "castRed",
+     "w": 1.2
+    },
+    {
+     "id": "evade",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "archmage_ring",
+   "name": "대마법사의 반지",
+   "rarity": "legendary",
+   "category": "ring",
+   "icon": 42,
+   "family": "int",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 1.5
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "ruin_ring",
+   "name": "파멸의 반지",
+   "rarity": "legendary",
+   "category": "ring",
+   "icon": 41,
+   "family": "str",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.8
+    },
+    {
+     "id": "atk",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "deathBurst",
+     "k": 1
+    },
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "bloodpact_ring",
+   "name": "혈맹의 반지",
+   "rarity": "legendary",
+   "category": "ring",
+   "icon": 43,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "guardian_amulet",
+   "name": "수호 목걸이",
+   "rarity": "epic",
+   "category": "necklace",
+   "icon": 32,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.4
+    },
+    {
+     "id": "dmgRed",
+     "w": 0.6
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "star_amulet",
+   "name": "별의 목걸이",
+   "rarity": "epic",
+   "category": "necklace",
+   "icon": 33,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 0.8
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "skull_amulet",
+   "name": "해골 목걸이",
+   "rarity": "epic",
+   "category": "necklace",
+   "icon": 35,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 0.8
+    },
+    {
+     "id": "atk",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "deathBurst",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "hunt_charm",
+   "name": "사냥 부적",
+   "rarity": "epic",
+   "category": "necklace",
+   "icon": 33,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 0.8
+    },
+    {
+     "id": "moveSpd",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "saint_rosary",
+   "name": "성녀의 묵주",
+   "rarity": "epic",
+   "category": "necklace",
+   "icon": 32,
+   "family": "int",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 0.8
+    }
+   ],
+   "effects": [
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "demon_heart",
+   "name": "마왕의 심장",
+   "rarity": "legendary",
+   "category": "necklace",
+   "icon": 35,
+   "family": "str",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "deathBurst",
+     "k": 1
+    },
+    {
+     "id": "berserk",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "galaxy_amulet",
+   "name": "은하의 목걸이",
+   "rarity": "legendary",
+   "category": "necklace",
+   "icon": 33,
+   "family": "int",
+   "opts": [
+    {
+     "id": "cdr",
+     "w": 1.6
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "echo",
+     "k": 1
+    },
+    {
+     "id": "hitField",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "ancestors_charm",
+   "name": "선조들의 부적",
+   "rarity": "legendary",
+   "category": "necklace",
+   "icon": 32,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.8
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.4
+    }
+   ],
+   "effects": [
+    {
+     "id": "barrier",
+     "k": 1
+    },
+    {
+     "id": "clearHeal",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "shadow_amulet",
+   "name": "그림자 목걸이",
+   "rarity": "legendary",
+   "category": "necklace",
+   "icon": 35,
+   "family": "dex",
+   "opts": [
+    {
+     "id": "evade",
+     "w": 1.4
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "effects": [
+    {
+     "id": "counter",
+     "k": 1
+    },
+    {
+     "id": "haste",
+     "k": 1
+    }
+   ]
+  },
+  {
+   "id": "first_oath",
+   "name": "첫 번째 맹세",
+   "rarity": "legendary",
+   "category": "necklace",
+   "icon": 32,
+   "family": "str",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.4
+    },
+    {
+     "id": "atk",
+     "w": 1.2
+    }
+   ],
+   "effects": [
+    {
+     "id": "opening",
+     "k": 1
+    },
+    {
+     "id": "wave",
+     "k": 1
+    }
+   ]
+  }
+ ]
+}

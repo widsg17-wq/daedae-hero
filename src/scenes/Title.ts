@@ -26,18 +26,12 @@ export class TitleScene extends Phaser.Scene {
     this.add.sprite(W / 2 + 36, 200, 'dungeon').play('elf_m_idle').setScale(1.4).setFlipX(true);
 
     const L = state.legacy;
-    const hasRun = !!state.run;
-    let y = 250;
-    if (hasRun) {
-      button(this, W / 2, y, 200, 24, `이어하기 (${state.run!.hero.name})`, () => fadeTo(this, 'Map'), { hotkey: 'ONE' });
-      y += 30;
-    }
-    button(this, W / 2, y, 200, 24, L.generation > 1 || hasRun ? `${L.generation}대 용사 출발` : '새로운 가문 시작', () => {
-      if (!hasRun) state.startRun();
-      fadeTo(this, 'Departure');
-    }, { hotkey: hasRun ? 'TWO' : 'ONE' });
-    button(this, W / 2, y + 30, 200, 22, '설정', () => fadeTo(this, 'Settings', undefined, 150), { size: 11, hotkey: 'S' });
-    if (L.graves.length) txt(this, W / 2, H - 30, `${L.familyName} 가문 · 영면한 용사 ${L.graves.length}명 · 영혼 ${L.souls}`, 10, COLORS.dim).setOrigin(0.5);
+    const hasSave = state.hasAnySave();
+    // 메뉴 (오너): 새로 시작하기 → 그 밑에 이어하기(세이브 파일 선택) → 설정
+    button(this, W / 2, 250, 200, 24, '새로 시작하기', () => fadeTo(this, 'SaveSlots', { mode: 'new' }, 150), { hotkey: 'ONE' });
+    button(this, W / 2, 280, 200, 24, '이어하기', () => fadeTo(this, 'SaveSlots', { mode: 'continue' }, 150), { hotkey: 'TWO', disabled: !hasSave });
+    button(this, W / 2, 310, 200, 22, '설정', () => fadeTo(this, 'Settings', undefined, 150), { size: 11, hotkey: 'S' });
+    if (hasSave && L.graves.length) txt(this, W / 2, H - 22, `${L.familyName} 가문 · 영면한 용사 ${L.graves.length}명 · 영혼 ${L.souls}`, 10, COLORS.dim).setOrigin(0.5);
     txt(this, W - 6, H - 6, 'v0.1 · M1 프로토타입', 8, COLORS.dim).setOrigin(1, 1);
     txt(this, 6, H - 6, '이동: WASD/방향키 · 선택: 클릭/숫자키', 8, COLORS.dim).setOrigin(0, 1);
   }

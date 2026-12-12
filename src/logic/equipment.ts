@@ -1,6 +1,5 @@
-import { BASE_BY_ID, BOSS_RARITY_WEIGHTS, EFFECT_POOL, EQUIP_SLOTS, ITEM_BASES, RARITIES, RARITY_INFO, type EquipSlot, type Item, type ItemBase, type ItemCategory, type ItemEffect, type Rarity } from '../data/equipment';
+import { BASE_BY_ID, BOSS_RARITY_WEIGHTS, EFFECT_BY_ID, EQUIP_SLOTS, isPct, ITEM_BASES, NAMED_BY_ID, NAMED_ITEMS, RARITIES, RARITY_INFO, SLOT_OPTIONS, SUB_STATS, SUBSTAT_BY_ID, type EquipSlot, type Item, type ItemCategory, type ItemEffect, type NamedItemDef, type OptWeight, type Rarity, type SubStat } from '../data/equipment';
 import type { Rng } from './rng';
-import { STAT_KEYS, type StatKey, type Stats } from './stats';
 
 export const BAG_SIZE = 8;
 export type Equipment = Partial<Record<EquipSlot, Item>>;
@@ -14,39 +13,65 @@ export function rollRarity(rng: Rng, boss = false): Rarity {
   return rng.weighted(RARITIES, (r) => RARITY_INFO[r].weight);
 }
 
-/** 장비 생성. 스탯 총량 = (3 + 2.5×(층-1)) × 희귀도 배율 */
-export function generateItem(rng: Rng, floor: number, rarity: Rarity = rollRarity(rng), opts: { baseId?: string; category?: ItemCategory } = {}): Item {
-  const pool = ITEM_BASES.filter((b) => b.id !== 'rusty_sword' && (!opts.category || b.category === opts.category));
-  const base: ItemBase = (opts.baseId && BASE_BY_ID[opts.baseId]) || rng.pick(pool);
-  const mult = RARITY_INFO[rarity].mult;
+/** 옵션 한 줄 수치 = 기준값 × 배수 × 희귀도 배율 × (1 + 층당 성장 × (층−1)) — 원본 data/EQUIPMENT.md */
+export function optValue(id: SubStat, w: number, rarity: Rarity, floor: number): number {
+  const d = SUBSTAT_BY_ID[id];
+  const v = d.base * w * RARITY_INFO[rarity].mult * (1 + d.growth * (Math.max(1, floor) - 1));
+  return isPct(id) ? Math.round(v * 1000) / 1000 : Math.max(1, Math.round(v));
+}
+
+function addOpts(out: Partial<Record<SubStat, number>>, list: OptWeight[], rarity: Rarity, floor: number): void {
+  for (const o of list) out[o.id] = Math.round(((out[o.id] ?? 0) + optValue(o.id, o.w, rarity, floor)) * 1000) / 1000;
+}
+
+/** 효과 수치 = 기준값 × 강도 × 희귀도 효과 배율 × (1 + 0.2 × (층−1)), 최대값 제한 */
+export function effectValue(id: ItemEffect['id'], k: number, rarity: Rarity, floor: number): number {
+  const d = EFFECT_BY_ID[id];
+  const v = d.base * k * RARITY_INFO[rarity].effectMult * (1 + 0.2 * (Math.max(1, floor) - 1));
+  return Math.round(Math.min(d.max, v) * 100) / 100;
+}
+
+/** 이름 있는 장비 생성 (에픽·전설) */
+export function makeNamed(rng: Rng, def: NamedItemDef, floor: number): Item {
   const f = Math.max(1, floor);
-  const budget = (3 + 2.5 * (f - 1)) * mult * (0.9 + rng.next() * 0.2);
-  const stats: Partial<Stats> = {};
-  for (const [k, w] of Object.entries(base.statWeights) as [StatKey, number][]) stats[k] = Math.max(1, Math.round(budget * w));
-  const armor = base.armor ? Math.round(base.armor * mult * (1 + 0.3 * (f - 1)) * 1000) / 1000 : 0;
-  const maxHp = base.hp ? Math.round(base.hp * mult * (1 + 0.5 * (f - 1))) : 0;
-  const effects: ItemEffect[] = [];
-  let title: string | undefined;
-  const n = RARITY_INFO[rarity].effects;
-  if (n > 0) {
-    const strength = rarity === 'legendary' ? 1.3 : 1;
-    const choices = rng.shuffle([...EFFECT_POOL]).slice(0, n);
-    const family = (Object.keys(base.statWeights)[0] as StatKey) ?? rng.pick(STAT_KEYS);
-    for (const c of choices) effects.push(c.make(family, strength * (1 + 0.2 * (f - 1))));
-    title = choices[0].title;
+  const opts: Item['opts'] = {};
+  addOpts(opts, def.opts, def.rarity, f);
+  const effects = def.effects.map((e) => ({ id: e.id, family: def.family, value: effectValue(e.id, e.k, def.rarity, f) }));
+  return { uid: newUid(rng), base: def.id, rarity: def.rarity, floor: f, opts, effects };
+}
+
+/**
+ * 장비 생성 (GDD 6.4)
+ * - 일반·희귀: 기본 장비(이름 없음) + 부위 기본 옵션 + 랜덤 옵션 n줄
+ * - 에픽·전설: 해당 부위의 이름 있는 장비 중 하나
+ */
+export function generateItem(rng: Rng, floor: number, rarity: Rarity = rollRarity(rng), opts: { baseId?: string; category?: ItemCategory } = {}): Item {
+  const f = Math.max(1, floor);
+  const category = opts.category ?? (opts.baseId ? BASE_BY_ID[opts.baseId]?.category : undefined);
+  if (rarity === 'epic' || rarity === 'legendary') {
+    const fixed = opts.baseId ? NAMED_BY_ID[opts.baseId] : undefined;
+    let pool = NAMED_ITEMS.filter((n) => n.rarity === rarity && (!category || n.category === category));
+    if (!pool.length) pool = NAMED_ITEMS.filter((n) => n.rarity === rarity);
+    return makeNamed(rng, fixed ?? rng.pick(pool), f);
   }
-  return { uid: newUid(rng), base: base.id, rarity, floor: f, stats, armor, maxHp, effects, title };
+  const pool = ITEM_BASES.filter((b) => b.id !== 'rusty_sword' && (!category || b.category === category));
+  const base = (opts.baseId && ITEM_BASES.find((b) => b.id === opts.baseId)) || rng.pick(pool);
+  const slot = SLOT_OPTIONS[base.category];
+  const o: Item['opts'] = {};
+  addOpts(o, slot.base, rarity, f);
+  const extra = rng.shuffle([...slot.random]).slice(0, RARITY_INFO[rarity].randomOpts);
+  addOpts(o, extra, rarity, f);
+  return { uid: newUid(rng), base: base.id, rarity, floor: f, opts: o, effects: [] };
 }
 
 /** 시작 장비: 일반 녹슨 검 */
 export function starterWeapon(rng: Rng): Item {
-  return { uid: newUid(rng), base: 'rusty_sword', rarity: 'common', floor: 1, stats: { str: 2 }, armor: 0, maxHp: 0, effects: [] };
+  return generateItem(rng, 1, 'common', { baseId: 'rusty_sword' });
 }
 
-/** 상점 가격: 희귀도 하나 오를 때마다 2배 (오너). 기준가는 조정 예정 */
+/** 상점 가격: 희귀도 하나 오를 때마다 2배 (오너). 기준가 30은 조정 예정 */
 export function itemPrice(it: Item): number {
-  const tier = RARITIES.indexOf(it.rarity);
-  return Math.round(30 * Math.pow(2, tier) * (1 + 0.5 * (it.floor - 1)));
+  return Math.round(30 * RARITY_INFO[it.rarity].priceMult * (1 + 0.5 * (it.floor - 1)));
 }
 
 export const categoryOf = (it: Item): ItemCategory => BASE_BY_ID[it.base]?.category ?? 'ring';
@@ -90,25 +115,57 @@ export function equippedItems(eq: Equipment): Item[] {
 }
 
 export interface EquipTotals {
-  stats: Stats;
-  armor: number;
-  maxHp: number;
+  hp: number;
+  def: number;
+  atk: number;
+  moveSpd: number;
+  /** 곱연산 결과: 남는 비율 (1 = 감소 없음) */
+  evadeKeep: number;
+  cdrKeep: number;
+  castKeep: number;
+  dmgRedKeep: number;
+  /** 피해량 배율 (1 = 그대로) */
+  dmgMult: number;
   effects: ItemEffect[];
 }
 
+/** 세부 능력치 합산. 계산 방식(합/곱)은 data/EQUIPMENT.md 의 '계산' 칸 */
 export function equipmentTotals(eq: Equipment): EquipTotals {
-  const stats: Stats = { str: 0, dex: 0, int: 0 };
-  let armor = 0;
-  let maxHp = 0;
-  const effects: ItemEffect[] = [];
-  for (const it of equippedItems(eq)) {
-    for (const k of STAT_KEYS) stats[k] += it.stats[k] ?? 0;
-    armor += it.armor;
-    maxHp += it.maxHp;
-    effects.push(...it.effects);
-  }
-  return { stats, armor, maxHp, effects };
+  const items = equippedItems(eq);
+  const vals = (id: SubStat) => items.map((it) => it.opts?.[id] ?? 0).filter((v) => v);
+  const sum = (id: SubStat) => vals(id).reduce((a, b) => a + b, 0);
+  const mul = SUBSTAT_BY_ID;
+  /** 감소형: 남는 비율 */
+  const keep = (id: SubStat) => (mul[id]?.calc === 'mul' ? vals(id).reduce((a, v) => a * (1 - v), 1) : Math.max(0, 1 - sum(id)));
+  const boost = (id: SubStat) => (mul[id]?.calc === 'mul' ? vals(id).reduce((a, v) => a * (1 + v), 1) : 1 + sum(id));
+  return {
+    hp: sum('hp'),
+    def: sum('def'),
+    atk: sum('atk'),
+    moveSpd: sum('moveSpd'),
+    evadeKeep: keep('evade'),
+    cdrKeep: Math.max(0.2, keep('cdr')),
+    castKeep: Math.max(0.2, keep('castRed')),
+    dmgRedKeep: Math.max(0.2, keep('dmgRed')),
+    dmgMult: boost('dmgPct'),
+    effects: items.flatMap((it) => it.effects),
+  };
 }
+
+/** 옛 세이브(v4 이하) 장비 → 세부 능력치 장비 */
+export function upgradeLegacyItem(raw: unknown): Item {
+  const it = raw as Item & { stats?: Record<string, number>; armor?: number; maxHp?: number; title?: string };
+  if (it.opts) return it;
+  const opts: Item['opts'] = {};
+  const statSum = Object.values(it.stats ?? {}).reduce((a, b) => a + (b ?? 0), 0);
+  if (statSum > 0) opts.atk = Math.max(1, Math.round(statSum / 2));
+  if (it.maxHp) opts.hp = it.maxHp;
+  if (it.armor) opts.dmgRed = it.armor;
+  const effects = (it.effects ?? []).filter((e) => e.id in EFFECT_BY_ID);
+  return { uid: it.uid, base: it.base, rarity: it.rarity, floor: it.floor ?? 1, opts, effects };
+}
+
+export { SUB_STATS };
 
 /** 효과 수치 합산 (같은 효과 여러 개면 더함) */
 export function effectSum(effects: ItemEffect[], id: ItemEffect['id']): number {

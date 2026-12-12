@@ -1,4 +1,5 @@
 import { VaultScene } from './scenes/Vault';
+import { SaveSlotsScene } from './scenes/SaveSlots';
 import Phaser from 'phaser';
 import { BattleScene } from './scenes/Battle';
 import { BattleUIScene } from './scenes/BattleUI';
@@ -31,7 +32,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   physics: { default: 'arcade', arcade: { debug: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, DepartureScene, MapScene, BattleScene, BattleUIScene, LevelUpScene, RoomScene, DeathScene, LegacyScene, SkillsScene, StarterScene, SettingsScene, InventoryScene, VaultScene],
+  scene: [BootScene, TitleScene, DepartureScene, MapScene, BattleScene, BattleUIScene, LevelUpScene, RoomScene, DeathScene, LegacyScene, SkillsScene, StarterScene, SettingsScene, InventoryScene, VaultScene, SaveSlotsScene],
 });
 
 // 모든 씬: create 직후 카메라를 풀HD 배율로 (전투는 자체 줌 × UI_ZOOM)

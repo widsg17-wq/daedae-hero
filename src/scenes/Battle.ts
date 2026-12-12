@@ -10,7 +10,7 @@ import { applyRoomClearHeal, deriveHero, type Derived, type Run } from '../logic
 import { Rng, newSeed } from '../logic/rng';
 import { augmentDamageMult } from '../logic/skills';
 import { effectSum } from '../logic/equipment';
-import { damageTakenMult, skillDamage, xpForNextLevel } from '../logic/stats';
+import { skillDamage, xpForNextLevel } from '../logic/stats';
 import { BATTLE_TIME, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
 import { settings } from '../settings';
 import { state } from '../state';
@@ -64,6 +64,9 @@ export class BattleScene extends Phaser.Scene {
   private fieldFx: Phaser.GameObjects.Arc | null = null;
   /** 지금 피해를 주는 스킬 (적중 수 집계용) */
   private curSrc: string | null = null;
+  /** 장비 효과 '수호막' 남은 보호막, '질주' 남은 시간 */
+  private shield = 0;
+  private hasteT = 0;
   private facing = new Phaser.Math.Vector2(1, 0);
   private col = 0;
   private mult = 1;
@@ -91,12 +94,16 @@ export class BattleScene extends Phaser.Scene {
     this.fields = [];
     this.fieldFx = null;
     this.curSrc = null;
+    this.shield = 0;
+    this.hasteT = 0;
   }
 
   create(): void {
     this.run = state.run!;
     this.d = deriveHero(this.run.hero, state.legacy);
     this.g = this.run.hero.gender ?? 'm';
+    // 장비 효과 '수호막': 방 시작 시 최대 HP 비례 보호막
+    this.shield = this.d.maxHp * effectSum(this.d.effects, 'barrier');
     this.rng = new Rng(newSeed());
     const node = this.run.currentNode ? this.run.map.nodes[this.run.currentNode] : null;
     this.col = node?.col ?? 0;
@@ -209,6 +216,7 @@ export class BattleScene extends Phaser.Scene {
     const dt = Math.min(dtMs, 50) / 1000;
     this.movePlayer();
     this.invuln -= dt;
+    this.hasteT -= dt;
     this.updateHitFields(dt);
 
     if (!this.cleared) {
@@ -240,7 +248,7 @@ export class BattleScene extends Phaser.Scene {
       v.normalize();
       this.facing.copy(v);
       // 몸 기술 동작 중 이동속도 -30% (GDD 4.1.1)
-      const sp = this.d.speed * (this.cast.busy ? 0.7 : 1);
+      const sp = this.d.speed * (this.cast.busy ? 0.7 : 1) * (this.hasteT > 0 ? 1 + effectSum(this.d.effects, 'haste') : 1);
       this.player.setVelocity(v.x * sp, v.y * sp);
       this.player.anims.play(`knight_${this.g}_run`, true);
       if (v.x !== 0) this.player.setFlipX(v.x < 0);
@@ -273,7 +281,7 @@ export class BattleScene extends Phaser.Scene {
 
   private dmgFor(def: SkillDef): number {
     const lv = this.run.hero.skills[def.id] ?? 1;
-    return skillDamage(def.base * KIND_POWER[def.kind], this.d.stats[def.stat], def.scaling, lv) * this.d.damageMult * augmentDamageMult(this.run.hero.augments[def.id], this.d.stats);
+    return skillDamage(def.base * KIND_POWER[def.kind], this.d.stats[def.stat] + this.d.atk, def.scaling, lv) * this.d.damageMult * augmentDamageMult(this.run.hero.augments[def.id], this.d.stats);
   }
 
   private nearest(maxDist = 260, exclude?: Set<Enemy>, from?: { x: number; y: number }): Enemy | null {
@@ -325,7 +333,7 @@ export class BattleScene extends Phaser.Scene {
     const reach = 54;
     const ring = this.add.image(this.player.x, this.player.y + 4, 'ring').setDepth(500).setScale(0.3).setTint(0xce93d8);
     this.tweens.add({ targets: ring, scale: reach / 30, alpha: 0, duration: 320, onComplete: () => ring.destroy() });
-    const dmg = (base + this.d.stats[family] * 0.4) * this.d.damageMult;
+    const dmg = (base + (this.d.stats[family] + this.d.atk) * 0.4) * this.d.damageMult;
     for (const o of [...this.enemies.getChildren()]) {
       const e = o as Enemy;
       if (Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) <= reach + e.def.radius) this.hurtEnemy(e, dmg, null);
@@ -463,7 +471,7 @@ export class BattleScene extends Phaser.Scene {
     }
     for (const e of this.d.effects) {
       if (e.id === 'hitField' && w.n >= 5) {
-        this.startField(3, (e.value + this.d.stats[e.family ?? 'str'] * 0.3) * this.d.damageMult);
+        this.startField(3, (e.value + (this.d.stats[e.family ?? 'str'] + this.d.atk) * 0.3) * this.d.damageMult);
         started = true;
       }
     }
@@ -718,9 +726,21 @@ export class BattleScene extends Phaser.Scene {
     if (dodgeable && this.rng.chance(this.d.evasion)) {
       this.invuln = 0.2;
       this.floatText(this.player.x, this.player.y - 12, '회피', '#80deea');
+      this.counterAttack();
       return;
     }
-    const dmg = rawDmg * damageTakenMult(this.d.armor);
+    // 방어력(한 대당 절대치) → 피해 감소(곱연산), 최소 1 (오너)
+    let dmg = Math.max(1, (rawDmg - this.d.def) * this.d.takenMult);
+    if (this.shield > 0) {
+      const absorbed = Math.min(this.shield, dmg);
+      this.shield -= absorbed;
+      dmg -= absorbed;
+      if (absorbed > 0) this.floatText(this.player.x, this.player.y - 20, `보호막 -${Math.round(absorbed)}`, '#b3e5fc');
+      if (dmg <= 0) {
+        this.invuln = 0.6;
+        return;
+      }
+    }
     const h = this.run.hero;
     h.hp -= dmg;
     this.lastHitBy = source;
@@ -739,6 +759,28 @@ export class BattleScene extends Phaser.Scene {
     if (h.hp <= 0) this.die();
   }
 
+  /** 장비 효과 '반격': 회피 시 주변 피해 */
+  private counterAttack(): void {
+    for (const e of this.d.effects) {
+      if (e.id !== 'counter') continue;
+      const dmg = (e.value + (this.d.stats[e.family ?? 'dex'] + this.d.atk) * 0.4) * this.d.damageMult;
+      const ring = this.add.circle(this.player.x, this.player.y + 4, 44, 0x80deea, 0.3).setDepth(450);
+      this.tweens.add({ targets: ring, alpha: 0, scale: 1.2, duration: 220, onComplete: () => ring.destroy() });
+      for (const o of [...this.enemies.getChildren()]) {
+        const t = o as Enemy;
+        if (Phaser.Math.Distance.Between(t.x, t.y, this.player.x, this.player.y) <= 44 + t.def.radius) this.hurtEnemy(t, dmg, null);
+      }
+    }
+  }
+
+  /** 장비 효과 '광기'(HP 50% 이하)·'선제'(방 시작 6초) 피해 배율 */
+  private effectDamageMult(): number {
+    let m = 1;
+    if (this.run.hero.hp <= this.d.maxHp * 0.5) m *= 1 + effectSum(this.d.effects, 'berserk');
+    if (this.elapsed < 6) m *= 1 + effectSum(this.d.effects, 'opening');
+    return m;
+  }
+
   private heal(amount: number, label: string): void {
     const h = this.run.hero;
     const before = h.hp;
@@ -750,7 +792,7 @@ export class BattleScene extends Phaser.Scene {
   hurtEnemy(e: Enemy, dmg: number, knock: Phaser.Math.Vector2 | null): void {
     if (!e.active || e.hp <= 0) return;
     const crit = this.rng.chance(0.05);
-    const amount = Math.max(1, Math.round(dmg * (crit ? 1.8 : 1)));
+    const amount = Math.max(1, Math.round(dmg * this.effectDamageMult() * (crit ? 1.8 : 1)));
     e.hp -= amount;
     if (this.curSrc) this.registerHit(this.curSrc);
     this.floatText(e.x, e.y - 10, String(amount), crit ? '#ffd54f' : '#ffffff');
@@ -770,6 +812,7 @@ export class BattleScene extends Phaser.Scene {
 
   private killEnemy(e: Enemy): void {
     this.kills++;
+    if (effectSum(this.d.effects, 'haste') > 0) this.hasteT = 2;
     sfx(this, 'hit', 0.4, 0.8);
     const def = e.def;
     this.dropPickup(e.x, e.y, 'xp', enemyXp(def.xp, this.run.floor));
@@ -787,7 +830,7 @@ export class BattleScene extends Phaser.Scene {
       const boom = this.add.circle(x, y, 26, 0xff7043, 0.4).setDepth(450);
       this.tweens.add({ targets: boom, alpha: 0, scale: 1.3, duration: 220, onComplete: () => boom.destroy() });
       const st = this.d.stats;
-      const dmg = (8 + (st.str + st.dex + st.int) * 0.15) * this.d.damageMult;
+      const dmg = (8 + (st.str + st.dex + st.int + this.d.atk) * 0.15) * this.d.damageMult;
       this.time.delayedCall(0, () => {
         for (const o of [...this.enemies.getChildren()]) {
           const t = o as Enemy;

@@ -91,7 +91,7 @@ export class InventoryScene extends Phaser.Scene {
     // 상세 + 능력치 요약
     this.tip = add(txt(this, 330, 262, '장비에 마우스를 올리면 자세한 정보', 8, COLORS.text).setOrigin(0, 0).setAlign('left').setWordWrapWidth(300));
     const s = d.stats;
-    const sum = `힘 ${s.str} · 민첩 ${s.dex} · 지능 ${s.int}  |  HP ${d.maxHp} · 이동 +${Math.round((d.speed / 80 - 1) * 100)}% · 회피 ${(d.evasion * 100).toFixed(1)}% · 시전 ${d.castSpeed.toFixed(2)}배 · 쿨다운 ${d.cdSpeed.toFixed(2)}배 · 피해 감소 ${Math.round(Math.min(0.6, d.armor) * 100)}%`;
+    const sum = `힘 ${s.str} · 민첩 ${s.dex} · 지능 ${s.int}  |  HP ${d.maxHp} · 이동 +${Math.round((d.speed / 80 - 1) * 100)}% · 회피 ${(d.evasion * 100).toFixed(1)}% · 시전 ${d.castSpeed.toFixed(2)}배 · 쿨다운 ${d.cdSpeed.toFixed(2)}배 · 방어력 ${d.def} · 피해 감소 ${Math.round((1 - d.takenMult) * 100)}% · 공격력 ${d.atk}`;
     add(panel(this, W / 2, H - 36, W - 16, 20));
     add(txt(this, W / 2, H - 36, sum, 8).setOrigin(0.5));
     add(button(this, W / 2, H - 12, 130, 18, '닫기 (ESC)', () => this.close(), { size: 9 }));

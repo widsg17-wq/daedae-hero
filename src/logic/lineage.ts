@@ -4,10 +4,10 @@ import { MAX_TRAIT_LV, TRAIT_BY_ID, traitMult, UPGRADE_BY_ID } from '../data/tra
 import { generateMap, type FloorMap } from './map';
 import type { Augment } from '../data/skills';
 import { Rng } from './rng';
-import { addStats, castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
+import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 /** 가보함에서 한 번에 들고 갈 수 있는 수 [제안] */
 export const VAULT_CARRY = 2;
 
@@ -131,7 +131,12 @@ export interface Derived {
   stats: Stats;
   maxHp: number;
   speed: number;
-  armor: number;
+  /** 방어력: 받는 피해를 한 대당 절대치로 감소 (장비) */
+  def: number;
+  /** 피해 감소 곱연산 결과: 받는 피해 배율 (장비) */
+  takenMult: number;
+  /** 공격력: 스킬 피해 계산에서 주스탯에 더해짐 (장비) */
+  atk: number;
   goldMult: number;
   soulMult: number;
   enemyHpMult: number;
@@ -146,13 +151,10 @@ export interface Derived {
 
 /** 장비·축복·저주·업그레이드·패시브를 합친 최종 수치 */
 export function deriveHero(hero: Hero, legacy: Legacy): Derived {
-  let stats = { ...hero.base };
-  let armor = 0;
-  let hpFlat = (legacy.upgrades.bloodline ?? 0) * 10;
+  // 장비는 힘·민첩·지능을 직접 주지 않는다 — 세부 능력치만 (오너)
+  const stats = { ...hero.base };
   const tot = equipmentTotals(hero.equipment);
-  stats = addStats(stats, tot.stats);
-  armor += tot.armor;
-  hpFlat += tot.maxHp;
+  const hpFlat = (legacy.upgrades.bloodline ?? 0) * 10 + tot.hp;
   let hpMult = 1, speedMult = 1, goldMult = 1, soulMult = 1, enemyHpMult = 1, damageMult = 1, sight = 3;
   for (const tid of legacy.traits) {
     const t = TRAIT_BY_ID[tid];
@@ -169,16 +171,18 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
   return {
     stats,
     maxHp: maxHpFor(stats, hpFlat, hpMult),
-    speed: moveSpeedFor(stats, speedMult),
-    armor,
+    speed: moveSpeedFor(stats, speedMult) * (1 + tot.moveSpd),
+    def: tot.def,
+    takenMult: tot.dmgRedKeep,
+    atk: tot.atk,
     goldMult,
     soulMult,
     enemyHpMult,
-    damageMult,
+    damageMult: damageMult * tot.dmgMult,
     sight: Math.max(1, sight),
-    evasion: evasionFor(stats),
-    castSpeed: castSpeedFor(stats),
-    cdSpeed: cooldownSpeedFor(stats),
+    evasion: Math.min(0.75, 1 - (1 - evasionFor(stats)) * tot.evadeKeep),
+    castSpeed: castSpeedFor(stats) / tot.castKeep,
+    cdSpeed: cooldownSpeedFor(stats) / tot.cdrKeep,
     effects: tot.effects,
   };
 }

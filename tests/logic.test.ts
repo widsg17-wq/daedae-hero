@@ -6,8 +6,9 @@ import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
 import { removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { migrate } from '../src/logic/save';
-import { equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
+import { SUB_STATS, equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
 import { CastSystem } from '../src/logic/castQueue';
+import { itemName, NAMED_BY_ID, NAMED_ITEMS } from '../src/data/equipment';
 
 const S = (o: Partial<Stats> = {}): Stats => ({ str: 5, dex: 5, int: 5, ...o });
 
@@ -195,6 +196,48 @@ describe('equipment (GDD 6.4)', () => {
   });
 });
 
+describe('equipment sub-stats (owner)', () => {
+  it('no str/dex/int on items; common has slot base option, rare +1 random', () => {
+    const rng = new Rng(4);
+    for (let i = 0; i < 40; i++) {
+      const it = generateItem(rng, 1 + (i % 4));
+      expect(Object.keys(it.opts).every((k) => SUB_STATS.includes(k as never))).toBe(true);
+      expect((it as unknown as { stats?: unknown }).stats).toBeUndefined();
+    }
+    expect(Object.keys(generateItem(rng, 1, 'common', { baseId: 'longsword' }).opts)).toEqual(['atk']);
+    expect(Object.keys(generateItem(rng, 1, 'rare', { baseId: 'longsword' }).opts).length).toBe(2);
+  });
+  it('epic/legendary are named items of the slot, 5 each per slot', () => {
+    const cats = ['weapon1h', 'weapon2h', 'helmet', 'chest', 'legs', 'gloves', 'boots', 'ring', 'necklace'] as const;
+    for (const c of cats) for (const r of ['epic', 'legendary'] as const) expect(NAMED_ITEMS.filter((n) => n.category === c && n.rarity === r).length).toBe(5);
+    const it = generateItem(new Rng(2), 2, 'legendary', { category: 'boots' });
+    expect(NAMED_BY_ID[it.base]?.category).toBe('boots');
+    expect(it.effects.length).toBe(2);
+  });
+  it('multiplicative evade / damage, flat def, atk adds to skill stat', () => {
+    const L = newLegacy();
+    const run = newRun(L, 5);
+    const h = run.hero;
+    const d0 = deriveHero(h, L);
+    const ev = (v: number, uid: string, base: string) => ({ uid, base, rarity: 'rare' as const, floor: 1, opts: { evade: v, dmgPct: 0.1, def: 2 }, effects: [] });
+    equipItem(h, ev(0.1, 'a', 'leather_pants'));
+    equipItem(h, ev(0.1, 'b', 'leather_boots'));
+    const d = deriveHero(h, L);
+    expect(d.evasion).toBeCloseTo(1 - (1 - d0.evasion) * 0.9 * 0.9, 5);
+    expect(d.damageMult / d0.damageMult).toBeCloseTo(1.21, 5);
+    expect(d.def).toBe(4);
+    expect(d.stats).toEqual(d0.stats);
+  });
+  it('save v4 → v5 converts old stat items', () => {
+    const old = { uid: 'x', base: 'ring_str', rarity: 'rare', floor: 1, stats: { str: 6 }, armor: 0.02, maxHp: 10, effects: [{ id: 'auraSurge', value: 3 }, { id: 'echo', value: 0.2 }] };
+    const m = migrate({ legacy: { version: 4, vault: [old] }, run: null })!;
+    const it = m.legacy.vault[0];
+    expect(it.opts).toEqual({ atk: 3, hp: 10, dmgRed: 0.02 });
+    expect(it.effects.map((e) => e.id)).toEqual(['echo']);
+    expect(itemName(it)).toBe('반지');
+  });
+});
+
 describe('traits & vault (owner)', () => {
   it('traits upgrade to max 3 and scale; removal clears level', () => {
     const L = newLegacy();
@@ -294,12 +337,12 @@ describe('lineage', () => {
       const run = newRun(L, s);
       const b = gen('common', 'iron_helm', s);
       equipItem(run.hero, b);
-      const bagItem = gen('rare', 'ring_dex', s + 100);
+      const bagItem = gen('rare', 'band_ring', s + 100);
       run.hero.bag!.push(bagItem);
       const out = resolveDeath(L, run, 'x', new Rng(s));
       seen.add(out.inherited!.base);
     }
-    expect(seen.has('ring_dex')).toBe(true);
+    expect(seen.has('band_ring')).toBe(true);
     expect(seen.has('iron_helm')).toBe(true);
     expect(seen.has('rusty_sword')).toBe(true);
   });
@@ -318,7 +361,7 @@ describe('lineage', () => {
     expect(m.legacy.version).toBe(SAVE_VERSION);
   });
   it('save v3 → v4 keeps run, adds trait levels', () => {
-    const m = migrate({ legacy: { version: 3, souls: 1, traits: ['frail'] }, run: { foo: 1 } })!;
+    const m = migrate({ legacy: { version: 3, souls: 1, traits: ['frail'] }, run: { foo: 1, hero: { equipment: {}, bag: [] } } })!;
     expect(m.run).not.toBeNull();
     expect(m.legacy.traitLv).toEqual({});
     expect((m.run as unknown as { vaultChecked: boolean }).vaultChecked).toBe(true);

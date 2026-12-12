@@ -79,6 +79,11 @@ try {
   await sleep(600);
   await shot('01-title');
 
+  // 새로 시작하기 → 세이브 파일 선택 → 빈 1번 칸
+  await key('Digit1');
+  await expectScene('SaveSlots');
+  await sleep(400);
+  await shot('01b-slots-new');
   await key('Digit1');
   await expectScene('Departure');
   await sleep(1800);
@@ -351,6 +356,18 @@ try {
   await sleep(500);
   if ((await page.evaluate(() => window.__game.scene.getScene('Room').kind)) !== 'floorclear') throw new Error('floorclear should follow boss loot');
   await shot('21-floorclear');
+
+  // 이어하기: 타이틀 → 세이브 파일 선택 → 1번 칸
+  await page.evaluate(() => { window.__dd.run.starterChosen = true; window.__dd.save(); const g = window.__game; g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key)); g.scene.start('Title'); });
+  await expectScene('Title');
+  await sleep(500);
+  await shot('27-title-continue');
+  await key('Digit2');
+  await expectScene('SaveSlots');
+  await sleep(400);
+  await shot('28-slots-continue');
+  await key('Digit1');
+  await expectScene('Map');
 } catch (e) {
   ok = false;
   console.error('SMOKE FAIL:', e.message);

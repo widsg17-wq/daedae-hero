@@ -11,7 +11,8 @@
     "atlas": "node tools/build-atlas.mjs",
     "smoke": "node tools/smoke.mjs",
     "levelsim": "LEVELSIM_PRINT=1 vitest run tests/leveling.test.ts --reporter=verbose",
-    "levelprobe": "node tools/level-probe.mjs"
+    "levelprobe": "node tools/level-probe.mjs",
+    "sync-design": "node tools/sync-design.mjs"
   },
   "repository": {
     "type": "git",

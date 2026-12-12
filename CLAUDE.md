@@ -11,7 +11,7 @@
 
 ## 회차 절차
 1. 두 저장소를 최신으로 받는다. `../daedae-hero-design/PROGRESS.md` 맨 위 기록과 `TASKS.md`를 읽는다. GDD는 해당 작업과 관련된 절만 읽어도 된다.
-2. `npm ci` → `npm test` → `npm run build` 로 현재 상태가 정상인지 확인. 깨져 있으면 **고치는 것이 첫 작업**.
+2. `npm ci` → **`npm run sync-design`**(기획 저장소 `data/*.md` 표 → `src/data/design/*.json`) → `npm test` → `npm run build` 로 현재 상태가 정상인지 확인. sync로 json이 바뀌었으면 오너가 md를 고친 것이니 그대로 커밋한다(`design: md 동기화`). 깨져 있으면 **고치는 것이 첫 작업**.
 3. `TASKS.md`에서 `🔥` 항목, 없으면 위에서부터 첫 `[ ]` 항목을 고른다. 한 회차에 1~3개. `(진행 중)` 표시가 붙은 항목은 다른 세션이 작업 중이므로 건너뛴다. 큰 작업을 시작하기 전과 push 직전에 `git fetch`로 다른 세션이 같은 작업을 올렸는지 확인한다.
 4. 구현한다. 원칙:
    - 게임 규칙·수치 계산은 `src/logic/`(Phaser 없는 순수 TS)에 두고 `tests/`에 단위 테스트를 추가한다.
@@ -37,6 +37,13 @@
 - `performance-optimization` — 적이 많을 때 프레임 유지
 작업에 맞는 스킬이 없으면 같은 출처 저장소(`github.com/gamedev-skills/awesome-gamedev-agent-skills`의 `skills/`)에서 게임에 맞는 것을 골라 내용을 검토한 뒤 `.claude/skills/`에 추가하고 이 목록에 적는다 (웹/공통 스킬만, Godot·Unity 전용은 제외).
 스킬 내용과 이 문서가 다르면 **이 문서를 따른다.**
+
+## 데이터 md (오너가 직접 만지는 표)
+- 기획 저장소 `data/SKILLS.md`(스킬·스킬 트리), `data/EQUIPMENT.md`(세부 능력치·희귀도·부위 옵션·기본 장비·고유 효과·이름 있는 장비), `data/ENCOUNTERS.md`(인카운터·이벤트 목록, 목표 100개)가 **원본**이다.
+- 스킬·장비 수치/이름은 md를 고치고 `npm run sync-design` → json 커밋. `src/data/design/*.json`을 손으로 고치지 않는다.
+- md에 새 스킬 `구현` 동작이나 새 장비 효과 id가 생기면 코드에 구현하고 `IMPLEMENTED_BEHAVIORS`(skills.ts) / Battle 효과 처리에 추가한다. 구현 전 스킬은 게임에 나오지 않는다.
+- ENCOUNTERS.md의 `예정` 항목은 회차마다 위에서부터 몇 개씩 구현하고 `구현`으로 바꾼다(확률 선택지는 확률 표시, 떠나기 선택지 필수).
+- 생성된 json(게임 데이터)은 공개 저장소에 들어가도 된다. GDD 원문·작업 목록은 여전히 복사 금지.
 
 ## 판단 규칙
 - 오너에게 질문하지 말고, GDD 취지에 맞게 결정한 뒤 `PROGRESS.md`의 "결정한 것"에 적는다. 오너가 정해야 할 큰 문제는 GDD 11절 "오너 결정 대기 목록"에 추가.

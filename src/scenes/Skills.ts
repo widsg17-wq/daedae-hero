@@ -127,7 +127,7 @@ export class SkillsScene extends Phaser.Scene {
     lines.push(s.desc);
     if (s.kind !== 'passive') {
       const useLv = Math.max(1, lv);
-      const dmg = skillDamage(s.base * KIND_POWER[s.kind], d.stats[s.stat], s.scaling, useLv) * d.damageMult * augmentDamageMult(hero.augments[s.id], d.stats);
+      const dmg = skillDamage(s.base * KIND_POWER[s.kind], d.stats[s.stat] + d.atk, s.scaling, useLv) * d.damageMult * augmentDamageMult(hero.augments[s.id], d.stats);
       lines.push('');
       lines.push(`■ 피해: ${STAT_INFO[s.stat].name} 비례`);
       lines.push(`  ${STAT_INFO[s.stat].name} 1당 +${(s.scaling * 100).toFixed(1)}%`);
