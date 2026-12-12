@@ -403,5 +403,113 @@
       }
     ],
     "generated_at": "2026-12-12 10:41:14"
+  },
+  "proj_bone": {
+    "final": "projectile/proj_bone.png",
+    "final_hd": "projectile/proj_bone@3x.png",
+    "hd_scale": 3,
+    "size": [
+      8,
+      8
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, 오너 직접 제작 예정 — 해골 계열 원거리 몹이 던지는 뼛조각 투사체",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2526023124
+      },
+      {
+        "variant": 1,
+        "seed": 2527023127
+      },
+      {
+        "variant": 2,
+        "seed": 2528023130
+      }
+    ],
+    "generated_at": "2026-12-12 10:57:52"
+  },
+  "proj_shaman": {
+    "final": "projectile/proj_shaman.png",
+    "final_hd": "projectile/proj_shaman@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, 오너 직접 제작 예정 — 오크 주술사의 녹색 마법 구체",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2593921545
+      },
+      {
+        "variant": 1,
+        "seed": 2594921548
+      },
+      {
+        "variant": 2,
+        "seed": 2595921551
+      }
+    ],
+    "generated_at": "2026-12-12 10:58:11"
+  },
+  "proj_fire": {
+    "final": "projectile/proj_fire.png",
+    "final_hd": "projectile/proj_fire@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, 오너 직접 제작 예정 — 악마 계열의 불덩이",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3082526805
+      },
+      {
+        "variant": 1,
+        "seed": 3083526808
+      },
+      {
+        "variant": 2,
+        "seed": 3084526811
+      }
+    ],
+    "generated_at": "2026-12-12 10:58:30"
+  },
+  "fx_warning_circle": {
+    "final": "effect/fx_warning_circle.png",
+    "final_hd": "effect/fx_warning_circle@3x.png",
+    "hd_scale": 3,
+    "size": [
+      32,
+      32
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, 오너 직접 제작 예정 — 보스 공격 예고 장판(바닥 원형 경고 표시)",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 163929949
+      },
+      {
+        "variant": 1,
+        "seed": 164929952
+      },
+      {
+        "variant": 2,
+        "seed": 165929955
+      }
+    ],
+    "generated_at": "2026-12-12 10:58:49"
   }
 }
