@@ -88,24 +88,24 @@
       16,
       28
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, plain flat light gray background, kind village woman in simple dress and apron, waving goodbye, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 1,
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, kind village woman in simple dress and apron, waving goodbye, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 2835035239
+        "seed": 2835043158
       },
       {
         "variant": 1,
-        "seed": 2836035242
+        "seed": 2836043161
       },
       {
         "variant": 2,
-        "seed": 2837035245
+        "seed": 2837043164
       }
     ],
-    "generated_at": "2026-12-12 10:23:50"
+    "generated_at": "2026-12-12 10:39:41"
   },
   "hero_child": {
     "final": "characters/hero_child.png",
@@ -115,24 +115,24 @@
       14,
       18
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, plain flat light gray background, small cheerful child in a simple tunic, waving goodbye with both open hands raised, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, small cheerful child in a simple tunic, waving goodbye with both open hands raised, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 530422028
+        "seed": 530429947
       },
       {
         "variant": 1,
-        "seed": 531422031
+        "seed": 531429950
       },
       {
         "variant": 2,
-        "seed": 532422034
+        "seed": 532429953
       }
     ],
-    "generated_at": "2026-12-12 10:35:26"
+    "generated_at": "2026-12-12 10:40:02"
   },
   "map_room_battle": {
     "final": "icons/map_room_battle.png",
@@ -277,24 +277,24 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, horned demon skull with crown symbol",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, isolated on a plain flat solid magenta background, menacing horned demon skull icon with glowing red eyes, sharp fangs, cracked bone, dark red aura, scary",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 4123314120
+        "seed": 4123322039
       },
       {
         "variant": 1,
-        "seed": 4124314123
+        "seed": 4124322042
       },
       {
         "variant": 2,
-        "seed": 4125314126
+        "seed": 4125322045
       }
     ],
-    "generated_at": "2026-12-12 10:35:51"
+    "generated_at": "2026-12-12 10:40:23"
   },
   "scene_departure": {
     "final": "scenes/scene_departure.png",
@@ -331,24 +331,24 @@
       320,
       180
     ],
-    "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, wide game scene illustration, side view, dark demon king castle on a cliff at night, moon, ominous purple sky, no text, cold blue moonlit gothic sky with crimson accents, each creature in its own distinct natural colors, readable silhouette",
+    "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, wide game scene illustration, side view, dark demon king castle on a cliff under a big blue moon at night, in the foreground a few small cute monsters from the game: a skeleton warrior, a little red imp with a pitchfork, a black bat flying, a green slime, no humans, no heroes, wide empty space in the center for the game title, cold blue moonlit gothic sky with crimson accents, each creature in its own distinct natural colors, readable silhouette",
     "picked": 0,
     "style": "moon_cute_4",
     "candidates": [
       {
         "variant": 0,
-        "seed": 3751314399
+        "seed": 3751322318
       },
       {
         "variant": 1,
-        "seed": 3752314402
+        "seed": 3752322321
       },
       {
         "variant": 2,
-        "seed": 3753314405
+        "seed": 3753322324
       }
     ],
-    "generated_at": "2026-12-12 10:36:27"
+    "generated_at": "2026-12-12 10:40:48"
   },
   "icon_blessing": {
     "final": "icons/icon_blessing.png",
@@ -385,23 +385,23 @@
       16,
       16
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, purple skull with dark chains, curse symbol",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, isolated on a plain flat solid magenta background, cursed sigil icon, dark purple and black skull wrapped in heavy iron chains, dripping blood red ooze, sickly green glowing eye sockets, ominous",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 3989933915
+        "seed": 3989941834
       },
       {
         "variant": 1,
-        "seed": 3990933918
+        "seed": 3990941837
       },
       {
         "variant": 2,
-        "seed": 3991933921
+        "seed": 3991941840
       }
     ],
-    "generated_at": "2026-12-12 10:36:51"
+    "generated_at": "2026-12-12 10:41:14"
   }
 }
