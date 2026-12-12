@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sfx } from '../audio';
-import { slotSummary, SLOT_COUNT } from '../logic/save';
+import { isRecovered, resumeTarget, slotSummary, SLOT_COUNT } from '../logic/save';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, panel, txt, W } from '../ui/ui';
 
@@ -45,7 +45,9 @@ export class SaveSlotsScene extends Phaser.Scene {
     sfx(this, 'select', 0.6);
     if (!state.run) state.startRun();
     state.save();
-    fadeTo(this, state.run!.starterChosen && state.run!.vaultChecked !== false ? 'Map' : 'Departure');
+    // T016: 방 안에서 끊긴 판은 그 방을 처음부터 다시 (지도로 건너뛰기 방지)
+    const t = resumeTarget(state.run!);
+    fadeTo(this, t.scene, t.data);
   }
 
   private render(): void {
@@ -65,7 +67,7 @@ export class SaveSlotsScene extends Phaser.Scene {
         const r = s.run;
         const when = s.savedAt ? new Date(s.savedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
         const where = r ? `${r.hero.name} Lv.${r.hero.level} · ${r.floor}층 방 ${r.roomsCleared}` : '출발 대기';
-        label = `${i}. ${L.familyName} 가문 ${L.generation}대 — ${where}\n영면 ${L.graves.length}명 · 영혼 ${L.souls}${when ? ` · ${when}` : ''}`;
+        label = `${i}. ${L.familyName} 가문 ${L.generation}대 — ${where}\n영면 ${L.graves.length}명 · 영혼 ${L.souls}${when ? ` · ${when}` : ''}${isRecovered(i) ? ' · 백업에서 복구' : ''}`;
       }
       if (this.confirm === i) label = `${i}. 정말 덮어쓸까요? 한 번 더 누르면 새 가문으로 시작 (되돌릴 수 없음)`;
       const disabled = this.mode === 'continue' && !s;

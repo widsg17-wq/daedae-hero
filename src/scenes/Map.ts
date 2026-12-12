@@ -151,6 +151,7 @@ export class MapScene extends Phaser.Scene {
     this.entering = true;
     sfx(this, 'select');
     state.run.currentNode = n.id;
+    state.run.pendingRoom = n.type;
     state.save();
     if (n.type === 'battle' || n.type === 'elite' || n.type === 'boss') fadeTo(this, 'Battle', { type: n.type });
     else fadeTo(this, 'Room', { type: n.type });

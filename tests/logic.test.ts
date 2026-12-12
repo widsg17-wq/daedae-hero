@@ -5,7 +5,7 @@ import { addAugment, augmentOptions, equipSkill, hasFreeSlot, learnSkill, meetsR
 import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
 import { computeCarry, removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
-import { migrate } from '../src/logic/save';
+import { clearSave, isRecovered, loadSave, migrate, resumeTarget, slotSummary, writeSave } from '../src/logic/save';
 import { SUB_STATS, equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
 import { CastSystem } from '../src/logic/castQueue';
 import { itemName, NAMED_BY_ID, NAMED_ITEMS } from '../src/data/equipment';
@@ -412,10 +412,56 @@ describe('lineage', () => {
     expect(m.legacy.version).toBe(SAVE_VERSION);
   });
   it('save v3 → v4 keeps run, adds trait levels', () => {
-    const m = migrate({ legacy: { version: 3, souls: 1, traits: ['frail'] }, run: { foo: 1, hero: { equipment: {}, bag: [] } } })!;
+    const m = migrate({ legacy: { version: 3, souls: 1, traits: ['frail'] }, run: { foo: 1, floor: 1, map: { nodes: {} }, hero: { equipment: {}, bag: [] } } })!;
     expect(m.run).not.toBeNull();
     expect(m.legacy.traitLv).toEqual({});
     expect((m.run as unknown as { vaultChecked: boolean }).vaultChecked).toBe(true);
+  });
+  it('T016: 손상된 판은 버리고 가문은 살림, 본 세이브가 깨지면 백업에서 복구', () => {
+    expect(migrate({ legacy: { version: 6, souls: 3 }, run: { hero: null } })!.run).toBeNull();
+    const mem = new Map<string, string>();
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
+    const L = newLegacy('용씨');
+    const run = newRun(L, 5);
+    writeSave({ legacy: L, run }, 2, store);
+    L.souls = 77;
+    writeSave({ legacy: L, run }, 2, store);
+    expect(loadSave(2, store)!.legacy.souls).toBe(77);
+    expect(isRecovered(2, store)).toBe(false);
+    mem.set('daedae-hero/save/2', '{"legacy": {"souls": 9'); // 저장 도중 끊김
+    expect(loadSave(2, store)!.legacy.souls).toBe(0);
+    expect(isRecovered(2, store)).toBe(true);
+    expect(slotSummary(2, store)).not.toBeNull();
+    // 깨진 본 세이브는 백업을 덮어쓰지 않는다
+    writeSave({ legacy: L, run }, 2, store);
+    mem.set('daedae-hero/save/2', 'garbage');
+    expect(loadSave(2, store)!.legacy.souls).toBe(0); // 백업은 마지막 '정상' 본 세이브
+    writeSave({ legacy: L, run }, 2, store);
+    writeSave({ legacy: L, run }, 2, store);
+    mem.set('daedae-hero/save/2', 'garbage');
+    expect(loadSave(2, store)!.legacy.souls).toBe(77);
+    clearSave(2, store);
+    expect(loadSave(2, store)).toBeNull();
+  });
+  it('T016: 방 안에서 끊긴 판은 그 방부터 이어함', () => {
+    const run = newRun(newLegacy(), 9);
+    expect(resumeTarget(run).scene).toBe('Departure');
+    run.starterChosen = true;
+    run.vaultChecked = true;
+    expect(resumeTarget(run)).toEqual({ scene: 'Map' });
+    const node = Object.values(run.map.nodes).find((n) => n.type === 'battle')!;
+    run.currentNode = node.id;
+    run.pendingRoom = 'battle';
+    expect(resumeTarget(run)).toEqual({ scene: 'Battle', data: { type: 'battle' } });
+    const ev = Object.values(run.map.nodes).find((n) => n.type === 'event' || n.type === 'encounter' || n.type === 'shop')!;
+    run.currentNode = ev.id;
+    run.pendingRoom = ev.type;
+    expect(resumeTarget(run)).toEqual({ scene: 'Room', data: { type: ev.type } });
+    run.pendingRoom = null;
+    expect(resumeTarget(run)).toEqual({ scene: 'Map' });
+    // 옛 세이브(v6)는 지도에서
+    const m = migrate(JSON.parse(JSON.stringify({ legacy: { ...newLegacy(), version: 6 }, run: { ...run, pendingRoom: 'battle' } })))!;
+    expect(m.run!.pendingRoom).toBeNull();
   });
 });
 

@@ -133,6 +133,7 @@ export class RoomScene extends Phaser.Scene {
     // 비전투 방도 방 클리어로 친다 (전투 후 보상 화면 loot/floorclear는 이미 계산됨)
     if (this.kind === 'encounter' || this.kind === 'event' || this.kind === 'shop') {
       run.roomsCleared++;
+      run.pendingRoom = null;
       applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
     }
     state.save();

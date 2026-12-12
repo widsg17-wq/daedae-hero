@@ -3,13 +3,13 @@ import { BAG_SIZE, effectSum, equipInto, equipmentTotals, equippedItems, starter
 import { IMPLEMENTED_SOUL_KINDS, MAX_TRAIT_LV, TRAIT_BY_ID, traitMult, UPGRADE_BY_ID, UPGRADES, upgradeCost, upgradeValue, type SoulKind } from '../data/traits';
 import { SKILL_BY_ID } from '../data/skills';
 import { xpForNextLevel } from './stats';
-import { generateMap, type FloorMap } from './map';
+import { generateMap, type FloorMap, type RoomType } from './map';
 import type { Augment } from '../data/skills';
 import { Rng } from './rng';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 /** 가보함에서 한 번에 들고 갈 수 있는 수 [제안] */
 export const VAULT_CARRY = 2;
 
@@ -129,6 +129,8 @@ export interface Run {
   seenEvents?: string[];
   /** 상점 저주 해주 구매 횟수 (살 때마다 비싸짐) */
   cleanses?: number;
+  /** 들어갔지만 아직 끝내지 않은 방 (T016: 이어하기 시 그 방부터 다시) */
+  pendingRoom?: RoomType | null;
 }
 
 const GIVEN_M = ['철수', '돌쇠', '길동', '복남', '몽룡', '덕배', '만수', '칠복', '갑돌', '귀동', '만복', '용팔'];

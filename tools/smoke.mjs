@@ -574,6 +574,39 @@ try {
   await shot('28-slots-continue');
   await key('Digit1');
   await expectScene('Map');
+
+  // T016: 방 안에서 끊긴 판 → 이어하기 시 그 방부터 / 본 세이브가 깨지면 백업에서 복구
+  await sleep(400);
+  await page.evaluate(() => {
+    const r = window.__dd.run;
+    const n = Object.values(r.map.nodes).find((x) => x.type === 'battle');
+    r.currentNode = n.id;
+    r.pendingRoom = 'battle';
+    window.__dd.save();
+    window.__dd.save(); // 백업에도 같은 상태
+    localStorage.setItem('daedae-hero/save', '{"legacy":{"souls":'); // 저장 도중 끊긴 것처럼
+    const g = window.__game;
+    g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key));
+    g.scene.start('Title');
+  });
+  await expectScene('Title');
+  await sleep(400);
+  await key('Digit2');
+  await expectScene('SaveSlots');
+  await sleep(400);
+  const slotText = await page.evaluate(() => {
+    const out = [];
+    const walk = (o) => { if (o.type === 'Text') out.push(o.text); (o.list ?? []).forEach(walk); };
+    window.__game.scene.getScene('SaveSlots').children.list.forEach(walk);
+    return out.join('|');
+  });
+  if (!slotText.includes('백업에서 복구')) throw new Error('백업 복구 표시 없음: ' + slotText.slice(0, 200));
+  await shot('28b-slots-recovered');
+  await key('Digit1');
+  await expectScene('Battle');
+  await sleep(800);
+  await shot('28c-resume-battle');
+  console.log('resume', await page.evaluate(() => ({ pending: window.__dd.run.pendingRoom, kind: window.__game.scene.getScene('Battle').kind })));
 } catch (e) {
   ok = false;
   console.error('SMOKE FAIL:', e.message);

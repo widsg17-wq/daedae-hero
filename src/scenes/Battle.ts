@@ -1226,6 +1226,7 @@ export class BattleScene extends Phaser.Scene {
     }
     const run = this.run;
     run.roomsCleared++;
+    run.pendingRoom = null;
     applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
     tickBuffs(run.hero);
     state.save();
