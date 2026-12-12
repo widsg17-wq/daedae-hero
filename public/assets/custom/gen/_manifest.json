@@ -1,1 +1,407 @@
-{}
+{
+  "dwarf_cart": {
+    "final": "items/dwarf_cart.png",
+    "final_hd": "items/dwarf_cart@3x.png",
+    "hd_scale": 3,
+    "size": [
+      32,
+      20
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, plain flat light gray background, small wooden hand cart with two wheels and long pull handle, side view, empty, sturdy dwarven craftsmanship, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4138050882
+      },
+      {
+        "variant": 1,
+        "seed": 4139050885
+      },
+      {
+        "variant": 2,
+        "seed": 4140050888
+      }
+    ],
+    "generated_at": "2026-12-12 10:22:49"
+  },
+  "house": {
+    "final": "items/house.png",
+    "final_hd": "items/house@3x.png",
+    "hd_scale": 3,
+    "size": [
+      64,
+      64
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, plain flat light gray background, small cozy village cottage with red roof, wooden door, warm lit windows, front view, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1542009984
+      },
+      {
+        "variant": 1,
+        "seed": 1543009987
+      },
+      {
+        "variant": 2,
+        "seed": 1544009990
+      }
+    ],
+    "generated_at": "2026-12-12 10:23:10"
+  },
+  "tombstone": {
+    "final": "items/tombstone.png",
+    "final_hd": "items/tombstone@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      14
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, plain flat light gray background, small rounded gray stone grave marker with cross engraving, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 23354626
+      },
+      {
+        "variant": 1,
+        "seed": 24354629
+      },
+      {
+        "variant": 2,
+        "seed": 25354632
+      }
+    ],
+    "generated_at": "2026-12-12 10:23:29"
+  },
+  "hero_spouse": {
+    "final": "characters/hero_spouse.png",
+    "final_hd": "characters/hero_spouse@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      28
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, plain flat light gray background, kind village woman in simple dress and apron, waving goodbye, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2835035239
+      },
+      {
+        "variant": 1,
+        "seed": 2836035242
+      },
+      {
+        "variant": 2,
+        "seed": 2837035245
+      }
+    ],
+    "generated_at": "2026-12-12 10:23:50"
+  },
+  "hero_child": {
+    "final": "characters/hero_child.png",
+    "final_hd": "characters/hero_child@3x.png",
+    "hd_scale": 3,
+    "size": [
+      14,
+      18
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, plain flat light gray background, small child in tunic holding a wooden toy sword, cheerful, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 530414109
+      },
+      {
+        "variant": 1,
+        "seed": 531414112
+      },
+      {
+        "variant": 2,
+        "seed": 532414115
+      }
+    ],
+    "generated_at": "2026-12-12 10:24:12"
+  },
+  "map_room_battle": {
+    "final": "icons/map_room_battle.png",
+    "final_hd": "icons/map_room_battle@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, crossed swords symbol",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2388947815
+      },
+      {
+        "variant": 1,
+        "seed": 2389947818
+      },
+      {
+        "variant": 2,
+        "seed": 2390947821
+      }
+    ],
+    "generated_at": "2026-12-12 10:24:38"
+  },
+  "map_room_elite": {
+    "final": "icons/map_room_elite.png",
+    "final_hd": "icons/map_room_elite@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, horned orc skull with red eyes symbol",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2352228695
+      },
+      {
+        "variant": 1,
+        "seed": 2353228698
+      },
+      {
+        "variant": 2,
+        "seed": 2354228701
+      }
+    ],
+    "generated_at": "2026-12-12 10:25:07"
+  },
+  "map_room_encounter": {
+    "final": "icons/map_room_encounter.png",
+    "final_hd": "icons/map_room_encounter@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, mysterious hooded figure silhouette with glowing eye",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 710181200
+      },
+      {
+        "variant": 1,
+        "seed": 711181203
+      },
+      {
+        "variant": 2,
+        "seed": 712181206
+      }
+    ],
+    "generated_at": "2026-12-12 10:25:30"
+  },
+  "map_room_event": {
+    "final": "icons/map_room_event.png",
+    "final_hd": "icons/map_room_event@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, question mark on old scroll symbol",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 996425578
+      },
+      {
+        "variant": 1,
+        "seed": 997425581
+      },
+      {
+        "variant": 2,
+        "seed": 998425584
+      }
+    ],
+    "generated_at": "2026-12-12 10:25:56"
+  },
+  "map_room_shop": {
+    "final": "icons/map_room_shop.png",
+    "final_hd": "icons/map_room_shop@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, coin pouch with gold coins symbol",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3654147007
+      },
+      {
+        "variant": 1,
+        "seed": 3655147010
+      },
+      {
+        "variant": 2,
+        "seed": 3656147013
+      }
+    ],
+    "generated_at": "2026-12-12 10:26:17"
+  },
+  "map_room_boss": {
+    "final": "icons/map_room_boss.png",
+    "final_hd": "icons/map_room_boss@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, horned demon skull with crown symbol",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4123306201
+      },
+      {
+        "variant": 1,
+        "seed": 4124306204
+      },
+      {
+        "variant": 2,
+        "seed": 4125306207
+      }
+    ],
+    "generated_at": "2026-12-12 10:26:38"
+  },
+  "scene_departure": {
+    "final": "scenes/scene_departure.png",
+    "final_hd": "scenes/scene_departure@3x.png",
+    "hd_scale": 3,
+    "size": [
+      320,
+      180
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, bright sunny morning, lush green grass meadow in lower third, clear blue sky with fluffy white clouds, small cozy cottage with red roof on the left, tiny distant castle silhouette on far right horizon, peaceful village, no people, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3029568962
+      },
+      {
+        "variant": 1,
+        "seed": 3030568965
+      },
+      {
+        "variant": 2,
+        "seed": 3031568968
+      }
+    ],
+    "generated_at": "2026-12-12 10:26:57"
+  },
+  "title_bg": {
+    "final": "scenes/title_bg.png",
+    "final_hd": "scenes/title_bg@3x.png",
+    "hd_scale": 3,
+    "size": [
+      320,
+      180
+    ],
+    "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, wide game scene illustration, side view, dark demon king castle on a cliff at night, moon, ominous purple sky, no text, cold blue moonlit gothic sky with crimson accents, each creature in its own distinct natural colors, readable silhouette",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3751306480
+      },
+      {
+        "variant": 1,
+        "seed": 3752306483
+      },
+      {
+        "variant": 2,
+        "seed": 3753306486
+      }
+    ],
+    "generated_at": "2026-12-12 10:27:18"
+  },
+  "icon_blessing": {
+    "final": "icons/icon_blessing.png",
+    "final_hd": "icons/icon_blessing@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, golden halo with white feather, blessing symbol, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3574410817
+      },
+      {
+        "variant": 1,
+        "seed": 3575410820
+      },
+      {
+        "variant": 2,
+        "seed": 3576410823
+      }
+    ],
+    "generated_at": "2026-12-12 10:27:42"
+  },
+  "icon_curse": {
+    "final": "icons/icon_curse.png",
+    "final_hd": "icons/icon_curse@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, purple skull with dark chains, curse symbol",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3989925996
+      },
+      {
+        "variant": 1,
+        "seed": 3990925999
+      },
+      {
+        "variant": 2,
+        "seed": 3991926002
+      }
+    ],
+    "generated_at": "2026-12-12 10:28:02"
+  }
+}
