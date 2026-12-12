@@ -2909,5 +2909,585 @@
     "ref": "item_longsword",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:29:40"
+  },
+  "item_leather_pants": {
+    "final": "items/item_leather_pants.png",
+    "final_hd": "items/item_leather_pants@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: brown leather pants, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1973646743
+      },
+      {
+        "variant": 1,
+        "seed": 1974646746
+      },
+      {
+        "variant": 2,
+        "seed": 1975646749
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:29:53"
+  },
+  "item_greaves": {
+    "final": "items/item_greaves.png",
+    "final_hd": "items/item_greaves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: steel plate greaves, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1421948923
+      },
+      {
+        "variant": 1,
+        "seed": 1422948926
+      },
+      {
+        "variant": 2,
+        "seed": 1423948929
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:30:01"
+  },
+  "item_cloth_pants": {
+    "final": "items/item_cloth_pants.png",
+    "final_hd": "items/item_cloth_pants@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: blue cloth trousers, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1825503657
+      },
+      {
+        "variant": 1,
+        "seed": 1826503660
+      },
+      {
+        "variant": 2,
+        "seed": 1827503663
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:30:11"
+  },
+  "item_leather_gloves": {
+    "final": "items/item_leather_gloves.png",
+    "final_hd": "items/item_leather_gloves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: brown leather gloves, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3932225928
+      },
+      {
+        "variant": 1,
+        "seed": 3933225931
+      },
+      {
+        "variant": 2,
+        "seed": 3934225934
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:30:20"
+  },
+  "item_gauntlets": {
+    "final": "items/item_gauntlets.png",
+    "final_hd": "items/item_gauntlets@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: steel gauntlets, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 331006118
+      },
+      {
+        "variant": 1,
+        "seed": 332006121
+      },
+      {
+        "variant": 2,
+        "seed": 333006124
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:30:28"
+  },
+  "item_silk_gloves": {
+    "final": "items/item_silk_gloves.png",
+    "final_hd": "items/item_silk_gloves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: white silk gloves, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4171561030
+      },
+      {
+        "variant": 1,
+        "seed": 4172561033
+      },
+      {
+        "variant": 2,
+        "seed": 4173561036
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:30:37"
+  },
+  "item_leather_boots": {
+    "final": "items/item_leather_boots.png",
+    "final_hd": "items/item_leather_boots@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: brown leather boots, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1473187172
+      },
+      {
+        "variant": 1,
+        "seed": 1474187175
+      },
+      {
+        "variant": 2,
+        "seed": 1475187178
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:30:46"
+  },
+  "item_iron_boots": {
+    "final": "items/item_iron_boots.png",
+    "final_hd": "items/item_iron_boots@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: iron boots, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2504721467
+      },
+      {
+        "variant": 1,
+        "seed": 2505721470
+      },
+      {
+        "variant": 2,
+        "seed": 2506721473
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:30:55"
+  },
+  "item_mage_shoes": {
+    "final": "items/item_mage_shoes.png",
+    "final_hd": "items/item_mage_shoes@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: soft blue mage shoes, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3190746176
+      },
+      {
+        "variant": 1,
+        "seed": 3191746179
+      },
+      {
+        "variant": 2,
+        "seed": 3192746182
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:31:04"
+  },
+  "item_plain_ring": {
+    "final": "items/item_plain_ring.png",
+    "final_hd": "items/item_plain_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a plain silver ring, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2042642497
+      },
+      {
+        "variant": 1,
+        "seed": 2043642500
+      },
+      {
+        "variant": 2,
+        "seed": 2044642503
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:31:13"
+  },
+  "item_gem_ring": {
+    "final": "items/item_gem_ring.png",
+    "final_hd": "items/item_gem_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a gold ring with a red gem, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2189243115
+      },
+      {
+        "variant": 1,
+        "seed": 2190243118
+      },
+      {
+        "variant": 2,
+        "seed": 2191243121
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:31:22"
+  },
+  "item_band_ring": {
+    "final": "items/item_band_ring.png",
+    "final_hd": "items/item_band_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a simple gold band ring, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2677186754
+      },
+      {
+        "variant": 1,
+        "seed": 2678186757
+      },
+      {
+        "variant": 2,
+        "seed": 2679186760
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:31:31"
+  },
+  "item_pendant": {
+    "final": "items/item_pendant.png",
+    "final_hd": "items/item_pendant@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a silver pendant necklace, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 71151195
+      },
+      {
+        "variant": 1,
+        "seed": 72151198
+      },
+      {
+        "variant": 2,
+        "seed": 73151201
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:31:39"
+  },
+  "item_star_pendant": {
+    "final": "items/item_star_pendant.png",
+    "final_hd": "items/item_star_pendant@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a star shaped pendant necklace, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3741733600
+      },
+      {
+        "variant": 1,
+        "seed": 3742733603
+      },
+      {
+        "variant": 2,
+        "seed": 3743733606
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:31:48"
+  },
+  "item_bone_necklace": {
+    "final": "items/item_bone_necklace.png",
+    "final_hd": "items/item_bone_necklace@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a necklace of small bones, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3657697895
+      },
+      {
+        "variant": 1,
+        "seed": 3658697898
+      },
+      {
+        "variant": 2,
+        "seed": 3659697901
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:31:58"
+  },
+  "item_wolf_fang": {
+    "final": "items/item_wolf_fang.png",
+    "final_hd": "items/item_wolf_fang@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a curved dagger with a wolf fang blade, white bone and gray, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2276683305
+      },
+      {
+        "variant": 1,
+        "seed": 2277683308
+      },
+      {
+        "variant": 2,
+        "seed": 2278683311
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:32:07"
+  },
+  "item_order_sword": {
+    "final": "items/item_order_sword.png",
+    "final_hd": "items/item_order_sword@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a knightly order longsword with blue cross guard, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3754150306
+      },
+      {
+        "variant": 1,
+        "seed": 3755150309
+      },
+      {
+        "variant": 2,
+        "seed": 3756150312
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:32:16"
+  },
+  "item_starlight_wand": {
+    "final": "items/item_starlight_wand.png",
+    "final_hd": "items/item_starlight_wand@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a wand topped with a twinkling star, silver and pale blue, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 282509331
+      },
+      {
+        "variant": 1,
+        "seed": 283509334
+      },
+      {
+        "variant": 2,
+        "seed": 284509337
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:32:24"
+  },
+  "item_bloody_hatchet": {
+    "final": "items/item_bloody_hatchet.png",
+    "final_hd": "items/item_bloody_hatchet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a hatchet with a blood stained blade, dark red, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4204335025
+      },
+      {
+        "variant": 1,
+        "seed": 4205335028
+      },
+      {
+        "variant": 2,
+        "seed": 4206335031
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:32:34"
+  },
+  "item_priest_mace": {
+    "final": "items/item_priest_mace.png",
+    "final_hd": "items/item_priest_mace@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a holy mace with a golden sun head, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 478101140
+      },
+      {
+        "variant": 1,
+        "seed": 479101143
+      },
+      {
+        "variant": 2,
+        "seed": 480101146
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:32:43"
   }
 }
