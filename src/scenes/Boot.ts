@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { BOSS_SHEETS } from '../data/enemies';
 import { GEN_REPLACES, genKey } from '../data/genAssets';
+import { genLoadFor, type GenLoad, type GenManifestEntry } from '../logic/genManifest';
+import { useLogicalFrameSize } from '../ui/hdTexture';
 import { COLORS, H, txt, W } from '../ui/ui';
 
 const AUDIO = ['hit', 'hurt', 'slash', 'pickup', 'select', 'levelup', 'coins', 'cart', 'bgm_castle', 'bgm_sad', 'bgm_home'];
@@ -83,19 +85,28 @@ export class BootScene extends Phaser.Scene {
 
   /** PC 생성 에셋을 'gen:<id>'로 로드하고, GEN_REPLACES에 있는 것은 기존 키를 대체 */
   private loadGenerated(): Promise<void> {
-    const m = this.cache.json.get('gen_manifest') as Record<string, { final?: string }> | undefined;
+    const m = this.cache.json.get('gen_manifest') as Record<string, GenManifestEntry> | undefined;
     if (!m || typeof m !== 'object') return Promise.resolve();
-    const entries = Object.entries(m).filter(([, v]) => v && typeof v.final === 'string');
+    const entries = Object.entries(m)
+      .map(([id, v]) => [id, genLoadFor(v)] as const)
+      .filter((e): e is readonly [string, GenLoad] => !!e[1]);
     if (!entries.length) return Promise.resolve();
-    for (const [id, v] of entries) this.load.image(genKey(id), `assets/custom/gen/${v.final!.replace(/\\/g, '/')}`);
+    for (const [id, g] of entries) this.load.image(genKey(id), `assets/custom/gen/${g.file}`);
     return new Promise((res) => {
       this.load.once('complete', () => {
+        // HD(3배) 그림은 논리 크기 프레임으로 — 쓰는 곳 배율은 그대로, 화면엔 HD 픽셀
+        for (const [id, g] of entries) {
+          const k = genKey(id);
+          if (g.logical && this.textures.exists(k)) useLogicalFrameSize(this.textures.get(k), g.logical.w, g.logical.h);
+        }
         for (const [id, target] of Object.entries(GEN_REPLACES)) {
           const k = genKey(id);
           if (!this.textures.exists(k)) continue;
           if (this.textures.exists(target)) this.textures.remove(target);
-          this.textures.addImage(target, this.textures.get(k).getSourceImage() as HTMLImageElement);
-          this.textures.get(target).setFilter(Phaser.Textures.FilterMode.NEAREST);
+          const t = this.textures.addImage(target, this.textures.get(k).getSourceImage() as HTMLImageElement);
+          t?.setFilter(Phaser.Textures.FilterMode.NEAREST);
+          const lg = entries.find(([eid]) => eid === id)?.[1].logical;
+          if (t && lg) useLogicalFrameSize(t, lg.w, lg.h);
         }
         res();
       });
