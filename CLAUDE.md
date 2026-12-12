@@ -5,7 +5,7 @@
 
 ## 저장소 두 개
 - **코드 (공개)**: `widsg17-wq/daedae-hero` — 이 저장소. 게임 코드·에셋·빌드.
-- **기획 (비공개)**: `widsg17-wq/daedae-hero-design` — `GDD.md`(목차·판 구조·지도·적), 분야별 기획 `docs/STORY.md`(스토리·연출) `docs/SKILLTREE.md`(스킬 트리) `docs/HERITAGE.md`(헤리티지·계승) `docs/ITEMS.md`(아이템 라이브러리) `docs/CORE.md`(스탯·계산식 코어), `TASKS.md`(작업 목록), `PROGRESS.md`(회차 기록), `ASSETS.md`(에셋 규칙).
+- **기획 (비공개)**: `widsg17-wq/daedae-hero-design` — `GDD.md`(목차·판 구조·지도·적), 분야별 기획 `docs/STORY.md`(스토리·연출) `docs/SKILLTREE.md`(스킬 트리) `docs/HERITAGE.md`(헤리티지·계승) `docs/ITEMS.md`(아이템 라이브러리) `docs/CORE.md`(스탯·계산식 코어) `docs/EVENTS.md`(이벤트·인카운터) `docs/ENEMIES.md`(적·보스), `TASKS.md`(작업 목록), `PROGRESS.md`(회차 기록), `ASSETS.md`(에셋 규칙).
   - 기획 내용(GDD 원문, 작업 목록, 미공개 아이디어)을 **이 공개 저장소에 복사하지 말 것.** 커밋 메시지에도 작업 번호(T0xx)와 짧은 요약만.
   - 기획 저장소는 보통 이 저장소 옆(`../daedae-hero-design`)에 클론한다. 없으면 클론한다.
 
@@ -39,9 +39,9 @@
 스킬 내용과 이 문서가 다르면 **이 문서를 따른다.**
 
 ## 데이터 md (오너가 직접 만지는 표)
-- 기획 저장소 `data/SKILLS.md`(스킬·스킬 트리), `data/EQUIPMENT.md`(세부 능력치·희귀도·부위 옵션·기본 장비·고유 효과·이름 있는 장비), `data/SOULS.md`(영혼 업그레이드 트리), `data/ENCOUNTERS.md`(인카운터·이벤트 목록, 목표 100개)가 **원본**이다.
+- 기획 저장소 `data/SKILLS.md`(스킬·스킬 트리), `data/EQUIPMENT.md`(세부 능력치·희귀도·부위 옵션·기본 장비·고유 효과·이름 있는 장비), `data/SOULS.md`(헤리티지 트리), `data/ENEMIES.md`(몬스터·보스·출현표·보스 패턴 수치·난이도), `data/ENCOUNTERS.md`(인카운터·이벤트 목록, 목표 100개)가 **원본**이다.
 - 스킬·장비 수치/이름은 md를 고치고 `npm run sync-design` → json 커밋. `src/data/design/*.json`을 손으로 고치지 않는다.
-- md에 새 스킬 `구현` 동작이나 새 장비 효과 id가 생기면 코드에 구현하고 `IMPLEMENTED_BEHAVIORS`(skills.ts) / Battle 효과 처리에 추가한다. 구현 전 스킬은 게임에 나오지 않는다.
+- md에 새 스킬 `구현` 동작, 새 장비 효과 id, 새 몬스터 `행동`(ENEMIES.md)이 생기면 코드에 구현하고 `IMPLEMENTED_BEHAVIORS`(skills.ts) / Battle 효과 처리에 추가한다. 구현 전 스킬은 게임에 나오지 않는다.
 - ENCOUNTERS.md의 `예정` 항목은 회차마다 위에서부터 몇 개씩 구현하고 `구현`으로 바꾼다(확률 선택지는 확률 표시, 떠나기 선택지 필수).
 - 생성된 json(게임 데이터)은 공개 저장소에 들어가도 된다. GDD 원문·작업 목록은 여전히 복사 금지.
 

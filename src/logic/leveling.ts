@@ -5,6 +5,7 @@
  */
 import { generateMap, generateFinalMap, NORMAL_FLOORS, type RoomType } from './map';
 import { Rng } from './rng';
+import enemyDesign from '../data/design/enemies.json';
 
 /** 일반 전투 방 생존 시간(초) */
 export const BATTLE_TIME = 40;
@@ -41,7 +42,8 @@ export function waveSize(kind: CombatKind, col: number, intensity: number, floor
  * - 체력 배율: 1층 끝 ≈5.3배, 2층 끝 ≈13배, 3층 끝 ≈24배, 마왕성 ≈30배+
  * - 공격력 배율: 1층 끝 ≈2.4배, 2층 끝 ≈4.6배, 3층 끝 ≈7.3배
  */
-export const DIFFICULTY = { hpLin: 0.15, hpQuad: 0.004, dmgLin: 0.06, dmgQuad: 0.0008, eliteHp: 3, eliteDmg: 1.5, bossHp: 1.5 };
+/** 원본: 기획 저장소 data/ENEMIES.md '난이도' 표 */
+export const DIFFICULTY = enemyDesign.difficulty as { hpLin: number; hpQuad: number; dmgLin: number; dmgQuad: number; eliteHp: number; eliteDmg: number; bossHp: number };
 export function progressIndex(floor: number, col: number): number {
   return (Math.max(1, floor) - 1) * 20 + Math.max(0, col) * (floor > NORMAL_FLOORS ? 4 : 1);
 }

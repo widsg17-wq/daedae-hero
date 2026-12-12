@@ -1,0 +1,619 @@
+{
+ "_": "// 자동 생성 — 원본은 기획 저장소 data/*.md. 직접 고치지 말 것",
+ "monsters": [
+  {
+   "id": "skelet",
+   "name": "해골병",
+   "anim": "skelet",
+   "hp": 10,
+   "speed": 38,
+   "damage": 6,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "chase",
+   "desc": "1층 기본 졸개"
+  },
+  {
+   "id": "tiny_zombie",
+   "name": "꼬마 좀비",
+   "anim": "tiny_zombie",
+   "hp": 15,
+   "speed": 30,
+   "damage": 7,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "chase",
+   "desc": "느리고 약간 단단함"
+  },
+  {
+   "id": "imp",
+   "name": "임프",
+   "anim": "imp",
+   "hp": 7,
+   "speed": 62,
+   "damage": 5,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "chase",
+   "desc": "빠르고 약함"
+  },
+  {
+   "id": "goblin",
+   "name": "고블린",
+   "anim": "goblin",
+   "hp": 9,
+   "speed": 50,
+   "damage": 5,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "chase",
+   "desc": "빠른 편"
+  },
+  {
+   "id": "ogre",
+   "name": "오거",
+   "anim": "ogre",
+   "hp": 110,
+   "speed": 34,
+   "damage": 14,
+   "xp": 8,
+   "radius": 11,
+   "behavior": "chase",
+   "desc": "느리고 아주 단단함 — 정예 방의 기본 정예"
+  },
+  {
+   "id": "masked_orc",
+   "name": "가면 오크",
+   "anim": "masked_orc",
+   "hp": 22,
+   "speed": 40,
+   "damage": 9,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "2층 기본 졸개"
+  },
+  {
+   "id": "orc_warrior",
+   "name": "오크 전사",
+   "anim": "orc_warrior",
+   "hp": 26,
+   "speed": 36,
+   "damage": 10,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "단단한 근접"
+  },
+  {
+   "id": "orc_shaman",
+   "name": "오크 주술사",
+   "anim": "orc_shaman",
+   "hp": 16,
+   "speed": 44,
+   "damage": 8,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "ranged",
+   "desc": "원거리 주술",
+   "ranged": {
+    "range": 120,
+    "cd": 2.4,
+    "speed": 100,
+    "proj": "proj_shaman"
+   }
+  },
+  {
+   "id": "chort",
+   "name": "츄르트",
+   "anim": "chort",
+   "hp": 24,
+   "speed": 55,
+   "damage": 11,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "3층 빠른 악마"
+  },
+  {
+   "id": "big_zombie",
+   "name": "거대 좀비",
+   "anim": "big_zombie",
+   "hp": 90,
+   "speed": 24,
+   "damage": 16,
+   "xp": 4,
+   "radius": 11,
+   "behavior": "chase",
+   "desc": "느리고 아주 단단함"
+  },
+  {
+   "id": "wogol",
+   "name": "워골",
+   "anim": "wogol",
+   "hp": 20,
+   "speed": 50,
+   "damage": 10,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "3층 근접"
+  },
+  {
+   "id": "zombie",
+   "name": "좀비",
+   "anim": "zombie",
+   "hp": 18,
+   "speed": 28,
+   "damage": 8,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "chase",
+   "desc": "느린 근접"
+  },
+  {
+   "id": "tiny_slug",
+   "name": "꼬마 민달팽이",
+   "anim": "tiny_slug",
+   "hp": 6,
+   "speed": 46,
+   "damage": 4,
+   "xp": 1,
+   "radius": 4,
+   "behavior": "chase",
+   "desc": "작고 빠름"
+  },
+  {
+   "id": "pumpkin_dude",
+   "name": "호박 머리",
+   "anim": "pumpkin_dude",
+   "hp": 14,
+   "speed": 52,
+   "damage": 7,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "chase",
+   "desc": "빠른 근접"
+  },
+  {
+   "id": "skelet_archer",
+   "name": "해골 투척병",
+   "anim": "skelet",
+   "hp": 9,
+   "speed": 34,
+   "damage": 6,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "ranged",
+   "desc": "뼈를 던지는 원거리",
+   "tint": 14142664,
+   "ranged": {
+    "range": 120,
+    "cd": 2.4,
+    "speed": 110,
+    "proj": "proj_bone"
+   }
+  },
+  {
+   "id": "swampy",
+   "name": "늪 괴물",
+   "anim": "swampy",
+   "hp": 30,
+   "speed": 30,
+   "damage": 10,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "단단한 근접"
+  },
+  {
+   "id": "muddy",
+   "name": "진흙 괴물",
+   "anim": "muddy",
+   "hp": 34,
+   "speed": 26,
+   "damage": 11,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "느리고 단단함"
+  },
+  {
+   "id": "doc",
+   "name": "역병 의사",
+   "anim": "doc",
+   "hp": 20,
+   "speed": 40,
+   "damage": 8,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "ranged",
+   "desc": "원거리 독 구체",
+   "ranged": {
+    "range": 110,
+    "cd": 2.2,
+    "speed": 100,
+    "proj": "proj_shaman"
+   }
+  },
+  {
+   "id": "slug",
+   "name": "독 민달팽이",
+   "anim": "slug",
+   "hp": 44,
+   "speed": 20,
+   "damage": 12,
+   "xp": 2,
+   "radius": 7,
+   "behavior": "chase",
+   "desc": "아주 느리고 단단함"
+  },
+  {
+   "id": "ice_zombie",
+   "name": "얼음 좀비",
+   "anim": "ice_zombie",
+   "hp": 32,
+   "speed": 34,
+   "damage": 12,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "3층 근접"
+  },
+  {
+   "id": "necromancer",
+   "name": "강령 사제",
+   "anim": "necromancer",
+   "hp": 26,
+   "speed": 36,
+   "damage": 12,
+   "xp": 2,
+   "radius": 6,
+   "behavior": "ranged",
+   "desc": "원거리 뼈",
+   "ranged": {
+    "range": 130,
+    "cd": 2.6,
+    "speed": 105,
+    "proj": "proj_bone"
+   }
+  },
+  {
+   "id": "imp_caster",
+   "name": "불꽃 임프",
+   "anim": "imp",
+   "hp": 14,
+   "speed": 48,
+   "damage": 9,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "ranged",
+   "desc": "원거리 불덩이",
+   "tint": 16755601,
+   "ranged": {
+    "range": 120,
+    "cd": 2,
+    "speed": 120,
+    "proj": "proj_fire"
+   }
+  }
+ ],
+ "bosses": [
+  {
+   "id": "boss_1",
+   "name": "해골 왕",
+   "anim": "skking",
+   "hp": 700,
+   "speed": 30,
+   "damage": 18,
+   "xp": 40,
+   "radius": 11,
+   "floor": "1층",
+   "scale": 1.4,
+   "sheet": true
+  },
+  {
+   "id": "boss_2",
+   "name": "강령술사 (임시)",
+   "anim": "big_demon",
+   "hp": 1600,
+   "speed": 32,
+   "damage": 26,
+   "xp": 60,
+   "radius": 13,
+   "floor": "2층",
+   "scale": 1.7,
+   "tint": 10463450
+  },
+  {
+   "id": "boss_3",
+   "name": "대악마",
+   "anim": "big_demon",
+   "hp": 3200,
+   "speed": 34,
+   "damage": 34,
+   "xp": 80,
+   "radius": 13,
+   "floor": "3층",
+   "scale": 1.8
+  },
+  {
+   "id": "boss_final",
+   "name": "마왕",
+   "anim": "big_demon",
+   "hp": 6000,
+   "speed": 36,
+   "damage": 42,
+   "xp": 0,
+   "radius": 15,
+   "floor": "마왕의 탑",
+   "scale": 2.2,
+   "tint": 13538264
+  }
+ ],
+ "spawns": {
+  "1": [
+   [
+    "skelet",
+    5
+   ],
+   [
+    "tiny_zombie",
+    3
+   ],
+   [
+    "zombie",
+    2
+   ],
+   [
+    "imp",
+    2
+   ],
+   [
+    "goblin",
+    2
+   ],
+   [
+    "tiny_slug",
+    2
+   ],
+   [
+    "pumpkin_dude",
+    1.5
+   ],
+   [
+    "skelet_archer",
+    1.2
+   ]
+  ],
+  "2": [
+   [
+    "masked_orc",
+    4
+   ],
+   [
+    "orc_warrior",
+    3
+   ],
+   [
+    "orc_shaman",
+    2
+   ],
+   [
+    "swampy",
+    2
+   ],
+   [
+    "muddy",
+    1.5
+   ],
+   [
+    "doc",
+    1.5
+   ],
+   [
+    "goblin",
+    1.5
+   ],
+   [
+    "slug",
+    0.8
+   ],
+   [
+    "ogre",
+    0.3
+   ]
+  ],
+  "3": [
+   [
+    "chort",
+    4
+   ],
+   [
+    "imp",
+    2
+   ],
+   [
+    "imp_caster",
+    2
+   ],
+   [
+    "wogol",
+    2
+   ],
+   [
+    "ice_zombie",
+    2
+   ],
+   [
+    "necromancer",
+    1.2
+   ],
+   [
+    "big_zombie",
+    0.6
+   ]
+  ],
+  "4": [
+   [
+    "chort",
+    3
+   ],
+   [
+    "masked_orc",
+    2
+   ],
+   [
+    "wogol",
+    2
+   ],
+   [
+    "necromancer",
+    1.5
+   ],
+   [
+    "imp_caster",
+    1.5
+   ],
+   [
+    "ice_zombie",
+    1.5
+   ],
+   [
+    "big_zombie",
+    0.8
+   ],
+   [
+    "ogre",
+    0.5
+   ]
+  ]
+ },
+ "bossPatterns": {
+  "boss_1": {
+   "weights": {
+    "charge": 4,
+    "summon": 3,
+    "ring": 4
+   },
+   "interval": [
+    3.4,
+    2.4
+   ],
+   "phase2At": 0.5,
+   "telegraph": [
+    0.8,
+    0.55
+   ],
+   "summon": [
+    4,
+    6
+   ],
+   "minion": "skelet",
+   "bullets": [
+    12,
+    16
+   ],
+   "waves": [
+    1,
+    2
+   ]
+  },
+  "boss_2": {
+   "weights": {
+    "charge": 1,
+    "summon": 1,
+    "ring": 0
+   },
+   "interval": [
+    4,
+    3
+   ],
+   "phase2At": 0.5,
+   "telegraph": [
+    0.6,
+    0.45
+   ],
+   "summon": [
+    4,
+    5
+   ],
+   "minion": "",
+   "bullets": [
+    10,
+    14
+   ],
+   "waves": [
+    1,
+    1
+   ]
+  },
+  "boss_3": {
+   "weights": {
+    "charge": 1,
+    "summon": 1,
+    "ring": 0
+   },
+   "interval": [
+    4,
+    3
+   ],
+   "phase2At": 0.5,
+   "telegraph": [
+    0.6,
+    0.45
+   ],
+   "summon": [
+    4,
+    5
+   ],
+   "minion": "",
+   "bullets": [
+    10,
+    14
+   ],
+   "waves": [
+    1,
+    1
+   ]
+  },
+  "boss_final": {
+   "weights": {
+    "charge": 1,
+    "summon": 1,
+    "ring": 0
+   },
+   "interval": [
+    4,
+    3
+   ],
+   "phase2At": 0.5,
+   "telegraph": [
+    0.6,
+    0.45
+   ],
+   "summon": [
+    4,
+    5
+   ],
+   "minion": "",
+   "bullets": [
+    10,
+    14
+   ],
+   "waves": [
+    1,
+    1
+   ]
+  }
+ },
+ "difficulty": {
+  "hpLin": 0.15,
+  "hpQuad": 0.004,
+  "dmgLin": 0.06,
+  "dmgQuad": 0.0008,
+  "eliteHp": 3,
+  "eliteDmg": 1.5,
+  "bossHp": 1.5
+ }
+}

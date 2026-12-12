@@ -151,6 +151,59 @@ function souls() {
   return { nodes: list };
 }
 
+function enemies() {
+  const file = 'data/ENEMIES.md';
+  const t = tables(readFileSync(resolve(designDir, file), 'utf8'), file);
+  const opt = (v) => (v === '' || v === undefined ? undefined : Number(v));
+  const tint = (v, w) => {
+    if (!v) return undefined;
+    if (!/^#[0-9a-fA-F]{6}$/.test(v)) errors.push(`${w}: 색조 형식 "${v}" (#rrggbb)`);
+    return parseInt(v.slice(1), 16);
+  };
+  const BEHAVIOR = { 추적: 'chase', 원거리: 'ranged' };
+  const monsters = t.monsters.map((r) => {
+    const w = `몬스터 ${r.id}`;
+    const behavior = BEHAVIOR[r.행동] ?? r.행동;
+    const m = { id: r.id, name: r.이름, anim: r.그림, hp: num(r.체력, w), speed: num(r.속도, w), damage: num(r.공격력, w), xp: num(r.경험치, w), radius: num(r.크기, w), behavior, desc: r.설명 };
+    if (opt(r.배율)) m.scale = opt(r.배율);
+    if (r.색조) m.tint = tint(r.색조, w);
+    if (behavior === 'ranged') m.ranged = { range: num(r.사거리, w), cd: num(r.쿨다운, w), speed: num(r['투사체 속도'], w), proj: r['투사체 그림'] };
+    return m;
+  });
+  const bosses = t.bosses.map((r) => {
+    const w = `보스 ${r.id}`;
+    const b = { id: r.id, name: r.이름, anim: r.그림, hp: num(r.체력, w), speed: num(r.속도, w), damage: num(r.공격력, w), xp: num(r.경험치, w), radius: num(r.크기, w), floor: r.등장 };
+    if (opt(r.배율)) b.scale = opt(r.배율);
+    if (r.색조) b.tint = tint(r.색조, w);
+    if (r['전용 시트'] === '예') b.sheet = true;
+    return b;
+  });
+  const ids = new Set([...monsters, ...bosses].map((m) => m.id));
+  const spawns = {};
+  for (const r of t.spawns) {
+    if (!ids.has(r.몬스터)) errors.push(`출현표: 몬스터 "${r.몬스터}" 없음`);
+    (spawns[num(r.층, '출현표')] ??= []).push([r.몬스터, num(r.가중치, '출현표')]);
+  }
+  const bossPatterns = {};
+  for (const r of t.bosspatterns) {
+    const w = `보스 패턴 ${r.보스}`;
+    if (!ids.has(r.보스)) errors.push(`${w}: 보스 없음`);
+    if (r['소환 몹'] && !ids.has(r['소환 몹'])) errors.push(`${w}: 소환 몹 "${r['소환 몹']}" 없음`);
+    bossPatterns[r.보스] = {
+      weights: { charge: num(r.돌진, w), summon: num(r.소환, w), ring: num(r.탄막, w) },
+      interval: [num(r.간격1, w), num(r.간격2, w)],
+      phase2At: num(r['2페이즈'], w) / 100,
+      telegraph: [num(r['돌진 예고1'], w), num(r['돌진 예고2'], w)],
+      summon: [num(r.소환1, w), num(r.소환2, w)],
+      minion: r['소환 몹'],
+      bullets: [num(r.탄막1, w), num(r.탄막2, w)],
+      waves: [num(r.연발1, w), num(r.연발2, w)],
+    };
+  }
+  const difficulty = Object.fromEntries(t.difficulty.map((r) => [r.키, num(r.값, `난이도 ${r.키}`)]));
+  return { monsters, bosses, spawns, bossPatterns, difficulty };
+}
+
 if (!existsSync(designDir)) {
   console.error(`기획 저장소가 없음: ${designDir} — 지금 json을 그대로 사용`);
   process.exit(process.env.CI ? 0 : 1);
@@ -158,6 +211,7 @@ if (!existsSync(designDir)) {
 const eq = equipment();
 const sk = skills();
 const so = souls();
+const en = enemies();
 if (errors.length) {
   console.error('md 표 오류:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);
@@ -165,6 +219,8 @@ if (errors.length) {
 const header = '// 자동 생성 — 원본은 기획 저장소 data/*.md. 직접 고치지 말 것';
 writeFileSync(resolve(outDir, 'equipment.json'), JSON.stringify({ _: header, ...eq }, null, 1) + '\n');
 writeFileSync(resolve(outDir, 'skills.json'), JSON.stringify({ _: header, ...sk }, null, 1) + '\n');
+writeFileSync(resolve(outDir, 'enemies.json'), JSON.stringify({ _: header, ...en }, null, 1) + '\n');
+console.log(`sync-design: 몬스터 ${en.monsters.length} · 보스 ${en.bosses.length}`);
 writeFileSync(resolve(outDir, 'souls.json'), JSON.stringify({ _: header, ...so }, null, 1) + '\n');
 console.log(`sync-design: 영혼 노드 ${so.nodes.length} / `);
 console.log(`sync-design: 장비 기본 ${eq.bases.length} · 이름 ${eq.named.length} · 효과 ${eq.effects.length} / 스킬 ${sk.skills.length}`);

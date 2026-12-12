@@ -69,7 +69,8 @@ describe('보스 패턴 (T010)', () => {
   test('보스 데이터: 해골 왕은 전용 시트, 없는 보스는 기본 패턴', () => {
     expect(ENEMIES.boss_1.sheet).toBe(true);
     for (const k of ['idle', 'run', 'slash', 'cast', 'death']) expect(BOSS_SHEETS.some((s) => s.key === `${ENEMIES.boss_1.anim}_${k}`)).toBe(true);
-    expect(bossConfig('boss_final')).toBe(DEFAULT_BOSS);
+    expect(bossConfig('no_such_boss')).toBe(DEFAULT_BOSS);
+    expect(bossConfig('boss_final').patterns.map((p) => p[0])).toEqual(['charge', 'summon']);
     expect(ENEMIES[SK.summon.minion]).toBeDefined();
   });
 });
