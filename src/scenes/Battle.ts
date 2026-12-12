@@ -57,8 +57,12 @@ export class BattleScene extends Phaser.Scene {
   private spawnTimer = 0;
   private invuln = 0;
   private prayerUsed = false;
-  /** 장비 효과 '공명': 남은 시간 동안 패시브 스킬 2배 */
-  private surgeT = 0;
+  /** 여러 명 적중 시 주변 지속 피해 (오라 대체 — 추가 업그레이드·장비 '여진') */
+  private hitWin: Record<string, { n: number; t: number; done: boolean }> = {};
+  private fields: { t: number; dps: number; tick: number }[] = [];
+  private fieldFx: Phaser.GameObjects.Arc | null = null;
+  /** 지금 피해를 주는 스킬 (적중 수 집계용) */
+  private curSrc: string | null = null;
   private facing = new Phaser.Math.Vector2(1, 0);
   private col = 0;
   private mult = 1;
@@ -82,7 +86,10 @@ export class BattleScene extends Phaser.Scene {
     this.spawnTimer = 0.5;
     this.invuln = 1;
     this.prayerUsed = false;
-    this.surgeT = 0;
+    this.hitWin = {};
+    this.fields = [];
+    this.fieldFx = null;
+    this.curSrc = null;
   }
 
   create(): void {
@@ -201,7 +208,7 @@ export class BattleScene extends Phaser.Scene {
     const dt = Math.min(dtMs, 50) / 1000;
     this.movePlayer();
     this.invuln -= dt;
-    this.surgeT -= dt;
+    this.updateHitFields(dt);
 
     if (!this.cleared) {
       this.elapsed += dt;
@@ -306,10 +313,6 @@ export class BattleScene extends Phaser.Scene {
   private applyItemEffectsOnCast(def: SkillDef): void {
     const fx = this.d.effects;
     if (!fx.length) return;
-    if (def.kind === 'body') {
-      const surge = Math.max(0, ...fx.filter((e) => e.id === 'auraSurge').map((e) => e.value));
-      if (surge > 0) this.surgeT = Math.max(this.surgeT, surge);
-    }
     for (const e of fx) if (e.id === 'wave' && e.family && def.family.includes(e.family)) this.castWave(e.value, e.family);
     if (def.kind === 'spell') {
       const echo = effectSum(fx, 'echo');
@@ -329,6 +332,15 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private fire(def: SkillDef): void {
+    this.curSrc = def.id;
+    try {
+      this.fireInner(def);
+    } finally {
+      this.curSrc = null;
+    }
+  }
+
+  private fireInner(def: SkillDef): void {
     const lv = this.run.hero.skills[def.id] ?? 1;
     switch (def.behavior) {
       case 'slash':
@@ -345,8 +357,6 @@ export class BattleScene extends Phaser.Scene {
         return this.castFireball(def);
       case 'chain':
         return this.castChain(def, lv);
-      case 'aura':
-        return this.castAura(def, lv);
     }
   }
 
@@ -431,20 +441,75 @@ export class BattleScene extends Phaser.Scene {
     if (hit.size) sfx(this, 'hit', 0.4, 1.6);
   }
 
-  private castAura(def: SkillDef, lv: number): void {
-    const surge = this.surgeT > 0;
-    const reach = (40 + lv * 5) * this.rangeMult(def) * (surge ? 1.25 : 1);
-    const ring = this.add.circle(this.player.x, this.player.y + 4, reach, surge ? 0xffcc80 : 0xfff59d, surge ? 0.3 : 0.18).setDepth(5).setStrokeStyle(1, 0xfff59d, 0.6);
-    this.tweens.add({ targets: ring, alpha: 0, duration: 300, onComplete: () => ring.destroy() });
-    const dmg = this.dmgFor(def) * (surge ? 2 : 1);
-    for (const o of [...this.enemies.getChildren()]) {
-      const e = o as Enemy;
-      if (Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) <= reach + e.def.radius) this.hurtEnemy(e, dmg, null);
+  // ───────── 여러 명 적중 → 주변 지속 피해 ─────────
+  private registerHit(src: string): void {
+    const w = (this.hitWin[src] ??= { n: 0, t: 0, done: false });
+    if (w.t <= 0) {
+      w.n = 0;
+      w.done = false;
+      w.t = 0.45; // 한 번 시전으로 보는 시간 창
+    }
+    w.n++;
+    if (w.done) return;
+    const def = SKILL_BY_ID[src];
+    if (!def) return;
+    let started = false;
+    for (const a of this.run.hero.augments[src] ?? []) {
+      if (a.type === 'hitField' && w.n >= a.threshold) {
+        this.startField(a.seconds, this.dmgFor(def) * a.power);
+        started = true;
+      }
+    }
+    for (const e of this.d.effects) {
+      if (e.id === 'hitField' && w.n >= 5) {
+        this.startField(3, (e.value + this.d.stats[e.family ?? 'str'] * 0.3) * this.d.damageMult);
+        started = true;
+      }
+    }
+    if (started) w.done = true;
+  }
+
+  private startField(seconds: number, dps: number): void {
+    this.fields.push({ t: seconds, dps, tick: 0 });
+    if (!this.fieldFx) {
+      this.fieldFx = this.add.circle(this.player.x, this.player.y + 4, 64, 0xb388ff, 0.14).setDepth(5).setStrokeStyle(1, 0xb388ff, 0.6);
+      this.tweens.add({ targets: this.fieldFx, alpha: 0.6, yoyo: true, repeat: -1, duration: 250 });
+    }
+  }
+
+  private updateHitFields(dt: number): void {
+    for (const w of Object.values(this.hitWin)) w.t -= dt;
+    if (!this.fields.length) return;
+    this.fieldFx?.setPosition(this.player.x, this.player.y + 4);
+    for (const f of this.fields) {
+      f.t -= dt;
+      f.tick -= dt;
+      if (f.tick > 0) continue;
+      f.tick = 0.5;
+      for (const o of [...this.enemies.getChildren()]) {
+        const e = o as Enemy;
+        if (Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) <= 64 + e.def.radius) this.hurtEnemy(e, f.dps * 0.5, null);
+      }
+    }
+    this.fields = this.fields.filter((f) => f.t > 0);
+    if (!this.fields.length && this.fieldFx) {
+      this.tweens.killTweensOf(this.fieldFx);
+      this.fieldFx.destroy();
+      this.fieldFx = null;
     }
   }
 
   private onProjHit(p: Proj, e: Enemy): void {
     if (!p.active || !e.active || p.hitSet.has(e)) return;
+    this.curSrc = p.skillId;
+    try {
+      this.onProjHitInner(p, e);
+    } finally {
+      this.curSrc = null;
+    }
+  }
+
+  private onProjHitInner(p: Proj, e: Enemy): void {
     p.hitSet.add(e);
     if (p.kind === 'fireball') {
       const def = SKILL_BY_ID[p.skillId];
@@ -686,6 +751,7 @@ export class BattleScene extends Phaser.Scene {
     const crit = this.rng.chance(0.05);
     const amount = Math.max(1, Math.round(dmg * (crit ? 1.8 : 1)));
     e.hp -= amount;
+    if (this.curSrc) this.registerHit(this.curSrc);
     this.floatText(e.x, e.y - 10, String(amount), crit ? '#ffd54f' : '#ffffff');
     e.setTintFill(0xffffff);
     this.time.delayedCall(60, () => {

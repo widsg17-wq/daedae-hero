@@ -110,9 +110,15 @@ describe('skills (GDD 4.2)', () => {
   it('simple stat passives are removed (owner)', () => {
     for (const id of ['gale', 'magnet', 'iron']) expect(SKILL_BY_ID[id]).toBeUndefined();
   });
-  it('augments: aura never gets cooldown-on-cast, pity guarantees', () => {
+  it('aura skills are removed; hit-field augment offered instead (owner)', () => {
+    expect(SKILLS.some((x) => (x.kind as string) === 'aura')).toBe(false);
     const rng = new Rng(3);
-    for (let i = 0; i < 50; i++) expect(augmentOptions(rng, SKILL_BY_ID.aura).some((a) => a.type === 'cdOnCast')).toBe(false);
+    let seen = false;
+    for (let i = 0; i < 50; i++) if (augmentOptions(rng, SKILL_BY_ID.slash).some((a) => a.type === 'hitField')) seen = true;
+    expect(seen).toBe(true);
+    let f = addAugment([], { type: 'hitField', threshold: 4, seconds: 3, power: 0.25 });
+    f = addAugment(f, { type: 'hitField', threshold: 4, seconds: 3, power: 0.25 });
+    expect(f[0]).toEqual({ type: 'hitField', threshold: 3, seconds: 4.5, power: 0.35 });
     expect(rollAugment(rng, AUGMENT_PITY)).toBe(true);
     let list = addAugment([], { type: 'cdOnCast', seconds: 0.3 });
     list = addAugment(list, { type: 'cdOnCast', seconds: 0.2 });
@@ -142,13 +148,12 @@ describe('cast queue (GDD 4.1.1)', () => {
     };
     expect(count(3)).toBeGreaterThan(count(1) * 2);
   });
-  it('spell fires after cast time; aura immediately', () => {
+  it('spell fires after cast time', () => {
     const c = new CastSystem();
     const sp = { ...SKILL_BY_ID.fireball, castTime: 0.4 };
-    const au = SKILL_BY_ID.aura;
-    expect(c.update(0.01, [sp, au], 1, 1)).toEqual(['aura']);
-    expect(c.update(0.2, [sp, au], 1, 1)).toEqual([]);
-    expect(c.update(0.25, [sp, au], 1, 1)).toContain('fireball');
+    expect(c.update(0.01, [sp], 1, 1)).toEqual([]);
+    expect(c.update(0.2, [sp], 1, 1)).toEqual([]);
+    expect(c.update(0.25, [sp], 1, 1)).toContain('fireball');
   });
 });
 

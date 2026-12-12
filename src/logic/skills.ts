@@ -91,12 +91,13 @@ export function rollAugment(rng: Rng, sinceLast: number): boolean {
   return sinceLast >= AUGMENT_PITY || rng.chance(AUGMENT_CHANCE);
 }
 
-/** 스킬에 붙일 추가 효과 후보 (오라에는 쿨다운 감소 불가) */
+/** 스킬에 붙일 추가 효과 후보 */
 export function augmentOptions(rng: Rng, def: SkillDef, current: Augment[] = []): Augment[] {
   if (def.kind === 'passive' || current.length >= MAX_AUGMENTS) return [];
   const others = STAT_KEYS.filter((k) => k !== def.stat);
   const opts: Augment[] = others.map((stat) => ({ type: 'statDamage', stat, coef: def.scaling * 0.5 }));
-  if (def.kind !== 'aura') opts.push({ type: 'cdOnCast', seconds: Math.round((0.2 + rng.next() * 0.2) * 10) / 10 });
+  opts.push({ type: 'cdOnCast', seconds: Math.round((0.2 + rng.next() * 0.2) * 10) / 10 });
+  opts.push({ type: 'hitField', threshold: def.kind === 'body' ? 4 : 5, seconds: 3, power: 0.25 });
   return rng.shuffle(opts).slice(0, 3);
 }
 
@@ -104,6 +105,12 @@ export function augmentOptions(rng: Rng, def: SkillDef, current: Augment[] = [])
 export function addAugment(list: Augment[], a: Augment): Augment[] {
   const out = list.map((x) => ({ ...x }));
   const same = out.find((x) => x.type === a.type && (x.type !== 'statDamage' || (a.type === 'statDamage' && x.stat === a.stat)));
+  if (same && same.type === 'hitField' && a.type === 'hitField') {
+    same.seconds += 1.5;
+    same.power = Math.round((same.power + 0.1) * 100) / 100;
+    same.threshold = Math.max(3, same.threshold - 1);
+    return out;
+  }
   if (same) {
     if (same.type === 'statDamage' && a.type === 'statDamage') same.coef += a.coef;
     if (same.type === 'cdOnCast' && a.type === 'cdOnCast') same.seconds = Math.round((same.seconds + a.seconds) * 10) / 10;

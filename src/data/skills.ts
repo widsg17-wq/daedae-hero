@@ -2,20 +2,21 @@ import type { StatKey } from '../logic/stats';
 
 /**
  * 발동 방식 (GDD 4.1.1). 내부 키 → 화면 표기(오너 지정):
- * body=액션 스킬(큐), spell=자동 시전 스킬(캐스팅), aura=패시브 스킬(주기 피해), passive=조건부 스킬(칸 없음)
+ * body=액션 스킬(큐), spell=자동 시전 스킬(캐스팅), passive=조건부 스킬(칸 없음)
+ * 오라(패시브 스킬)는 오너 결정으로 삭제 — '여러 명 적중 시 주변 지속 피해'는 추가 업그레이드·장비 효과로 대체
  */
-export type SkillKind = 'body' | 'spell' | 'aura' | 'passive';
+export type SkillKind = 'body' | 'spell' | 'passive';
 
 /** 실제 동작 구현 (Battle 씬) */
-export type SkillBehavior = 'slash' | 'spin' | 'flameSlash' | 'dagger' | 'daggerStorm' | 'fireball' | 'chain' | 'aura' | 'passive';
+export type SkillBehavior = 'slash' | 'spin' | 'flameSlash' | 'dagger' | 'daggerStorm' | 'fireball' | 'chain' | 'passive';
 
-export const KIND_NAME: Record<SkillKind, string> = { body: '액션 스킬', spell: '자동 시전 스킬', aura: '패시브 스킬', passive: '조건부 스킬' };
+export const KIND_NAME: Record<SkillKind, string> = { body: '액션 스킬', spell: '자동 시전 스킬', passive: '조건부 스킬' };
 
 /** 위력 배율: 액션 > 자동 시전 > 패시브 (오너) */
-export const KIND_POWER: Record<SkillKind, number> = { body: 1.6, spell: 1.0, aura: 0.45, passive: 0 };
+export const KIND_POWER: Record<SkillKind, number> = { body: 1.6, spell: 1.0, passive: 0 };
 
 /** 장착 칸 수 (제안, GDD 4.2) — 조건부 스킬은 칸 없이 상시 적용 */
-export const SLOTS: Record<Exclude<SkillKind, 'passive'>, number> = { body: 3, spell: 3, aura: 2 };
+export const SLOTS: Record<Exclude<SkillKind, 'passive'>, number> = { body: 3, spell: 3 };
 
 export interface SecondaryEffect {
   stat: StatKey;
@@ -66,7 +67,6 @@ export const SKILLS: SkillDef[] = [
   // ── 지능 계열: 넓은 범위, 중간 속도 ──
   { id: 'fireball', name: '화염구', desc: '적에게 날아가 넓게 폭발한다.', kind: 'spell', behavior: 'fireball', stat: 'int', scaling: 0.04, base: 12, cooldown: 2.0, castTime: 0.4, maxLevel: 5, starter: true, icon: 'weapon_red_magic_staff', family: ['int'] },
   { id: 'chain', name: '연쇄 번개', desc: '번개가 적 사이를 튀어 다닌다. 민첩이 높으면 두 번 시전될 수 있다.', kind: 'spell', behavior: 'chain', stat: 'int', scaling: 0.035, base: 9, cooldown: 2.2, castTime: 0.35, maxLevel: 5, req: { skills: { fireball: 2 } }, secondary: [{ stat: 'dex', effect: 'doubleCast', per: 0.004, max: 0.5 }], icon: 'weapon_green_magic_staff', family: ['int', 'dex'] },
-  { id: 'aura', name: '성광 오라', desc: '주기적으로 주변을 성스러운 빛으로 태운다.', kind: 'aura', behavior: 'aura', stat: 'int', scaling: 0.03, base: 8, cooldown: 1.2, castTime: 0, maxLevel: 5, icon: 'flask_big_yellow', family: ['int'] },
   // ── 복합: 선행 스킬 계열 상속 (힘 피해 + 지능 범위) ──
   { id: 'flameSlash', name: '불꽃 검기', desc: '불을 머금은 검기. 지능이 높을수록 범위가 넓어진다.', kind: 'body', behavior: 'flameSlash', stat: 'str', scaling: 0.05, base: 16, cooldown: 1.8, castTime: 0.55, maxLevel: 5, req: { skills: { slash: 3, fireball: 3 } }, secondary: [{ stat: 'int', effect: 'range', per: 0.006 }], icon: 'weapon_lavish_sword', family: ['str', 'int'] },
   // ── 조건부 스킬: 조건부 치료 (GDD 4.0). 단순 수치 패시브는 오너 요청으로 삭제 ──
@@ -77,10 +77,15 @@ export const SKILLS: SkillDef[] = [
 export const SKILL_BY_ID: Record<string, SkillDef> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
 /** 추가 업그레이드 (GDD 4.2) */
-export type Augment = { type: 'statDamage'; stat: StatKey; coef: number } | { type: 'cdOnCast'; seconds: number };
+export type Augment =
+  | { type: 'statDamage'; stat: StatKey; coef: number }
+  | { type: 'cdOnCast'; seconds: number }
+  /** 한 번 시전으로 threshold명 이상 적중하면 seconds초 동안 주변 적에게 지속 피해 (스킬 피해의 power배/초) */
+  | { type: 'hitField'; threshold: number; seconds: number; power: number };
 
 export function augmentText(a: Augment): string {
   const names: Record<StatKey, string> = { str: '힘', dex: '민첩', int: '지능' };
   if (a.type === 'statDamage') return `${names[a.stat]} 비례 피해 추가 (${names[a.stat]} 1당 +${(a.coef * 100).toFixed(1)}%)`;
+  if (a.type === 'hitField') return `한 번에 ${a.threshold}명 이상 적중 시 ${a.seconds.toFixed(1)}초간 주변 지속 피해 (초당 스킬 피해의 ${Math.round(a.power * 100)}%)`;
   return `시전 시 다른 스킬 쿨다운 -${a.seconds.toFixed(1)}초`;
 }

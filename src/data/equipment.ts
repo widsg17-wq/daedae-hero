@@ -78,7 +78,8 @@ export const ITEM_BASES: ItemBase[] = [
 export const BASE_BY_ID: Record<string, ItemBase> = Object.fromEntries(ITEM_BASES.map((b) => [b.id, b]));
 
 /** 고유 효과 (에픽 이상). 데이터로 계속 추가 (GDD 6.4) */
-export type EffectId = 'auraSurge' | 'wave' | 'echo' | 'deathBurst' | 'clearHeal';
+/** auraSurge는 오라 삭제로 폐기된 구버전 효과 (세이브 호환용) */
+export type EffectId = 'hitField' | 'wave' | 'echo' | 'deathBurst' | 'clearHeal' | 'auraSurge';
 export interface ItemEffect {
   id: EffectId;
   /** wave: 어느 계열 스킬이 발동할 때 */
@@ -88,7 +89,7 @@ export interface ItemEffect {
 }
 
 export const EFFECT_POOL: { id: EffectId; title: string; make: (family: StatKey, strength: number) => ItemEffect }[] = [
-  { id: 'auraSurge', title: '공명', make: (_f, k) => ({ id: 'auraSurge', value: Math.round(3 * k * 10) / 10 }) },
+  { id: 'hitField', title: '여진', make: (f, k) => ({ id: 'hitField', family: f, value: Math.round(6 * k) }) },
   { id: 'wave', title: '파동', make: (f, k) => ({ id: 'wave', family: f, value: Math.round(10 * k) }) },
   { id: 'echo', title: '메아리', make: (_f, k) => ({ id: 'echo', value: Math.round(0.15 * k * 100) / 100 }) },
   { id: 'deathBurst', title: '폭발', make: (_f, k) => ({ id: 'deathBurst', value: Math.round(0.2 * k * 100) / 100 }) },
@@ -99,8 +100,10 @@ const STAT_NAME: Record<StatKey, string> = { str: '힘', dex: '민첩', int: '�
 
 export function effectText(e: ItemEffect): string {
   switch (e.id) {
+    case 'hitField':
+      return `스킬 한 번에 적 5명 이상 적중 시 3초간 주변 지속 피해 (초당 ${e.value} + ${STAT_NAME[e.family ?? 'str']} 비례)`;
     case 'auraSurge':
-      return `액션 스킬 사용 후 ${e.value}초간 패시브 스킬 효과 2배`;
+      return '(사라진 효과)';
     case 'wave':
       return `${STAT_NAME[e.family ?? 'str']} 계열 스킬 발동 시 주변에 파동 (피해 ${e.value} + ${STAT_NAME[e.family ?? 'str']} 비례)`;
     case 'echo':
