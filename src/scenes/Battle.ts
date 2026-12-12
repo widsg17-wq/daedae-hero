@@ -7,6 +7,7 @@ import { applyRoomClearHeal, deriveHero, type Derived, type Run } from '../logic
 import { Rng, newSeed } from '../logic/rng';
 import { augmentDamageMult } from '../logic/skills';
 import { damageTakenMult, skillDamage, xpForNextLevel } from '../logic/stats';
+import { BATTLE_TIME, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
 import { settings } from '../settings';
 import { state } from '../state';
 
@@ -18,7 +19,6 @@ type Pickup = Phaser.GameObjects.Image & { kind: 'xp' | 'soul' | 'gold'; value: 
 
 const WORLD_W = 640;
 const WORLD_H = 400;
-const BATTLE_TIME = 40;
 
 /** 뱀서라이크 전투 방 (GDD 4) */
 export class BattleScene extends Phaser.Scene {
@@ -39,6 +39,9 @@ export class BattleScene extends Phaser.Scene {
   boss: Enemy | null = null;
   pendingLevels = 0;
   kills = 0;
+  /** 이번 방에서 출현한 일반 적 수 (레벨링 검증용 — __dd/스모크에서 처치율 확인) */
+  spawned = 0;
+  private elapsed = 0;
   lastHitBy = '마왕성의 함정';
   private spawnTimer = 0;
   private invuln = 0;
@@ -56,7 +59,9 @@ export class BattleScene extends Phaser.Scene {
     this.kind = data.type ?? 'battle';
     this.pickups = [];
     this.cast = new CastSystem();
-    this.timeLeft = this.kind === 'elite' ? 35 : BATTLE_TIME;
+    this.timeLeft = this.kind === 'elite' ? ELITE_TIME : BATTLE_TIME;
+    this.elapsed = 0;
+    this.spawned = 0;
     this.cleared = this.dead = this.paused = false;
     this.boss = null;
     this.pendingLevels = 0;
@@ -177,6 +182,7 @@ export class BattleScene extends Phaser.Scene {
     this.invuln -= dt;
 
     if (!this.cleared) {
+      this.elapsed += dt;
       if (this.kind !== 'boss') {
         this.timeLeft -= dt;
         if (this.timeLeft <= 0) this.clearRoom();
@@ -215,12 +221,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private spawnWave(): void {
-    const intensity = Math.min(1, (BATTLE_TIME - this.timeLeft) / BATTLE_TIME);
-    const base = this.kind === 'boss' ? 2.2 : this.kind === 'elite' ? 1.6 : 1.1;
-    this.spawnTimer = base - intensity * 0.5;
-    const n = 2 + Math.floor(this.col / 5) + Math.floor(intensity * 3) + (this.kind === 'elite' ? -1 : 0);
+    const kind = this.kind === 'boss' || this.kind === 'elite' ? this.kind : 'battle';
+    const intensity = intensityAt(kind, this.elapsed);
+    this.spawnTimer = waveInterval(kind, intensity);
+    const n = waveSize(kind, this.col, intensity);
     const table = spawnTable(this.run.floor);
-    for (let i = 0; i < Math.max(1, n); i++) this.spawn(ENEMIES[this.rng.weighted(table, (t) => t[1])[0]], 1);
+    for (let i = 0; i < n; i++) if (this.spawn(ENEMIES[this.rng.weighted(table, (t) => t[1])[0]], 1)) this.spawned++;
   }
 
   // ───────── 스킬 (GDD 4.1.1 발동 구조) ─────────
@@ -513,7 +519,7 @@ export class BattleScene extends Phaser.Scene {
     this.kills++;
     sfx(this, 'hit', 0.4, 0.8);
     const def = e.def;
-    this.dropPickup(e.x, e.y, 'xp', def.xp * Math.min(this.run.floor, 4));
+    this.dropPickup(e.x, e.y, 'xp', enemyXp(def.xp, this.run.floor));
     if (this.rng.chance(0.18 * this.d.soulMult)) this.dropPickup(e.x + 4, e.y, 'soul', 1);
     if (this.rng.chance(0.25)) this.dropPickup(e.x - 4, e.y, 'gold', Math.max(1, Math.round(this.rng.int(1, 3) * this.d.goldMult)));
     if (e.isBoss) {

@@ -221,3 +221,13 @@ describe('lineage', () => {
     expect(m.legacy.version).toBe(2);
   });
 });
+
+it('지도: 같은 열 노드끼리 세로 간격이 충분함 (겹침 방지, 지도 높이 214px·노드 지름 28px 기준)', () => {
+  for (let s = 1; s <= 50; s++) {
+    const m = generateMap(s * 31, 1);
+    for (const col of m.columns) {
+      const ys = col.map((id) => m.nodes[id].y).sort((a, b) => a - b);
+      for (let i = 1; i < ys.length; i++) expect((ys[i] - ys[i - 1]) * 214).toBeGreaterThanOrEqual(29);
+    }
+  }
+});

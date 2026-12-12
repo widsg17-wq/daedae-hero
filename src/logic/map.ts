@@ -70,13 +70,13 @@ export function generateMap(seed: number, floor = 1, cols = ROOMS_PER_FLOOR + 1)
 
   for (let c = 0; c < cols; c++) {
     const isBoss = c === cols - 1;
-    // 복잡도: 한 열에 3~6개 (오너 요청: 세 줄보다 많게), 세로 위치에 약간의 흔들림
+    // 복잡도: 한 열에 3~6개 (오너 요청: 세 줄보다 많게), 세로 위치에 약간의 흔들림 (6개일 때도 노드가 겹치지 않게 칸의 15% 이내)
     const count = isBoss ? 1 : c === 0 ? rng.int(3, 4) : rng.int(3, 6);
     const ids: string[] = [];
     for (let r = 0; r < count; r++) {
       const id = nid(c, r);
       const slot = 1 / count;
-      const y = count === 1 ? 0.5 : Math.min(1, Math.max(0, (r + 0.5) * slot + (rng.next() - 0.5) * slot * 0.5));
+      const y = count === 1 ? 0.5 : Math.min(1, Math.max(0, (r + 0.5) * slot + (rng.next() - 0.5) * slot * 0.15));
       nodes[id] = { id, col: c, row: r, y, type: 'battle', next: [] };
       ids.push(id);
     }
