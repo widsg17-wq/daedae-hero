@@ -332,7 +332,7 @@
       180
     ],
     "prompt": "gothic dark fantasy pixel art with storybook charm, cold blue moonlight rim lighting, cute but spooky monsters, rounded friendly shapes, big expressive eyes, fine pixel detail, crisp clean pixels, detailed shading, high resolution pixel art, wide game scene illustration, side view, dark demon king castle on a cliff under a big blue moon at night, in the foreground a few small cute monsters from the game: a skeleton warrior, a little red imp with a pitchfork, a black bat flying, a green slime, no humans, no heroes, wide empty space in the center for the game title, cold blue moonlit gothic sky with crimson accents, each creature in its own distinct natural colors, readable silhouette",
-    "picked": 1,
+    "picked": 2,
     "style": "moon_cute_4",
     "candidates": [
       {
@@ -439,24 +439,24 @@
       10,
       10
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, 오너 직접 제작 예정 — 오크 주술사의 녹색 마법 구체",
+    "prompt": "gothic dark fantasy pixel art, cold blue moonlight rim lighting, fine pixel detail, crisp clean pixels, detailed shading, single small game projectile sprite, inanimate object, one object only, bold simple shape, bright glowing colors, strong dark outline, centered, isolated on a plain flat solid magenta background, a single glowing bright green magic orb with swirling energy and a small sparkle trail, no creature",
     "picked": 0,
-    "style": "pastel_storybook",
+    "style": "moon_cute_4",
     "candidates": [
       {
         "variant": 0,
-        "seed": 2593921545
+        "seed": 2593937383
       },
       {
         "variant": 1,
-        "seed": 2594921548
+        "seed": 2594937386
       },
       {
         "variant": 2,
-        "seed": 2595921551
+        "seed": 2595937389
       }
     ],
-    "generated_at": "2026-12-12 10:58:11"
+    "generated_at": "2026-12-12 16:04:12"
   },
   "proj_fire": {
     "final": "projectile/proj_fire.png",
@@ -466,24 +466,24 @@
       10,
       10
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, 오너 직접 제작 예정 — 악마 계열의 불덩이",
+    "prompt": "gothic dark fantasy pixel art, cold blue moonlight rim lighting, fine pixel detail, crisp clean pixels, detailed shading, single small game projectile sprite, inanimate object, one object only, bold simple shape, bright glowing colors, strong dark outline, centered, isolated on a plain flat solid magenta background, a single small fireball with bright orange and yellow flames and a short flame trail, no creature",
     "picked": 0,
-    "style": "pastel_storybook",
+    "style": "moon_cute_4",
     "candidates": [
       {
         "variant": 0,
-        "seed": 3082526805
+        "seed": 3082542643
       },
       {
         "variant": 1,
-        "seed": 3083526808
+        "seed": 3083542646
       },
       {
         "variant": 2,
-        "seed": 3084526811
+        "seed": 3084542649
       }
     ],
-    "generated_at": "2026-12-12 10:58:30"
+    "generated_at": "2026-12-12 16:04:30"
   },
   "fx_warning_circle": {
     "final": "effect/fx_warning_circle.png",
@@ -493,23 +493,23 @@
       32,
       32
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, 오너 직접 제작 예정 — 보스 공격 예고 장판(바닥 원형 경고 표시)",
+    "prompt": "gothic dark fantasy pixel art, cold blue moonlight rim lighting, fine pixel detail, crisp clean pixels, detailed shading, single game visual effect sprite, top-down, inanimate object, one object only, simple bold shape, bright readable colors, centered, isolated on a plain flat solid magenta background, a flat red warning circle marker seen from directly above, thin glowing red ring with a lighter red transparent-looking center, simple, no creature",
     "picked": 0,
-    "style": "pastel_storybook",
+    "style": "moon_cute_4",
     "candidates": [
       {
         "variant": 0,
-        "seed": 163929949
+        "seed": 163945787
       },
       {
         "variant": 1,
-        "seed": 164929952
+        "seed": 164945790
       },
       {
         "variant": 2,
-        "seed": 165929955
+        "seed": 165945793
       }
     ],
-    "generated_at": "2026-12-12 10:58:49"
+    "generated_at": "2026-12-12 16:04:50"
   }
 }
