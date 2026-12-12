@@ -2329,5 +2329,585 @@
     "ref": "icon_effect_berserk",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:26:36"
+  },
+  "icon_effect_deathBurst": {
+    "final": "icons/icon_effect_deathBurst.png",
+    "final_hd": "icons/icon_effect_deathBurst@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a skull exploding into orange sparks, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3582685742
+      },
+      {
+        "variant": 1,
+        "seed": 3583685745
+      },
+      {
+        "variant": 2,
+        "seed": 3584685748
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:26:50"
+  },
+  "icon_effect_clearHeal": {
+    "final": "icons/icon_effect_clearHeal.png",
+    "final_hd": "icons/icon_effect_clearHeal@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a pilgrim staff with a small green heal cross, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 746842095
+      },
+      {
+        "variant": 1,
+        "seed": 747842098
+      },
+      {
+        "variant": 2,
+        "seed": 748842101
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:26:59"
+  },
+  "icon_effect_haste": {
+    "final": "icons/icon_effect_haste.png",
+    "final_hd": "icons/icon_effect_haste@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a lightning fast boot with yellow streaks, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 374675953
+      },
+      {
+        "variant": 1,
+        "seed": 375675956
+      },
+      {
+        "variant": 2,
+        "seed": 376675959
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:27:09"
+  },
+  "icon_effect_barrier": {
+    "final": "icons/icon_effect_barrier.png",
+    "final_hd": "icons/icon_effect_barrier@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a translucent blue bubble shield, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 397038110
+      },
+      {
+        "variant": 1,
+        "seed": 398038113
+      },
+      {
+        "variant": 2,
+        "seed": 399038116
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:27:18"
+  },
+  "icon_effect_opening": {
+    "final": "icons/icon_effect_opening.png",
+    "final_hd": "icons/icon_effect_opening@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sunrise over a sword tip, gold, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 985799862
+      },
+      {
+        "variant": 1,
+        "seed": 986799865
+      },
+      {
+        "variant": 2,
+        "seed": 987799868
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:27:26"
+  },
+  "icon_effect_counter": {
+    "final": "icons/icon_effect_counter.png",
+    "final_hd": "icons/icon_effect_counter@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a parrying sword with a cyan spark, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1759485475
+      },
+      {
+        "variant": 1,
+        "seed": 1760485478
+      },
+      {
+        "variant": 2,
+        "seed": 1761485481
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:27:35"
+  },
+  "item_rusty_sword": {
+    "final": "items/item_rusty_sword.png",
+    "final_hd": "items/item_rusty_sword@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a rusty short sword, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4011441737
+      },
+      {
+        "variant": 1,
+        "seed": 4012441740
+      },
+      {
+        "variant": 2,
+        "seed": 4013441743
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:27:44"
+  },
+  "item_dagger": {
+    "final": "items/item_dagger.png",
+    "final_hd": "items/item_dagger@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a simple steel dagger, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1729957640
+      },
+      {
+        "variant": 1,
+        "seed": 1730957643
+      },
+      {
+        "variant": 2,
+        "seed": 1731957646
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:27:52"
+  },
+  "item_wand": {
+    "final": "items/item_wand.png",
+    "final_hd": "items/item_wand@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a slim wooden magic wand with a gem tip, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1719683816
+      },
+      {
+        "variant": 1,
+        "seed": 1720683819
+      },
+      {
+        "variant": 2,
+        "seed": 1721683822
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:28:01"
+  },
+  "item_hatchet": {
+    "final": "items/item_hatchet.png",
+    "final_hd": "items/item_hatchet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small hatchet, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 414572218
+      },
+      {
+        "variant": 1,
+        "seed": 415572221
+      },
+      {
+        "variant": 2,
+        "seed": 416572224
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:28:10"
+  },
+  "item_greatsword": {
+    "final": "items/item_greatsword.png",
+    "final_hd": "items/item_greatsword@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a large two handed greatsword, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2887265092
+      },
+      {
+        "variant": 1,
+        "seed": 2888265095
+      },
+      {
+        "variant": 2,
+        "seed": 2889265098
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:28:19"
+  },
+  "item_longbow": {
+    "final": "items/item_longbow.png",
+    "final_hd": "items/item_longbow@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a wooden longbow, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2362285471
+      },
+      {
+        "variant": 1,
+        "seed": 2363285474
+      },
+      {
+        "variant": 2,
+        "seed": 2364285477
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:28:28"
+  },
+  "item_staff": {
+    "final": "items/item_staff.png",
+    "final_hd": "items/item_staff@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a long wooden staff with a crystal, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3256024793
+      },
+      {
+        "variant": 1,
+        "seed": 3257024796
+      },
+      {
+        "variant": 2,
+        "seed": 3258024799
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:28:37"
+  },
+  "item_warhammer": {
+    "final": "items/item_warhammer.png",
+    "final_hd": "items/item_warhammer@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a heavy two handed warhammer, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3277866045
+      },
+      {
+        "variant": 1,
+        "seed": 3278866048
+      },
+      {
+        "variant": 2,
+        "seed": 3279866051
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:28:47"
+  },
+  "item_leather_cap": {
+    "final": "items/item_leather_cap.png",
+    "final_hd": "items/item_leather_cap@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a brown leather cap, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1612047373
+      },
+      {
+        "variant": 1,
+        "seed": 1613047376
+      },
+      {
+        "variant": 2,
+        "seed": 1614047379
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:28:55"
+  },
+  "item_iron_helm": {
+    "final": "items/item_iron_helm.png",
+    "final_hd": "items/item_iron_helm@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an iron knight helmet, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 219889698
+      },
+      {
+        "variant": 1,
+        "seed": 220889701
+      },
+      {
+        "variant": 2,
+        "seed": 221889704
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:29:05"
+  },
+  "item_wizard_hat": {
+    "final": "items/item_wizard_hat.png",
+    "final_hd": "items/item_wizard_hat@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a pointed wizard hat, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1586626203
+      },
+      {
+        "variant": 1,
+        "seed": 1587626206
+      },
+      {
+        "variant": 2,
+        "seed": 1588626209
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:29:13"
+  },
+  "item_leather_vest": {
+    "final": "items/item_leather_vest.png",
+    "final_hd": "items/item_leather_vest@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a brown leather vest, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2417876257
+      },
+      {
+        "variant": 1,
+        "seed": 2418876260
+      },
+      {
+        "variant": 2,
+        "seed": 2419876263
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:29:22"
+  },
+  "item_chainmail": {
+    "final": "items/item_chainmail.png",
+    "final_hd": "items/item_chainmail@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a chainmail shirt, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1351620383
+      },
+      {
+        "variant": 1,
+        "seed": 1352620386
+      },
+      {
+        "variant": 2,
+        "seed": 1353620389
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:29:31"
+  },
+  "item_robe": {
+    "final": "items/item_robe.png",
+    "final_hd": "items/item_robe@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a blue mage robe, game item icon, plain. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4289359263
+      },
+      {
+        "variant": 1,
+        "seed": 4290359266
+      },
+      {
+        "variant": 2,
+        "seed": 4291359269
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:29:40"
   }
 }
