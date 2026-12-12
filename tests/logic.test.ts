@@ -6,6 +6,7 @@ import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
 import { addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { migrate } from '../src/logic/save';
+import { equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
 import { CastSystem } from '../src/logic/castQueue';
 
 const S = (o: Partial<Stats> = {}): Stats => ({ str: 5, dex: 5, int: 5, ...o });
@@ -151,15 +152,55 @@ describe('cast queue (GDD 4.1.1)', () => {
   });
 });
 
+const gen = (rarity: 'common' | 'rare' | 'epic' | 'legendary', baseId = 'longsword', seed = 1) => generateItem(new Rng(seed), 1, rarity, { baseId });
+
+describe('equipment (GDD 6.4)', () => {
+  it('rarity distribution ~50/30/15/5, boss epic+ only', () => {
+    const rng = new Rng(11);
+    const c: Record<string, number> = { common: 0, rare: 0, epic: 0, legendary: 0 };
+    for (let i = 0; i < 20000; i++) c[rollRarity(rng)]++;
+    expect(c.common / 20000).toBeCloseTo(0.5, 1);
+    expect(c.rare / 20000).toBeCloseTo(0.3, 1);
+    expect(c.epic / 20000).toBeCloseTo(0.15, 1);
+    expect(c.legendary / 20000).toBeCloseTo(0.05, 1);
+    for (let i = 0; i < 500; i++) expect(['epic', 'legendary']).toContain(rollRarity(rng, true));
+  });
+  it('common/rare have no effects; epic 1, legendary 2', () => {
+    expect(gen('common').effects).toHaveLength(0);
+    expect(gen('rare').effects).toHaveLength(0);
+    expect(gen('epic').effects).toHaveLength(1);
+    expect(gen('legendary').effects).toHaveLength(2);
+  });
+  it('price doubles per rarity', () => {
+    expect(itemPrice(gen('rare'))).toBe(itemPrice(gen('common')) * 2);
+    expect(itemPrice(gen('legendary'))).toBe(itemPrice(gen('common')) * 8);
+  });
+  it('two-handed weapon occupies both weapon slots', () => {
+    const eq: Equipment = {};
+    equipInto(eq, gen('common', 'dagger', 1));
+    equipInto(eq, gen('common', 'longsword', 2));
+    expect(eq.weapon1 && eq.weapon2).toBeTruthy();
+    const out = equipInto(eq, gen('common', 'greatsword', 3));
+    expect(out).toHaveLength(2);
+    expect(isTwoHanded(eq.weapon1)).toBe(true);
+    expect(eq.weapon2).toBeUndefined();
+    const out2 = equipInto(eq, gen('common', 'dagger', 4));
+    expect(out2).toHaveLength(1);
+    expect(isTwoHanded(eq.weapon1)).toBe(false);
+  });
+});
+
 describe('lineage', () => {
   it('heir inherits pending heirloom and child gender', () => {
     const L = newLegacy();
-    bequeath(L, 'knight_sword', 'equip');
+    const sword = gen('epic', 'greatsword');
+    bequeath(L, sword, 'equip');
     addTrait(L, 'dragon_blood');
     L.nextHeirGender = 'f';
     const h = createHeir(L, new Rng(5));
     expect(h.gender).toBe('f');
-    expect(h.equipment.weapon).toBe('knight_sword');
+    expect(h.equipment.weapon1?.uid).toBe(sword.uid);
+    expect(h.heirloomEquipped).toBe(sword.uid);
     expect(h.skills).toEqual({});
   });
   it('gender setting overrides', () => {
@@ -170,42 +211,48 @@ describe('lineage', () => {
     expect(L.nextHeirGender).toBe('f');
     expect(run.starterChosen).toBe(false);
   });
-  it('no auto heal; room-clear heal only from items', () => {
+  it('no auto heal; room-clear heal only from item effect', () => {
     const L = newLegacy();
     const h = createHeir(L, new Rng(2));
     h.hp = 10;
     expect(applyRoomClearHeal(h, deriveHero(h, L))).toBe(0);
-    h.equipment.trinket = 'pilgrim_flask';
-    expect(applyRoomClearHeal(h, deriveHero(h, L))).toBe(8);
+    const ring = gen('common', 'ring_str');
+    ring.effects = [{ id: 'clearHeal', value: 0.1 }];
+    equipItem(h, ring);
+    expect(applyRoomClearHeal(h, deriveHero(h, L))).toBeGreaterThan(0);
   });
-  it('death: souls, grave, heirloom loss ~40%; victory never loses', () => {
+  it('death: heirloom loss ~40%, one random inherited item; victory never loses', () => {
     let lost = 0;
     for (let s = 1; s <= 400; s++) {
       const L = newLegacy();
-      L.pendingHeirloom = 'knight_sword';
+      L.pendingHeirloom = gen('rare', 'greatsword', s);
       const run = newRun(L, s);
       run.soulsThisRun = 7;
       const out = resolveDeath(L, run, '해골병', new Rng(s));
       expect(L.souls).toBe(7);
       if (out.heirloomLost) lost++;
       const L2 = newLegacy();
-      L2.pendingHeirloom = 'knight_sword';
+      L2.pendingHeirloom = gen('rare', 'greatsword', s);
       expect(resolveDeath(L2, newRun(L2, s), '승리', new Rng(s), true).heirloomLost).toBeNull();
     }
     expect(lost / 400).toBeGreaterThan(0.3);
     expect(lost / 400).toBeLessThan(0.5);
   });
-  it('bag: equip swaps into bag, bequeathable includes bag', () => {
-    const L = newLegacy();
-    const run = newRun(L, 9);
-    const h = run.hero;
-    equipItem(h, 'knight_sword');
-    expect(h.equipment.weapon).toBe('knight_sword');
-    expect(h.bag).toContain('rusty_sword');
-    equipItem(h, 'rusty_sword');
-    expect(h.bag).toEqual(['knight_sword']);
-    const out = resolveDeath(L, run, 'x', new Rng(1));
-    expect(out.bequeathable).toEqual(expect.arrayContaining(['rusty_sword', 'knight_sword']));
+  it('inherited item is picked randomly from equipped + bag', () => {
+    const seen = new Set<string>();
+    for (let s = 1; s <= 60; s++) {
+      const L = newLegacy();
+      const run = newRun(L, s);
+      const b = gen('common', 'iron_helm', s);
+      equipItem(run.hero, b);
+      const bagItem = gen('rare', 'ring_dex', s + 100);
+      run.hero.bag!.push(bagItem);
+      const out = resolveDeath(L, run, 'x', new Rng(s));
+      seen.add(out.inherited!.base);
+    }
+    expect(seen.has('ring_dex')).toBe(true);
+    expect(seen.has('iron_helm')).toBe(true);
+    expect(seen.has('rusty_sword')).toBe(true);
   });
   it('upgrades cost souls', () => {
     const L = newLegacy();
@@ -213,12 +260,13 @@ describe('lineage', () => {
     expect(buyUpgrade(L, 'bloodline')).toBe(true);
     expect(L.souls).toBe(20);
   });
-  it('save v1 → v2 drops run, keeps legacy', () => {
+  it('save → v3 drops run and old heirlooms, keeps legacy', () => {
     expect(migrate(null)).toBeNull();
-    const m = migrate({ legacy: { version: 1, souls: 5, generation: 3 }, run: { foo: 1 } })!;
+    const m = migrate({ legacy: { version: 2, souls: 5, generation: 3, vault: ['bow'], pendingHeirloom: 'bow' }, run: { foo: 1 } })!;
     expect(m.run).toBeNull();
     expect(m.legacy.souls).toBe(5);
-    expect(m.legacy.version).toBe(2);
+    expect(m.legacy.vault).toEqual([]);
+    expect(m.legacy.version).toBe(3);
   });
 });
 

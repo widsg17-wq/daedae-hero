@@ -202,16 +202,29 @@ try {
   await expectScene('Legacy', 6000);
   await sleep(500);
   await shot('11-legacy-heirloom');
-  await key('Digit1');
-  await sleep(300);
-  await shot('12-legacy-mode');
-  await key('Digit2');
+  await key('Digit2'); // 랜덤 계승 장비를 바로 들고 간다
   await sleep(300);
   await shot('13-legacy-upgrades');
   await key('Enter');
   await expectScene('Departure');
   await sleep(1500);
   await shot('14-gen2-departure');
+  // 장비 획득 화면 (보스 전리품) + 상점
+  await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'loot', boss: true }));
+  await expectScene('Room');
+  await sleep(500);
+  await shot('16-loot-boss');
+  await key('Digit2');
+  await sleep(300);
+  await page.evaluate(() => { window.__dd.run.gold = 500; window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'shop' }); });
+  await sleep(600);
+  await shot('17-shop');
+  await key('Digit2');
+  await sleep(300);
+  await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Inventory'));
+  await expectScene('Inventory');
+  await sleep(400);
+  await shot('18-inventory-items');
   // 설정 화면
   await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Settings'));
   await expectScene('Settings');

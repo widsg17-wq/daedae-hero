@@ -13,8 +13,13 @@ export function migrate(raw: unknown): SaveData | null {
   if (!d.legacy || typeof d.legacy !== 'object') return null;
   const oldVersion = (d.legacy as { version?: number }).version ?? 1;
   const legacy = { ...newLegacy(), ...d.legacy, version: SAVE_VERSION };
-  // v1 → v2: 스탯 5종 → 3종 개편. 진행 중인 판은 구조가 달라 폐기, 가문 기록·영혼·가보는 유지
-  if (oldVersion < 2) return { legacy, run: null };
+  // v1 → v2: 스탯 5종 → 3종 개편. 진행 중인 판은 구조가 달라 폐기, 가문 기록·영혼은 유지
+  // v2 → v3: 장비가 인스턴스(희귀도·고유 효과)로 바뀜. 옛 가보(문자열 id)는 호환되지 않아 정리
+  if (oldVersion < 3) {
+    legacy.vault = [];
+    legacy.pendingHeirloom = null;
+    return { legacy, run: null };
+  }
   return { legacy, run: d.run ?? null };
 }
 

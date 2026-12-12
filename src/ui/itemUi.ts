@@ -1,0 +1,25 @@
+import Phaser from 'phaser';
+import { BASE_BY_ID, CATEGORY_NAME, effectText, itemName, itemStatText, RARITY_INFO, type Item } from '../data/equipment';
+
+/** 희귀도 테두리가 있는 장비 아이콘 (items 시트) */
+export function itemIcon(scene: Phaser.Scene, x: number, y: number, it: Item, size = 18): Phaser.GameObjects.Container {
+  const r = RARITY_INFO[it.rarity];
+  const bg = scene.add.rectangle(0, 0, size, size, 0x15101d).setStrokeStyle(it.rarity === 'common' ? 1 : 2, r.hex);
+  const icon = scene.add.image(0, 0, 'items', BASE_BY_ID[it.base]?.icon ?? 0).setDisplaySize(size - 4, size - 4);
+  return scene.add.container(x, y, [bg, icon]);
+}
+
+export const rarityTag = (it: Item) => `[${RARITY_INFO[it.rarity].name}]`;
+
+/** 한 줄 요약: [희귀] 장검 (한손 무기) 힘 +5 */
+export function itemLine(it: Item): string {
+  const b = BASE_BY_ID[it.base];
+  return `${rarityTag(it)} ${itemName(it)} (${b ? CATEGORY_NAME[b.category] : '?'})  ${itemStatText(it)}`;
+}
+
+/** 여러 줄 설명 (효과 포함) */
+export function itemDesc(it: Item): string {
+  const lines = [itemLine(it)];
+  for (const e of it.effects) lines.push(`  ✦ ${effectText(e)}`);
+  return lines.join('\n');
+}

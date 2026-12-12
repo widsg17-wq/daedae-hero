@@ -29,6 +29,8 @@ export class BootScene extends Phaser.Scene {
     this.load.atlas('dungeon', 'assets/atlas/dungeon.png', 'assets/atlas/dungeon.json');
     // 보스 전용 스프라이트시트 (Foozle Lucifer, CC0) — src/data/enemies.ts BOSS_SHEETS
     for (const sh of BOSS_SHEETS) this.load.spritesheet(sh.key, `assets/boss/${sh.file}`, { frameWidth: sh.size, frameHeight: sh.size });
+    // 장비 아이콘 (16x16 RPG Item Pack, CC0) — 12×6 시트
+    this.load.spritesheet('items', 'assets/atlas/items.png', { frameWidth: 16, frameHeight: 16 });
     for (const a of AUDIO) this.load.audio(a, `assets/audio/${a}.ogg`);
     // 오너 제작 에셋 덮어쓰기용 (없으면 조용히 무시)
     this.load.json('custom_manifest', 'assets/custom/manifest.json');

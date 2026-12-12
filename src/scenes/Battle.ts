@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { bgm, sfx } from '../audio';
 import { bossForFloor, ENEMIES, spawnTable, type EnemyDef } from '../data/enemies';
+import { ROOM_DROP_CHANCE } from '../data/equipment';
 import { KIND_POWER, SKILL_BY_ID, type SkillDef } from '../data/skills';
 import { bossConfig } from '../data/bosses';
 import { bossPhase, byPhase, chooseBossPattern, newBossBrain, ringAngles, type BossBrain, type BossConfig } from '../logic/boss';
@@ -8,6 +9,7 @@ import { CastSystem } from '../logic/castQueue';
 import { applyRoomClearHeal, deriveHero, type Derived, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { augmentDamageMult } from '../logic/skills';
+import { effectSum } from '../logic/equipment';
 import { damageTakenMult, skillDamage, xpForNextLevel } from '../logic/stats';
 import { BATTLE_TIME, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
 import { settings } from '../settings';
@@ -55,6 +57,8 @@ export class BattleScene extends Phaser.Scene {
   private spawnTimer = 0;
   private invuln = 0;
   private prayerUsed = false;
+  /** 장비 효과 '공명': 남은 시간 동안 패시브 스킬 2배 */
+  private surgeT = 0;
   private facing = new Phaser.Math.Vector2(1, 0);
   private col = 0;
   private mult = 1;
@@ -78,6 +82,7 @@ export class BattleScene extends Phaser.Scene {
     this.spawnTimer = 0.5;
     this.invuln = 1;
     this.prayerUsed = false;
+    this.surgeT = 0;
   }
 
   create(): void {
@@ -196,6 +201,7 @@ export class BattleScene extends Phaser.Scene {
     const dt = Math.min(dtMs, 50) / 1000;
     this.movePlayer();
     this.invuln -= dt;
+    this.surgeT -= dt;
 
     if (!this.cleared) {
       this.elapsed += dt;
@@ -284,6 +290,7 @@ export class BattleScene extends Phaser.Scene {
     for (const id of fired) {
       const def = SKILL_BY_ID[id];
       this.fire(def);
+      this.applyItemEffectsOnCast(def);
       // 추가 효과: 시전 시 다른 스킬 쿨다운 감소
       for (const a of this.run.hero.augments[id] ?? []) if (a.type === 'cdOnCast') this.cast.reduceOthers(id, a.seconds);
       // 보조 스탯: 두 번 시전
@@ -292,6 +299,32 @@ export class BattleScene extends Phaser.Scene {
         const p = Math.min(s.max ?? 1, this.d.stats[s.stat] * s.per);
         if (this.rng.chance(p)) this.time.delayedCall(150, () => !this.cleared && !this.dead && this.fire(def));
       }
+    }
+  }
+
+  /** 장비 고유 효과 (GDD 6.4) */
+  private applyItemEffectsOnCast(def: SkillDef): void {
+    const fx = this.d.effects;
+    if (!fx.length) return;
+    if (def.kind === 'body') {
+      const surge = Math.max(0, ...fx.filter((e) => e.id === 'auraSurge').map((e) => e.value));
+      if (surge > 0) this.surgeT = Math.max(this.surgeT, surge);
+    }
+    for (const e of fx) if (e.id === 'wave' && e.family && def.family.includes(e.family)) this.castWave(e.value, e.family);
+    if (def.kind === 'spell') {
+      const echo = effectSum(fx, 'echo');
+      if (echo > 0 && this.rng.chance(echo)) this.time.delayedCall(180, () => !this.cleared && !this.dead && this.fire(def));
+    }
+  }
+
+  private castWave(base: number, family: 'str' | 'dex' | 'int'): void {
+    const reach = 54;
+    const ring = this.add.image(this.player.x, this.player.y + 4, 'ring').setDepth(500).setScale(0.3).setTint(0xce93d8);
+    this.tweens.add({ targets: ring, scale: reach / 30, alpha: 0, duration: 320, onComplete: () => ring.destroy() });
+    const dmg = (base + this.d.stats[family] * 0.4) * this.d.damageMult;
+    for (const o of [...this.enemies.getChildren()]) {
+      const e = o as Enemy;
+      if (Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) <= reach + e.def.radius) this.hurtEnemy(e, dmg, null);
     }
   }
 
@@ -399,10 +432,11 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private castAura(def: SkillDef, lv: number): void {
-    const reach = (40 + lv * 5) * this.rangeMult(def);
-    const ring = this.add.circle(this.player.x, this.player.y + 4, reach, 0xfff59d, 0.18).setDepth(5).setStrokeStyle(1, 0xfff59d, 0.6);
+    const surge = this.surgeT > 0;
+    const reach = (40 + lv * 5) * this.rangeMult(def) * (surge ? 1.25 : 1);
+    const ring = this.add.circle(this.player.x, this.player.y + 4, reach, surge ? 0xffcc80 : 0xfff59d, surge ? 0.3 : 0.18).setDepth(5).setStrokeStyle(1, 0xfff59d, 0.6);
     this.tweens.add({ targets: ring, alpha: 0, duration: 300, onComplete: () => ring.destroy() });
-    const dmg = this.dmgFor(def);
+    const dmg = this.dmgFor(def) * (surge ? 2 : 1);
     for (const o of [...this.enemies.getChildren()]) {
       const e = o as Enemy;
       if (Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) <= reach + e.def.radius) this.hurtEnemy(e, dmg, null);
@@ -679,6 +713,21 @@ export class BattleScene extends Phaser.Scene {
       for (let i = 0; i < 8; i++) this.dropPickup(e.x + this.rng.int(-30, 30), e.y + this.rng.int(-30, 30), 'gold', 5);
     }
     if (e.isElite) for (let i = 0; i < 3; i++) this.dropPickup(e.x + this.rng.int(-12, 12), e.y + this.rng.int(-12, 12), 'soul', 1);
+    // 장비 효과 '폭발': 처치 시 확률 폭발
+    const burst = effectSum(this.d.effects, 'deathBurst');
+    if (burst > 0 && this.rng.chance(burst)) {
+      const x = e.x, y = e.y;
+      const boom = this.add.circle(x, y, 26, 0xff7043, 0.4).setDepth(450);
+      this.tweens.add({ targets: boom, alpha: 0, scale: 1.3, duration: 220, onComplete: () => boom.destroy() });
+      const st = this.d.stats;
+      const dmg = (8 + (st.str + st.dex + st.int) * 0.15) * this.d.damageMult;
+      this.time.delayedCall(0, () => {
+        for (const o of [...this.enemies.getChildren()]) {
+          const t = o as Enemy;
+          if (t !== e && Phaser.Math.Distance.Between(t.x, t.y, x, y) <= 26 + t.def.radius) this.hurtEnemy(t, dmg, null);
+        }
+      });
+    }
     // 피의 맹세: 정예·보스 처치 시 회복
     const oath = this.run.hero.skills.bloodOath ?? 0;
     if (oath > 0 && (e.isBoss || e.isElite)) this.heal(this.d.maxHp * 0.04 * oath, '피의 맹세');
@@ -825,9 +874,9 @@ export class BattleScene extends Phaser.Scene {
     applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
     state.save();
     this.scene.stop('BattleUI');
-    const lootChance = this.kind === 'elite' ? 1 : this.kind === 'boss' ? 1 : 0.12;
-    if (this.kind === 'boss') this.scene.start('Room', { type: run.map.final ? 'ending' : 'floorclear' });
-    else if (this.rng.chance(lootChance)) this.scene.start('Room', { type: 'loot', rarity: this.kind === 'elite' ? 2 : 1 });
+    // 장비 드랍 (GDD 6.4): 보스는 에픽 이상 확정, 그 외 방 클리어당 15%
+    if (this.kind === 'boss') this.scene.start('Room', { type: 'loot', boss: true, next: run.map.final ? 'ending' : 'floorclear' });
+    else if (this.rng.chance(ROOM_DROP_CHANCE)) this.scene.start('Room', { type: 'loot' });
     else this.scene.start('Map');
   }
 

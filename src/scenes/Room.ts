@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
-import { ITEMS, ITEM_BY_ID, itemStatText, SLOT_NAME } from '../data/items';
+import { effectText, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, type Item, type Rarity } from '../data/equipment';
+const RARITY_NAME = Object.fromEntries(Object.entries(RARITY_INFO).map(([k, v]) => [k, v.name])) as Record<Rarity, string>;
+import { generateItem, itemPrice, rollRarity } from '../logic/equipment';
+import { itemDesc, itemIcon } from '../ui/itemUi';
 import { TRAITS } from '../data/traits';
 import { addToBag, addTrait, applyRoomClearHeal, BAG_SIZE, deriveHero, equipItem } from '../logic/lineage';
 import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
@@ -24,17 +27,22 @@ interface Option {
  */
 export class RoomScene extends Phaser.Scene {
   private kind: RoomType = 'event';
-  private rarity = 1;
+  private item: Item | null = null;
+  private boss = false;
+  private next: 'floorclear' | 'ending' | null = null;
   private rng = new Rng(1);
   private objs: Phaser.GameObjects.GameObject[] = [];
+  private btnY = 232;
 
   constructor() {
     super('Room');
   }
 
-  init(data: { type: RoomType; rarity?: number }): void {
+  init(data: { type: RoomType; item?: Item; boss?: boolean; next?: 'floorclear' | 'ending' }): void {
     this.kind = data.type;
-    this.rarity = data.rarity ?? 1;
+    this.item = data.item ?? null;
+    this.boss = !!data.boss;
+    this.next = data.next ?? null;
     this.rng = new Rng(newSeed());
     this.objs = [];
   }
@@ -54,6 +62,8 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private show(title: string, desc: string, sprite: string | null, options: Option[]): void {
+    // 고를 수 있는 선택지가 하나도 없으면 막히지 않게 '떠난다'를 추가
+    if (options.length && options.every((o) => o.disabled)) options = [...options, { label: '그냥 떠난다', run: () => this.leave() }];
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
     this.input.keyboard?.removeAllListeners();
@@ -69,8 +79,9 @@ export class RoomScene extends Phaser.Scene {
     this.objs.push(txt(this, W / 2, sprite ? 132 : 90, title, 16, COLORS.gold).setOrigin(0.5));
     const d = txt(this, W / 2, sprite ? 150 : 110, desc, 11).setOrigin(0.5, 0).setWordWrapWidth(420);
     this.objs.push(d);
-    // 설명이 길면 버튼을 그만큼 아래로
-    const by = Math.max(232, Math.ceil(d.y + d.height + 22));
+    // 선택지가 많으면 위로, 설명이 길면 아래로
+    const by = Math.max(Math.min(232, 334 - (options.length - 1) * 30), Math.ceil(d.y + d.height + 14));
+    this.btnY = by;
     options.forEach((o, i) => {
       this.objs.push(
         button(this, W / 2, by + i * 30, 380, 26, `${i + 1}. ${o.label}`, () => {
@@ -90,6 +101,10 @@ export class RoomScene extends Phaser.Scene {
       applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
     }
     state.save();
+    // 보스 보상 후에는 층 클리어/엔딩으로
+    if (this.kind === 'loot' && this.next) return void fadeTo(this, 'Room', { type: this.next });
+    // 비전투 방도 방 클리어당 15% 장비 드랍 (GDD 6.4)
+    if ((this.kind === 'encounter' || this.kind === 'event' || this.kind === 'shop') && this.rng.chance(ROOM_DROP_CHANCE)) return void fadeTo(this, 'Room', { type: 'loot' });
     fadeTo(this, 'Map');
   }
 
@@ -159,36 +174,55 @@ export class RoomScene extends Phaser.Scene {
     r.pick(events)();
   }
 
+  /** 상점: 회복약 + 장비 3개 (희귀도 하나 오를 때마다 가격 2배) */
   private shop(): void {
     const run = state.run!;
     const r = this.rng;
-    const stock = r.shuffle(ITEMS.filter((i) => i.rarity <= 2 && i.id !== 'rusty_sword')).slice(0, 2);
-    const opts: Option[] = [
-      { label: '회복약 (HP 40%) — 금화 15', disabled: run.gold < 15, run: () => ((run.gold -= 15), `HP를 ${this.heal(0.4)} 회복했다.`) },
-      ...stock.map((it) => {
-        const price = 25 + it.rarity * 15;
-        return { label: `${it.name} [${SLOT_NAME[it.slot]}] ${itemStatText(it)} — 금화 ${price}`, disabled: run.gold < price, run: () => {
-          run.gold -= price;
-          const prev = equipItem(run.hero, it.id);
-          return `${it.name}을(를) 장착했다.${prev ? ` (${ITEM_BY_ID[prev]?.name}은(는) 가방으로)` : ''}`;
-        } };
-      }),
-      { label: '그냥 나간다', run: () => this.leave() },
-    ];
-    this.show('고블린 상점', `"킥킥, 금화만 있으면 뭐든 팔지."\n보유 금화: ${run.gold}`, 'goblin_idle', opts);
+    const stock = [0, 1, 2].map(() => generateItem(r, run.floor, rollRarity(r)));
+    const sold = new Set<string>();
+    const render = (msg = '') => {
+      const opts: Option[] = [
+        { label: '회복약 (HP 40%) — 금화 15', disabled: run.gold < 15, run: () => ((run.gold -= 15), this.heal(0.4), render(`HP를 회복했다.`)) },
+        ...stock.map((it) => {
+          const price = itemPrice(it);
+          const done = sold.has(it.uid);
+          return {
+            label: done ? `(판매됨) ${itemName(it)}` : `[${RARITY_NAME[it.rarity]}] ${itemName(it)}  ${itemStatText(it)}${it.effects.length ? ' ✦' : ''} — 금화 ${price}`,
+            disabled: done || run.gold < price,
+            run: () => {
+              run.gold -= price;
+              sold.add(it.uid);
+              const ok = addToBag(run.hero, it);
+              if (!ok) equipItem(run.hero, it);
+              render(ok ? `${itemName(it)}을(를) 가방에 넣었다. (지도에서 [인벤토리]로 장착)` : `가방이 가득 차서 바로 장착했다.`);
+            },
+          };
+        }),
+        { label: '나간다', run: () => this.leave() },
+      ];
+      const fx = stock.filter((x) => !sold.has(x.uid) && x.effects.length).map((x) => `✦ ${itemName(x)}: ${x.effects.map((e) => effectText(e)).join(' / ')}`).join('\n');
+      this.show('고블린 상점', `"킥킥, 금화만 있으면 뭐든 팔지."  보유 금화: ${run.gold}${msg ? `\n${msg}` : ''}${fx ? `\n${fx}` : ''}`, 'goblin_idle', opts);
+      stock.forEach((it, i) => {
+        if (sold.has(it.uid)) return;
+        const ic = itemIcon(this, W / 2 - 205, this.btnY + (i + 1) * 30, it, 20);
+        this.objs.push(ic);
+      });
+    };
+    render();
   }
 
+  /** 장비 발견: 장착 / 가방 / 두고 가기 */
   private loot(): void {
     const run = state.run!;
-    const pool = ITEMS.filter((i) => i.rarity <= this.rarity + 1 && i.rarity >= this.rarity && i.id !== 'rusty_sword');
-    const it = this.rng.pick(pool.length ? pool : ITEMS);
-    const cur = run.hero.equipment[it.slot];
-    const curDef = cur ? ITEM_BY_ID[cur] : null;
-    this.show('장비 발견!', `${it.name} [${SLOT_NAME[it.slot]}]\n${itemStatText(it)}\n"${it.desc}"\n\n현재: ${curDef ? `${curDef.name} (${itemStatText(curDef)})` : '없음'}${cur && cur === run.hero.heirloomEquipped ? '\n※ 현재 장비는 가보입니다. 교체하면 가방으로 들어갑니다.' : ''}`, it.frame, [
-      { label: '장착한다 (지금 장비는 가방으로)', run: () => (equipItem(run.hero, it.id), `${it.name}을(를) 장착했다.`) },
-      { label: `가방에 넣는다 (${(run.hero.bag ?? []).length}/${BAG_SIZE})`, disabled: (run.hero.bag ?? []).length >= BAG_SIZE, run: () => (addToBag(run.hero, it.id), `${it.name}을(를) 가방에 넣었다. 지도 화면의 [인벤토리]에서 바꿔 낄 수 있다.`) },
+    const it = this.item ?? generateItem(this.rng, run.floor, rollRarity(this.rng, this.boss));
+    const title = this.boss ? '보스의 전리품!' : '장비 발견!';
+    const bagN = (run.hero.bag ?? []).length;
+    this.show(title, `\n\n\n${itemDesc(it)}`, null, [
+      { label: '장착한다 (지금 장비는 가방으로)', run: () => (equipItem(run.hero, it), `${itemName(it)}을(를) 장착했다.`) },
+      { label: `가방에 넣는다 (${bagN}/${BAG_SIZE})`, disabled: bagN >= BAG_SIZE, run: () => (addToBag(run.hero, it), `${itemName(it)}을(를) 가방에 넣었다. 지도 화면의 [인벤토리]에서 바꿔 낄 수 있다.`) },
       { label: '두고 간다', run: () => this.leave() },
     ]);
+    this.objs.push(itemIcon(this, W / 2, 132, it, 32).setDepth(5));
   }
 
   private floorClear(): void {

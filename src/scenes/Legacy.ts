@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { sfx } from '../audio';
-import { ITEM_BY_ID, itemStatText, SLOT_NAME } from '../data/items';
+import { itemName, RARITY_INFO, type Item } from '../data/equipment';
+import { itemDesc, itemIcon } from '../ui/itemUi';
 import { TRAIT_BY_ID, UPGRADES } from '../data/traits';
 import { bequeath, buyUpgrade, heirloomLossChance, nextGeneration, resolveDeath, type DeathOutcome } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
@@ -46,43 +47,31 @@ export class LegacyScene extends Phaser.Scene {
     this.objs.push(txt(this, W / 2, 46, sub, 10, COLORS.dim).setOrigin(0.5));
   }
 
+  /** 계승 장비는 장착+가방 중 랜덤 1개 (GDD 6.2, 오너) → 보관/장착만 선택 */
   private stepHeirloom(): void {
     this.reset();
     const o = this.outcome;
     let sub = `${this.heroName}의 영혼 ${this.soulsGained}개가 가문에 돌아왔다.`;
-    if (o.heirloomLost) sub += `\n들고 나간 가보 [${ITEM_BY_ID[o.heirloomLost].name}]은(는) 마왕성에서 잃어버렸다…`;
+    if (o.heirloomLost) sub += `\n들고 나간 가보 [${itemName(o.heirloomLost)}]은(는) 마왕성에서 잃어버렸다…`;
     this.header(sub);
-    this.objs.push(panel(this, W / 2, 205, 500, 250));
-    this.objs.push(txt(this, W / 2, 96, '자식에게 물려줄 장비를 하나 고르세요', 13).setOrigin(0.5));
-    const items = o.bequeathable;
-    items.forEach((id, i) => {
-      const it = ITEM_BY_ID[id];
-      this.objs.push(button(this, W / 2, 132 + i * 40, 420, 34, `${i + 1}. ${it.name} [${SLOT_NAME[it.slot]}]  ${itemStatText(it)}`, () => this.stepMode(id), { size: 11, hotkey: HOTKEYS[i] }));
-      this.objs.push(this.add.image(W / 2 - 196, 132 + i * 40, 'dungeon', it.frame));
-    });
-    const n = items.length;
-    this.objs.push(button(this, W / 2, 132 + n * 40, 420, 28, `${n + 1}. 물려주지 않는다`, () => this.stepUpgrades(null), { size: 11, hotkey: HOTKEYS[n] }));
-  }
-
-  private stepMode(id: string): void {
-    sfx(this, 'select');
-    this.reset();
-    const it = ITEM_BY_ID[id];
-    const loss = Math.round(heirloomLossChance(state.legacy) * 100);
-    this.header(`가보: ${it.name}`);
-    this.objs.push(panel(this, W / 2, 200, 540, 220));
-    this.objs.push(this.add.image(W / 2, 110, 'dungeon', it.frame).setScale(2));
-    this.objs.push(txt(this, W / 2, 140, `${itemStatText(it)}\n"${it.desc}"`, 11).setOrigin(0.5, 0));
-    this.objs.push(button(this, W / 2, 210, 500, 34, `1. 가보로 보관한다 — 안전하게 가문 창고에 둔다`, () => this.stepUpgrades({ id, mode: 'vault' }), { size: 11, hotkey: 'ONE' }));
-    this.objs.push(button(this, W / 2, 252, 500, 34, `2. 바로 들고 간다 — 강하지만 사망 시 ${loss}% 확률로 잃는다`, () => this.stepUpgrades({ id, mode: 'equip' }), { size: 11, hotkey: 'TWO', color: COLORS.gold }));
-    this.objs.push(button(this, W / 2, 292, 160, 24, '← 다시 고르기', () => this.stepHeirloom(), { size: 10 }));
-  }
-
-  private stepUpgrades(choice: { id: string; mode: 'vault' | 'equip' } | null): void {
-    if (choice !== undefined) {
-      bequeath(state.legacy, choice?.id ?? null, choice?.mode ?? 'vault');
-      state.save();
+    const it = o.inherited;
+    this.objs.push(panel(this, W / 2, 200, 540, 230));
+    if (!it) {
+      this.objs.push(txt(this, W / 2, 150, '남은 장비가 없어 물려줄 것이 없다.', 12).setOrigin(0.5));
+      this.objs.push(button(this, W / 2, 220, 200, 28, '계속', () => this.stepUpgrades(null), { size: 11, hotkey: 'ONE' }));
+      return;
     }
+    const loss = Math.round(heirloomLossChance(state.legacy) * 100);
+    this.objs.push(txt(this, W / 2, 98, '드워프들이 유품 하나를 챙겨 집으로 보냈다', 12).setOrigin(0.5));
+    this.objs.push(itemIcon(this, W / 2, 128, it, 30));
+    this.objs.push(txt(this, W / 2, 150, itemDesc(it), 10, RARITY_INFO[it.rarity].color).setOrigin(0.5, 0));
+    this.objs.push(button(this, W / 2, 232, 500, 30, `1. 가보로 보관한다 — 안전하게 가문 창고에 둔다`, () => this.stepUpgrades({ item: it, mode: 'vault' }), { size: 11, hotkey: 'ONE' }));
+    this.objs.push(button(this, W / 2, 268, 500, 30, `2. 바로 들고 간다 — 강하지만 사망 시 ${loss}% 확률로 잃는다`, () => this.stepUpgrades({ item: it, mode: 'equip' }), { size: 11, hotkey: 'TWO', color: COLORS.gold }));
+  }
+
+  private stepUpgrades(choice: { item: Item; mode: 'vault' | 'equip' } | null): void {
+    bequeath(state.legacy, choice?.item ?? null, choice?.mode ?? 'vault');
+    state.save();
     sfx(this, 'select');
     this.renderUpgrades();
   }
@@ -106,8 +95,8 @@ export class LegacyScene extends Phaser.Scene {
       }, { size: 11, hotkey: HOTKEYS[i], disabled: maxed || L.souls < cost }));
     });
     const info: string[] = [];
-    if (L.pendingHeirloom) info.push(`다음 용사가 들고 갈 가보: ${ITEM_BY_ID[L.pendingHeirloom].name}`);
-    if (L.vault.length) info.push(`가보 창고: ${L.vault.map((v) => ITEM_BY_ID[v]?.name).join(', ')}`);
+    if (L.pendingHeirloom) info.push(`다음 용사가 들고 갈 가보: ${itemName(L.pendingHeirloom)}`);
+    if (L.vault.length) info.push(`가보 창고: ${L.vault.map((v) => itemName(v)).join(', ')}`);
     if (L.traits.length) info.push(`계승되는 혈통: ${L.traits.map((t) => `${TRAIT_BY_ID[t].kind === 'curse' ? '☠' : '✦'}${TRAIT_BY_ID[t].name}`).join(', ')}`);
     this.objs.push(txt(this, W / 2, 230, info.join('\n'), 10, COLORS.dim).setOrigin(0.5, 0));
     this.objs.push(button(this, W / 2, H - 30, 240, 28, `${L.generation + 1}대 용사, 출발! (Enter)`, () => this.depart(), { size: 12, hotkey: 'ENTER', color: COLORS.gold }));

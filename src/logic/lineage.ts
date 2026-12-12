@@ -1,4 +1,5 @@
-import { ITEM_BY_ID, type Slot } from '../data/items';
+import type { EquipSlot, Item, ItemEffect } from '../data/equipment';
+import { BAG_SIZE, effectSum, equipInto, equipmentTotals, equippedItems, starterWeapon, type Equipment } from './equipment';
 import { TRAIT_BY_ID, UPGRADE_BY_ID } from '../data/traits';
 import { generateMap, type FloorMap } from './map';
 import type { Augment } from '../data/skills';
@@ -6,7 +7,7 @@ import { Rng } from './rng';
 import { addStats, castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type Gender = 'm' | 'f';
 export type GenderPref = 'random' | Gender;
@@ -27,12 +28,12 @@ export interface Legacy {
   souls: number;
   upgrades: Record<string, number>;
   /** 보관 중인 가보 (아이템 id) */
-  vault: string[];
+  vault: Item[];
   /** 계승되는 저주·축복 id */
   traits: string[];
   graves: Grave[];
   /** 다음 세대가 바로 장착할 가보 */
-  pendingHeirloom: string | null;
+  pendingHeirloom: Item | null;
   seedCounter: number;
   /** 출발 연출에서 배웅하는 아이의 성별 = 다음 세대 용사 성별 (GDD 2.1) */
   nextHeirGender: Gender | null;
@@ -51,10 +52,11 @@ export interface Hero {
   equipped: string[];
   /** 스킬별 추가 업그레이드 */
   augments: Record<string, Augment[]>;
-  equipment: Partial<Record<Slot, string>>;
+  equipment: Equipment;
   /** 가방 (장착하지 않은 장비) */
-  bag?: string[];
+  bag?: Item[];
   /** 이번 세대가 물려받은 가보 아이템 id — 장착한 채 사망하면 소실 위험 */
+  /** 물려받은 가보의 uid */
   heirloomEquipped: string | null;
 }
 
@@ -98,11 +100,11 @@ export function createHeir(legacy: Legacy, rng: Rng, pref: GenderPref = 'random'
   base[rng.pick(STAT_KEYS)] += 3;
   for (const k of STAT_KEYS) base[k] += training * 2;
   const gender: Gender = pref !== 'random' ? pref : (legacy.nextHeirGender ?? rollGender(rng, 'random'));
-  const equipment: Partial<Record<Slot, string>> = { weapon: 'rusty_sword' };
+  const equipment: Equipment = { weapon1: starterWeapon(rng) };
   let heirloomEquipped: string | null = null;
-  if (legacy.pendingHeirloom && ITEM_BY_ID[legacy.pendingHeirloom]) {
-    equipment[ITEM_BY_ID[legacy.pendingHeirloom].slot] = legacy.pendingHeirloom;
-    heirloomEquipped = legacy.pendingHeirloom;
+  if (legacy.pendingHeirloom) {
+    equipInto(equipment, legacy.pendingHeirloom);
+    heirloomEquipped = legacy.pendingHeirloom.uid;
   }
   const hero: Hero = { name: heroName(legacy, rng, gender), gender, generation: legacy.generation, base, level: 1, xp: 0, hp: 0, skills: {}, equipped: [], augments: {}, equipment, bag: [], heirloomEquipped };
   hero.hp = deriveHero(hero, legacy).maxHp;
@@ -130,8 +132,8 @@ export interface Derived {
   evasion: number;
   castSpeed: number;
   cdSpeed: number;
-  roomHeal: number;
-  roomHealPct: number;
+  /** 장비 고유 효과 */
+  effects: ItemEffect[];
 }
 
 /** 장비·축복·저주·업그레이드·패시브를 합친 최종 수치 */
@@ -139,17 +141,10 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
   let stats = { ...hero.base };
   let armor = 0;
   let hpFlat = (legacy.upgrades.bloodline ?? 0) * 10;
-  let roomHeal = 0;
-  let roomHealPct = 0;
-  for (const id of Object.values(hero.equipment)) {
-    const it = id ? ITEM_BY_ID[id] : undefined;
-    if (!it) continue;
-    stats = addStats(stats, it.stats);
-    armor += it.armor ?? 0;
-    hpFlat += it.maxHp ?? 0;
-    roomHeal += it.roomHeal ?? 0;
-    roomHealPct += it.roomHealPct ?? 0;
-  }
+  const tot = equipmentTotals(hero.equipment);
+  stats = addStats(stats, tot.stats);
+  armor += tot.armor;
+  hpFlat += tot.maxHp;
   let hpMult = 1, speedMult = 1, goldMult = 1, soulMult = 1, enemyHpMult = 1, damageMult = 1, sight = 3;
   for (const tid of legacy.traits) {
     const t = TRAIT_BY_ID[tid];
@@ -175,8 +170,7 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     evasion: evasionFor(stats),
     castSpeed: castSpeedFor(stats),
     cdSpeed: cooldownSpeedFor(stats),
-    roomHeal,
-    roomHealPct,
+    effects: tot.effects,
   };
 }
 
@@ -186,32 +180,33 @@ export function heirloomLossChance(legacy: Legacy): number {
 
 export interface DeathOutcome {
   /** 장착 가보가 소실되었는지 */
-  heirloomLost: string | null;
-  /** 물려줄 수 있는 아이템 id 목록 */
-  bequeathable: string[];
+  heirloomLost: Item | null;
+  /** 자식에게 넘어갈 장비 — 장착+가방 중 랜덤 1개 (GDD 6.2, 오너) */
+  inherited: Item | null;
 }
 
-/** 사망 처리: 영혼 정산, 묘비 추가, 장착 가보 소실 판정 */
+/** 사망 처리: 영혼 정산, 묘비 추가, 장착 가보 소실 판정, 계승 장비 랜덤 선택 */
 export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, victory = false): DeathOutcome {
   const hero = run.hero;
   legacy.souls += run.soulsThisRun;
   legacy.graves.push({ name: hero.name, generation: hero.generation, floor: run.floor, level: hero.level, cause });
-  let heirloomLost: string | null = null;
-  const wearing = Object.values(hero.equipment);
-  if (!victory && hero.heirloomEquipped && wearing.includes(hero.heirloomEquipped) && rng.chance(heirloomLossChance(legacy))) {
-    heirloomLost = hero.heirloomEquipped;
-    for (const s of Object.keys(hero.equipment) as Slot[]) if (hero.equipment[s] === heirloomLost) delete hero.equipment[s];
+  let heirloomLost: Item | null = null;
+  const worn = equippedItems(hero.equipment);
+  const heir = worn.find((it) => it.uid === hero.heirloomEquipped);
+  if (!victory && heir && rng.chance(heirloomLossChance(legacy))) {
+    heirloomLost = heir;
+    for (const s of Object.keys(hero.equipment) as EquipSlot[]) if (hero.equipment[s]?.uid === heir.uid) delete hero.equipment[s];
   }
-  const bequeathable = [...Object.values(hero.equipment), ...(hero.bag ?? [])].filter((x): x is string => !!x && !!ITEM_BY_ID[x]);
-  return { heirloomLost, bequeathable };
+  const all = [...equippedItems(hero.equipment), ...(hero.bag ?? [])];
+  return { heirloomLost, inherited: all.length ? rng.pick(all) : null };
 }
 
 /** 계승 결정: 아이템 하나를 보관 또는 다음 세대 장착 */
-export function bequeath(legacy: Legacy, itemId: string | null, mode: 'vault' | 'equip'): void {
+export function bequeath(legacy: Legacy, item: Item | null, mode: 'vault' | 'equip'): void {
   legacy.pendingHeirloom = null;
-  if (!itemId) return;
-  if (mode === 'vault') legacy.vault.push(itemId);
-  else legacy.pendingHeirloom = itemId;
+  if (!item) return;
+  if (mode === 'vault') legacy.vault.push(item);
+  else legacy.pendingHeirloom = item;
 }
 
 export function nextGeneration(legacy: Legacy): void {
@@ -235,22 +230,17 @@ export function addTrait(legacy: Legacy, id: string): void {
   if (TRAIT_BY_ID[id] && !legacy.traits.includes(id)) legacy.traits.push(id);
 }
 
-export const BAG_SIZE = 8;
+export { BAG_SIZE };
 
-/** 장착. 원래 끼고 있던 것은 가방으로 (가방에서 꺼낸 경우 그 자리는 비움) */
-export function equipItem(hero: Hero, itemId: string): string | undefined {
-  const def = ITEM_BY_ID[itemId];
-  if (!def) return undefined;
-  hero.bag = hero.bag ?? [];
-  const idx = hero.bag.indexOf(itemId);
-  if (idx >= 0) hero.bag.splice(idx, 1);
-  const prev = hero.equipment[def.slot];
-  hero.equipment[def.slot] = itemId;
-  if (prev) hero.bag.push(prev);
-  return prev;
+/** 장착. 원래 끼고 있던 것은 가방으로 (가방에서 꺼낸 경우 그 자리는 빠짐) */
+export function equipItem(hero: Hero, item: Item, target?: EquipSlot): Item[] {
+  hero.bag = (hero.bag ?? []).filter((x) => x.uid !== item.uid);
+  const out = equipInto(hero.equipment, item, target);
+  hero.bag.push(...out);
+  return out;
 }
 
-export function unequipItem(hero: Hero, slot: Slot): boolean {
+export function unequipItem(hero: Hero, slot: EquipSlot): boolean {
   const it = hero.equipment[slot];
   hero.bag = hero.bag ?? [];
   if (!it || hero.bag.length >= BAG_SIZE) return false;
@@ -259,20 +249,20 @@ export function unequipItem(hero: Hero, slot: Slot): boolean {
   return true;
 }
 
-export function addToBag(hero: Hero, itemId: string): boolean {
+export function addToBag(hero: Hero, item: Item): boolean {
   hero.bag = hero.bag ?? [];
   if (hero.bag.length >= BAG_SIZE) return false;
-  hero.bag.push(itemId);
+  hero.bag.push(item);
   return true;
 }
 
-export function discardItem(hero: Hero, itemId: string): void {
-  hero.bag = (hero.bag ?? []).filter((x, i, a) => !(x === itemId && a.indexOf(itemId) === i));
+export function discardItem(hero: Hero, uid: string): void {
+  hero.bag = (hero.bag ?? []).filter((x) => x.uid !== uid);
 }
 
 /** 방 클리어 시 아이템 회복 (GDD 4.0 — 자동 회복은 없음). 회복량 반환 */
 export function applyRoomClearHeal(hero: Hero, d: Derived): number {
-  const amount = d.roomHeal + d.maxHp * d.roomHealPct;
+  const amount = d.maxHp * effectSum(d.effects, 'clearHeal');
   if (amount <= 0) return 0;
   const before = hero.hp;
   hero.hp = Math.min(d.maxHp, hero.hp + amount);
