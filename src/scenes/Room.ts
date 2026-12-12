@@ -4,8 +4,7 @@ import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
-import { effectText, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, type Item, type Rarity } from '../data/equipment';
-const RARITY_NAME = Object.fromEntries(Object.entries(RARITY_INFO).map(([k, v]) => [k, v.name])) as Record<Rarity, string>;
+import { itemName, RARITY_INFO, ROOM_DROP_CHANCE, type Item } from '../data/equipment';
 import { generateItem, itemPrice, rollRarity } from '../logic/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
 import { lvMark, MAX_TRAIT_LV, TRAITS, TRAIT_BY_ID, traitDesc, type TraitDef } from '../data/traits';
@@ -51,7 +50,6 @@ export class RoomScene extends Phaser.Scene {
   private next: 'floorclear' | 'ending' | null = null;
   private rng = new Rng(1);
   private objs: Phaser.GameObjects.GameObject[] = [];
-  private btnY = 232;
 
   constructor() {
     super('Room');
@@ -117,7 +115,6 @@ export class RoomScene extends Phaser.Scene {
     this.objs.push(d);
     // 선택지가 많으면 위로, 설명이 길면 아래로
     const by = Math.max(Math.min(232, 334 - (options.length - 1) * 30), Math.ceil(d.y + d.height + 14));
-    this.btnY = by;
     options.forEach((o, i) => {
       this.objs.push(
         button(this, W / 2, by + i * 30, 448, 26, `${i + 1}. ${o.label}`, () => {
@@ -364,65 +361,104 @@ export class RoomScene extends Phaser.Scene {
     r.pick(events)();
   }
 
-  /** 상점: 회복약 + 장비 3개 (희귀도 하나 오를 때마다 가격 2배) */
+  /**
+   * 상점 (오너 2026-12-12): 리스트 대신 아이콘 격자. 마우스를 올리면 아래 설명창에 상세, 클릭하면 구매(짤랑 소리).
+   * 상품: 회복약 · 저주 해주(저주가 있을 때) · 장비 6개
+   */
   private shop(): void {
     const run = state.run!;
     const r = this.rng;
-    const stock = [0, 1, 2].map(() => generateItem(r, run.floor, rollRarity(r)));
+    const stock = [0, 1, 2, 3, 4, 5].map(() => generateItem(r, run.floor, rollRarity(r)));
     const sold = new Set<string>();
-    const render = (msg = '') => {
-      const opts: Option[] = [
-        { label: '회복약 (HP 40%) — 금화 15', disabled: run.gold < 15, run: () => ((run.gold -= 15), this.heal(0.4), render(`HP를 회복했다.`)) },
-        ...this.cleanseOption(render),
-        ...stock.map((it) => {
-          const price = itemPrice(it);
-          const done = sold.has(it.uid);
-          return {
-            label: done ? `(판매됨) ${itemName(it)}` : `[${RARITY_NAME[it.rarity]}] ${itemName(it)}  ${itemStatText(it)}${it.effects.length ? ' ✦' : ''} — 금화 ${price}`,
-            disabled: done || run.gold < price,
-            run: () => {
-              run.gold -= price;
-              sold.add(it.uid);
-              const ok = addToBag(run.hero, it);
-              if (!ok) equipItem(run.hero, it);
-              render(ok ? `${itemName(it)}을(를) 가방에 넣었다. (지도에서 [인벤토리]로 장착)` : `가방이 가득 차서 바로 장착했다.`);
-            },
-          };
-        }),
-        { label: '나간다', run: () => this.leave() },
-      ];
-      const fx = stock.filter((x) => !sold.has(x.uid) && x.effects.length).map((x) => `✦ ${itemName(x)}: ${x.effects.map((e) => effectText(e)).join(' / ')}`).join('\n');
-      this.show('고블린 상점', `"킥킥, 금화만 있으면 뭐든 팔지."  보유 금화: ${run.gold}${msg ? `\n${msg}` : ''}${fx ? `\n${fx}` : ''}`, 'goblin_idle', opts);
-      stock.forEach((it, i) => {
-        if (sold.has(it.uid)) return;
-        const ic = itemIcon(this, W / 2 - 236, this.btnY + (opts.length - stock.length - 1 + i) * 30, it, 20);
-        this.objs.push(ic);
+    type Ware = { key: string; name: string; price: () => number; desc: () => string; icon: (x: number, y: number) => Phaser.GameObjects.GameObject; buy: () => string; soldOut?: () => boolean; color?: string };
+    const flask = (x: number, y: number, gen: string, frame: string) =>
+      this.textures.exists(genKey(gen)) ? this.add.image(x, y, genKey(gen)).setDisplaySize(30, 30) : this.add.image(x, y, 'dungeon', frame).setScale(1.8);
+    const wares: Ware[] = [
+      { key: 'potion', name: '회복약', price: () => 15, desc: () => 'HP를 최대 HP의 40% 회복한다.', icon: (x, y) => flask(x, y, 'icon_potion', 'flask_big_red'), buy: () => `HP를 ${this.heal(0.4)} 회복했다.` },
+    ];
+    const curses = () => state.legacy.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'curse');
+    if (curses().length)
+      wares.push({
+        key: 'cleanse',
+        name: '저주 해주',
+        price: () => cleansePrice(run.cleanses ?? 0, run.floor),
+        desc: () => `가문의 저주 하나를 무작위로 푼다. 살 때마다 2배로 비싸진다.\n지금 저주: ${curses().map((id) => TRAIT_BY_ID[id].name).join(', ') || '없음'}`,
+        icon: (x, y) => flask(x, y, 'icon_cleanse', 'flask_big_blue'),
+        soldOut: () => !curses().length,
+        buy: () => {
+          run.cleanses = (run.cleanses ?? 0) + 1;
+          const id = this.rng.pick(curses());
+          removeTrait(state.legacy, id);
+          return `저주 [${TRAIT_BY_ID[id].name}]이(가) 풀렸다.`;
+        },
       });
+    for (const it of stock)
+      wares.push({
+        key: it.uid,
+        name: itemName(it),
+        price: () => itemPrice(it),
+        color: RARITY_INFO[it.rarity].color,
+        desc: () => itemDesc(it),
+        icon: (x, y) => itemIcon(this, x, y, it, 34),
+        soldOut: () => sold.has(it.uid),
+        buy: () => {
+          sold.add(it.uid);
+          const ok = addToBag(run.hero, it);
+          if (!ok) equipItem(run.hero, it);
+          return ok ? `${itemName(it)}을(를) 가방에 넣었다. (지도에서 [인벤토리]로 장착)` : '가방이 가득 차서 바로 장착했다.';
+        },
+      });
+
+    const render = (msg = '') => {
+      this.objs.forEach((o) => o.destroy());
+      this.objs = [];
+      this.input.keyboard?.removeAllListeners();
+      const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (this.objs.push(o), o);
+      add(panel(this, W / 2, 200, 500, 290));
+      if (this.textures.exists(genKey('scene_shop'))) add(this.add.image(W / 2 - 190, 100, genKey('scene_shop')).setDisplaySize(96, 54));
+      else add(this.add.sprite(W / 2 - 190, 104, 'dungeon').play('goblin_idle').setScale(2));
+      add(txt(this, W / 2, 78, '고블린 상점', 16, COLORS.gold).setOrigin(0.5));
+      add(txt(this, W / 2, 98, '"킥킥, 금화만 있으면 뭐든 팔지."', 10, COLORS.dim).setOrigin(0.5));
+      add(txt(this, W / 2 + 230, 72, `보유 금화 ${run.gold}`, 11, COLORS.gold).setOrigin(1, 0.5));
+      // 아이콘 격자 (한 줄 6칸)
+      const cols = 6, cell = 62, top = 140;
+      const tipBg = add(this.add.rectangle(W / 2, 290, 476, 62, 0x0d0a12, 0.9).setStrokeStyle(1, 0x6b5a8a));
+      const tip = add(txt(this, W / 2 - 228, 264, msg || '상품에 마우스를 올리면 설명이 나온다. 클릭하면 산다.', 9, msg ? COLORS.green : COLORS.dim).setOrigin(0, 0).setWordWrapWidth(456).setAlign('left'));
+      void tipBg;
+      wares.forEach((w, i) => {
+        const x = W / 2 - ((Math.min(cols, wares.length) - 1) * cell) / 2 + (i % cols) * cell;
+        const y = top + Math.floor(i / cols) * 64;
+        const price = w.price();
+        const out = w.soldOut?.() ?? false;
+        const poor = run.gold < price;
+        const slot = add(this.add.rectangle(x, y, 44, 44, 0x1c1626).setStrokeStyle(1, out ? 0x3a3346 : 0x6b5a8a));
+        const ic = add(w.icon(x, y) as Phaser.GameObjects.Image);
+        if (out || poor) (ic as unknown as { setAlpha: (a: number) => void }).setAlpha(out ? 0.25 : 0.55);
+        add(txt(this, x, y + 30, out ? '판매됨' : `${price}G`, 9, out ? COLORS.dim : poor ? COLORS.red : COLORS.gold).setOrigin(0.5));
+        slot.setInteractive({ useHandCursor: !out });
+        slot.on('pointerover', () => {
+          slot.setStrokeStyle(2, 0xffe082);
+          tip.setColor(COLORS.text).setText(`${w.name}  —  금화 ${price}${out ? '  (판매됨)' : poor ? '  (금화 부족)' : '  · 클릭해서 구매'}\n${w.desc()}`);
+        });
+        slot.on('pointerout', () => slot.setStrokeStyle(1, out ? 0x3a3346 : 0x6b5a8a));
+        slot.on('pointerup', () => {
+          if (out) return;
+          if (run.gold < price) {
+            sfx(this, 'select', 0.4, 0.6);
+            tip.setColor(COLORS.red).setText(`금화가 모자라다. (${price - run.gold} 더 필요)`);
+            return;
+          }
+          run.gold -= price;
+          const result = w.buy();
+          sfx(this, 'coins', 0.8); // 짤랑 (오너)
+          state.save();
+          render(result);
+        });
+      });
+      add(button(this, W / 2, 334, 160, 22, '나간다 (ESC)', () => this.leave(), { size: 11 }));
+      this.input.keyboard?.once('keydown-ESC', () => this.leave());
     };
     render();
-  }
-
-  /** 상점 저주 해주 (오너): 살 때마다 2배로 비싸짐 (이번 판 기준) */
-  private cleanseOption(render: (msg?: string) => void): Option[] {
-    const run = state.run!;
-    const L = state.legacy;
-    const curses = L.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'curse');
-    if (!curses.length) return [];
-    const price = cleansePrice(run.cleanses ?? 0, run.floor);
-    return [
-      {
-        label: `저주 해주 (무작위 저주 하나 제거) — 금화 ${price}`,
-        disabled: run.gold < price,
-        run: () => {
-          run.gold -= price;
-          run.cleanses = (run.cleanses ?? 0) + 1;
-          const id = this.rng.pick(curses);
-          removeTrait(L, id);
-          state.save();
-          render(`저주 [${TRAIT_BY_ID[id].name}]이(가) 풀렸다. 다음 해주는 금화 ${cleansePrice(run.cleanses, run.floor)}.`);
-        },
-      },
-    ];
   }
 
   /** 장비 발견: 장착 / 가방 / 두고 가기 */

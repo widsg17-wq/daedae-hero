@@ -258,7 +258,24 @@ try {
   await page.evaluate(() => { window.__dd.run.gold = 500; window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'shop' }); });
   await sleep(600);
   await shot('17-shop');
-  await key('Digit2');
+  // 아이콘 격자: 마우스 올리면 설명, 클릭하면 구매
+  const goldBefore = await page.evaluate(() => window.__dd.run.gold);
+  await page.evaluate(() => {
+    const room = window.__game.scene.getScene('Room');
+    const slots = room.objs.filter((o) => o.type === 'Rectangle' && o.input && o.width === 44);
+    slots[2]?.emit('pointerover');
+  });
+  await sleep(200);
+  await shot('17b-shop-hover');
+  await page.evaluate(() => {
+    const room = window.__game.scene.getScene('Room');
+    const slots = room.objs.filter((o) => o.type === 'Rectangle' && o.input && o.width === 44);
+    slots[2]?.emit('pointerup');
+  });
+  await sleep(300);
+  await shot('17c-shop-bought');
+  const goldAfter = await page.evaluate(() => window.__dd.run.gold);
+  if (!(goldAfter < goldBefore)) throw new Error('shop purchase failed');
   await sleep(300);
   await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Inventory'));
   await expectScene('Inventory');

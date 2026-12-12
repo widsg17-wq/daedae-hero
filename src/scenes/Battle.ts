@@ -59,6 +59,9 @@ export class BattleScene extends Phaser.Scene {
   private diff = { hp: 1, dmg: 1 };
   private enemyShots!: Phaser.Physics.Arcade.Group;
   private lastShake = -9;
+  /** 캐릭터 밑 체력 바 (오너) */
+  private hpBg!: Phaser.GameObjects.Rectangle;
+  private hpFg!: Phaser.GameObjects.Rectangle;
   private elapsed = 0;
   lastHitBy = '마왕성의 함정';
   private spawnTimer = 0;
@@ -130,6 +133,8 @@ export class BattleScene extends Phaser.Scene {
     this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, 'dungeon', `${this.look}_idle_anim_f0`).play(`${this.look}_idle`);
     this.player.body!.setSize(10, 10).setOffset(3, 16);
     this.player.setCollideWorldBounds(true);
+    this.hpBg = this.add.rectangle(0, 0, 22, 4, 0x000000, 0.75).setStrokeStyle(1, 0x000000).setDepth(990);
+    this.hpFg = this.add.rectangle(0, 0, 20, 2, 0xff5370).setOrigin(0, 0.5).setDepth(991);
     this.physics.world.setBounds(16, 32, WORLD_W - 32, WORLD_H - 48);
 
     this.enemies = this.physics.add.group();
@@ -267,6 +272,7 @@ export class BattleScene extends Phaser.Scene {
     this.movePlayer();
     this.invuln -= dt;
     this.hasteT -= dt;
+    this.updateHpBar();
     this.updateHitFields(dt);
 
     if (!this.cleared) {
@@ -631,6 +637,15 @@ export class BattleScene extends Phaser.Scene {
     }
     this.updateBossShots();
     if (this.cleared && this.enemyShots.countActive()) this.enemyShots.clear(true, true);
+  }
+
+  private updateHpBar(): void {
+    const x = this.player.x, y = this.player.y + 17;
+    const ratio = Phaser.Math.Clamp(this.run.hero.hp / Math.max(1, this.d.maxHp), 0, 1);
+    this.hpBg.setPosition(x, y);
+    this.hpFg.setPosition(x - 10, y).setSize(20 * ratio, 2).setFillStyle(ratio > 0.5 ? 0x66bb6a : ratio > 0.25 ? 0xffca28 : 0xff5370);
+    const showShield = this.shield > 0;
+    this.hpBg.setStrokeStyle(1, showShield ? 0x81d4fa : 0x000000);
   }
 
   /** 원거리형: 사거리 안이면 멈춰서 투사체, 너무 가까우면 물러남 (T070) */

@@ -65,32 +65,40 @@ export class BattleUIScene extends Phaser.Scene {
     const active = b.equippedDefs().map((d) => d.id);
     const body = active.filter((id) => SKILL_BY_ID[id]?.kind === 'body');
     const spell = active.filter((id) => SKILL_BY_ID[id]?.kind === 'spell');
-    const key = body.join(',') + '|' + spell.join(',');
-    const S = 20;
+    const passive = Object.keys(b.run.hero.skills).filter((id) => SKILL_BY_ID[id]?.kind === 'passive');
+    const lvKey = [...active, ...passive].map((id) => b.skillLv(id)).join(',');
+    const key = body.join(',') + '|' + spell.join(',') + '|' + passive.join(',') + '|' + lvKey;
+    // 오너: 더 크게 (20 → 30)
+    const S = 30;
     if (key !== this.barKey) {
       this.barKey = key;
       this.bar.removeAll(true);
       this.slots = {};
       const row = (ids: string[], y: number, name: string) => {
         if (!ids.length) return;
-        this.bar.add(this.add.rectangle(-4, y - 13, 46 + ids.length * (S + 4), S + 12, 0x000000, 0.45).setOrigin(0, 0));
-        this.bar.add(txt(this, 0, y, name, 8, COLORS.dim).setOrigin(0, 0.5));
+        this.bar.add(this.add.rectangle(-4, y - S / 2 - 8, 58 + ids.length * (S + 5), S + 16, 0x000000, 0.5).setOrigin(0, 0));
+        this.bar.add(txt(this, 0, y, name, 9, COLORS.dim).setOrigin(0, 0.5));
         ids.forEach((id, i) => {
           const def = SKILL_BY_ID[id];
-          const x = 52 + i * (S + 4);
+          const x = 66 + i * (S + 5);
           this.bar.add(this.add.rectangle(x, y, S, S, 0x241c31));
-          this.bar.add(skillIcon(this, x, y, def, 16));
+          this.bar.add(skillIcon(this, x, y, def, 24));
           const cover = this.add.rectangle(x - S / 2, y + S / 2, S, 0, 0x000000, 0.65).setOrigin(0, 1);
           const edge = this.add.rectangle(x, y, S, S).setStrokeStyle(1, 0x6b5a8a);
-          const label = txt(this, x, y, '', 8).setOrigin(0.5).setStroke('#000', 3);
-          const wait = txt(this, x, y - S / 2 - 1, '', 7, '#ffab40').setOrigin(0.5, 1).setStroke('#000', 3);
-          this.bar.add([cover, edge, label, wait]);
-          this.slots[id] = { cover, edge, label, wait };
+          const label = txt(this, x, y + 4, '', 11).setOrigin(0.5).setStroke('#000', 4);
+          const wait = txt(this, x, y - S / 2 - 1, '', 8, '#ffab40').setOrigin(0.5, 1).setStroke('#000', 3);
+          const lv = txt(this, x - S / 2 + 2, y - S / 2 + 1, `Lv${b.skillLv(id)}`, 7, COLORS.gold).setOrigin(0, 0).setStroke('#000', 3);
+          this.bar.add([cover, edge, label, wait, lv]);
+          if (def.kind !== 'passive') this.slots[id] = { cover, edge, label, wait };
         });
       };
-      row(spell, 0, '자동 시전');
-      row(body, spell.length ? 28 : 0, '액션');
-      this.bar.setY(H - (spell.length && body.length ? 74 : 46));
+      const rows = [
+        [spell, '자동 시전'],
+        [body, '액션'],
+        [passive, '조건부'],
+      ].filter(([ids]) => (ids as string[]).length) as [string[], string][];
+      rows.forEach(([ids, name], i) => row(ids, i * (S + 14), name));
+      this.bar.setY(H - 26 - (rows.length - 1) * (S + 14));
     }
     const c = b.cast;
     for (const [id, sl] of Object.entries(this.slots)) {
