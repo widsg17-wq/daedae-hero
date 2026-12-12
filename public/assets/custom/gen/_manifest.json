@@ -1051,5 +1051,86 @@
       }
     ],
     "generated_at": "2026-12-12 16:40:21"
+  },
+  "icon_kind_action": {
+    "final": "icons/icon_kind_action.png",
+    "final_hd": "icons/icon_kind_action@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small crossed swords emblem, silver, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2907197853
+      },
+      {
+        "variant": 1,
+        "seed": 2908197856
+      },
+      {
+        "variant": 2,
+        "seed": 2909197859
+      }
+    ],
+    "generated_at": "2026-12-12 16:40:44"
+  },
+  "icon_kind_spell": {
+    "final": "icons/icon_kind_spell.png",
+    "final_hd": "icons/icon_kind_spell@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small open spellbook with blue glowing rune, no creature",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1029261728
+      },
+      {
+        "variant": 1,
+        "seed": 1030261731
+      },
+      {
+        "variant": 2,
+        "seed": 1031261734
+      }
+    ],
+    "generated_at": "2026-12-12 16:41:05"
+  },
+  "ref_skill_hero": {
+    "final": "characters/ref_skill_hero.png",
+    "final_hd": "characters/ref_skill_hero@3x.png",
+    "hd_scale": 3,
+    "size": [
+      32,
+      32
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, a cute chubby golden hamster hero standing upright, round fluffy body, big shiny eyes, rosy cheeks, tiny steel helmet, short red cape, holding a small sword, full body, facing viewer, simple clear silhouette, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3876650131
+      },
+      {
+        "variant": 1,
+        "seed": 3877650134
+      },
+      {
+        "variant": 2,
+        "seed": 3878650137
+      }
+    ],
+    "generated_at": "2026-12-12 16:51:14"
   }
 }
