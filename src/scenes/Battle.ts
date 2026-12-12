@@ -270,7 +270,18 @@ export class BattleScene extends Phaser.Scene {
   // ───────── 스킬 (GDD 4.1.1 발동 구조) ─────────
   /** 장착한 스킬 정의 목록 */
   equippedDefs(): SkillDef[] {
-    return this.run.hero.equipped.map((id) => SKILL_BY_ID[id]).filter((d): d is SkillDef => !!d && (this.run.hero.skills[d.id] ?? 0) > 0);
+    const h = this.run.hero;
+    const list = h.equipped.map((id) => SKILL_BY_ID[id]).filter((d): d is SkillDef => !!d && (h.skills[d.id] ?? 0) > 0);
+    // 가문 비전 스킬 (영혼 '비전 전수'): 장착 칸과 별개로 발동
+    const ls = h.legacySkill;
+    if (ls && SKILL_BY_ID[ls.id] && !list.some((d) => d.id === ls.id)) list.push(SKILL_BY_ID[ls.id]);
+    return list;
+  }
+
+  /** 스킬 레벨: 배운 레벨과 가문 비전 스킬 레벨 중 높은 것 */
+  skillLv(id: string): number {
+    const h = this.run.hero;
+    return Math.max(h.skills[id] ?? 0, h.legacySkill?.id === id ? h.legacySkill.lv : 0, 1);
   }
 
   private rangeMult(def: SkillDef): number {
@@ -280,7 +291,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private dmgFor(def: SkillDef): number {
-    const lv = this.run.hero.skills[def.id] ?? 1;
+    const lv = this.skillLv(def.id);
     return skillDamage(def.base * KIND_POWER[def.kind], this.d.stats[def.stat] + this.d.atk, def.scaling, lv) * this.d.damageMult * augmentDamageMult(this.run.hero.augments[def.id], this.d.stats);
   }
 
@@ -350,7 +361,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private fireInner(def: SkillDef): void {
-    const lv = this.run.hero.skills[def.id] ?? 1;
+    const lv = this.skillLv(def.id);
     switch (def.behavior) {
       case 'slash':
         return this.castSlash(def, 0xffffff, 26);

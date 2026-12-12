@@ -1,6 +1,8 @@
 import type { EquipSlot, Item, ItemEffect } from '../data/equipment';
 import { BAG_SIZE, effectSum, equipInto, equipmentTotals, equippedItems, starterWeapon, type Equipment } from './equipment';
-import { MAX_TRAIT_LV, TRAIT_BY_ID, traitMult, UPGRADE_BY_ID } from '../data/traits';
+import { IMPLEMENTED_SOUL_KINDS, MAX_TRAIT_LV, TRAIT_BY_ID, traitMult, UPGRADE_BY_ID, UPGRADES, upgradeCost, upgradeValue, type SoulKind } from '../data/traits';
+import { SKILL_BY_ID } from '../data/skills';
+import { xpForNextLevel } from './stats';
 import { generateMap, type FloorMap } from './map';
 import type { Augment } from '../data/skills';
 import { Rng } from './rng';
@@ -41,6 +43,15 @@ export interface Legacy {
   seedCounter: number;
   /** 출발 연출에서 배웅하는 아이의 성별 = 다음 세대 용사 성별 (GDD 2.1) */
   nextHeirGender: Gender | null;
+  /** 영혼 트리로 다음 용사에게 넘어갈 것 (스탯·금화·경험치·비전 스킬) */
+  carry?: Carry;
+}
+
+export interface Carry {
+  stats?: Partial<Stats>;
+  gold?: number;
+  xp?: number;
+  skill?: { id: string; lv: number } | null;
 }
 
 export interface Hero {
@@ -64,6 +75,10 @@ export interface Hero {
   heirloomEquipped: string | null;
   /** 출발 전 가보함에서 꺼내 온 가보 uid — 사망 시 소실 위험, 살아남으면 가보함으로 돌아감 */
   heirlooms?: string[];
+  /** 시작 스탯 (레벨업으로 올린 양 계산용 — 영혼 '가문의 기억') */
+  startBase?: Stats;
+  /** 가문 비전 스킬: 지난 용사에게 이어받은 스킬 (장착 칸·스킬 트리와 무관) */
+  legacySkill?: { id: string; lv: number } | null;
 }
 
 export interface Run {
@@ -102,11 +117,14 @@ export const opposite = (g: Gender): Gender => (g === 'm' ? 'f' : 'm');
 
 /** 새 세대 용사 생성. 성별은 지난 출발 때 배웅한 아이(nextHeirGender) → 없으면 설정/랜덤 */
 export function createHeir(legacy: Legacy, rng: Rng, pref: GenderPref = 'random'): Hero {
-  const training = legacy.upgrades.training ?? 0;
   const base: Stats = { str: 5, dex: 5, int: 5 };
   // 자손마다 조금씩 다른 재능
   base[rng.pick(STAT_KEYS)] += 3;
-  for (const k of STAT_KEYS) base[k] += training * 2;
+  const all = soulValue(legacy, 'statAll');
+  for (const k of STAT_KEYS) base[k] += all;
+  const startBase = { ...base };
+  // 영혼 '가문의 기억': 지난 용사가 올린 스탯 일부
+  for (const k of STAT_KEYS) base[k] += legacy.carry?.stats?.[k] ?? 0;
   const gender: Gender = pref !== 'random' ? pref : (legacy.nextHeirGender ?? rollGender(rng, 'random'));
   const equipment: Equipment = { weapon1: starterWeapon(rng) };
   let heirloomEquipped: string | null = null;
@@ -114,7 +132,8 @@ export function createHeir(legacy: Legacy, rng: Rng, pref: GenderPref = 'random'
     equipInto(equipment, legacy.pendingHeirloom);
     heirloomEquipped = legacy.pendingHeirloom.uid;
   }
-  const hero: Hero = { name: heroName(legacy, rng, gender), gender, generation: legacy.generation, base, level: 1, xp: 0, hp: 0, skills: {}, equipped: [], augments: {}, equipment, bag: [], heirloomEquipped };
+  const legacySkill = legacy.carry?.skill && SKILL_BY_ID[legacy.carry.skill.id] ? legacy.carry.skill : null;
+  const hero: Hero = { name: heroName(legacy, rng, gender), gender, generation: legacy.generation, base, startBase, level: 1, xp: legacy.carry?.xp ?? 0, hp: 0, skills: {}, equipped: [], augments: {}, equipment, bag: [], heirloomEquipped, legacySkill };
   hero.hp = deriveHero(hero, legacy).maxHp;
   return hero;
 }
@@ -124,7 +143,9 @@ export function newRun(legacy: Legacy, seed: number, pref: GenderPref = 'random'
   const hero = createHeir(legacy, rng, pref);
   // 이번 출발에서 배웅하는 아이 = 다음 세대 용사
   legacy.nextHeirGender = rollGender(rng, pref);
-  return { hero, floor: 1, map: generateMap(seed ^ 0x9e3779b9, 1), currentNode: null, gold: 0, soulsThisRun: 0, roomsCleared: 0, augmentSince: 0, starterChosen: false };
+  const gold = legacy.carry?.gold ?? 0;
+  legacy.carry = {};
+  return { hero, floor: 1, map: generateMap(seed ^ 0x9e3779b9, 1), currentNode: null, gold, soulsThisRun: 0, roomsCleared: 0, augmentSince: 0, starterChosen: false };
 }
 
 export interface Derived {
@@ -154,7 +175,7 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
   // 장비는 힘·민첩·지능을 직접 주지 않는다 — 세부 능력치만 (오너)
   const stats = { ...hero.base };
   const tot = equipmentTotals(hero.equipment);
-  const hpFlat = (legacy.upgrades.bloodline ?? 0) * 10 + tot.hp;
+  const hpFlat = soulValue(legacy, 'hpFlat') + tot.hp;
   let hpMult = 1, speedMult = 1, goldMult = 1, soulMult = 1, enemyHpMult = 1, damageMult = 1, sight = 3;
   for (const tid of legacy.traits) {
     const t = TRAIT_BY_ID[tid];
@@ -188,7 +209,7 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
 }
 
 export function heirloomLossChance(legacy: Legacy): number {
-  return Math.max(0.05, BASE_HEIRLOOM_LOSS - 0.08 * (legacy.upgrades.dwarf_contract ?? 0));
+  return Math.max(0.05, BASE_HEIRLOOM_LOSS - soulValue(legacy, 'heirloomSafe'));
 }
 
 export interface DeathOutcome {
@@ -200,6 +221,10 @@ export interface DeathOutcome {
   heirloomsReturned: Item[];
   /** 자식에게 넘어갈 장비 — 장착+가방 중 랜덤 1개 (GDD 6.2, 오너) */
   inherited: Item | null;
+  /** 영혼 '유품 고르기': 후보 여러 개 중 하나 선택 (inherited = 첫 후보) */
+  candidates: Item[];
+  /** 영혼 '두 번째 유품': 추가로 가보함에 들어간 장비 */
+  extra: Item | null;
 }
 
 /** 사망 처리: 영혼 정산, 묘비 추가, 장착 가보 소실 판정, 계승 장비 랜덤 선택 */
@@ -234,7 +259,48 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
     }
   }
   const all = [...equippedItems(hero.equipment), ...(hero.bag ?? [])];
-  return { heirloomLost, heirloomsLost, heirloomsReturned, inherited: all.length ? rng.pick(all) : null };
+  const pickN = Math.max(1, soulValue(legacy, 'heirChoice'));
+  const candidates = rng.shuffle([...all]).slice(0, pickN);
+  let extra: Item | null = null;
+  const rest = all.filter((x) => !candidates.includes(x));
+  if (rest.length && rng.chance(soulValue(legacy, 'extraHeir'))) {
+    extra = rng.pick(rest);
+    legacy.vault.push(extra);
+  }
+  return { heirloomLost, heirloomsLost, heirloomsReturned, inherited: candidates[0] ?? null, candidates, extra };
+}
+
+/** 영혼 노드 수치 (효과 종류별 합) */
+export function soulValue(legacy: Legacy, kind: SoulKind): number {
+  let v = 0;
+  for (const u of UPGRADES) if (u.kind === kind) v += upgradeValue(u, legacy.upgrades[u.id] ?? 0);
+  return v;
+}
+
+/** 영혼 트리 보존: 스탯·금화·경험치·비전 스킬 */
+export function computeCarry(legacy: Legacy, run: Run, rng: Rng): Carry {
+  const hero = run.hero;
+  const carry: Carry = {};
+  const keep = soulValue(legacy, 'statKeep');
+  if (keep > 0 && hero.startBase) {
+    carry.stats = {};
+    for (const k of STAT_KEYS) carry.stats[k] = Math.floor(Math.max(0, hero.base[k] - hero.startBase[k]) * keep);
+  }
+  const gk = soulValue(legacy, 'goldKeep');
+  if (gk > 0) carry.gold = Math.floor(run.gold * gk);
+  const xk = soulValue(legacy, 'xpKeep');
+  if (xk > 0) {
+    let total = hero.xp;
+    for (let l = 1; l < hero.level; l++) total += xpForNextLevel(l);
+    carry.xp = Math.floor(total * xk);
+  }
+  const sk = soulValue(legacy, 'skillKeep');
+  const pool = [...hero.equipped.filter((id) => SKILL_BY_ID[id]), ...(hero.legacySkill ? [hero.legacySkill.id] : [])];
+  if (sk > 0 && pool.length && rng.chance(sk)) {
+    const id = rng.pick(pool);
+    carry.skill = { id, lv: Math.max(hero.skills[id] ?? 0, hero.legacySkill?.id === id ? hero.legacySkill.lv : 0, 1) };
+  }
+  return carry;
 }
 
 /** 계승 결정: 아이템 하나를 보관 또는 다음 세대 장착 */
@@ -251,14 +317,22 @@ export function nextGeneration(legacy: Legacy): void {
 
 export function buyUpgrade(legacy: Legacy, id: string): boolean {
   const def = UPGRADE_BY_ID[id];
-  if (!def) return false;
+  if (!def || !upgradeUnlocked(legacy, id)) return false;
   const lv = legacy.upgrades[id] ?? 0;
   if (lv >= def.maxLevel) return false;
-  const cost = def.cost(lv);
+  const cost = upgradeCost(def, lv);
   if (legacy.souls < cost) return false;
   legacy.souls -= cost;
   legacy.upgrades[id] = lv + 1;
   return true;
+}
+
+/** 영혼 노드가 열렸는지: 선행 노드 레벨 충족 + 효과 구현됨 (이미 찍은 노드는 항상 열림) */
+export function upgradeUnlocked(legacy: Legacy, id: string): boolean {
+  const def = UPGRADE_BY_ID[id];
+  if (!def || !IMPLEMENTED_SOUL_KINDS.includes(def.kind)) return false;
+  if ((legacy.upgrades[id] ?? 0) > 0) return true;
+  return Object.entries(def.req).every(([k, lv]) => (legacy.upgrades[k] ?? 0) >= lv);
 }
 
 /** 축복/저주 추가 (중복이면 무시) */

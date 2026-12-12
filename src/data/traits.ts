@@ -53,19 +53,33 @@ export function traitDesc(t: TraitDef, lv = 1): string {
 
 export const lvMark = (lv: number) => (lv > 1 ? ` +${lv - 1}` : '');
 
-/** 영혼 영구 업그레이드 (GDD 6.3) */
+import soulData from './design/souls.json';
+
+/** 영혼 업그레이드 트리 (GDD 6.3, 오너) — 원본 기획 data/SOULS.md */
+export type SoulKind = 'statKeep' | 'heirChoice' | 'extraHeir' | 'skillKeep' | 'goldKeep' | 'xpKeep' | 'hpFlat' | 'statAll' | 'heirloomSafe';
+export const IMPLEMENTED_SOUL_KINDS: SoulKind[] = ['statKeep', 'heirChoice', 'extraHeir', 'skillKeep', 'goldKeep', 'xpKeep', 'hpFlat', 'statAll', 'heirloomSafe'];
 export interface UpgradeDef {
   id: string;
   name: string;
-  desc: string;
+  kind: SoulKind;
+  v1: number;
+  step: number;
+  unit: string;
   maxLevel: number;
-  cost: (level: number) => number;
+  cost: number;
+  costStep: number;
+  /** 선행 노드 레벨 */
+  req: Record<string, number>;
+  desc: string;
 }
 
-export const UPGRADES: UpgradeDef[] = [
-  { id: 'training', name: '가문 훈련', desc: '시작 시 모든 스탯 +2', maxLevel: 5, cost: (l) => 20 + l * 20 },
-  { id: 'bloodline', name: '튼튼한 혈통', desc: '최대 HP +10', maxLevel: 5, cost: (l) => 10 + l * 10 },
-  { id: 'dwarf_contract', name: '드워프 계약', desc: '장착한 가보 소실 확률 -8%', maxLevel: 4, cost: (l) => 15 + l * 15 },
-];
+export const UPGRADES = soulData.nodes as unknown as UpgradeDef[];
+export const upgradeCost = (u: UpgradeDef, lv: number) => u.cost + u.costStep * lv;
+export const upgradeValue = (u: UpgradeDef, lv: number) => (lv <= 0 ? 0 : Math.round((u.v1 + u.step * (lv - 1)) * 1000) / 1000);
+export function upgradeDesc(u: UpgradeDef, lv: number): string {
+  const v = upgradeValue(u, Math.max(1, lv));
+  const t = u.unit === '%' ? `${Math.round(v * 100)}%` : `${v}`;
+  return u.desc.replaceAll('{v}', t);
+}
 
 export const UPGRADE_BY_ID: Record<string, UpgradeDef> = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));

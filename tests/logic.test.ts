@@ -4,7 +4,7 @@ import { choicesFrom, generateFinalMap, generateMap, isRevealed, mapForFloor, RO
 import { addAugment, augmentOptions, equipSkill, hasFreeSlot, learnSkill, meetsReq, offerSkills, rollAugment, AUGMENT_PITY } from '../src/logic/skills';
 import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
-import { removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { computeCarry, removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { migrate } from '../src/logic/save';
 import { SUB_STATS, equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
 import { CastSystem } from '../src/logic/castQueue';
@@ -346,11 +346,37 @@ describe('lineage', () => {
     expect(seen.has('iron_helm')).toBe(true);
     expect(seen.has('rusty_sword')).toBe(true);
   });
-  it('upgrades cost souls', () => {
+  it('soul tree: prerequisites gate nodes, costs souls (owner)', () => {
     const L = newLegacy();
-    L.souls = 30;
+    L.souls = 100;
+    expect(buyUpgrade(L, 'bloodline')).toBe(false); // 가문의 기억 1 필요
+    expect(buyUpgrade(L, 'memory')).toBe(true);
+    expect(L.souls).toBe(85);
     expect(buyUpgrade(L, 'bloodline')).toBe(true);
-    expect(L.souls).toBe(20);
+    expect(L.souls).toBe(75);
+  });
+  it('soul tree carry: stats %, gold, skill, heir choice', () => {
+    const L = newLegacy();
+    L.upgrades = { memory: 1, coffer: 1, secret_art: 4, keepsake: 1 };
+    const run = newRun(L, 7);
+    run.hero.base.str += 40;
+    run.gold = 100;
+    run.hero.skills = { slash: 3 };
+    run.hero.equipped = ['slash'];
+    run.hero.bag = [gen('rare', 'band_ring', 3), gen('common', 'iron_helm', 4)];
+    let skillSeen = false;
+    for (let s = 1; s < 20; s++) if (computeCarry(L, run, new Rng(s)).skill?.lv === 3) skillSeen = true;
+    expect(skillSeen).toBe(true);
+    const c = computeCarry(L, run, new Rng(1));
+    expect(c.stats?.str).toBe(4);
+    expect(c.gold).toBe(20);
+    L.carry = c;
+    const next = newRun(L, 8);
+    expect(next.gold).toBe(20);
+    expect(next.hero.base.str).toBeGreaterThanOrEqual(9);
+    expect(L.carry).toEqual({});
+    const out = resolveDeath(L, run, 'x', new Rng(2));
+    expect(out.candidates.length).toBe(2);
   });
   it('save → v3 drops run and old heirlooms, keeps legacy', () => {
     expect(migrate(null)).toBeNull();

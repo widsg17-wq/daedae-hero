@@ -39,7 +39,7 @@
 스킬 내용과 이 문서가 다르면 **이 문서를 따른다.**
 
 ## 데이터 md (오너가 직접 만지는 표)
-- 기획 저장소 `data/SKILLS.md`(스킬·스킬 트리), `data/EQUIPMENT.md`(세부 능력치·희귀도·부위 옵션·기본 장비·고유 효과·이름 있는 장비), `data/ENCOUNTERS.md`(인카운터·이벤트 목록, 목표 100개)가 **원본**이다.
+- 기획 저장소 `data/SKILLS.md`(스킬·스킬 트리), `data/EQUIPMENT.md`(세부 능력치·희귀도·부위 옵션·기본 장비·고유 효과·이름 있는 장비), `data/SOULS.md`(영혼 업그레이드 트리), `data/ENCOUNTERS.md`(인카운터·이벤트 목록, 목표 100개)가 **원본**이다.
 - 스킬·장비 수치/이름은 md를 고치고 `npm run sync-design` → json 커밋. `src/data/design/*.json`을 손으로 고치지 않는다.
 - md에 새 스킬 `구현` 동작이나 새 장비 효과 id가 생기면 코드에 구현하고 `IMPLEMENTED_BEHAVIORS`(skills.ts) / Battle 효과 처리에 추가한다. 구현 전 스킬은 게임에 나오지 않는다.
 - ENCOUNTERS.md의 `예정` 항목은 회차마다 위에서부터 몇 개씩 구현하고 `구현`으로 바꾼다(확률 선택지는 확률 표시, 떠나기 선택지 필수).

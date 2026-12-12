@@ -211,7 +211,22 @@ try {
   await shot('11-legacy-heirloom');
   await key('Digit2'); // 랜덤 계승 장비를 바로 들고 간다
   await sleep(300);
+  // 영혼 트리: 영혼을 주고 루트 노드 → 자식 노드 찍기
+  await page.evaluate(() => { window.__dd.legacy.souls = 200; window.__game.scene.getScene('Legacy').renderUpgrades(); });
+  await sleep(200);
+  await page.evaluate(() => {
+    const sc = window.__game.scene.getScene('Legacy');
+    const click = (name) => sc.objs.find((o) => o.list && o.list[1]?.text?.startsWith(name))?.emit('pointerup');
+    click('가문의 기억');
+    sc.time.delayedCall(50, () => {
+      const sc2 = window.__game.scene.getScene('Legacy');
+      sc2.objs.find((o) => o.list && o.list[1]?.text?.startsWith('가문 금고'))?.emit('pointerup');
+    });
+  });
+  await sleep(400);
   await shot('13-legacy-upgrades');
+  const ups = await page.evaluate(() => window.__dd.legacy.upgrades);
+  if (!ups.memory || !ups.coffer) throw new Error('soul tree purchase failed: ' + JSON.stringify(ups));
   await key('Enter');
   await expectScene('Departure');
   await sleep(1500);

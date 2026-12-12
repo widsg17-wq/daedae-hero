@@ -61,9 +61,9 @@ export class BattleUIScene extends Phaser.Scene {
    * 자동 시전 스킬은 캐스팅 중이면 하늘색 테두리 + '시전'.
    */
   private updateSkillBar(b: BattleScene): void {
-    const h = b.run.hero;
-    const body = h.equipped.filter((id) => SKILL_BY_ID[id]?.kind === 'body');
-    const spell = h.equipped.filter((id) => SKILL_BY_ID[id]?.kind === 'spell');
+    const active = b.equippedDefs().map((d) => d.id);
+    const body = active.filter((id) => SKILL_BY_ID[id]?.kind === 'body');
+    const spell = active.filter((id) => SKILL_BY_ID[id]?.kind === 'spell');
     const key = body.join(',') + '|' + spell.join(',');
     const S = 20;
     if (key !== this.barKey) {

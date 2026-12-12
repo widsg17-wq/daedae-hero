@@ -134,12 +134,30 @@ function skills() {
   return { kinds, skills: list };
 }
 
+function souls() {
+  const file = 'data/SOULS.md';
+  const t = tables(readFileSync(resolve(designDir, file), 'utf8'), file);
+  const list = t.souls.map((r) => {
+    const w = `영혼 ${r.id}`;
+    const req = {};
+    for (const part of r.선행.split(',').map((s) => s.trim()).filter(Boolean)) {
+      const [a, b] = part.split(/\s+/);
+      req[a] = num(b, w);
+    }
+    return { id: r.id, name: r.이름, kind: r.효과, v1: num(r['1레벨 수치'], w), step: num(r['레벨당 증가'], w), unit: r.단위, maxLevel: num(r['최대 레벨'], w), cost: num(r['기본 비용'], w), costStep: num(r['비용 증가'], w), req, desc: r.설명 };
+  });
+  const ids = new Set(list.map((s) => s.id));
+  for (const s of list) for (const k of Object.keys(s.req)) if (!ids.has(k)) errors.push(`영혼 ${s.id}: 선행 노드 "${k}" 없음`);
+  return { nodes: list };
+}
+
 if (!existsSync(designDir)) {
   console.error(`기획 저장소가 없음: ${designDir} — 지금 json을 그대로 사용`);
   process.exit(process.env.CI ? 0 : 1);
 }
 const eq = equipment();
 const sk = skills();
+const so = souls();
 if (errors.length) {
   console.error('md 표 오류:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);
@@ -147,4 +165,6 @@ if (errors.length) {
 const header = '// 자동 생성 — 원본은 기획 저장소 data/*.md. 직접 고치지 말 것';
 writeFileSync(resolve(outDir, 'equipment.json'), JSON.stringify({ _: header, ...eq }, null, 1) + '\n');
 writeFileSync(resolve(outDir, 'skills.json'), JSON.stringify({ _: header, ...sk }, null, 1) + '\n');
+writeFileSync(resolve(outDir, 'souls.json'), JSON.stringify({ _: header, ...so }, null, 1) + '\n');
+console.log(`sync-design: 영혼 노드 ${so.nodes.length} / `);
 console.log(`sync-design: 장비 기본 ${eq.bases.length} · 이름 ${eq.named.length} · 효과 ${eq.effects.length} / 스킬 ${sk.skills.length}`);
