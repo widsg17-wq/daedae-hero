@@ -3489,5 +3489,585 @@
     "ref": "item_longsword",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:32:43"
+  },
+  "item_shadow_fang": {
+    "final": "items/item_shadow_fang.png",
+    "final_hd": "items/item_shadow_fang@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black dagger trailing purple shadow smoke, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 336631929
+      },
+      {
+        "variant": 1,
+        "seed": 337631932
+      },
+      {
+        "variant": 2,
+        "seed": 338631935
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:32:57"
+  },
+  "item_dragonslayer": {
+    "final": "items/item_dragonslayer.png",
+    "final_hd": "items/item_dragonslayer@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a legendary sword with a dragon skull guard, gold and red, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 371158777
+      },
+      {
+        "variant": 1,
+        "seed": 372158780
+      },
+      {
+        "variant": 2,
+        "seed": 373158783
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:33:06"
+  },
+  "item_archsage_rod": {
+    "final": "items/item_archsage_rod.png",
+    "final_hd": "items/item_archsage_rod@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ornate scepter with a floating blue orb, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3402135522
+      },
+      {
+        "variant": 1,
+        "seed": 3403135525
+      },
+      {
+        "variant": 2,
+        "seed": 3404135528
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:33:15"
+  },
+  "item_executioner_axe": {
+    "final": "items/item_executioner_axe.png",
+    "final_hd": "items/item_executioner_axe@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a huge black executioner axe with red runes, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 778092532
+      },
+      {
+        "variant": 1,
+        "seed": 779092535
+      },
+      {
+        "variant": 2,
+        "seed": 780092538
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:33:23"
+  },
+  "item_first_hero_sword": {
+    "final": "items/item_first_hero_sword.png",
+    "final_hd": "items/item_first_hero_sword@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ancient heroic sword glowing gold, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4216687560
+      },
+      {
+        "variant": 1,
+        "seed": 4217687563
+      },
+      {
+        "variant": 2,
+        "seed": 4218687566
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:33:32"
+  },
+  "item_giant_blade": {
+    "final": "items/item_giant_blade.png",
+    "final_hd": "items/item_giant_blade@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an enormous slab greatsword, dark iron, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2227502382
+      },
+      {
+        "variant": 1,
+        "seed": 2228502385
+      },
+      {
+        "variant": 2,
+        "seed": 2229502388
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:33:41"
+  },
+  "item_hunter_bow": {
+    "final": "items/item_hunter_bow.png",
+    "final_hd": "items/item_hunter_bow@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a hunters longbow with feathers, green and brown, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4155258015
+      },
+      {
+        "variant": 1,
+        "seed": 4156258018
+      },
+      {
+        "variant": 2,
+        "seed": 4157258021
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:33:51"
+  },
+  "item_ember_staff": {
+    "final": "items/item_ember_staff.png",
+    "final_hd": "items/item_ember_staff@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a staff with a burning ember top, orange flame, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2600146269
+      },
+      {
+        "variant": 1,
+        "seed": 2601146272
+      },
+      {
+        "variant": 2,
+        "seed": 2602146275
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:33:59"
+  },
+  "item_earth_hammer": {
+    "final": "items/item_earth_hammer.png",
+    "final_hd": "items/item_earth_hammer@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a stone headed war hammer with moss, brown and green, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 551946423
+      },
+      {
+        "variant": 1,
+        "seed": 552946426
+      },
+      {
+        "variant": 2,
+        "seed": 553946429
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:34:08"
+  },
+  "item_pilgrim_staff": {
+    "final": "items/item_pilgrim_staff.png",
+    "final_hd": "items/item_pilgrim_staff@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tall pilgrim walking staff with a bell, beige, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 132687093
+      },
+      {
+        "variant": 1,
+        "seed": 133687096
+      },
+      {
+        "variant": 2,
+        "seed": 134687099
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:34:17"
+  },
+  "item_mountain_cleaver": {
+    "final": "items/item_mountain_cleaver.png",
+    "final_hd": "items/item_mountain_cleaver@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a colossal greatsword cracked like a mountain ridge, gray and gold, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3067176166
+      },
+      {
+        "variant": 1,
+        "seed": 3068176169
+      },
+      {
+        "variant": 2,
+        "seed": 3069176172
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:34:26"
+  },
+  "item_wind_song": {
+    "final": "items/item_wind_song.png",
+    "final_hd": "items/item_wind_song@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an elegant longbow with wind ribbons, white and teal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2127472305
+      },
+      {
+        "variant": 1,
+        "seed": 2128472308
+      },
+      {
+        "variant": 2,
+        "seed": 2129472311
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:34:36"
+  },
+  "item_doom_staff": {
+    "final": "items/item_doom_staff.png",
+    "final_hd": "items/item_doom_staff@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dark staff with a purple skull crystal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2818570525
+      },
+      {
+        "variant": 1,
+        "seed": 2819570528
+      },
+      {
+        "variant": 2,
+        "seed": 2820570531
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:34:44"
+  },
+  "item_thunder_hammer": {
+    "final": "items/item_thunder_hammer.png",
+    "final_hd": "items/item_thunder_hammer@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a war hammer crackling with lightning, blue and silver, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 806072589
+      },
+      {
+        "variant": 1,
+        "seed": 807072592
+      },
+      {
+        "variant": 2,
+        "seed": 808072595
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:34:54"
+  },
+  "item_hermit_staff": {
+    "final": "items/item_hermit_staff.png",
+    "final_hd": "items/item_hermit_staff@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a gnarled wooden staff with glowing moss and runes, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 195525875
+      },
+      {
+        "variant": 1,
+        "seed": 196525878
+      },
+      {
+        "variant": 2,
+        "seed": 197525881
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:35:02"
+  },
+  "item_wolf_hood": {
+    "final": "items/item_wolf_hood.png",
+    "final_hd": "items/item_wolf_hood@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a gray wolf pelt hood, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2707883341
+      },
+      {
+        "variant": 1,
+        "seed": 2708883344
+      },
+      {
+        "variant": 2,
+        "seed": 2709883347
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:35:11"
+  },
+  "item_knight_helm": {
+    "final": "items/item_knight_helm.png",
+    "final_hd": "items/item_knight_helm@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a polished knight helmet with a blue plume, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 449020809
+      },
+      {
+        "variant": 1,
+        "seed": 450020812
+      },
+      {
+        "variant": 2,
+        "seed": 451020815
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:35:20"
+  },
+  "item_astrologer_hat": {
+    "final": "items/item_astrologer_hat.png",
+    "final_hd": "items/item_astrologer_hat@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a star covered pointed hat, navy and gold, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3342804742
+      },
+      {
+        "variant": 1,
+        "seed": 3343804745
+      },
+      {
+        "variant": 2,
+        "seed": 3344804748
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:35:29"
+  },
+  "item_berserker_helm": {
+    "final": "items/item_berserker_helm.png",
+    "final_hd": "items/item_berserker_helm@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a horned iron helmet with red war paint, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3587857067
+      },
+      {
+        "variant": 1,
+        "seed": 3588857070
+      },
+      {
+        "variant": 2,
+        "seed": 3589857073
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:35:38"
+  },
+  "item_monk_hood": {
+    "final": "items/item_monk_hood.png",
+    "final_hd": "items/item_monk_hood@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a simple brown monk hood, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3139293005
+      },
+      {
+        "variant": 1,
+        "seed": 3140293008
+      },
+      {
+        "variant": 2,
+        "seed": 3141293011
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:35:47"
   }
 }
