@@ -62,7 +62,7 @@
       14
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, plain flat light gray background, small rounded gray stone grave marker with cross engraving, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -89,7 +89,7 @@
       28
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, plain flat light gray background, kind village woman in simple dress and apron, waving goodbye, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -115,24 +115,24 @@
       14,
       18
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, plain flat light gray background, small child in tunic holding a wooden toy sword, cheerful, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, plain flat light gray background, small cheerful child in a simple tunic, waving goodbye with both open hands raised, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
         "variant": 0,
-        "seed": 530414109
+        "seed": 530422028
       },
       {
         "variant": 1,
-        "seed": 531414112
+        "seed": 531422031
       },
       {
         "variant": 2,
-        "seed": 532414115
+        "seed": 532422034
       }
     ],
-    "generated_at": "2026-12-12 10:24:12"
+    "generated_at": "2026-12-12 10:35:26"
   },
   "map_room_battle": {
     "final": "icons/map_room_battle.png",
@@ -170,7 +170,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, horned orc skull with red eyes symbol",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -224,7 +224,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, question mark on old scroll symbol",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -251,7 +251,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, coin pouch with gold coins symbol",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -283,18 +283,18 @@
     "candidates": [
       {
         "variant": 0,
-        "seed": 4123306201
+        "seed": 4123314120
       },
       {
         "variant": 1,
-        "seed": 4124306204
+        "seed": 4124314123
       },
       {
         "variant": 2,
-        "seed": 4125306207
+        "seed": 4125314126
       }
     ],
-    "generated_at": "2026-12-12 10:26:38"
+    "generated_at": "2026-12-12 10:35:51"
   },
   "scene_departure": {
     "final": "scenes/scene_departure.png",
@@ -305,7 +305,7 @@
       180
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, bright sunny morning, lush green grass meadow in lower third, clear blue sky with fluffy white clouds, small cozy cottage with red roof on the left, tiny distant castle silhouette on far right horizon, peaceful village, no people, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -337,18 +337,18 @@
     "candidates": [
       {
         "variant": 0,
-        "seed": 3751306480
+        "seed": 3751314399
       },
       {
         "variant": 1,
-        "seed": 3752306483
+        "seed": 3752314402
       },
       {
         "variant": 2,
-        "seed": 3753306486
+        "seed": 3753314405
       }
     ],
-    "generated_at": "2026-12-12 10:27:18"
+    "generated_at": "2026-12-12 10:36:27"
   },
   "icon_blessing": {
     "final": "icons/icon_blessing.png",
@@ -359,7 +359,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, centered, plain flat light gray background, golden halo with white feather, blessing symbol, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -391,17 +391,17 @@
     "candidates": [
       {
         "variant": 0,
-        "seed": 3989925996
+        "seed": 3989933915
       },
       {
         "variant": 1,
-        "seed": 3990925999
+        "seed": 3990933918
       },
       {
         "variant": 2,
-        "seed": 3991926002
+        "seed": 3991933921
       }
     ],
-    "generated_at": "2026-12-12 10:28:02"
+    "generated_at": "2026-12-12 10:36:51"
   }
 }
