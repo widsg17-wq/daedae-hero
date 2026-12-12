@@ -57,6 +57,12 @@ export class BattleScene extends Phaser.Scene {
   /** 이번 방에서 출현한 일반 적 수 (레벨링 검증용 — __dd/스모크에서 처치율 확인) */
   spawned = 0;
   private diff = { hp: 1, dmg: 1 };
+  /** 사냥 전투: 시간 제한 없이 나온 몹을 다 잡으면 끝 */
+  hunt = false;
+  private huntPending = 0;
+  aliveEnemies(): number {
+    return this.enemies.getChildren().filter((o) => (o as Enemy).active && (o as Enemy).hp > 0).length;
+  }
   private enemyShots!: Phaser.Physics.Arcade.Group;
   private lastShake = -9;
   /** 캐릭터 밑 체력 바 (오너) */
@@ -164,9 +170,25 @@ export class BattleScene extends Phaser.Scene {
     this.input.keyboard!.on('keydown-TAB', () => this.openSkillTree());
     this.input.keyboard!.on('keydown-K', () => this.openSkillTree());
 
+    // 사냥 전투 (오너): 정예 방·이벤트 전투는 해당 몹만 나오고, 다 잡아야 끝나며, 시간 제한이 없다
+    this.hunt = this.kind === 'elite' || !!this.eventBattle;
+    this.huntPending = 0;
     if (this.kind === 'elite') {
       const n = this.col >= 12 || this.run.map.final ? 2 : 1;
-      for (let i = 0; i < n; i++) this.time.delayedCall(600 + i * 900, () => this.spawnElite());
+      this.huntPending = n;
+      for (let i = 0; i < n; i++) this.time.delayedCall(600 + i * 900, () => (this.spawnElite(), this.huntPending--));
+    } else if (this.eventBattle) {
+      const mobs = (this.eventBattle.mobs ?? []).filter((id) => ENEMIES[id]);
+      const pool = mobs.length ? mobs : spawnTable(this.run.map.final ? 4 : this.run.floor).map(([id]) => id);
+      const n = this.eventBattle.count ?? 6 + Math.floor(this.col / 4) + (this.run.floor - 1) * 2;
+      this.huntPending = n;
+      // 두세 무리로 나눠 등장 (한꺼번에 쏟아지지 않게)
+      for (let i = 0; i < n; i++)
+        this.time.delayedCall(500 + Math.floor(i / 4) * 1500 + (i % 4) * 120, () => {
+          const def = ENEMIES[this.rng.pick(pool)];
+          if (!this.cleared && !this.dead) this.spawn(def, 1);
+          this.huntPending--;
+        });
     }
     if (this.kind === 'boss') {
       const def = this.run.map.final ? ENEMIES.boss_final : bossForFloor(this.run.floor);
@@ -277,12 +299,14 @@ export class BattleScene extends Phaser.Scene {
 
     if (!this.cleared) {
       this.elapsed += dt;
-      if (this.kind !== 'boss') {
+      if (this.kind !== 'boss' && !this.hunt) {
         this.timeLeft -= dt;
         if (this.timeLeft <= 0) this.clearRoom();
       }
-      this.spawnTimer -= dt;
-      if (this.spawnTimer <= 0 && !this.cleared) this.spawnWave();
+      if (!this.hunt) {
+        this.spawnTimer -= dt;
+        if (this.spawnTimer <= 0 && !this.cleared) this.spawnWave();
+      } else if (this.huntPending <= 0 && this.elapsed > 1 && this.aliveEnemies() === 0) this.clearRoom();
       this.useSkills(dt);
     }
     this.updateEnemies(dt);
@@ -970,9 +994,6 @@ export class BattleScene extends Phaser.Scene {
       this.boss = null;
       this.cameras.main.flash(300, 255, 255, 255);
       this.clearRoom();
-    } else if (this.kind === 'elite' && e.isElite) {
-      const left = this.enemies.getChildren().some((o) => (o as Enemy).isElite && (o as Enemy).hp > 0);
-      if (!left) this.timeLeft = Math.min(this.timeLeft, 3);
     }
   }
 

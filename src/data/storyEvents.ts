@@ -35,7 +35,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     options: [
       { label: '살려 준다', result: { text: '악마가 씩 웃었다.', rewards: [{ t: 'chance', p: 0.7, yes: [{ t: 'gold', n: 45 }, { t: 'skillUp' }], yesText: '약속대로 보물 창고를 알려 주었다! 숨겨진 비급서도 있었다.', no: [{ t: 'curse' }, { t: 'hp', ratio: -0.15 }], noText: '"멍청한 인간!" 악마가 저주를 뱉고 달아났다. (70% 보답 / 30% 배신)' }] } },
       { label: '죽이고 장비를 빼앗는다', result: { text: '악마가 이를 드러냈다. "그럼 같이 죽자!"', battle: { kind: 'elite', elite: 'chort', reward: [{ t: 'item', minRarity: 'epic' }, { t: 'souls', n: 4 }], winText: '악마가 쓰러졌다. 그가 숨겨 둔 악마의 장비를 손에 넣었다.' } } },
-      { label: '눈치채지 못하게 지나간다', check: { stat: 'dex', sure: 24 }, success: { text: '발소리 하나 내지 않고 빠져나왔다. 지나가는 길에 악마의 금화 주머니도 슬쩍.', rewards: [{ t: 'gold', n: 20 }] }, fail: { text: '돌멩이를 밟았다! 악마가 덤벼든다.', battle: { kind: 'battle', reward: [{ t: 'gold', n: 20 }], winText: '악마와 그 졸개들을 물리쳤다.' } } },
+      { label: '눈치채지 못하게 지나간다', check: { stat: 'dex', sure: 24 }, success: { text: '발소리 하나 내지 않고 빠져나왔다. 지나가는 길에 악마의 금화 주머니도 슬쩍.', rewards: [{ t: 'gold', n: 20 }] }, fail: { text: '돌멩이를 밟았다! 악마가 덤벼든다.', battle: { kind: 'battle', mobs: ['chort', 'imp'], reward: [{ t: 'gold', n: 20 }], winText: '악마와 그 졸개들을 물리쳤다.' } } },
     ],
   },
   {
@@ -46,7 +46,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     desc: '탈영한 오크 병사가 벽에 사슬로 묶여 있다.\n"풀어 주면 다음 싸움에서 네 편에 서겠다."',
     minFloor: 1,
     options: [
-      { label: '사슬을 끊어 준다', check: { stat: 'str', sure: 22 }, success: { text: '사슬이 단번에 끊어졌다. 오크가 주먹을 맞부딪쳤다. "다음 싸움, 함께다!"', rewards: [{ t: 'buff', id: 'might', battles: 2 }, { t: 'buff', id: 'ward', battles: 2 }] }, fail: { text: '사슬이 꿈쩍도 않는다. 소란에 간수들이 몰려왔다!', battle: { kind: 'battle', reward: [{ t: 'buff', id: 'might', battles: 2 }], winText: '간수들을 쓰러뜨리고 열쇠로 오크를 풀어 주었다.' } } },
+      { label: '사슬을 끊어 준다', check: { stat: 'str', sure: 22 }, success: { text: '사슬이 단번에 끊어졌다. 오크가 주먹을 맞부딪쳤다. "다음 싸움, 함께다!"', rewards: [{ t: 'buff', id: 'might', battles: 2 }, { t: 'buff', id: 'ward', battles: 2 }] }, fail: { text: '사슬이 꿈쩍도 않는다. 소란에 간수들이 몰려왔다!', battle: { kind: 'battle', mobs: ['orc_warrior', 'masked_orc'], reward: [{ t: 'buff', id: 'might', battles: 2 }], winText: '간수들을 쓰러뜨리고 열쇠로 오크를 풀어 주었다.' } } },
       { label: '정보를 캐낸다', result: { text: '오크가 이 층의 비밀 통로를 털어놓았다. 대가로 금화를 받아 냈다.', rewards: [{ t: 'gold', n: 30 }, { t: 'chance', p: 0.3, yes: [{ t: 'curse' }], yesText: '오크의 원한 서린 눈빛이 등에 꽂힌다.' }] } },
       { label: '처형한다', result: { text: '오크는 마지막까지 으르렁거렸다.', rewards: [{ t: 'xp', levels: 0.6 }] } },
       { label: '그냥 둔다', result: { text: '오크의 욕설이 복도에 메아리쳤다.' } },
@@ -90,8 +90,8 @@ export const STORY_EVENTS: StoryEvent[] = [
     desc: '앳된 견습생이 해골 하나를 일으키려 애쓰고 있다.\n"가, 가르쳐 줄게요! 대신 스승님께는 비밀로…"',
     options: [
       { label: '금지된 술법을 배운다', result: { text: '생명력을 대가로 새로운 힘을 익혔다.', rewards: [{ t: 'hp', ratio: -0.25 }, { t: 'newSkill' }] } },
-      { label: '술법서를 빼앗는다', check: { stat: 'int', sure: 25 }, success: { text: '술법서를 단숨에 해독했다.', rewards: [{ t: 'newSkill' }, { t: 'xp', levels: 0.4 }] }, fail: { text: '책을 펼치자 원혼이 쏟아져 나왔다!', battle: { kind: 'battle', reward: [{ t: 'xp', levels: 0.5 }], winText: '원혼들을 잠재웠다. 책은 재가 되었다.' } } },
-      { label: '견습생을 쓰러뜨린다', result: { text: '"스, 스승님!" 견습생이 해골들을 불러냈다.', battle: { kind: 'battle', reward: [{ t: 'gold', n: 30 }, { t: 'item' }], winText: '견습생의 소지품을 챙겼다.' } } },
+      { label: '술법서를 빼앗는다', check: { stat: 'int', sure: 25 }, success: { text: '술법서를 단숨에 해독했다.', rewards: [{ t: 'newSkill' }, { t: 'xp', levels: 0.4 }] }, fail: { text: '책을 펼치자 원혼이 쏟아져 나왔다!', battle: { kind: 'battle', mobs: ['skelet', 'tiny_zombie'], reward: [{ t: 'xp', levels: 0.5 }], winText: '원혼들을 잠재웠다. 책은 재가 되었다.' } } },
+      { label: '견습생을 쓰러뜨린다', result: { text: '"스, 스승님!" 견습생이 해골들을 불러냈다.', battle: { kind: 'battle', mobs: ['skelet', 'skelet_archer'], reward: [{ t: 'gold', n: 30 }, { t: 'item' }], winText: '견습생의 소지품을 챙겼다.' } } },
       { label: '못 본 척한다', result: { text: '해골이 덜그럭거리며 무너졌다.' } },
     ],
   },
@@ -103,7 +103,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     desc: '드워프 용병단이 모닥불 앞에 앉아 있다.\n"금화만 내면 다음 싸움 몇 번은 같이 뛰어 주지."',
     options: [
       { label: '용병을 고용한다', gold: 35, result: { text: '"거래 성립!" 용병들이 도끼를 챙겼다.', rewards: [{ t: 'buff', id: 'might', battles: 3 }, { t: 'buff', id: 'ward', battles: 3 }] } },
-      { label: '용병단을 습격한다', result: { text: '"감히!" 용병들이 일어섰다.', battle: { kind: 'battle', reward: [{ t: 'gold', n: 60 }], winText: '용병단의 금고를 털었다.' } } },
+      { label: '용병단을 습격한다', result: { text: '"감히!" 용병들이 일어섰다.', battle: { kind: 'battle', mobs: ['dwarf_merc'], reward: [{ t: 'gold', n: 60 }], winText: '용병단의 금고를 털었다.' } } },
       { label: '불가에서 이야기를 나눈다', result: { text: '드워프들이 마왕성의 약점을 들려주었다.', rewards: [{ t: 'xp', levels: 0.4 }, { t: 'hp', ratio: 0.1 }] } },
     ],
   },
@@ -127,7 +127,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     desc: '임프가 천장에 거꾸로 매달려 킥킥거린다.\n"내 수수께끼를 맞히면 선물! 틀리면 저~주!"',
     options: [
       { label: '수수께끼를 푼다', check: { stat: 'int', sure: 24 }, success: { text: '"쳇, 정답이야." 임프가 마지못해 비밀 기술을 알려 주었다.', rewards: [{ t: 'newSkill' }] }, fail: { text: '"땡~!" 임프가 손가락을 튕겼다.', rewards: [{ t: 'curse' }] } },
-      { label: '임프를 붙잡는다', check: { stat: 'dex', sure: 22 }, success: { text: '꼬리를 낚아챘다! 임프가 금화를 토해 냈다.', rewards: [{ t: 'gold', n: 40 }] }, fail: { text: '임프가 친구들을 불렀다!', battle: { kind: 'battle', reward: [{ t: 'gold', n: 25 }], winText: '임프 무리를 쫓아냈다.' } } },
+      { label: '임프를 붙잡는다', check: { stat: 'dex', sure: 22 }, success: { text: '꼬리를 낚아챘다! 임프가 금화를 토해 냈다.', rewards: [{ t: 'gold', n: 40 }] }, fail: { text: '임프가 친구들을 불렀다!', battle: { kind: 'battle', mobs: ['imp', 'imp_caster'], reward: [{ t: 'gold', n: 25 }], winText: '임프 무리를 쫓아냈다.' } } },
       { label: '무시한다', result: { text: '"재미없어~" 임프가 사라졌다.' } },
     ],
   },
@@ -190,7 +190,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     desc: '도마뱀족 척후병이 화살을 겨눈 채 묻는다.\n"마왕 편이냐, 아니냐?"',
     options: [
       { label: '"마왕을 쓰러뜨리러 왔다"', result: { text: '척후병이 활을 내렸다. "그럼 이걸 가져가라."', rewards: [{ t: 'buff', id: 'swift', battles: 2 }, { t: 'xp', levels: 0.3 }] } },
-      { label: '먼저 쏜다', check: { stat: 'dex', sure: 25 }, success: { text: '척후병보다 빨랐다. 그의 장비를 챙겼다.', rewards: [{ t: 'item' }, { t: 'chance', p: 0.25, yes: [{ t: 'curse' }], yesText: '알고 보니 아군이었다… 죄책감이 남는다.' }] }, fail: { text: '빗나갔다! 척후병이 동료를 불렀다.', battle: { kind: 'battle', reward: [{ t: 'item' }], winText: '척후대를 물리쳤다.' } } },
+      { label: '먼저 쏜다', check: { stat: 'dex', sure: 25 }, success: { text: '척후병보다 빨랐다. 그의 장비를 챙겼다.', rewards: [{ t: 'item' }, { t: 'chance', p: 0.25, yes: [{ t: 'curse' }], yesText: '알고 보니 아군이었다… 죄책감이 남는다.' }] }, fail: { text: '빗나갔다! 척후병이 동료를 불렀다.', battle: { kind: 'battle', mobs: ['lizard_scout'], reward: [{ t: 'item' }], winText: '척후대를 물리쳤다.' } } },
       { label: '거짓말로 속인다', check: { stat: 'int', sure: 20 }, success: { text: '"마왕의 밀정이다." 척후병이 겁먹고 보급품을 두고 도망쳤다.', rewards: [{ t: 'gold', n: 25 }, { t: 'hp', ratio: 0.15 }] }, fail: { text: '"거짓말!" 화살이 박혔다.', rewards: [{ t: 'hp', ratio: -0.2 }] } },
     ],
   },
@@ -243,7 +243,7 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '목검을 휘두른다 (힘 +2)', result: { text: '땀을 흘렸다.', rewards: [{ t: 'hp', ratio: -0.12 }, { t: 'stat', stat: 'str', n: 2 }] } },
       { label: '장애물을 달린다 (민첩 +2)', result: { text: '숨이 턱까지 찼다.', rewards: [{ t: 'hp', ratio: -0.12 }, { t: 'stat', stat: 'dex', n: 2 }] } },
       { label: '명상한다 (지능 +2)', result: { text: '마음이 고요해졌다.', rewards: [{ t: 'hp', ratio: -0.12 }, { t: 'stat', stat: 'int', n: 2 }] } },
-      { label: '허수아비 대신 진짜 상대를 찾는다', result: { text: '수련장 깊은 곳에서 무언가 깨어났다.', battle: { kind: 'battle', reward: [{ t: 'stat', stat: 'top', n: 3 }, { t: 'xp', levels: 0.3 }], winText: '실전만 한 수련은 없다.' } } },
+      { label: '허수아비 대신 진짜 상대를 찾는다', result: { text: '수련장 깊은 곳에서 무언가 깨어났다.', battle: { kind: 'battle', mobs: ['skelet', 'zombie'], reward: [{ t: 'stat', stat: 'top', n: 3 }, { t: 'xp', levels: 0.3 }], winText: '실전만 한 수련은 없다.' } } },
     ],
   },
   {
@@ -265,9 +265,9 @@ export const STORY_EVENTS: StoryEvent[] = [
     sprite: 'orc_shaman_idle',
     desc: '감옥에서 폭동이 일어났다. 죄수들과 간수들이 뒤엉켜 싸우고 있다.',
     options: [
-      { label: '죄수들 편에 선다', result: { text: '간수들이 칼을 겨눴다!', battle: { kind: 'battle', reward: [{ t: 'blessing' }, { t: 'gold', n: 20 }], winText: '풀려난 죄수들이 가문을 위해 기도해 주었다.' } } },
+      { label: '죄수들 편에 선다', result: { text: '간수들이 칼을 겨눴다!', battle: { kind: 'battle', mobs: ['orc_warrior', 'orc_shaman'], reward: [{ t: 'blessing' }, { t: 'gold', n: 20 }], winText: '풀려난 죄수들이 가문을 위해 기도해 주었다.' } } },
       { label: '간수들을 돕는다', result: { text: '간수장이 보상금을 건넸다. 죄수들의 저주가 귓가에 맴돈다.', rewards: [{ t: 'gold', n: 50 }, { t: 'chance', p: 0.5, yes: [{ t: 'curse' }], yesText: '죄수들의 원한이 따라붙었다. (50%)' }] } },
-      { label: '혼란을 틈타 지나간다', check: { stat: 'dex', sure: 20 }, success: { text: '아무도 눈치채지 못했다. 덤으로 간수의 금고도.', rewards: [{ t: 'gold', n: 35 }] }, fail: { text: '양쪽 모두에게 들켰다!', battle: { kind: 'battle', reward: [{ t: 'xp', levels: 0.4 }], winText: '간신히 빠져나왔다.' } } },
+      { label: '혼란을 틈타 지나간다', check: { stat: 'dex', sure: 20 }, success: { text: '아무도 눈치채지 못했다. 덤으로 간수의 금고도.', rewards: [{ t: 'gold', n: 35 }] }, fail: { text: '양쪽 모두에게 들켰다!', battle: { kind: 'battle', mobs: ['orc_warrior', 'goblin'], reward: [{ t: 'xp', levels: 0.4 }], winText: '간신히 빠져나왔다.' } } },
     ],
   },
   {
@@ -331,7 +331,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     desc: '해골 셋이 주사위를 굴리고 있다. "한 판 끼겠나? 판돈은 금화… 아니면 피."',
     options: [
       { label: '금화를 건다', gold: 20, result: { text: '주사위가 구른다…', rewards: [{ t: 'chance', p: 0.45, yes: [{ t: 'gold', n: 55 }], yesText: '대박! (45%)', noText: '꽝! (55%)' }] } },
-      { label: '속임수를 쓴다', check: { stat: 'dex', sure: 24 }, success: { text: '해골들은 끝까지 눈치채지 못했다.', rewards: [{ t: 'gold', n: 60 }] }, fail: { text: '"사기꾼이다!" 해골들이 일어섰다.', battle: { kind: 'battle', reward: [{ t: 'gold', n: 30 }], winText: '판돈을 몽땅 챙겼다.' } } },
+      { label: '속임수를 쓴다', check: { stat: 'dex', sure: 24 }, success: { text: '해골들은 끝까지 눈치채지 못했다.', rewards: [{ t: 'gold', n: 60 }] }, fail: { text: '"사기꾼이다!" 해골들이 일어섰다.', battle: { kind: 'battle', mobs: ['skelet', 'skelet_archer'], reward: [{ t: 'gold', n: 30 }], winText: '판돈을 몽땅 챙겼다.' } } },
       { label: '확률을 계산한다', check: { stat: 'int', sure: 24 }, success: { text: '확률대로 이겼다.', rewards: [{ t: 'gold', n: 45 }, { t: 'xp', levels: 0.2 }] }, fail: { text: '계산이 틀렸다.', rewards: [{ t: 'gold', n: -15 }] } },
       { label: '구경만 한다', result: { text: '해골들이 투덜거렸다.' } },
     ],

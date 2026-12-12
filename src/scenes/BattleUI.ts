@@ -45,7 +45,7 @@ export class BattleUIScene extends Phaser.Scene {
   update(): void {
     const b = this.scene.get('Battle') as BattleScene;
     if (!b || !b.run) return;
-    const extra = b.kind === 'boss' ? '' : `${Math.max(0, Math.ceil(b.timeLeft))}초`;
+    const extra = b.kind === 'boss' ? '' : b.hunt ? `남은 적 ${b.aliveEnemies()}` : `${Math.max(0, Math.ceil(b.timeLeft))}초`;
     this.hud.update(b.run, b.d, b.cleared ? '' : extra);
     this.updateSkillBar(b);
     if (this.bossBar) {

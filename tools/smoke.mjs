@@ -360,6 +360,31 @@ try {
   await shot('33-new-monsters');
   await page.evaluate(() => { window.__dd.run.floor = 1; });
 
+  // 사냥 전투 (오너 2026-12-12): 이벤트 전투는 정해진 몹만, 시간 제한 없이, 다 잡으면 끝
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.scene.getScenes(true).forEach((sc) => g.scene.stop(sc.scene.key));
+    g.scene.start('Battle', { type: 'battle', event: { kind: 'battle', mobs: ['skelet'], count: 3, reward: [] } });
+  });
+  await expectScene('Battle');
+  await sleep(2500);
+  const hunt = await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    const alive = b.enemies.getChildren().filter((e) => e.active && e.hp > 0);
+    return { hunt: b.hunt, n: alive.length, kinds: [...new Set(alive.map((e) => e.def?.id ?? e.texture?.key))], t: b.timeLeft };
+  });
+  console.log('hunt battle', JSON.stringify(hunt));
+  if (!hunt.hunt || hunt.n > 3) throw new Error('사냥 전투 몹 수 이상: ' + JSON.stringify(hunt));
+  await shot('34-hunt-battle');
+  await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.timeLeft = -100; // 시간은 무시돼야 함
+    b.enemies.getChildren().forEach((e) => { if (e.active) b.killEnemy(e); });
+  });
+  await sleep(1500);
+  const huntCleared = await page.evaluate(() => window.__game.scene.getScene('Battle').cleared || !window.__game.scene.isActive('Battle'));
+  if (!huntCleared) throw new Error('사냥 전투: 몹을 다 잡았는데 끝나지 않음');
+
   // 이야기 인카운터 → 선택 → 전투 → 이벤트 보상 (오너 2026-12-12)
   await page.evaluate(() => {
     const g = window.__game;

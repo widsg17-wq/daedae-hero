@@ -296,6 +296,36 @@
     "speed": 120,
     "proj": "proj_fire"
    }
+  },
+  {
+   "id": "dwarf_merc",
+   "name": "드워프 용병",
+   "anim": "dwarf_m",
+   "hp": 26,
+   "speed": 42,
+   "damage": 10,
+   "xp": 1,
+   "radius": 6,
+   "behavior": "chase",
+   "desc": "이벤트 '떠돌이 용병단' 습격 전투 전용"
+  },
+  {
+   "id": "lizard_scout",
+   "name": "도마뱀 척후병",
+   "anim": "lizard_m",
+   "hp": 16,
+   "speed": 50,
+   "damage": 8,
+   "xp": 1,
+   "radius": 5,
+   "behavior": "ranged",
+   "desc": "이벤트 '도마뱀 척후병' 전투 전용",
+   "ranged": {
+    "range": 130,
+    "cd": 2.2,
+    "speed": 120,
+    "proj": "proj_bone"
+   }
   }
  ],
  "bosses": [

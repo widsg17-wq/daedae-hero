@@ -34,6 +34,10 @@ export type Reward =
 /** 선택지가 전투로 이어질 때 */
 export interface EventBattle {
   kind: 'battle' | 'elite';
+  /** 이 전투에 나오는 몹 id (오너: 해당하는 몹만 나오고 다 잡아야 끝남, 시간 제한 없음). 비우면 그 층 출현표 */
+  mobs?: string[];
+  /** 몹 수 (기본: 층·방 위치에 따라) */
+  count?: number;
   /** 정예로 나올 적 id (기본 오거) */
   elite?: string;
   /** 이기면 받는 보상 */
