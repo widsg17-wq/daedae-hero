@@ -4649,5 +4649,585 @@
     "ref": "item_longsword",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:38:51"
+  },
+  "item_gale_greaves": {
+    "final": "items/item_gale_greaves.png",
+    "final_hd": "items/item_gale_greaves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: greaves with small wind wings, teal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 409205106
+      },
+      {
+        "variant": 1,
+        "seed": 410205109
+      },
+      {
+        "variant": 2,
+        "seed": 411205112
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:39:05"
+  },
+  "item_giant_greaves": {
+    "final": "items/item_giant_greaves.png",
+    "final_hd": "items/item_giant_greaves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: huge iron greaves with rivets, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1170659894
+      },
+      {
+        "variant": 1,
+        "seed": 1171659897
+      },
+      {
+        "variant": 2,
+        "seed": 1172659900
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:39:14"
+  },
+  "item_shadowsilk_pants": {
+    "final": "items/item_shadowsilk_pants.png",
+    "final_hd": "items/item_shadowsilk_pants@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: black silk trousers with purple sheen, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2069446563
+      },
+      {
+        "variant": 1,
+        "seed": 2070446566
+      },
+      {
+        "variant": 2,
+        "seed": 2071446569
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:39:23"
+  },
+  "item_warfield_greaves": {
+    "final": "items/item_warfield_greaves.png",
+    "final_hd": "items/item_warfield_greaves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: blood stained bronze greaves, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1312148982
+      },
+      {
+        "variant": 1,
+        "seed": 1313148985
+      },
+      {
+        "variant": 2,
+        "seed": 1314148988
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:39:31"
+  },
+  "item_ancestor_pants": {
+    "final": "items/item_ancestor_pants.png",
+    "final_hd": "items/item_ancestor_pants@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: old family trousers with a faded crest patch, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1450415879
+      },
+      {
+        "variant": 1,
+        "seed": 1451415882
+      },
+      {
+        "variant": 2,
+        "seed": 1452415885
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:39:40"
+  },
+  "item_pickpocket_gloves": {
+    "final": "items/item_pickpocket_gloves.png",
+    "final_hd": "items/item_pickpocket_gloves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: thin black fingerless gloves, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3851107905
+      },
+      {
+        "variant": 1,
+        "seed": 3852107908
+      },
+      {
+        "variant": 2,
+        "seed": 3853107911
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:39:49"
+  },
+  "item_smith_gauntlets": {
+    "final": "items/item_smith_gauntlets.png",
+    "final_hd": "items/item_smith_gauntlets@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: heavy blacksmith gauntlets, soot gray, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2576544217
+      },
+      {
+        "variant": 1,
+        "seed": 2577544220
+      },
+      {
+        "variant": 2,
+        "seed": 2578544223
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:39:58"
+  },
+  "item_silk_hands": {
+    "final": "items/item_silk_hands.png",
+    "final_hd": "items/item_silk_hands@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: elegant white silk gloves with blue rune, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 412022759
+      },
+      {
+        "variant": 1,
+        "seed": 413022762
+      },
+      {
+        "variant": 2,
+        "seed": 414022765
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:40:07"
+  },
+  "item_brawler_gloves": {
+    "final": "items/item_brawler_gloves.png",
+    "final_hd": "items/item_brawler_gloves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: red wrapped brawler fist wraps, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2015245225
+      },
+      {
+        "variant": 1,
+        "seed": 2016245228
+      },
+      {
+        "variant": 2,
+        "seed": 2017245231
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:40:15"
+  },
+  "item_healer_gloves": {
+    "final": "items/item_healer_gloves.png",
+    "final_hd": "items/item_healer_gloves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: white gloves with a green cross, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3446747854
+      },
+      {
+        "variant": 1,
+        "seed": 3447747857
+      },
+      {
+        "variant": 2,
+        "seed": 3448747860
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:40:24"
+  },
+  "item_thousand_blades": {
+    "final": "items/item_thousand_blades.png",
+    "final_hd": "items/item_thousand_blades@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: gloves with tiny blades on the knuckles, silver, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2311282154
+      },
+      {
+        "variant": 1,
+        "seed": 2312282157
+      },
+      {
+        "variant": 2,
+        "seed": 2313282160
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:40:34"
+  },
+  "item_giant_fist": {
+    "final": "items/item_giant_fist.png",
+    "final_hd": "items/item_giant_fist@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an oversized iron fist gauntlet, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2385678056
+      },
+      {
+        "variant": 1,
+        "seed": 2386678059
+      },
+      {
+        "variant": 2,
+        "seed": 2387678062
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:40:43"
+  },
+  "item_manaflow_gloves": {
+    "final": "items/item_manaflow_gloves.png",
+    "final_hd": "items/item_manaflow_gloves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: gloves with flowing blue mana streams, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2839725915
+      },
+      {
+        "variant": 1,
+        "seed": 2840725918
+      },
+      {
+        "variant": 2,
+        "seed": 2841725921
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:40:53"
+  },
+  "item_slaughter_gauntlets": {
+    "final": "items/item_slaughter_gauntlets.png",
+    "final_hd": "items/item_slaughter_gauntlets@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: spiked black gauntlets with red glow, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2614733222
+      },
+      {
+        "variant": 1,
+        "seed": 2615733225
+      },
+      {
+        "variant": 2,
+        "seed": 2616733228
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:41:02"
+  },
+  "item_guardian_touch": {
+    "final": "items/item_guardian_touch.png",
+    "final_hd": "items/item_guardian_touch@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: golden gauntlets with a shield emblem, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1063226808
+      },
+      {
+        "variant": 1,
+        "seed": 1064226811
+      },
+      {
+        "variant": 2,
+        "seed": 1065226814
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:41:11"
+  },
+  "item_hunter_boots": {
+    "final": "items/item_hunter_boots.png",
+    "final_hd": "items/item_hunter_boots@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: green hunters boots, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3145688261
+      },
+      {
+        "variant": 1,
+        "seed": 3146688264
+      },
+      {
+        "variant": 2,
+        "seed": 3147688267
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:41:20"
+  },
+  "item_ironclad_boots": {
+    "final": "items/item_ironclad_boots.png",
+    "final_hd": "items/item_ironclad_boots@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: heavy ironclad boots, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2901111
+      },
+      {
+        "variant": 1,
+        "seed": 3901114
+      },
+      {
+        "variant": 2,
+        "seed": 4901117
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:41:29"
+  },
+  "item_sorcerer_shoes": {
+    "final": "items/item_sorcerer_shoes.png",
+    "final_hd": "items/item_sorcerer_shoes@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: curled purple sorcerer shoes, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 744570623
+      },
+      {
+        "variant": 1,
+        "seed": 745570626
+      },
+      {
+        "variant": 2,
+        "seed": 746570629
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:41:38"
+  },
+  "item_charger_boots": {
+    "final": "items/item_charger_boots.png",
+    "final_hd": "items/item_charger_boots@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: red cavalry charger boots, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4268321631
+      },
+      {
+        "variant": 1,
+        "seed": 4269321634
+      },
+      {
+        "variant": 2,
+        "seed": 4270321637
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:41:47"
+  },
+  "item_pilgrim_shoes": {
+    "final": "items/item_pilgrim_shoes.png",
+    "final_hd": "items/item_pilgrim_shoes@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: worn brown pilgrim sandals, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1299176766
+      },
+      {
+        "variant": 1,
+        "seed": 1300176769
+      },
+      {
+        "variant": 2,
+        "seed": 1301176772
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:41:56"
   }
 }
