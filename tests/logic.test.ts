@@ -171,6 +171,15 @@ describe('equipment (GDD 6.4)', () => {
     expect(c.legendary / 20000).toBeCloseTo(0.05, 1);
     for (let i = 0; i < 500; i++) expect(['epic', 'legendary']).toContain(rollRarity(rng, true));
   });
+  it('elite room drop is rare+ (T014), boss source by name', () => {
+    const rng = new Rng(12);
+    const c: Record<string, number> = { common: 0, rare: 0, epic: 0, legendary: 0 };
+    for (let i = 0; i < 10000; i++) c[rollRarity(rng, 'elite')]++;
+    expect(c.common).toBe(0);
+    expect(c.rare / 10000).toBeGreaterThan(0.4);
+    expect(c.epic + c.legendary).toBeGreaterThan(c.rare * 0.4);
+    for (let i = 0; i < 300; i++) expect(['epic', 'legendary']).toContain(rollRarity(rng, 'boss'));
+  });
   it('common/rare have no effects; epic 1, legendary 2', () => {
     expect(gen('common').effects).toHaveLength(0);
     expect(gen('rare').effects).toHaveLength(0);

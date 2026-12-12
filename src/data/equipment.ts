@@ -25,6 +25,8 @@ type RarityRow = (typeof design.rarity)['common'];
 export const RARITY_INFO = Object.fromEntries(RARITIES.map((r) => [r, { ...design.rarity[r], ...RARITY_COLOR[r] }])) as Record<Rarity, RarityRow & { color: string; hex: number }>;
 /** 보스 방 드랍: 에픽 75% / 전설 25% (오너) */
 export const BOSS_RARITY_WEIGHTS: Partial<Record<Rarity, number>> = Object.fromEntries(RARITIES.map((r) => [r, design.rarity[r].bossWeight]));
+/** 정예 방 드랍 (T014 제안): 확정 + 희귀 이상 — 원본 data/EQUIPMENT.md '정예 확률' */
+export const ELITE_RARITY_WEIGHTS: Partial<Record<Rarity, number>> = Object.fromEntries(RARITIES.map((r) => [r, design.rarity[r].eliteWeight]));
 /** 일반 드랍률: 방 하나 클리어당 15% (오너) */
 export const ROOM_DROP_CHANCE = 0.15;
 

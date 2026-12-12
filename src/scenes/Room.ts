@@ -47,6 +47,7 @@ export class RoomScene extends Phaser.Scene {
   private kind: RoomType = 'event';
   private item: Item | null = null;
   private boss = false;
+  private elite = false;
   private next: 'floorclear' | 'ending' | null = null;
   private rng = new Rng(1);
   private objs: Phaser.GameObjects.GameObject[] = [];
@@ -58,12 +59,13 @@ export class RoomScene extends Phaser.Scene {
   /** 이벤트 전투 뒤 결과 문장 */
   private resultText = '';
 
-  init(data: { type: RoomType; item?: Item; boss?: boolean; next?: 'floorclear' | 'ending'; text?: string }): void {
+  init(data: { type: RoomType; item?: Item; boss?: boolean; elite?: boolean; next?: 'floorclear' | 'ending'; text?: string }): void {
     this.kind = data.type;
     this.resultText = data.text ?? '';
     this.art = null;
     this.item = data.item ?? null;
     this.boss = !!data.boss;
+    this.elite = !!data.elite;
     this.next = data.next ?? null;
     this.rng = new Rng(newSeed());
     this.objs = [];
@@ -464,8 +466,8 @@ export class RoomScene extends Phaser.Scene {
   /** 장비 발견: 장착 / 가방 / 두고 가기 */
   private loot(): void {
     const run = state.run!;
-    const it = this.item ?? generateItem(this.rng, run.floor, rollRarity(this.rng, this.boss));
-    const title = this.boss ? '보스의 전리품!' : '장비 발견!';
+    const it = this.item ?? generateItem(this.rng, run.floor, rollRarity(this.rng, this.boss ? 'boss' : this.elite ? 'elite' : 'room'));
+    const title = this.boss ? '보스의 전리품!' : this.elite ? '정예의 전리품!' : '장비 발견!';
     const bagN = (run.hero.bag ?? []).length;
     this.show(title, `\n\n\n${itemDesc(it)}`, null, [
       { label: '장착한다 (지금 장비는 가방으로)', run: () => (equipItem(run.hero, it), `${itemName(it)}을(를) 장착했다.`) },

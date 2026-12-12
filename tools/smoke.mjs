@@ -482,6 +482,28 @@ try {
   await sleep(400);
   await shot('32-event-reward');
 
+  // 정예 방 (T014): 지도의 정예 노드 클리어 → 희귀 이상 장비 확정
+  await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Battle', { type: 'elite' }));
+  await expectScene('Battle');
+  await sleep(1400);
+  await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.pendingLevels = 0;
+    b.cleared = true;
+    b.finish();
+  });
+  await expectScene('Room');
+  await sleep(400);
+  const eliteLoot = await page.evaluate(() => {
+    const r = window.__game.scene.getScene('Room');
+    return { kind: r.kind, elite: r.elite, texts: r.children.list.filter((o) => o.type === 'Text').map((o) => o.text).join('|') };
+  });
+  if (eliteLoot.kind !== 'loot' || !eliteLoot.elite || !eliteLoot.texts.includes('정예의 전리품') || eliteLoot.texts.includes('[일반]'))
+    throw new Error(`정예 방 확정 드랍 실패: ${JSON.stringify(eliteLoot).slice(0, 300)}`);
+  await shot('32b-elite-loot');
+  await key('Digit3');
+  await sleep(300);
+
   // 보스전 (T010): 해골 왕 — 패턴·탄막·체력바·처치 후 층 클리어 화면
   await page.evaluate(() => {
     const r = window.__dd.run;

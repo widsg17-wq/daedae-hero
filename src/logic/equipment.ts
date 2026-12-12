@@ -1,4 +1,4 @@
-import { BASE_BY_ID, BOSS_RARITY_WEIGHTS, EFFECT_BY_ID, EQUIP_SLOTS, isPct, ITEM_BASES, NAMED_BY_ID, NAMED_ITEMS, RARITIES, RARITY_INFO, SLOT_OPTIONS, SUB_STATS, SUBSTAT_BY_ID, type EquipSlot, type Item, type ItemCategory, type ItemEffect, type NamedItemDef, type OptWeight, type Rarity, type SubStat } from '../data/equipment';
+import { BASE_BY_ID, BOSS_RARITY_WEIGHTS, EFFECT_BY_ID, ELITE_RARITY_WEIGHTS, EQUIP_SLOTS, isPct, ITEM_BASES, NAMED_BY_ID, NAMED_ITEMS, RARITIES, RARITY_INFO, SLOT_OPTIONS, SUB_STATS, SUBSTAT_BY_ID, type EquipSlot, type Item, type ItemCategory, type ItemEffect, type NamedItemDef, type OptWeight, type Rarity, type SubStat } from '../data/equipment';
 import type { Rng } from './rng';
 
 export const BAG_SIZE = 8;
@@ -7,9 +7,14 @@ export type Equipment = Partial<Record<EquipSlot, Item>>;
 let uidCounter = 0;
 const newUid = (rng: Rng) => `i${Date.now().toString(36)}${(uidCounter++).toString(36)}${Math.floor(rng.next() * 1e6).toString(36)}`;
 
-/** 희귀도 굴림: 일반50/희귀30/에픽15/전설5, 보스는 에픽75/전설25 (오너) */
-export function rollRarity(rng: Rng, boss = false): Rarity {
-  if (boss) return rng.weighted(RARITIES, (r) => BOSS_RARITY_WEIGHTS[r] ?? 0);
+/** 드랍 출처: 일반 방 / 정예 방(희귀 이상 확정) / 보스 방(에픽 이상 확정) */
+export type DropSource = 'room' | 'elite' | 'boss';
+
+/** 희귀도 굴림: 일반50/희귀30/에픽15/전설5, 보스는 에픽75/전설25 (오너), 정예는 희귀60/에픽32/전설8 (제안) */
+export function rollRarity(rng: Rng, source: DropSource | boolean = 'room'): Rarity {
+  const src = source === true ? 'boss' : source === false ? 'room' : source;
+  if (src === 'boss') return rng.weighted(RARITIES, (r) => BOSS_RARITY_WEIGHTS[r] ?? 0);
+  if (src === 'elite') return rng.weighted(RARITIES, (r) => ELITE_RARITY_WEIGHTS[r] ?? 0);
   return rng.weighted(RARITIES, (r) => RARITY_INFO[r].weight);
 }
 

@@ -1235,8 +1235,9 @@ export class BattleScene extends Phaser.Scene {
       state.save();
       return void this.scene.start('Room', { type: 'result', text: `${this.eventBattle.winText}\n\n${lines.join('\n')}` });
     }
-    // 장비 드랍 (GDD 6.4): 보스는 에픽 이상 확정, 그 외 방 클리어당 15%
+    // 장비 드랍 (GDD 6.4): 보스는 에픽 이상 확정, 정예 방은 희귀 이상 확정(T014), 그 외 방 클리어당 15%
     if (this.kind === 'boss') this.scene.start('Room', { type: 'loot', boss: true, next: run.map.final ? 'ending' : 'floorclear' });
+    else if (this.kind === 'elite') this.scene.start('Room', { type: 'loot', elite: true });
     else if (this.rng.chance(ROOM_DROP_CHANCE)) this.scene.start('Room', { type: 'loot' });
     else this.scene.start('Map');
   }

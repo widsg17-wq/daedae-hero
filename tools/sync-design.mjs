@@ -63,7 +63,7 @@ function equipment() {
   const subByName = Object.fromEntries(substats.map((s) => [s.name, s.id]));
   const rarity = {};
   for (const r of t.rarity)
-    rarity[lookup(RARITY, r.희귀도, '희귀도')] = { name: r.희귀도, weight: num(r.확률, '확률'), bossWeight: num(r['보스 확률'], '보스 확률'), mult: num(r['수치 배율'], '수치 배율'), randomOpts: num(r['랜덤 옵션 수'], '랜덤 옵션 수'), effectMult: num(r['효과 배율'], '효과 배율'), priceMult: num(r['가격 배수'], '가격 배수') };
+    rarity[lookup(RARITY, r.희귀도, '희귀도')] = { name: r.희귀도, weight: num(r.확률, '확률'), bossWeight: num(r['보스 확률'], '보스 확률'), eliteWeight: r['정예 확률'] == null || r['정예 확률'] === '' ? (r.희귀도 === '일반' ? 0 : num(r.확률, '확률')) : num(r['정예 확률'], '정예 확률'), mult: num(r['수치 배율'], '수치 배율'), randomOpts: num(r['랜덤 옵션 수'], '랜덤 옵션 수'), effectMult: num(r['효과 배율'], '효과 배율'), priceMult: num(r['가격 배수'], '가격 배수') };
   const slots = {};
   for (const r of t.slots) slots[lookup(CATEGORY, r.부위, '부위')] = { base: weighted(r['기본 옵션'], subByName, `부위 ${r.부위}`), random: weighted(r['랜덤 옵션 후보'], subByName, `부위 ${r.부위}`) };
   const bases = t.bases.map((r) => ({ id: r.id, name: r.이름, category: lookup(CATEGORY, r.부위, `기본 장비 ${r.id}`), icon: num(r.아이콘, r.id) }));
