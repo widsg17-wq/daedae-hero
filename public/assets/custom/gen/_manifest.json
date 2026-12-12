@@ -6389,5 +6389,585 @@
     "ref": "event_dying_comrade",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:49:02"
+  },
+  "event_forbidden_library": {
+    "final": "scenes/event_forbidden_library.png",
+    "final_hd": "scenes/event_forbidden_library@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dark library with chained books floating and whispering, eerie green glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1193440553
+      },
+      {
+        "variant": 1,
+        "seed": 1194440556
+      },
+      {
+        "variant": 2,
+        "seed": 1195440559
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:49:19"
+  },
+  "event_training_hall": {
+    "final": "scenes/event_training_hall.png",
+    "final_hd": "scenes/event_training_hall@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an abandoned knights training hall with wooden dummies and practice swords, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3996602196
+      },
+      {
+        "variant": 1,
+        "seed": 3997602199
+      },
+      {
+        "variant": 2,
+        "seed": 3998602202
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:49:30"
+  },
+  "event_blood_pool": {
+    "final": "scenes/event_blood_pool.png",
+    "final_hd": "scenes/event_blood_pool@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a bubbling crimson pool in a stone chamber, eerie red glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 141772850
+      },
+      {
+        "variant": 1,
+        "seed": 142772853
+      },
+      {
+        "variant": 2,
+        "seed": 143772856
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:49:42"
+  },
+  "event_prison_riot": {
+    "final": "scenes/event_prison_riot.png",
+    "final_hd": "scenes/event_prison_riot@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dungeon prison in chaos, prisoners and orc guards fighting, open cell doors, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2212026520
+      },
+      {
+        "variant": 1,
+        "seed": 2213026523
+      },
+      {
+        "variant": 2,
+        "seed": 2214026526
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:49:53"
+  },
+  "event_mirror_self": {
+    "final": "scenes/event_mirror_self.png",
+    "final_hd": "scenes/event_mirror_self@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tall ornate mirror with a knight stepping out of the reflection, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2473257388
+      },
+      {
+        "variant": 1,
+        "seed": 2474257391
+      },
+      {
+        "variant": 2,
+        "seed": 2475257394
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:50:06"
+  },
+  "event_war_shrine": {
+    "final": "scenes/event_war_shrine.png",
+    "final_hd": "scenes/event_war_shrine@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a war god shrine piled with bloody weapons and a giant axe, braziers, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3283708780
+      },
+      {
+        "variant": 1,
+        "seed": 3284708783
+      },
+      {
+        "variant": 2,
+        "seed": 3285708786
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:50:18"
+  },
+  "event_poison_gas": {
+    "final": "scenes/event_poison_gas.png",
+    "final_hd": "scenes/event_poison_gas@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dungeon corridor filled with thick green poison fog, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3277177616
+      },
+      {
+        "variant": 1,
+        "seed": 3278177619
+      },
+      {
+        "variant": 2,
+        "seed": 3279177622
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:50:30"
+  },
+  "event_dragon_whelp": {
+    "final": "scenes/event_dragon_whelp.png",
+    "final_hd": "scenes/event_dragon_whelp@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small red baby dragon sleeping on a pile of gold treasure, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1082312697
+      },
+      {
+        "variant": 1,
+        "seed": 1083312700
+      },
+      {
+        "variant": 2,
+        "seed": 1084312703
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:50:42"
+  },
+  "event_gamblers_table": {
+    "final": "scenes/event_gamblers_table.png",
+    "final_hd": "scenes/event_gamblers_table@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: three skeletons playing dice around a wooden table with coins, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 811344727
+      },
+      {
+        "variant": 1,
+        "seed": 812344730
+      },
+      {
+        "variant": 2,
+        "seed": 813344733
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:50:54"
+  },
+  "event_fountain": {
+    "final": "scenes/event_fountain.png",
+    "final_hd": "scenes/event_fountain@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a calm stone fountain with clear blue water in a dungeon room, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 50077883
+      },
+      {
+        "variant": 1,
+        "seed": 51077886
+      },
+      {
+        "variant": 2,
+        "seed": 52077889
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:51:07"
+  },
+  "event_chest": {
+    "final": "scenes/event_chest.png",
+    "final_hd": "scenes/event_chest@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a suspicious treasure chest alone in the middle of a dungeon room, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4187478430
+      },
+      {
+        "variant": 1,
+        "seed": 4188478433
+      },
+      {
+        "variant": 2,
+        "seed": 4189478436
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:51:20"
+  },
+  "event_ancestor_mark": {
+    "final": "scenes/event_ancestor_mark.png",
+    "final_hd": "scenes/event_ancestor_mark@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a family name scratched on a dungeon wall beside an old broken helmet, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1757078631
+      },
+      {
+        "variant": 1,
+        "seed": 1758078634
+      },
+      {
+        "variant": 2,
+        "seed": 1759078637
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:51:33"
+  },
+  "event_purify_altar": {
+    "final": "scenes/event_purify_altar.png",
+    "final_hd": "scenes/event_purify_altar@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a stone altar with a pure white blue flame, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1893352464
+      },
+      {
+        "variant": 1,
+        "seed": 1894352467
+      },
+      {
+        "variant": 2,
+        "seed": 1895352470
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:51:48"
+  },
+  "event_blood_grail": {
+    "final": "scenes/event_blood_grail.png",
+    "final_hd": "scenes/event_blood_grail@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a golden grail filled with glowing red liquid on a pedestal, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2670780515
+      },
+      {
+        "variant": 1,
+        "seed": 2671780518
+      },
+      {
+        "variant": 2,
+        "seed": 2672780521
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:52:02"
+  },
+  "event_corrupt_idol": {
+    "final": "scenes/event_corrupt_idol.png",
+    "final_hd": "scenes/event_corrupt_idol@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black stone idol whispering with purple glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 185437153
+      },
+      {
+        "variant": 1,
+        "seed": 186437156
+      },
+      {
+        "variant": 2,
+        "seed": 187437159
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:52:16"
+  },
+  "event_lethe_spring": {
+    "final": "scenes/event_lethe_spring.png",
+    "final_hd": "scenes/event_lethe_spring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a misty pale spring of forgetting with silver water, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1647702868
+      },
+      {
+        "variant": 1,
+        "seed": 1648702871
+      },
+      {
+        "variant": 2,
+        "seed": 1649702874
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:52:29"
+  },
+  "event_priest": {
+    "final": "scenes/event_priest.png",
+    "final_hd": "scenes/event_priest@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an old wandering priest in a worn robe with a lantern, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1196356472
+      },
+      {
+        "variant": 1,
+        "seed": 1197356475
+      },
+      {
+        "variant": 2,
+        "seed": 1198356478
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:52:42"
+  },
+  "event_witch": {
+    "final": "scenes/event_witch.png",
+    "final_hd": "scenes/event_witch@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sly witch offering a glowing potion, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 945980654
+      },
+      {
+        "variant": 1,
+        "seed": 946980657
+      },
+      {
+        "variant": 2,
+        "seed": 947980660
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:52:54"
+  },
+  "event_fortune": {
+    "final": "scenes/event_fortune.png",
+    "final_hd": "scenes/event_fortune@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a blindfolded fortune teller holding out a single tarot card in a tent, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 393320626
+      },
+      {
+        "variant": 1,
+        "seed": 394320629
+      },
+      {
+        "variant": 2,
+        "seed": 395320632
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:53:07"
+  },
+  "event_coffin": {
+    "final": "scenes/event_coffin.png",
+    "final_hd": "scenes/event_coffin@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a chained coffin with gold coins piled on top, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2139436193
+      },
+      {
+        "variant": 1,
+        "seed": 2140436196
+      },
+      {
+        "variant": 2,
+        "seed": 2141436199
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:53:20"
   }
 }
