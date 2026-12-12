@@ -5229,5 +5229,585 @@
     "ref": "item_longsword",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:41:56"
+  },
+  "item_windwalk": {
+    "final": "items/item_windwalk.png",
+    "final_hd": "items/item_windwalk@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: boots with small white wings, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1240573217
+      },
+      {
+        "variant": 1,
+        "seed": 1241573220
+      },
+      {
+        "variant": 2,
+        "seed": 1242573223
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:42:11"
+  },
+  "item_earthstride": {
+    "final": "items/item_earthstride.png",
+    "final_hd": "items/item_earthstride@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: stone plated boots, brown and gray, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3137201701
+      },
+      {
+        "variant": 1,
+        "seed": 3138201704
+      },
+      {
+        "variant": 2,
+        "seed": 3139201707
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:42:19"
+  },
+  "item_blink_shoes": {
+    "final": "items/item_blink_shoes.png",
+    "final_hd": "items/item_blink_shoes@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: shoes leaving blue teleport sparkles, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1344946837
+      },
+      {
+        "variant": 1,
+        "seed": 1345946840
+      },
+      {
+        "variant": 2,
+        "seed": 1346946843
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:42:28"
+  },
+  "item_war_hooves": {
+    "final": "items/item_war_hooves.png",
+    "final_hd": "items/item_war_hooves@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: boots shaped like iron hooves, dark red, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3816561473
+      },
+      {
+        "variant": 1,
+        "seed": 3817561476
+      },
+      {
+        "variant": 2,
+        "seed": 3818561479
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:42:38"
+  },
+  "item_homecoming_boots": {
+    "final": "items/item_homecoming_boots.png",
+    "final_hd": "items/item_homecoming_boots@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: cozy brown boots with a tiny house charm, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1719404965
+      },
+      {
+        "variant": 1,
+        "seed": 1720404968
+      },
+      {
+        "variant": 2,
+        "seed": 1721404971
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:42:47"
+  },
+  "item_might_ring": {
+    "final": "items/item_might_ring.png",
+    "final_hd": "items/item_might_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a thick iron ring with a red gem, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 708154396
+      },
+      {
+        "variant": 1,
+        "seed": 709154399
+      },
+      {
+        "variant": 2,
+        "seed": 710154402
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:42:56"
+  },
+  "item_wind_ring": {
+    "final": "items/item_wind_ring.png",
+    "final_hd": "items/item_wind_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a ring with a green swirling gem, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2694568560
+      },
+      {
+        "variant": 1,
+        "seed": 2695568563
+      },
+      {
+        "variant": 2,
+        "seed": 2696568566
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:43:05"
+  },
+  "item_wisdom_ring": {
+    "final": "items/item_wisdom_ring.png",
+    "final_hd": "items/item_wisdom_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a ring with a blue owl gem, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4085771586
+      },
+      {
+        "variant": 1,
+        "seed": 4086771589
+      },
+      {
+        "variant": 2,
+        "seed": 4087771592
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:43:14"
+  },
+  "item_wrath_ring": {
+    "final": "items/item_wrath_ring.png",
+    "final_hd": "items/item_wrath_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a ring with a burning red gem, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2343728806
+      },
+      {
+        "variant": 1,
+        "seed": 2344728809
+      },
+      {
+        "variant": 2,
+        "seed": 2345728812
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:43:23"
+  },
+  "item_life_ring": {
+    "final": "items/item_life_ring.png",
+    "final_hd": "items/item_life_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a ring with a green heart gem, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2787405888
+      },
+      {
+        "variant": 1,
+        "seed": 2788405891
+      },
+      {
+        "variant": 2,
+        "seed": 2789405894
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:43:32"
+  },
+  "item_king_seal": {
+    "final": "items/item_king_seal.png",
+    "final_hd": "items/item_king_seal@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a royal gold signet ring with a crown, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 506931265
+      },
+      {
+        "variant": 1,
+        "seed": 507931268
+      },
+      {
+        "variant": 2,
+        "seed": 508931271
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:43:41"
+  },
+  "item_storm_loop": {
+    "final": "items/item_storm_loop.png",
+    "final_hd": "items/item_storm_loop@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a ring crackling with tiny lightning, silver and blue, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 884454438
+      },
+      {
+        "variant": 1,
+        "seed": 885454441
+      },
+      {
+        "variant": 2,
+        "seed": 886454444
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:43:51"
+  },
+  "item_archmage_ring": {
+    "final": "items/item_archmage_ring.png",
+    "final_hd": "items/item_archmage_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a ring with a floating violet crystal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 557873748
+      },
+      {
+        "variant": 1,
+        "seed": 558873751
+      },
+      {
+        "variant": 2,
+        "seed": 559873754
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:44:00"
+  },
+  "item_ruin_ring": {
+    "final": "items/item_ruin_ring.png",
+    "final_hd": "items/item_ruin_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black ring with a cracked red stone, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 784905781
+      },
+      {
+        "variant": 1,
+        "seed": 785905784
+      },
+      {
+        "variant": 2,
+        "seed": 786905787
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:44:09"
+  },
+  "item_bloodpact_ring": {
+    "final": "items/item_bloodpact_ring.png",
+    "final_hd": "items/item_bloodpact_ring@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: two interlocked rings with a blood drop, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3098710806
+      },
+      {
+        "variant": 1,
+        "seed": 3099710809
+      },
+      {
+        "variant": 2,
+        "seed": 3100710812
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:44:18"
+  },
+  "item_guardian_amulet": {
+    "final": "items/item_guardian_amulet.png",
+    "final_hd": "items/item_guardian_amulet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an amulet with a small silver shield, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2962153373
+      },
+      {
+        "variant": 1,
+        "seed": 2963153376
+      },
+      {
+        "variant": 2,
+        "seed": 2964153379
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:44:27"
+  },
+  "item_star_amulet": {
+    "final": "items/item_star_amulet.png",
+    "final_hd": "items/item_star_amulet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a star shaped amulet glowing pale yellow, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3103411490
+      },
+      {
+        "variant": 1,
+        "seed": 3104411493
+      },
+      {
+        "variant": 2,
+        "seed": 3105411496
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:44:37"
+  },
+  "item_skull_amulet": {
+    "final": "items/item_skull_amulet.png",
+    "final_hd": "items/item_skull_amulet@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an amulet with a tiny white skull, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2290361173
+      },
+      {
+        "variant": 1,
+        "seed": 2291361176
+      },
+      {
+        "variant": 2,
+        "seed": 2292361179
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:44:45"
+  },
+  "item_hunt_charm": {
+    "final": "items/item_hunt_charm.png",
+    "final_hd": "items/item_hunt_charm@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a charm made of a feather and fang, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2119988655
+      },
+      {
+        "variant": 1,
+        "seed": 2120988658
+      },
+      {
+        "variant": 2,
+        "seed": 2121988661
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:44:54"
+  },
+  "item_saint_rosary": {
+    "final": "items/item_saint_rosary.png",
+    "final_hd": "items/item_saint_rosary@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a white bead rosary with a gold cross, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3684822636
+      },
+      {
+        "variant": 1,
+        "seed": 3685822639
+      },
+      {
+        "variant": 2,
+        "seed": 3686822642
+      }
+    ],
+    "ref": "item_longsword",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:45:04"
   }
 }
