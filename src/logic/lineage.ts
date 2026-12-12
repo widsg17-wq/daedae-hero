@@ -1,13 +1,15 @@
 import type { EquipSlot, Item, ItemEffect } from '../data/equipment';
 import { BAG_SIZE, effectSum, equipInto, equipmentTotals, equippedItems, starterWeapon, type Equipment } from './equipment';
-import { TRAIT_BY_ID, UPGRADE_BY_ID } from '../data/traits';
+import { MAX_TRAIT_LV, TRAIT_BY_ID, traitMult, UPGRADE_BY_ID } from '../data/traits';
 import { generateMap, type FloorMap } from './map';
 import type { Augment } from '../data/skills';
 import { Rng } from './rng';
 import { addStats, castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
+/** 가보함에서 한 번에 들고 갈 수 있는 수 [제안] */
+export const VAULT_CARRY = 2;
 
 export type Gender = 'm' | 'f';
 export type GenderPref = 'random' | Gender;
@@ -31,6 +33,8 @@ export interface Legacy {
   vault: Item[];
   /** 계승되는 저주·축복 id */
   traits: string[];
+  /** 저주·축복 강화 단계 (없으면 1) */
+  traitLv?: Record<string, number>;
   graves: Grave[];
   /** 다음 세대가 바로 장착할 가보 */
   pendingHeirloom: Item | null;
@@ -58,6 +62,8 @@ export interface Hero {
   /** 이번 세대가 물려받은 가보 아이템 id — 장착한 채 사망하면 소실 위험 */
   /** 물려받은 가보의 uid */
   heirloomEquipped: string | null;
+  /** 출발 전 가보함에서 꺼내 온 가보 uid — 사망 시 소실 위험, 살아남으면 가보함으로 돌아감 */
+  heirlooms?: string[];
 }
 
 export interface Run {
@@ -72,6 +78,8 @@ export interface Run {
   augmentSince: number;
   /** 시작 스킬을 골랐는지 */
   starterChosen: boolean;
+  /** 출발 전 가보함을 확인했는지 */
+  vaultChecked?: boolean;
 }
 
 const GIVEN_M = ['철수', '돌쇠', '길동', '복남', '몽룡', '덕배', '만수', '칠복', '갑돌', '귀동', '만복', '용팔'];
@@ -149,13 +157,14 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
   for (const tid of legacy.traits) {
     const t = TRAIT_BY_ID[tid];
     if (!t) continue;
-    hpMult *= t.maxHpMult ?? 1;
-    speedMult *= t.speedMult ?? 1;
-    goldMult *= t.goldMult ?? 1;
-    soulMult *= t.soulMult ?? 1;
-    enemyHpMult *= t.enemyHpMult ?? 1;
-    damageMult *= t.damageMult ?? 1;
-    sight += t.sightDelta ?? 0;
+    const lv = traitLevel(legacy, tid);
+    hpMult *= traitMult(t, 'maxHpMult', lv);
+    speedMult *= traitMult(t, 'speedMult', lv);
+    goldMult *= traitMult(t, 'goldMult', lv);
+    soulMult *= traitMult(t, 'soulMult', lv);
+    enemyHpMult *= traitMult(t, 'enemyHpMult', lv);
+    damageMult *= traitMult(t, 'damageMult', lv);
+    sight += (t.sightDelta ?? 0) * lv;
   }
   return {
     stats,
@@ -181,6 +190,10 @@ export function heirloomLossChance(legacy: Legacy): number {
 export interface DeathOutcome {
   /** 장착 가보가 소실되었는지 */
   heirloomLost: Item | null;
+  /** 가보함에서 꺼내 온 가보 중 소실된 것 (heirloomLost 포함) */
+  heirloomsLost: Item[];
+  /** 살아남아 가보함으로 돌아간 가보 */
+  heirloomsReturned: Item[];
   /** 자식에게 넘어갈 장비 — 장착+가방 중 랜덤 1개 (GDD 6.2, 오너) */
   inherited: Item | null;
 }
@@ -191,14 +204,33 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
   legacy.souls += run.soulsThisRun;
   legacy.graves.push({ name: hero.name, generation: hero.generation, floor: run.floor, level: hero.level, cause });
   let heirloomLost: Item | null = null;
+  const heirloomsLost: Item[] = [];
+  const heirloomsReturned: Item[] = [];
+  const remove = (it: Item) => {
+    for (const s of Object.keys(hero.equipment) as EquipSlot[]) if (hero.equipment[s]?.uid === it.uid) delete hero.equipment[s];
+    hero.bag = (hero.bag ?? []).filter((x) => x.uid !== it.uid);
+  };
+  // 물려받아 장착한 가보 (계승 화면에서 '장착' 선택)
   const worn = equippedItems(hero.equipment);
   const heir = worn.find((it) => it.uid === hero.heirloomEquipped);
   if (!victory && heir && rng.chance(heirloomLossChance(legacy))) {
     heirloomLost = heir;
-    for (const s of Object.keys(hero.equipment) as EquipSlot[]) if (hero.equipment[s]?.uid === heir.uid) delete hero.equipment[s];
+    heirloomsLost.push(heir);
+    remove(heir);
+  }
+  // 가보함에서 꺼내 온 가보: 소실 판정, 살아남으면 드워프가 가보함으로 되돌린다
+  const carried = new Set(hero.heirlooms ?? []);
+  for (const it of [...equippedItems(hero.equipment), ...(hero.bag ?? [])]) {
+    if (!carried.has(it.uid)) continue;
+    remove(it);
+    if (!victory && rng.chance(heirloomLossChance(legacy))) heirloomsLost.push(it);
+    else {
+      legacy.vault.push(it);
+      heirloomsReturned.push(it);
+    }
   }
   const all = [...equippedItems(hero.equipment), ...(hero.bag ?? [])];
-  return { heirloomLost, inherited: all.length ? rng.pick(all) : null };
+  return { heirloomLost, heirloomsLost, heirloomsReturned, inherited: all.length ? rng.pick(all) : null };
 }
 
 /** 계승 결정: 아이템 하나를 보관 또는 다음 세대 장착 */
@@ -228,6 +260,47 @@ export function buyUpgrade(legacy: Legacy, id: string): boolean {
 /** 축복/저주 추가 (중복이면 무시) */
 export function addTrait(legacy: Legacy, id: string): void {
   if (TRAIT_BY_ID[id] && !legacy.traits.includes(id)) legacy.traits.push(id);
+}
+
+export function traitLevel(legacy: Legacy, id: string): number {
+  return legacy.traits.includes(id) ? (legacy.traitLv?.[id] ?? 1) : 0;
+}
+
+/** 저주·축복 제거 */
+export function removeTrait(legacy: Legacy, id: string): void {
+  legacy.traits = legacy.traits.filter((t) => t !== id);
+  if (legacy.traitLv) delete legacy.traitLv[id];
+}
+
+/** 저주·축복 강화 (최대 단계면 false) */
+export function upgradeTrait(legacy: Legacy, id: string): boolean {
+  const lv = traitLevel(legacy, id);
+  if (lv <= 0 || lv >= MAX_TRAIT_LV) return false;
+  (legacy.traitLv ??= {})[id] = lv + 1;
+  return true;
+}
+
+/** 가보함에서 꺼내 이번 용사가 들고 간다 (바로 장착, 원래 장비는 가방으로) */
+export function takeFromVault(legacy: Legacy, hero: Hero, uid: string): boolean {
+  const it = legacy.vault.find((x) => x.uid === uid);
+  if (!it || (hero.heirlooms ?? []).length >= VAULT_CARRY) return false;
+  legacy.vault = legacy.vault.filter((x) => x.uid !== uid);
+  (hero.heirlooms ??= []).push(uid);
+  // 가보는 바로 장착 (원래 장비는 가방으로)
+  equipItem(hero, it);
+  return true;
+}
+
+/** 가보함으로 되돌린다 (출발 전에만) */
+export function returnToVault(legacy: Legacy, hero: Hero, uid: string): boolean {
+  if (!(hero.heirlooms ?? []).includes(uid)) return false;
+  const it = [...equippedItems(hero.equipment), ...(hero.bag ?? [])].find((x) => x.uid === uid);
+  if (!it) return false;
+  for (const s of Object.keys(hero.equipment) as EquipSlot[]) if (hero.equipment[s]?.uid === uid) delete hero.equipment[s];
+  hero.bag = (hero.bag ?? []).filter((x) => x.uid !== uid);
+  hero.heirlooms = hero.heirlooms!.filter((x) => x !== uid);
+  legacy.vault.push(it);
+  return true;
 }
 
 export { BAG_SIZE };

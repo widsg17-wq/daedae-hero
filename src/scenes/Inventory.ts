@@ -56,7 +56,7 @@ export class InventoryScene extends Phaser.Scene {
         it = undefined;
         label = `${SLOT_NAME[slot]}: (양손 무기 사용 중)`;
         disabled = true;
-      } else label = it ? `${SLOT_NAME[slot]}: ${itemLine(it)}${it.uid === hero.heirloomEquipped ? ' ★가보' : ''}` : `${SLOT_NAME[slot]}: —`;
+      } else label = it ? `${SLOT_NAME[slot]}: ${itemLine(it)}${it.uid === hero.heirloomEquipped || (hero.heirlooms ?? []).includes(it.uid) ? ' ★가보' : ''}` : `${SLOT_NAME[slot]}: —`;
       const b = add(button(this, 166, y, 300, 21, label, () => {
         if (!it) return;
         if (unequipItem(hero, slot)) sfx(this, 'select', 0.6);

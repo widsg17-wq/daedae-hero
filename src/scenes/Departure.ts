@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { bgm } from '../audio';
 import { BASE_BY_ID, itemName } from '../data/equipment';
 import { equippedItems } from '../logic/equipment';
-import { TRAIT_BY_ID } from '../data/traits';
+import { drawTraitBar } from '../ui/traitBar';
 import { state } from '../state';
 import { COLORS, fadeTo, H, txt, W } from '../ui/ui';
 import { genKey } from '../data/genAssets';
@@ -21,6 +21,11 @@ export class DepartureScene extends Phaser.Scene {
     const run = state.run ?? state.startRun();
     const L = state.legacy;
     const hero = run.hero;
+    // 출발 전 가보함 확인 (보관한 가보가 있을 때만)
+    if (!run.vaultChecked) {
+      if (L.vault.length) return void this.scene.start('Vault');
+      run.vaultChecked = true;
+    }
     if (!settings.showDepartureScene) {
       this.scene.start(run.starterChosen ? 'Map' : 'Starter');
       return;
@@ -60,7 +65,9 @@ export class DepartureScene extends Phaser.Scene {
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
 
     const weapon = hero.equipment.weapon1 ?? null;
-    const heirItem = equippedItems(hero.equipment).find((x) => x.uid === hero.heirloomEquipped);
+    const heirSet = new Set([hero.heirloomEquipped, ...(hero.heirlooms ?? [])]);
+    const heirItems = [...equippedItems(hero.equipment), ...(hero.bag ?? [])].filter((x) => heirSet.has(x.uid));
+    const heirItem = heirItems[0];
     if (heirItem) {
       const shine = this.add.image(heroSpr.x + 8, heroSpr.y, 'items', BASE_BY_ID[heirItem.base]?.icon ?? 0).setScale(1.2);
       this.tweens.add({ targets: shine, alpha: 0.4, yoyo: true, repeat: -1, duration: 300 });
@@ -73,10 +80,10 @@ export class DepartureScene extends Phaser.Scene {
       `${L.familyName} 가문 ${hero.generation}대 용사, ${hero.name}`,
       L.generation === 1 ? '가문의 첫 번째 용사가 마왕성으로 떠난다.' : `선대 ${L.graves.length}명의 뜻을 이어, 다시 마왕성으로.`,
     ];
-    if (heirItem) lines.push(`가보 [${itemName(heirItem)}]을(를) 들고 간다.`);
+    if (heirItems.length) lines.push(`가보 ${heirItems.map((x) => `[${itemName(x)}]`).join(', ')}을(를) 들고 간다.`);
     else if (weapon) lines.push(`무기: ${itemName(weapon)}`);
     lines.push(`배웅하는 ${sg === 'f' ? '아내와' : '남편과'} ${cg === 'm' ? '아들' : '딸'} — 이 아이가 다음 세대 용사가 된다.`);
-    if (L.traits.length) lines.push('혈통: ' + L.traits.map((t) => TRAIT_BY_ID[t]?.name).filter(Boolean).join(', '));
+    drawTraitBar(this, L, 4);
     const caption = txt(this, W / 2, 40, lines.join('\n'), 12).setOrigin(0.5, 0).setAlpha(0);
     this.tweens.add({ targets: caption, alpha: 1, duration: 600 });
 

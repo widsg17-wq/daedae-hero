@@ -5,8 +5,8 @@ import { effectText, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, type
 const RARITY_NAME = Object.fromEntries(Object.entries(RARITY_INFO).map(([k, v]) => [k, v.name])) as Record<Rarity, string>;
 import { generateItem, itemPrice, rollRarity } from '../logic/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
-import { TRAITS } from '../data/traits';
-import { addToBag, addTrait, applyRoomClearHeal, BAG_SIZE, deriveHero, equipItem } from '../logic/lineage';
+import { lvMark, MAX_TRAIT_LV, TRAITS, TRAIT_BY_ID, traitDesc, type TraitDef } from '../data/traits';
+import { addToBag, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, BAG_SIZE, deriveHero, equipItem } from '../logic/lineage';
 import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
@@ -116,35 +116,151 @@ export class RoomScene extends Phaser.Scene {
     return Math.round(h.hp - before);
   }
 
+  private tName(t: TraitDef, lv = traitLevel(state.legacy, t.id) || 1): string {
+    return `${t.name}${lvMark(lv)}`;
+  }
+
+  /** 새 저주/축복을 얻는다. 더 얻을 게 없으면 가진 것 중 하나가 강화된다. */
+  private gainTrait(kind: 'blessing' | 'curse'): string {
+    const L = state.legacy;
+    const word = kind === 'curse' ? '저주' : '축복';
+    const fresh = TRAITS.filter((t) => t.kind === kind && !L.traits.includes(t.id));
+    if (fresh.length) {
+      const t = this.rng.pick(fresh);
+      addTrait(L, t.id);
+      return `${word} [${t.name}] — ${traitDesc(t)}`;
+    }
+    const up = this.owned(kind, true);
+    if (up.length) {
+      const t = this.rng.pick(up);
+      upgradeTrait(L, t.id);
+      return `${word} [${this.tName(t)}]이(가) 더 짙어졌다 — ${traitDesc(t, traitLevel(L, t.id))}`;
+    }
+    return '아무 일도 일어나지 않았다.';
+  }
+
+  /** 가진 저주/축복 (upgradable이면 최대 단계 제외) */
+  private owned(kind: 'blessing' | 'curse', upgradable = false): TraitDef[] {
+    const L = state.legacy;
+    return L.traits.map((id) => TRAIT_BY_ID[id]).filter((t): t is TraitDef => !!t && t.kind === kind && (!upgradable || traitLevel(L, t.id) < MAX_TRAIT_LV));
+  }
+
   private encounter(): void {
-    const owned = new Set(state.legacy.traits);
+    const L = state.legacy;
+    const owned = new Set(L.traits);
     const bless = TRAITS.filter((t) => t.kind === 'blessing' && !owned.has(t.id));
     const curse = TRAITS.filter((t) => t.kind === 'curse' && !owned.has(t.id));
     const r = this.rng;
-    const opts: Option[] = [];
-    let title = '떠도는 성직자';
-    let desc = '낡은 법의를 입은 노인이 당신 가문의 문장을 알아본다.\n"그 피에 축복을 내려 주지. 대대로 이어질 것이네."';
-    let sprite = 'wizzard_m_idle';
-    if (bless.length && curse.length && r.chance(0.5)) {
-      title = '마녀의 거래';
-      sprite = 'wizzard_f_idle';
-      const b = r.pick(bless), c = r.pick(curse);
-      desc = `"힘을 원하나? 대가는 네 자손들이 치르게 될 거야."\n\n축복 [${b.name}] ${b.desc}\n저주 [${c.name}] ${c.desc}\n(둘 다 대대손손 계승됩니다)`;
-      opts.push({ label: `거래한다 (${b.name} + ${c.name})`, run: () => (addTrait(state.legacy, b.id), addTrait(state.legacy, c.id), `가문의 피에 [${b.name}]과(와) [${c.name}]이(가) 새겨졌다.`) });
-      opts.push({ label: '거절한다', run: () => '마녀가 혀를 차며 사라졌다.' });
-    } else if (bless.length) {
-      const picks = r.shuffle([...bless]).slice(0, 2);
-      desc += '\n\n(선택한 축복은 대대손손 계승됩니다)';
-      for (const b of picks) opts.push({ label: `[${b.name}] ${b.desc}`, run: () => (addTrait(state.legacy, b.id), `가문의 피에 [${b.name}]이(가) 깃들었다.`) });
-    } else {
-      opts.push({ label: '축복을 청한다 (영혼 +4)', run: () => ((state.run!.soulsThisRun += 4), '노인의 기도가 영혼을 모아 주었다.') });
-    }
-    this.show(title, desc, sprite, opts);
+    const run = state.run!;
+    const kinds: (() => void)[] = [];
+
+    // 떠도는 성직자: 축복 2개 중 선택
+    if (bless.length)
+      kinds.push(() => {
+        const picks = r.shuffle([...bless]).slice(0, 2);
+        const opts: Option[] = picks.map((b) => ({ label: `[${b.name}] ${traitDesc(b)}`, run: () => (addTrait(L, b.id), `가문의 피에 [${b.name}]이(가) 깃들었다.`) }));
+        this.show('떠도는 성직자', '낡은 법의를 입은 노인이 당신 가문의 문장을 알아본다.\n"그 피에 축복을 내려 주지. 대대로 이어질 것이네."\n\n(선택한 축복은 대대손손 계승됩니다)', 'wizzard_m_idle', opts);
+      });
+    // 마녀의 거래: 축복 + 저주 확정
+    if (bless.length && curse.length)
+      kinds.push(() => {
+        const b = r.pick(bless), c = r.pick(curse);
+        this.show('마녀의 거래', `"힘을 원하나? 대가는 네 자손들이 치르게 될 거야."\n\n축복 [${b.name}] ${traitDesc(b)}\n저주 [${c.name}] ${traitDesc(c)}\n(둘 다 대대손손 계승됩니다)`, 'wizzard_f_idle', [
+          { label: `거래한다 (${b.name} + ${c.name})`, run: () => (addTrait(L, b.id), addTrait(L, c.id), `가문의 피에 [${b.name}]과(와) [${c.name}]이(가) 새겨졌다.`) },
+          { label: '거절한다', run: () => '마녀가 혀를 차며 사라졌다.' },
+        ]);
+      });
+    // 운명의 점쟁이: 확률 의존 — 50% 축복 / 50% 저주
+    kinds.push(() => {
+      this.show('운명의 점쟁이', '눈을 가린 점쟁이가 카드 한 장을 내민다.\n"뒤집어 보게. 운명은 반반이라네."\n\n앞면(50%): 축복을 얻는다 · 뒷면(50%): 저주를 얻는다\n(이미 다 가졌으면 가진 것이 강화 · 대대손손 계승)', 'wizzard_f_idle', [
+        { label: '카드를 뒤집는다 (축복 50% / 저주 50%)', run: () => (r.chance(0.5) ? `앞면! ${this.gainTrait('blessing')}` : `뒷면… ${this.gainTrait('curse')}`) },
+        { label: '운명을 시험하지 않는다', run: () => '"겁쟁이의 피도 피지." 점쟁이가 웃었다.' },
+      ]);
+    });
+    // 봉인된 관: 확률 의존 — 금화는 확정, 30% 축복 / 70% 저주
+    kinds.push(() => {
+      const g = 25 + run.floor * 10;
+      const small = Math.round(g / 3);
+      this.show('봉인된 관', `쇠사슬로 묶인 관 위에 금화가 쌓여 있다.\n봉인을 뜯으면 더 많은 것이 나올지도 모른다.`, 'chest_full_open_anim_f0', [
+        { label: `봉인을 뜯는다 (금화 +${g}, 축복 30% / 저주 70%)`, run: () => ((run.gold += g), r.chance(0.3) ? `빛이 새어 나왔다! ${this.gainTrait('blessing')}` : `검은 연기가 피어올랐다… ${this.gainTrait('curse')}`) },
+        { label: `위에 놓인 금화만 챙긴다 (+${small})`, run: () => ((run.gold += small), '조심스럽게 금화만 챙겼다.') },
+      ]);
+    });
+    r.pick(kinds)();
+  }
+
+  /** 저주·축복을 지우거나 강화하는 이벤트 (오너). 조건이 맞는 것만 후보 */
+  private traitEvents(): (() => void)[] {
+    const L = state.legacy;
+    const run = state.run!;
+    const r = this.rng;
+    const out: (() => void)[] = [];
+    const curses = this.owned('curse');
+    const blessings = this.owned('blessing');
+    const upCurse = this.owned('curse', true);
+    const upBless = this.owned('blessing', true);
+    if (curses.length)
+      out.push(() => {
+        const cost = 20 + run.floor * 10;
+        const c = r.pick(curses);
+        this.show('정화의 제단', `맑은 불꽃이 타오르는 제단. 가문에 얽힌 저주 하나를 태워 없앨 수 있다.\n\n저주 [${this.tName(c)}] ${traitDesc(c, traitLevel(L, c.id))}`, 'wall_fountain_mid_blue_anim_f0', [
+          { label: `금화 ${cost}를 바쳐 정화한다`, disabled: run.gold < cost, run: () => ((run.gold -= cost), removeTrait(L, c.id), `저주 [${c.name}]이(가) 가문의 피에서 씻겨 나갔다.`) },
+          { label: '피로 씻는다 (최대 HP의 30% 잃음)', run: () => {
+            const max = deriveHero(run.hero, L).maxHp;
+            run.hero.hp = Math.max(1, run.hero.hp - max * 0.3);
+            removeTrait(L, c.id);
+            return `고통 끝에 저주 [${c.name}]이(가) 사라졌다.`;
+          } },
+          { label: '지나친다', run: () => '제단의 불빛이 희미해졌다.' },
+        ]);
+      });
+    if (upBless.length)
+      out.push(() => {
+        const b = r.pick(upBless);
+        const lv = traitLevel(L, b.id);
+        this.show('피의 성배', `붉은 액체가 담긴 성배. 마시면 가문의 축복이 짙어진다고 한다.\n\n축복 [${b.name}] ${lv}→${lv + 1}단계\n${traitDesc(b, lv)} → ${traitDesc(b, lv + 1)}`, 'flask_big_red', [
+          { label: '마신다 (최대 HP의 25% 잃음)', run: () => {
+            const max = deriveHero(run.hero, L).maxHp;
+            run.hero.hp = Math.max(1, run.hero.hp - max * 0.25);
+            upgradeTrait(L, b.id);
+            return `몸이 타들어 가는 듯하다… 축복 [${this.tName(b)}]이(가) 강해졌다.`;
+          } },
+          { label: '내려놓는다', run: () => '성배가 바닥에 스며들어 사라졌다.' },
+        ]);
+      });
+    if (upCurse.length)
+      out.push(() => {
+        const c = r.pick(upCurse);
+        const lv = traitLevel(L, c.id);
+        const g = 40 + run.floor * 15, so = 6 + run.floor * 2;
+        this.show('타락한 우상', `검은 우상이 속삭인다. "네 저주를 키워 다오. 보상은 넉넉히 주마."\n\n저주 [${c.name}] ${lv}→${lv + 1}단계\n${traitDesc(c, lv)} → ${traitDesc(c, lv + 1)}`, 'skull', [
+          { label: `받아들인다 (금화 +${g}, 영혼 +${so})`, run: () => (upgradeTrait(L, c.id), (run.gold += g), (run.soulsThisRun += so), `저주 [${this.tName(c)}]이(가) 깊어졌다. 주머니는 묵직하다.`) },
+          { label: '우상을 부순다', run: () => '우상이 산산조각 났다.' },
+        ]);
+      });
+    if (blessings.length)
+      out.push(() => {
+        const b = r.pick(blessings);
+        const so = 10 + run.floor * 4;
+        this.show('망각의 샘', `이 물을 마시면 가문의 기억 하나를 잊는 대신 힘을 되찾는다고 한다.\n\n축복 [${this.tName(b)}] 제거 (${traitDesc(b, traitLevel(L, b.id))})`, 'wall_fountain_mid_blue_anim_f0', [
+          { label: `마신다 (HP 전부 회복, 영혼 +${so})`, run: () => {
+            removeTrait(L, b.id);
+            run.hero.hp = deriveHero(run.hero, L).maxHp;
+            run.soulsThisRun += so;
+            return `축복 [${b.name}]을(를) 잊었다. 대신 몸이 가볍다.`;
+          } },
+          { label: '마시지 않는다', run: () => '샘물이 조용히 흘러간다.' },
+        ]);
+      });
+    return out;
   }
 
   private event(): void {
     const r = this.rng;
     const run = state.run!;
+    const traitEv = this.traitEvents();
+    // 저주·축복 이벤트는 조건이 맞으면 40% 확률로 등장
+    if (traitEv.length && r.chance(0.4)) return void r.pick(traitEv)();
     const events = [
       () =>
         this.show('조용한 분수', '맑은 물이 솟는 분수가 있다. 마왕성에 이런 곳이?', 'wall_fountain_mid_blue_anim_f0', [

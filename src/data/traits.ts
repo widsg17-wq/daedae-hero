@@ -26,6 +26,33 @@ export const TRAITS: TraitDef[] = [
 
 export const TRAIT_BY_ID: Record<string, TraitDef> = Object.fromEntries(TRAITS.map((t) => [t.id, t]));
 
+/** 저주·축복 강화 단계 (이벤트로 강화/제거, GDD 6.1) */
+export const MAX_TRAIT_LV = 3;
+
+type MultKey = 'maxHpMult' | 'goldMult' | 'soulMult' | 'speedMult' | 'enemyHpMult' | 'damageMult';
+/** 단계 반영 배율: 1 + (기본-1)×단계 */
+export function traitMult(t: TraitDef, key: MultKey, lv: number): number {
+  const m = t[key];
+  return m === undefined ? 1 : 1 + (m - 1) * lv;
+}
+
+const pct = (m: number) => `${m >= 1 ? '+' : '-'}${Math.round(Math.abs(m - 1) * 100)}%`;
+/** 단계 반영 설명 */
+export function traitDesc(t: TraitDef, lv = 1): string {
+  const parts: string[] = [];
+  const add = (key: MultKey, label: string) => t[key] !== undefined && parts.push(`${label} ${pct(traitMult(t, key, lv))}`);
+  add('maxHpMult', '최대 HP');
+  add('goldMult', '금화 획득');
+  add('damageMult', '주는 피해');
+  add('speedMult', '이동 속도');
+  add('enemyHpMult', '적 체력');
+  add('soulMult', '영혼');
+  if (t.sightDelta) parts.push(`지도 시야 ${t.sightDelta > 0 ? '+' : ''}${t.sightDelta * lv}`);
+  return parts.join(', ');
+}
+
+export const lvMark = (lv: number) => (lv > 1 ? ` +${lv - 1}` : '');
+
 /** 영혼 영구 업그레이드 (GDD 6.3) */
 export interface UpgradeDef {
   id: string;

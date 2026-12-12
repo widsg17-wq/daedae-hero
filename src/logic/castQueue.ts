@@ -11,6 +11,10 @@ import type { SkillDef } from '../data/skills';
 export class CastSystem {
   /** 남은 쿨다운(초) */
   cd: Record<string, number> = {};
+  /** 마지막으로 걸린 쿨다운 전체 길이 (HUD 표시용) */
+  cdTotal: Record<string, number> = {};
+  /** 액션 스킬이 큐에서 밀려 기다린 시간 (HUD 표시용) */
+  waited: Record<string, number> = {};
   queue: string[] = [];
   /** 진행 중인 몸 기술 동작 */
   action: { id: string; remaining: number; total: number } | null = null;
@@ -30,11 +34,14 @@ export class CastSystem {
       const queued = this.queue.includes(s.id) || this.action?.id === s.id || s.id in this.casting;
       if (!queued) this.cd[s.id] = (this.cd[s.id] ?? 0) - dt;
       if ((this.cd[s.id] ?? 0) > 0 || queued) continue;
-      if (s.kind === 'body') this.queue.push(s.id);
+      if (s.kind === 'body') {
+        this.queue.push(s.id);
+        this.waited[s.id] = 0;
+      }
       else if (s.kind === 'spell') this.casting[s.id] = s.castTime / castSpeed;
       else {
         fired.push(s.id);
-        this.cd[s.id] = s.cooldown / cdSpeed;
+        this.setCd(s.id, s.cooldown / cdSpeed);
       }
     }
 
@@ -45,11 +52,12 @@ export class CastSystem {
         delete this.casting[id];
         fired.push(id);
         const def = skills.find((s) => s.id === id)!;
-        this.cd[id] = def.cooldown / cdSpeed;
+        this.setCd(id, def.cooldown / cdSpeed);
       } else this.casting[id] = left;
     }
 
     // 몸 기술 동작
+    for (const id of this.queue) this.waited[id] = (this.waited[id] ?? 0) + dt;
     if (this.action) {
       this.action.remaining -= dt;
       if (this.action.remaining <= 0) this.action = null;
@@ -59,10 +67,16 @@ export class CastSystem {
       const def = skills.find((s) => s.id === id)!;
       const t = def.castTime / castSpeed;
       this.action = { id, remaining: t, total: t };
-      this.cd[id] = def.cooldown / cdSpeed;
+      this.setCd(id, def.cooldown / cdSpeed);
+      delete this.waited[id];
       fired.push(id);
     }
     return fired;
+  }
+
+  private setCd(id: string, t: number): void {
+    this.cd[id] = t;
+    this.cdTotal[id] = t;
   }
 
   /** 다른 스킬들의 남은 쿨다운을 줄임 (추가 효과: 시전 시 쿨다운 감소) */

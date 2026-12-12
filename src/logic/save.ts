@@ -20,7 +20,11 @@ export function migrate(raw: unknown): SaveData | null {
     legacy.pendingHeirloom = null;
     return { legacy, run: null };
   }
-  return { legacy, run: d.run ?? null };
+  // v3 → v4: 저주·축복 단계(traitLv), 가보함 가보(hero.heirlooms) 추가 — 선택 필드라 그대로 유지
+  legacy.traitLv ??= {};
+  const run = d.run ?? null;
+  if (run && oldVersion < 4) run.vaultChecked = true;
+  return { legacy, run };
 }
 
 export function loadSave(): SaveData | null {

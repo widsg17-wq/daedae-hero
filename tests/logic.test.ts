@@ -4,7 +4,7 @@ import { choicesFrom, generateFinalMap, generateMap, isRevealed, mapForFloor, RO
 import { addAugment, augmentOptions, equipSkill, hasFreeSlot, learnSkill, meetsReq, offerSkills, rollAugment, AUGMENT_PITY } from '../src/logic/skills';
 import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
-import { addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { migrate } from '../src/logic/save';
 import { equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
 import { CastSystem } from '../src/logic/castQueue';
@@ -195,6 +195,50 @@ describe('equipment (GDD 6.4)', () => {
   });
 });
 
+describe('traits & vault (owner)', () => {
+  it('traits upgrade to max 3 and scale; removal clears level', () => {
+    const L = newLegacy();
+    addTrait(L, 'dragon_blood');
+    const h = createHeir(L, new Rng(2));
+    const hp1 = deriveHero(h, L).maxHp;
+    expect(upgradeTrait(L, 'dragon_blood')).toBe(true);
+    expect(upgradeTrait(L, 'dragon_blood')).toBe(true);
+    expect(upgradeTrait(L, 'dragon_blood')).toBe(false);
+    expect(traitLevel(L, 'dragon_blood')).toBe(3);
+    expect(deriveHero(h, L).maxHp).toBeGreaterThan(hp1);
+    removeTrait(L, 'dragon_blood');
+    expect(traitLevel(L, 'dragon_blood')).toBe(0);
+    expect(upgradeTrait(L, 'dragon_blood')).toBe(false);
+  });
+  it('take heirlooms from vault (max carry), return them, survivors go back on death', () => {
+    const L = newLegacy();
+    const items = [gen('rare', 'greatsword'), gen('epic'), gen('legendary')];
+    L.vault.push(...items);
+    const run = newRun(L, 9);
+    expect(takeFromVault(L, run.hero, items[0].uid)).toBe(true);
+    expect(run.hero.equipment.weapon1?.uid).toBe(items[0].uid);
+    expect(takeFromVault(L, run.hero, items[1].uid)).toBe(true);
+    expect(takeFromVault(L, run.hero, items[2].uid)).toBe(VAULT_CARRY > 2);
+    expect(returnToVault(L, run.hero, items[1].uid)).toBe(true);
+    expect(L.vault.map((x) => x.uid)).toContain(items[1].uid);
+    // 승리 시 소실 없음 → 들고 간 가보는 전부 가보함으로
+    const o = resolveDeath(L, run, '테스트', new Rng(1), true);
+    expect(o.heirloomsLost).toEqual([]);
+    expect(o.heirloomsReturned.map((x) => x.uid)).toEqual([items[0].uid]);
+    expect(L.vault.map((x) => x.uid)).toContain(items[0].uid);
+    expect(o.inherited?.uid).not.toBe(items[0].uid);
+  });
+  it('cast system tracks queue wait for HUD', () => {
+    const c = new CastSystem();
+    const a = { ...SKILL_BY_ID.slash, castTime: 1, cooldown: 5 };
+    const b = { ...SKILL_BY_ID.spin, castTime: 1, cooldown: 5 };
+    c.update(0.01, [a, b], 1, 1);
+    c.update(0.5, [a, b], 1, 1);
+    expect(c.waited[c.queue[0]]).toBeGreaterThan(0.4);
+    expect(c.cdTotal[c.action!.id]).toBe(5);
+  });
+});
+
 describe('lineage', () => {
   it('heir inherits pending heirloom and child gender', () => {
     const L = newLegacy();
@@ -271,7 +315,13 @@ describe('lineage', () => {
     expect(m.run).toBeNull();
     expect(m.legacy.souls).toBe(5);
     expect(m.legacy.vault).toEqual([]);
-    expect(m.legacy.version).toBe(3);
+    expect(m.legacy.version).toBe(SAVE_VERSION);
+  });
+  it('save v3 → v4 keeps run, adds trait levels', () => {
+    const m = migrate({ legacy: { version: 3, souls: 1, traits: ['frail'] }, run: { foo: 1 } })!;
+    expect(m.run).not.toBeNull();
+    expect(m.legacy.traitLv).toEqual({});
+    expect((m.run as unknown as { vaultChecked: boolean }).vaultChecked).toBe(true);
   });
 });
 

@@ -1,3 +1,4 @@
+import { VaultScene } from './scenes/Vault';
 import Phaser from 'phaser';
 import { BattleScene } from './scenes/Battle';
 import { BattleUIScene } from './scenes/BattleUI';
@@ -30,7 +31,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   physics: { default: 'arcade', arcade: { debug: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, DepartureScene, MapScene, BattleScene, BattleUIScene, LevelUpScene, RoomScene, DeathScene, LegacyScene, SkillsScene, StarterScene, SettingsScene, InventoryScene],
+  scene: [BootScene, TitleScene, DepartureScene, MapScene, BattleScene, BattleUIScene, LevelUpScene, RoomScene, DeathScene, LegacyScene, SkillsScene, StarterScene, SettingsScene, InventoryScene, VaultScene],
 });
 
 /** 스모크 테스트·디버깅용 */

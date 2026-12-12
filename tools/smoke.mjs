@@ -235,9 +235,68 @@ try {
   if (gen !== 2) throw new Error('generation should be 2, got ' + gen);
   console.log('generation 2 heirloom:', heir);
 
+  // 가보함 (오너): 보관 가보가 있으면 출발 전에 꺼내 들고 간다
+  await page.evaluate(() => {
+    const L = window.__dd.legacy;
+    const r = window.__dd.run;
+    const it = JSON.parse(JSON.stringify(r.hero.equipment.weapon1));
+    it.uid = 'smoke-vault-1';
+    L.vault.push(it);
+    r.vaultChecked = false;
+    window.__game.scene.getScenes(true)[0].scene.start('Departure');
+  });
+  await expectScene('Vault');
+  await sleep(400);
+  await shot('21-vault');
+  await page.evaluate(() => {
+    const v = window.__game.scene.getScene('Vault');
+    v.objs.find((o) => o.input && o.list)?.emit('pointerup');
+  });
+  await sleep(300);
+  await shot('22-vault-taken');
+  const carried = await page.evaluate(() => window.__dd.run.hero.heirlooms ?? []);
+  if (!carried.includes('smoke-vault-1')) throw new Error('vault item should be carried: ' + JSON.stringify(carried));
+  await key('Enter');
+  await expectScene('Departure');
+  await sleep(1200);
+  await shot('23-departure-traits');
+
+  // 저주·축복 표시줄 + 강화/제거 이벤트 + 확률 인카운터
+  await page.evaluate(() => {
+    const L = window.__dd.legacy;
+    for (const t of ['dragon_blood', 'lucky_hand', 'frail', 'demon_mark']) if (!L.traits.includes(t)) L.traits.push(t);
+    L.traitLv = { ...(L.traitLv ?? {}), dragon_blood: 2 };
+    window.__dd.run.gold = 300;
+    window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'event' });
+  });
+  await expectScene('Room');
+  await sleep(400);
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate((i) => {
+      const room = window.__game.scene.getScene('Room');
+      room.traitEvents()[i]();
+    }, i);
+    await sleep(250);
+    await shot(`24-trait-event-${i}`);
+  }
+  await key('Digit1');
+  await sleep(300);
+  await shot('25-trait-event-result');
+  // 마우스 올리면 효과
+  await page.evaluate(() => {
+    const room = window.__game.scene.getScene('Room');
+    const badge = room.children.list.find((o) => o.input && o.depth === 2000);
+    badge?.emit('pointerover');
+  });
+  await sleep(200);
+  await shot('26-trait-tooltip');
+
   // 보스전 (T010): 해골 왕 — 패턴·탄막·체력바·처치 후 층 클리어 화면
   await page.evaluate(() => {
     const r = window.__dd.run;
+    // 상태창 확인용: 액션 2개(큐 밀림) + 자동 시전 1개
+    r.hero.skills = { slash: 1, spin: 1, fireball: 1 };
+    r.hero.equipped = ['slash', 'spin', 'fireball'];
     r.currentNode = r.map.columns[r.map.columns.length - 1][0];
     window.__game.scene.getScenes(true)[0].scene.start('Battle', { type: 'boss' });
   });

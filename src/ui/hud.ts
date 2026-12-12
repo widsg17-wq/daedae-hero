@@ -4,6 +4,7 @@ import type { Derived, Run } from '../logic/lineage';
 import { xpForNextLevel } from '../logic/stats';
 import { state } from '../state';
 import { COLORS, txt, W } from './ui';
+import { drawTraitBar } from './traitBar';
 
 export interface Hud {
   update(run: Run, d: Derived, extra?: string): void;
@@ -49,6 +50,7 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
       });
     }
   };
+  drawTraitBar(scene, state.legacy, 40);
   update(run, d);
   return { update, container: c };
 }

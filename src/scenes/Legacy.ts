@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 import { sfx } from '../audio';
 import { itemName, RARITY_INFO, type Item } from '../data/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
-import { TRAIT_BY_ID, UPGRADES } from '../data/traits';
-import { bequeath, buyUpgrade, heirloomLossChance, nextGeneration, resolveDeath, type DeathOutcome } from '../logic/lineage';
+import { lvMark, TRAIT_BY_ID, UPGRADES } from '../data/traits';
+import { bequeath, buyUpgrade, heirloomLossChance, nextGeneration, traitLevel, resolveDeath, type DeathOutcome } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
@@ -52,7 +52,8 @@ export class LegacyScene extends Phaser.Scene {
     this.reset();
     const o = this.outcome;
     let sub = `${this.heroName}의 영혼 ${this.soulsGained}개가 가문에 돌아왔다.`;
-    if (o.heirloomLost) sub += `\n들고 나간 가보 [${itemName(o.heirloomLost)}]은(는) 마왕성에서 잃어버렸다…`;
+    if (o.heirloomsLost.length) sub += `\n들고 나간 가보 ${o.heirloomsLost.map((x) => `[${itemName(x)}]`).join(', ')}은(는) 마왕성에서 잃어버렸다…`;
+    if (o.heirloomsReturned.length) sub += `\n드워프들이 가보 ${o.heirloomsReturned.map((x) => `[${itemName(x)}]`).join(', ')}을(를) 가보함에 되돌려 놓았다.`;
     this.header(sub);
     const it = o.inherited;
     this.objs.push(panel(this, W / 2, 200, 540, 230));
@@ -97,7 +98,7 @@ export class LegacyScene extends Phaser.Scene {
     const info: string[] = [];
     if (L.pendingHeirloom) info.push(`다음 용사가 들고 갈 가보: ${itemName(L.pendingHeirloom)}`);
     if (L.vault.length) info.push(`가보 창고: ${L.vault.map((v) => itemName(v)).join(', ')}`);
-    if (L.traits.length) info.push(`계승되는 혈통: ${L.traits.map((t) => `${TRAIT_BY_ID[t].kind === 'curse' ? '☠' : '✦'}${TRAIT_BY_ID[t].name}`).join(', ')}`);
+    if (L.traits.length) info.push(`계승되는 혈통: ${L.traits.map((t) => `${TRAIT_BY_ID[t].kind === 'curse' ? '☠' : '✦'}${TRAIT_BY_ID[t].name}${lvMark(traitLevel(L, t))}`).join(', ')}`);
     this.objs.push(txt(this, W / 2, 230, info.join('\n'), 10, COLORS.dim).setOrigin(0.5, 0));
     this.objs.push(button(this, W / 2, H - 30, 240, 28, `${L.generation + 1}대 용사, 출발! (Enter)`, () => this.depart(), { size: 12, hotkey: 'ENTER', color: COLORS.gold }));
   }

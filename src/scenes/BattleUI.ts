@@ -10,8 +10,9 @@ export class BattleUIScene extends Phaser.Scene {
   private hud!: Hud;
   private bossBar?: { bg: Phaser.GameObjects.Rectangle; fg: Phaser.GameObjects.Rectangle; name: Phaser.GameObjects.Text };
   private banner!: Phaser.GameObjects.Text;
-  private queueBox!: Phaser.GameObjects.Container;
-  private lastQueue = '';
+  private bar!: Phaser.GameObjects.Container;
+  private barKey = '';
+  private slots: Record<string, { cover: Phaser.GameObjects.Rectangle; edge: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text; wait: Phaser.GameObjects.Text }> = {};
 
   constructor() {
     super('BattleUI');
@@ -29,7 +30,9 @@ export class BattleUIScene extends Phaser.Scene {
       const name = txt(this, W / 2, H - 36, b.boss.def.name, 11, COLORS.red).setOrigin(0.5).setStroke('#000', 3);
       this.bossBar = { bg, fg, name };
     }
-    this.queueBox = this.add.container(10, H - 22);
+    this.bar = this.add.container(8, H - 46);
+    this.barKey = '';
+    this.slots = {};
     button(this, W - 52, 46, 92, 18, '스킬 트리 (TAB)', () => b.openSkillTree(), { size: 8 });
     this.banner = txt(this, W / 2, H / 2 - 30, '', 22, COLORS.gold).setOrigin(0.5).setStroke('#000', 5).setVisible(false);
     b.events.on('room-cleared', () => {
@@ -43,26 +46,77 @@ export class BattleUIScene extends Phaser.Scene {
     if (!b || !b.run) return;
     const extra = b.kind === 'boss' ? '' : `${Math.max(0, Math.ceil(b.timeLeft))}초`;
     this.hud.update(b.run, b.d, b.cleared ? '' : extra);
-    // 몸 기술 큐 표시 (GDD 4.1.1)
-    const q = [b.cast.action?.id, ...b.cast.queue].filter(Boolean) as string[];
-    const qk = q.join(',');
-    if (qk !== this.lastQueue) {
-      this.lastQueue = qk;
-      this.queueBox.removeAll(true);
-      if (q.length) this.queueBox.add(txt(this, 0, 0, '액션', 8, COLORS.dim).setOrigin(0, 0.5));
-      q.forEach((id, i) => {
-        const def = SKILL_BY_ID[id];
-        if (!def) return;
-        const x = 36 + i * 16;
-        this.queueBox.add(this.add.rectangle(x, 0, 14, 14, i === 0 ? 0x4e3f66 : 0x241c31).setStrokeStyle(1, i === 0 ? 0xffe082 : 0x6b5a8a));
-        this.queueBox.add(this.add.image(x, 0, 'dungeon', def.icon).setDisplaySize(7, 11));
-      });
-    }
+    this.updateSkillBar(b);
     if (this.bossBar) {
       const boss = b.boss;
       const ratio = boss ? Phaser.Math.Clamp(boss.hp / boss.maxHp, 0, 1) : 0;
       this.bossBar.fg.width = 300 * ratio;
       if (!boss) [this.bossBar.bg, this.bossBar.fg, this.bossBar.name].forEach((o) => o.setVisible(false));
+    }
+  }
+
+  /**
+   * 장착 스킬 상태창 (오너): 액션/자동 시전 스킬의 쿨다운을 아이콘 위 어두운 덮개 + 남은 초로 표시.
+   * 액션 스킬이 큐에서 밀리면 주황 테두리 + '밀림 n초', 동작 중이면 금색 테두리.
+   * 자동 시전 스킬은 캐스팅 중이면 하늘색 테두리 + '시전'.
+   */
+  private updateSkillBar(b: BattleScene): void {
+    const h = b.run.hero;
+    const body = h.equipped.filter((id) => SKILL_BY_ID[id]?.kind === 'body');
+    const spell = h.equipped.filter((id) => SKILL_BY_ID[id]?.kind === 'spell');
+    const key = body.join(',') + '|' + spell.join(',');
+    const S = 20;
+    if (key !== this.barKey) {
+      this.barKey = key;
+      this.bar.removeAll(true);
+      this.slots = {};
+      const row = (ids: string[], y: number, name: string) => {
+        if (!ids.length) return;
+        this.bar.add(this.add.rectangle(-4, y - 13, 46 + ids.length * (S + 4), S + 12, 0x000000, 0.45).setOrigin(0, 0));
+        this.bar.add(txt(this, 0, y, name, 8, COLORS.dim).setOrigin(0, 0.5));
+        ids.forEach((id, i) => {
+          const def = SKILL_BY_ID[id];
+          const x = 52 + i * (S + 4);
+          this.bar.add(this.add.rectangle(x, y, S, S, 0x241c31));
+          this.bar.add(this.add.image(x, y, 'dungeon', def.icon).setDisplaySize(10, 15));
+          const cover = this.add.rectangle(x - S / 2, y + S / 2, S, 0, 0x000000, 0.65).setOrigin(0, 1);
+          const edge = this.add.rectangle(x, y, S, S).setStrokeStyle(1, 0x6b5a8a);
+          const label = txt(this, x, y, '', 8).setOrigin(0.5).setStroke('#000', 3);
+          const wait = txt(this, x, y - S / 2 - 1, '', 7, '#ffab40').setOrigin(0.5, 1).setStroke('#000', 3);
+          this.bar.add([cover, edge, label, wait]);
+          this.slots[id] = { cover, edge, label, wait };
+        });
+      };
+      row(spell, 0, '자동 시전');
+      row(body, spell.length ? 28 : 0, '액션');
+      this.bar.setY(H - (spell.length && body.length ? 74 : 46));
+    }
+    const c = b.cast;
+    for (const [id, sl] of Object.entries(this.slots)) {
+      const cd = Math.max(0, c.cd[id] ?? 0);
+      const total = c.cdTotal[id] ?? 0;
+      const queuedAt = c.queue.indexOf(id);
+      const acting = c.action?.id === id;
+      const casting = id in c.casting;
+      sl.cover.height = total > 0 && cd > 0 && !acting && !casting && queuedAt < 0 ? S * Math.min(1, cd / total) : 0;
+      let label = '';
+      let edge = 0x6b5a8a;
+      let wait = '';
+      if (acting) {
+        edge = 0xffe082;
+        label = '▶';
+      } else if (queuedAt >= 0) {
+        edge = 0xffab40;
+        label = `${queuedAt + 1}`;
+        const w = c.waited[id] ?? 0;
+        if (w >= 0.1) wait = `밀림 ${w.toFixed(1)}`;
+      } else if (casting) {
+        edge = 0x80d8ff;
+        label = '시전';
+      } else if (cd > 0) label = cd >= 10 ? String(Math.ceil(cd)) : cd.toFixed(1);
+      sl.edge.setStrokeStyle(acting || queuedAt >= 0 || casting ? 2 : 1, edge);
+      if (sl.label.text !== label) sl.label.setText(label);
+      if (sl.wait.text !== wait) sl.wait.setText(wait);
     }
   }
 }
