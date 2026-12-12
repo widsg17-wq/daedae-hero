@@ -1749,5 +1749,585 @@
     "ref": "icon_trait_dragon_blood",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:23:35"
+  },
+  "icon_trait_demon_mark": {
+    "final": "icons/icon_trait_demon_mark.png",
+    "final_hd": "icons/icon_trait_demon_mark@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a glowing red demonic sigil mark on dark skin, crimson and black, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3185852435
+      },
+      {
+        "variant": 1,
+        "seed": 3186852438
+      },
+      {
+        "variant": 2,
+        "seed": 3187852441
+      }
+    ],
+    "ref": "icon_trait_dragon_blood",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:23:49"
+  },
+  "icon_trait_frail": {
+    "final": "icons/icon_trait_frail.png",
+    "final_hd": "icons/icon_trait_frail@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cracked fragile heart, pale gray with purple cracks, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 674203938
+      },
+      {
+        "variant": 1,
+        "seed": 675203941
+      },
+      {
+        "variant": 2,
+        "seed": 676203944
+      }
+    ],
+    "ref": "icon_trait_dragon_blood",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:23:57"
+  },
+  "icon_buff_swift": {
+    "final": "icons/icon_buff_swift.png",
+    "final_hd": "icons/icon_buff_swift@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a winged boot with blue wind lines, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3742499581
+      },
+      {
+        "variant": 1,
+        "seed": 3743499584
+      },
+      {
+        "variant": 2,
+        "seed": 3744499587
+      }
+    ],
+    "ref": "icon_buff_might",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:24:06"
+  },
+  "icon_buff_ward": {
+    "final": "icons/icon_buff_ward.png",
+    "final_hd": "icons/icon_buff_ward@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small glowing blue shield, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1744815871
+      },
+      {
+        "variant": 1,
+        "seed": 1745815874
+      },
+      {
+        "variant": 2,
+        "seed": 1746815877
+      }
+    ],
+    "ref": "icon_buff_might",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:24:14"
+  },
+  "icon_buff_weak": {
+    "final": "icons/icon_buff_weak.png",
+    "final_hd": "icons/icon_buff_weak@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a broken sword in gray with purple glow, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 438281697
+      },
+      {
+        "variant": 1,
+        "seed": 439281700
+      },
+      {
+        "variant": 2,
+        "seed": 440281703
+      }
+    ],
+    "ref": "icon_buff_might",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:24:23"
+  },
+  "icon_buff_frail": {
+    "final": "icons/icon_buff_frail.png",
+    "final_hd": "icons/icon_buff_frail@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a bleeding bandage, red and white, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3854405906
+      },
+      {
+        "variant": 1,
+        "seed": 3855405909
+      },
+      {
+        "variant": 2,
+        "seed": 3856405912
+      }
+    ],
+    "ref": "icon_buff_might",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:24:32"
+  },
+  "icon_stat_str": {
+    "final": "icons/icon_stat_str.png",
+    "final_hd": "icons/icon_stat_str@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a flexed arm with red band, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3553807662
+      },
+      {
+        "variant": 1,
+        "seed": 3554807665
+      },
+      {
+        "variant": 2,
+        "seed": 3555807668
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:24:41"
+  },
+  "icon_stat_dex": {
+    "final": "icons/icon_stat_dex.png",
+    "final_hd": "icons/icon_stat_dex@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a feather with wind swirl, green, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2677955443
+      },
+      {
+        "variant": 1,
+        "seed": 2678955446
+      },
+      {
+        "variant": 2,
+        "seed": 2679955449
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:24:49"
+  },
+  "icon_stat_int": {
+    "final": "icons/icon_stat_int.png",
+    "final_hd": "icons/icon_stat_int@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a glowing blue crystal brain orb, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3362312747
+      },
+      {
+        "variant": 1,
+        "seed": 3363312750
+      },
+      {
+        "variant": 2,
+        "seed": 3364312753
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:24:58"
+  },
+  "icon_stat_def": {
+    "final": "icons/icon_stat_def.png",
+    "final_hd": "icons/icon_stat_def@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a steel shield, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3802238754
+      },
+      {
+        "variant": 1,
+        "seed": 3803238757
+      },
+      {
+        "variant": 2,
+        "seed": 3804238760
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:25:08"
+  },
+  "icon_stat_evade": {
+    "final": "icons/icon_stat_evade.png",
+    "final_hd": "icons/icon_stat_evade@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a blurred running silhouette footprint, light blue, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3054293129
+      },
+      {
+        "variant": 1,
+        "seed": 3055293132
+      },
+      {
+        "variant": 2,
+        "seed": 3056293135
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:25:16"
+  },
+  "icon_stat_cdr": {
+    "final": "icons/icon_stat_cdr.png",
+    "final_hd": "icons/icon_stat_cdr@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an hourglass with a green arrow, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1260093334
+      },
+      {
+        "variant": 1,
+        "seed": 1261093337
+      },
+      {
+        "variant": 2,
+        "seed": 1262093340
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:25:25"
+  },
+  "icon_stat_castRed": {
+    "final": "icons/icon_stat_castRed.png",
+    "final_hd": "icons/icon_stat_castRed@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a magic circle with a speed arrow, cyan, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1413434020
+      },
+      {
+        "variant": 1,
+        "seed": 1414434023
+      },
+      {
+        "variant": 2,
+        "seed": 1415434026
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:25:34"
+  },
+  "icon_stat_dmgPct": {
+    "final": "icons/icon_stat_dmgPct.png",
+    "final_hd": "icons/icon_stat_dmgPct@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sword with a red up arrow, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3763189205
+      },
+      {
+        "variant": 1,
+        "seed": 3764189208
+      },
+      {
+        "variant": 2,
+        "seed": 3765189211
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:25:42"
+  },
+  "icon_stat_dmgRed": {
+    "final": "icons/icon_stat_dmgRed.png",
+    "final_hd": "icons/icon_stat_dmgRed@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a shield with a down arrow, blue, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1039184496
+      },
+      {
+        "variant": 1,
+        "seed": 1040184499
+      },
+      {
+        "variant": 2,
+        "seed": 1041184502
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:25:51"
+  },
+  "icon_stat_atk": {
+    "final": "icons/icon_stat_atk.png",
+    "final_hd": "icons/icon_stat_atk@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: two crossed sharp swords, orange, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1490833134
+      },
+      {
+        "variant": 1,
+        "seed": 1491833137
+      },
+      {
+        "variant": 2,
+        "seed": 1492833140
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:26:00"
+  },
+  "icon_stat_moveSpd": {
+    "final": "icons/icon_stat_moveSpd.png",
+    "final_hd": "icons/icon_stat_moveSpd@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a winged boot, light green, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2629297901
+      },
+      {
+        "variant": 1,
+        "seed": 2630297904
+      },
+      {
+        "variant": 2,
+        "seed": 2631297907
+      }
+    ],
+    "ref": "icon_stat_hp",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:26:09"
+  },
+  "icon_effect_hitField": {
+    "final": "icons/icon_effect_hitField.png",
+    "final_hd": "icons/icon_effect_hitField@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a shockwave ring on the ground with purple sparks, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1825399829
+      },
+      {
+        "variant": 1,
+        "seed": 1826399832
+      },
+      {
+        "variant": 2,
+        "seed": 1827399835
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:26:18"
+  },
+  "icon_effect_wave": {
+    "final": "icons/icon_effect_wave.png",
+    "final_hd": "icons/icon_effect_wave@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a circular energy wave pulse, gold, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1301604733
+      },
+      {
+        "variant": 1,
+        "seed": 1302604736
+      },
+      {
+        "variant": 2,
+        "seed": 1303604739
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:26:27"
+  },
+  "icon_effect_echo": {
+    "final": "icons/icon_effect_echo.png",
+    "final_hd": "icons/icon_effect_echo@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: two overlapping spell runes, blue echo, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4149953497
+      },
+      {
+        "variant": 1,
+        "seed": 4150953500
+      },
+      {
+        "variant": 2,
+        "seed": 4151953503
+      }
+    ],
+    "ref": "icon_effect_berserk",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:26:36"
   }
 }
