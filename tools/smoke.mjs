@@ -282,7 +282,14 @@ try {
   }
   await expectScene('Room');
   await sleep(500);
-  await shot('20-floorclear');
+  await shot('20-boss-loot');
+  if ((await page.evaluate(() => window.__game.scene.getScene('Room').kind)) !== 'loot') throw new Error('boss should drop guaranteed loot first');
+  await key('Digit3'); // 두고 간다 → 층 클리어
+  const t2 = Date.now();
+  while (Date.now() - t2 < 5000 && (await page.evaluate(() => window.__game.scene.getScene('Room').kind)) !== 'floorclear') await sleep(200);
+  await sleep(500);
+  if ((await page.evaluate(() => window.__game.scene.getScene('Room').kind)) !== 'floorclear') throw new Error('floorclear should follow boss loot');
+  await shot('21-floorclear');
 } catch (e) {
   ok = false;
   console.error('SMOKE FAIL:', e.message);
