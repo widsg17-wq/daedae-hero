@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { anim, ATLAS } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { bgm } from '../audio';
-import { BASE_BY_ID, itemName } from '../data/equipment';
+import { BASE_BY_ID } from '../data/equipment';
 import { equippedItems } from '../logic/equipment';
 import { drawTraitBar } from '../ui/traitBar';
 import { state } from '../state';
@@ -70,7 +70,6 @@ export class DepartureScene extends Phaser.Scene {
     // 손 흔들기
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
 
-    const weapon = hero.equipment.weapon1 ?? null;
     const heirSet = new Set([hero.heirloomEquipped, ...(hero.heirlooms ?? [])]);
     const heirItems = [...equippedItems(hero.equipment), ...(hero.bag ?? [])].filter((x) => heirSet.has(x.uid));
     const heirItem = heirItems[0];
@@ -86,8 +85,6 @@ export class DepartureScene extends Phaser.Scene {
       `${L.familyName} 가문 ${hero.generation}대 용사, ${hero.name}`,
       L.generation === 1 ? '가문의 첫 번째 용사가 마왕성으로 떠난다.' : `선대 ${L.graves.length}명의 뜻을 이어, 다시 마왕성으로.`,
     ];
-    if (heirItems.length) lines.push(`가보 ${heirItems.map((x) => `[${itemName(x)}]`).join(', ')}을(를) 들고 간다.`);
-    else if (weapon) lines.push(`무기: ${itemName(weapon)}`);
     lines.push(`배웅하는 ${sg === 'f' ? '아내와' : '남편과'} ${cg === 'm' ? '아들' : '딸'} — 이 아이가 다음 세대 용사가 된다.`);
     drawTraitBar(this, L, 4);
     const caption = txt(this, W / 2, 40, lines.join('\n'), 12).setOrigin(0.5, 0).setAlpha(0).setDepth(11).setStroke('#000000', 3);

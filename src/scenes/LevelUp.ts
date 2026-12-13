@@ -5,7 +5,7 @@ import { augmentText, KIND_NAME, SKILL_BY_ID, type Augment, type SkillDef } from
 import { deriveHero } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { addAugment, augmentOptions, equipSkill, equippedOfKind, hasFreeSlot, learnSkill, offerSkills, rollAugment } from '../logic/skills';
-import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, POINTS_PER_LEVEL, STAT_INFO, STAT_KEYS, type StatKey, type Stats } from '../logic/stats';
+import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, LEVEL_BONUS_ALL, POINTS_PER_LEVEL, STAT_INFO, STAT_KEYS, type StatKey, type Stats } from '../logic/stats';
 import { state } from '../state';
 import { button, COLORS, H, HOTKEYS, panel, txt, W } from '../ui/ui';
 
@@ -54,11 +54,12 @@ export class LevelUpScene extends Phaser.Scene {
     this.clear();
     const hero = state.run!.hero;
     const cur = deriveHero(hero, state.legacy).stats;
-    const now: Stats = { str: cur.str + this.alloc.str, dex: cur.dex + this.alloc.dex, int: cur.int + this.alloc.int };
+    const B = LEVEL_BONUS_ALL;
+    const now: Stats = { str: cur.str + B + this.alloc.str, dex: cur.dex + B + this.alloc.dex, int: cur.int + B + this.alloc.int };
     this.items.push(panel(this, W / 2, H / 2, 520, 270));
     this.items.push(txt(this, W / 2, 62, `레벨 업! Lv.${hero.level}`, 18, COLORS.gold).setOrigin(0.5));
     const dots = '●'.repeat(this.left) + '○'.repeat(POINTS_PER_LEVEL - this.left);
-    this.items.push(txt(this, W / 2, 86, `스탯 포인트 ${dots}  (남은 ${this.left})`, 11, COLORS.text).setOrigin(0.5));
+    this.items.push(txt(this, W / 2, 86, `스탯 포인트 ${dots}  (남은 ${this.left})   ·   레벨업 보너스 힘·민첩·지능 +${B}`, 11, COLORS.text).setOrigin(0.5));
     STAT_KEYS.forEach((k, i) => {
       const after = { ...now, [k]: now[k] + 1 };
       const info = STAT_INFO[k];
@@ -77,7 +78,7 @@ export class LevelUpScene extends Phaser.Scene {
     if (this.left === 0) {
       // 3개를 다 쓰면 확정하고 스킬 선택으로 (오너)
       const hero = state.run!.hero;
-      for (const s of STAT_KEYS) hero.base[s] += this.alloc[s];
+      for (const s of STAT_KEYS) hero.base[s] += this.alloc[s] + LEVEL_BONUS_ALL;
       this.showSkills();
     } else this.showStats();
   }

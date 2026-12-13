@@ -26,6 +26,8 @@ import { UI_ZOOM } from '../ui/ui';
 type RoomKind = 'battle' | 'elite' | 'boss';
 
 type Enemy = Phaser.Physics.Arcade.Sprite & {
+  /** 생성 정지 그림 사용 (애니메이션 없음) */
+  genArt?: boolean; wob?: number;
   def: EnemyDef; hp: number; maxHp: number; dmg: number; isBoss?: boolean; isElite?: boolean; hitCd: number; special: number; shielded?: boolean;
   /** 돌진형 상태 (T076) */
   chg?: ChargeState; chgDir?: Phaser.Math.Vector2; chgLine?: Phaser.GameObjects.Rectangle;
@@ -71,6 +73,7 @@ export class BattleScene extends Phaser.Scene {
   private diff = { hp: 1, dmg: 1 };
   /** 사냥 전투: 시간 제한 없이 나온 몹을 다 잡으면 끝 */
   hunt = false;
+  private heroGen = false;
   private huntPending = 0;
   aliveEnemies(): number {
     return this.enemies.getChildren().filter((o) => (o as Enemy).active && (o as Enemy).hp > 0).length;
@@ -155,8 +158,16 @@ export class BattleScene extends Phaser.Scene {
     bgm(this, battleBgm(this.run.floor, !!this.run.map.final, this.kind));
     this.buildRoom();
 
-    this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, ATLAS, firstFrame(this.look)).play(anim(this.look));
-    this.player.body!.setSize(10, 10).setOffset(3, 16);
+    // 오너 2026-12-13: 출발 장면과 같은 용사 그림(생성 그림 gen:hero_<외형>) 사용. 정지 그림이라 걸을 때 좌우로 뒤뚱
+    const heroGen = genKey(`hero_${this.look}`);
+    this.heroGen = this.textures.exists(heroGen);
+    if (this.heroGen) {
+      this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, heroGen);
+      this.player.body!.setSize(10, 10).setOffset(3, this.player.height - 12);
+    } else {
+      this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, ATLAS, firstFrame(this.look)).play(anim(this.look));
+      this.player.body!.setSize(10, 10).setOffset(3, 16);
+    }
     this.player.setCollideWorldBounds(true);
     this.hpBg = this.add.rectangle(0, 0, 22, 4, 0x000000, 0.75).setStrokeStyle(1, 0x000000).setDepth(990);
     this.hpFg = this.add.rectangle(0, 0, 20, 2, 0xff5370).setOrigin(0, 0.5).setDepth(991);
@@ -260,8 +271,22 @@ export class BattleScene extends Phaser.Scene {
     const tex = this.textures.get(ATLAS);
     // 0x72 목록에는 zombie_anim_f0이 f10으로 오타 — 있는 첫 프레임 사용
     const frame0 = [`${def.anim}_idle_anim_f0`, `${def.anim}_anim_f0`, `${def.anim}_anim_f1`].find((f) => tex.has(f)) ?? `${def.anim}_anim_f1`;
-    const e = (def.sheet ? this.enemies.create(x, y, anim(def.anim), 0) : this.enemies.create(x, y, ATLAS, frame0)) as Enemy;
-    e.play(anim(def.anim, 'run'));
+    // 오너 2026-12-13: 몬스터도 생성 그림(gen:enemy_<id> → gen:enemy_<anim>)이 있으면 사용. 크기는 원래 그림에 맞춤
+    const gid = def.sheet ? undefined : [`enemy_${def.id}`, `enemy_${def.anim}`].find((id) => this.textures.exists(genKey(id)));
+    let genScale = 1;
+    let e: Enemy;
+    if (gid) {
+      e = this.enemies.create(x, y, genKey(gid)) as Enemy;
+      const f = tex.get(frame0);
+      const want = Math.max(18, Math.max(f.width, f.height) * 1.25);
+      genScale = want / Math.max(e.width, e.height);
+      e.genArt = true;
+      e.wob = this.rng.next() * 10;
+    } else {
+      e = (def.sheet ? this.enemies.create(x, y, anim(def.anim), 0) : this.enemies.create(x, y, ATLAS, frame0)) as Enemy;
+      e.play(anim(def.anim, 'run'));
+      e.genArt = false;
+    }
     e.def = def;
     e.maxHp = e.hp = Math.round(def.hp * this.mult * hpScale);
     e.dmg = def.damage * this.diff.dmg;
@@ -271,11 +296,12 @@ export class BattleScene extends Phaser.Scene {
     e.chg = def.charge ? newChargeState(1 + this.rng.next()) : undefined;
     e.stolen = 0;
     e.fleeT = 0;
-    if (def.scale) e.setScale(def.scale);
-    if (def.tint) e.setTint(def.tint);
+    e.setScale((def.scale ?? 1) * genScale);
+    // 몹 전용 생성 그림이면 색 덧칠은 하지 않음 (다른 몹 그림을 빌려 쓸 때만)
+    if (def.tint && gid !== `enemy_${def.id}`) e.setTint(def.tint);
     e.baseS = e.scaleX;
     e.squashTw = undefined;
-    const r = def.radius;
+    const r = def.radius / genScale;
     e.body!.setCircle(r, e.width / 2 - r, e.height - r * 2 - 1);
     this.fitSheetBody(e);
     e.setDepth(9);
@@ -303,7 +329,7 @@ export class BattleScene extends Phaser.Scene {
     e.isElite = true;
     e.dmg *= DIFFICULTY.eliteDmg;
     e.shielded = true;
-    e.setScale((def.scale ?? 1) * (def.hp < ENEMIES.ogre.hp ? 1.8 : 1.3)).setTint(0xff8a80);
+    e.setScale(e.scaleX * (def.hp < ENEMIES.ogre.hp ? 1.8 : 1.3)).setTint(0xff8a80);
     e.baseS = e.scaleX;
     this.time.delayedCall(1200, () => {
       warn.destroy();
@@ -362,11 +388,13 @@ export class BattleScene extends Phaser.Scene {
       // 몸 기술 동작 중 이동속도 -30% (GDD 4.1.1)
       const sp = this.d.speed * (this.cast.busy ? 0.7 : 1) * (this.hasteT > 0 ? 1 + effectSum(this.d.effects, 'haste') : 1);
       this.player.setVelocity(v.x * sp, v.y * sp);
-      this.player.anims.play(anim(this.look, 'run'), true);
+      if (this.heroGen) this.player.setAngle(Math.sin(this.time.now / 55) * 7);
+      else this.player.anims.play(anim(this.look, 'run'), true);
       if (v.x !== 0) this.player.setFlipX(v.x < 0);
     } else {
       this.player.setVelocity(0, 0);
-      this.player.anims.play(anim(this.look), true);
+      if (this.heroGen) this.player.setAngle(0);
+      else this.player.anims.play(anim(this.look), true);
     }
   }
 
@@ -476,9 +504,9 @@ export class BattleScene extends Phaser.Scene {
     const lv = this.skillLv(def.id);
     switch (def.behavior) {
       case 'slash':
-        return this.castSlash(def, 0xffffff, 26);
+        return this.castSlash(def, 0xffffff, 32); // 밸런스(오너 2026-12-13): 26→32
       case 'flameSlash':
-        return this.castSlash(def, 0xff8a65, 30);
+        return this.castSlash(def, 0xff8a65, 36);
       case 'spin':
         return this.castSpin(def);
       case 'dagger':
@@ -537,7 +565,7 @@ export class BattleScene extends Phaser.Scene {
     if (!target) return;
     const count = 2 + Math.floor(lv / 2); // 다단 히트
     const baseAng = Math.atan2(target.y - this.player.y, target.x - this.player.x);
-    for (let i = 0; i < count; i++) this.time.delayedCall(i * 60, () => !this.dead && !this.cleared && this.shootDagger(def, baseAng + (this.rng.next() - 0.5) * 0.25, lv >= 3 ? 1 : 0));
+    for (let i = 0; i < count; i++) this.time.delayedCall(i * 60, () => !this.dead && !this.cleared && this.shootDagger(def, baseAng + (this.rng.next() - 0.5) * 0.25, lv >= 3 ? 2 : 1));
   }
 
   private castDaggerStorm(def: SkillDef, lv: number): void {
@@ -645,7 +673,7 @@ export class BattleScene extends Phaser.Scene {
     p.hitSet.add(e);
     if (p.kind === 'fireball') {
       const def = SKILL_BY_ID[p.skillId];
-      const reach = 34 * this.rangeMult(def);
+      const reach = 24 * this.rangeMult(def); // 밸런스(오너: 광역기 너무 셈) 34→24
       const boom = this.add.circle(p.x, p.y, reach, 0xff7043, 0.45).setDepth(450);
       this.tweens.add({ targets: boom, alpha: 0, scale: 1.3, duration: 250, onComplete: () => boom.destroy() });
       for (const o of [...this.enemies.getChildren()]) {
@@ -674,6 +702,8 @@ export class BattleScene extends Phaser.Scene {
       const e = o as Enemy;
       if (!e.active || e.hp <= 0) continue;
       e.hitCd -= dt;
+      // 정지 그림 몹은 움직일 때 좌우로 뒤뚱
+      if (e.genArt && !e.isBoss) e.setAngle(e.body && e.body.velocity.lengthSq() > 4 ? Math.sin(this.time.now / 70 + e.wob!) * 8 : 0);
       if (this.cleared) {
         e.setVelocity(0, 0);
         continue;

@@ -12,6 +12,8 @@ export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
 
 /** 레벨업당 스탯 포인트 (GDD 4.1, 오너) */
 export const POINTS_PER_LEVEL = 3;
+/** 레벨업마다 힘·민첩·지능 모두 자동으로 +1 (오너 2026-12-13), 포인트 3개와 별개 */
+export const LEVEL_BONUS_ALL = 1;
 
 export function emptyStats(): Stats {
   return { str: 0, dex: 0, int: 0 };

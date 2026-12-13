@@ -326,7 +326,7 @@ try {
   await page.evaluate(() => {
     const L = window.__dd.legacy;
     const r = window.__dd.run;
-    const it = JSON.parse(JSON.stringify(r.hero.equipment.weapon1));
+    const it = { uid: '', base: 'dagger', rarity: 'rare', floor: 1, opts: { atk: 2 }, effects: [] }; // 처음엔 장비 없음 (오너 2026-12-13)
     it.uid = 'smoke-vault-1';
     L.vault.length = 0; // 사망 때 저장된 유품이 앞에 있으면 첫 칸이 그것이 됨
     L.vault.push(it);

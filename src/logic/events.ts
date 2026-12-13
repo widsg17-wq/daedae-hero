@@ -8,7 +8,7 @@ import { itemName, RARITY_INFO, type ItemCategory, type Rarity } from '../data/e
 import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
 import { generateItem, rollRarity } from './equipment';
-import { addBuff, addToBag, addTrait, BUFFS, deriveHero, equipItem, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
+import { addBuff, pickUpItem, addTrait, BUFFS, deriveHero, equipItem, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
 import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
@@ -203,8 +203,9 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
           if (order.indexOf(rarity) < order.indexOf(r.minRarity)) rarity = r.minRarity;
         }
         const it = generateItem(rng, run.floor, rarity, { category: r.category });
-        if (!addToBag(h, it)) equipItem(h, it);
-        out.push(`장비 획득: [${RARITY_INFO[it.rarity].name}] ${itemName(it)}`);
+        const got = pickUpItem(h, it);
+        if (got === 'full') equipItem(h, it);
+        out.push(`장비 획득: [${RARITY_INFO[it.rarity].name}] ${itemName(it)}${got === 'equipped' ? ' (빈 칸에 장착)' : got === 'bag' ? ' (가방으로)' : ' (가방이 가득 차 장착)'}`);
         break;
       }
       case 'xp': {

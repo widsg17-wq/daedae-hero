@@ -1,5 +1,5 @@
 import type { EquipSlot, Item, ItemEffect } from '../data/equipment';
-import { BAG_SIZE, effectSum, equipInto, equipmentTotals, equippedItems, starterWeapon, type Equipment } from './equipment';
+import { BAG_SIZE, effectSum, equipInto, equipmentTotals, equippedItems, freeSlotFor, type Equipment } from './equipment';
 import { IMPLEMENTED_SOUL_KINDS, MAX_TRAIT_LV, TRAIT_BY_ID, traitMult, UPGRADE_BY_ID, UPGRADES, upgradeCost, upgradeValue, type SoulKind } from '../data/traits';
 import { SKILL_BY_ID } from '../data/skills';
 import { xpForNextLevel } from './stats';
@@ -162,7 +162,8 @@ export function createHeir(legacy: Legacy, rng: Rng, pref: GenderPref = 'random'
   // 영혼 '가문의 기억': 지난 용사가 올린 스탯 일부
   for (const k of STAT_KEYS) base[k] += legacy.carry?.stats?.[k] ?? 0;
   const gender: Gender = pref !== 'random' ? pref : (legacy.nextHeirGender ?? rollGender(rng, 'random'));
-  const equipment: Equipment = { weapon1: starterWeapon(rng) };
+  // 오너 2026-12-12: 처음엔 장비 없음 (녹슨 검 지급 폐지)
+  const equipment: Equipment = {};
   let heirloomEquipped: string | null = null;
   if (legacy.pendingHeirloom) {
     equipInto(equipment, legacy.pendingHeirloom);
@@ -452,6 +453,18 @@ export function unequipItem(hero: Hero, slot: EquipSlot): boolean {
   delete hero.equipment[slot];
   hero.bag.push(it);
   return true;
+}
+
+/**
+ * 장비 획득 (오너 2026-12-12): 빈 칸이 있으면 바로 장착, 없으면 가방, 가방도 차면 'full'.
+ */
+export function pickUpItem(hero: Hero, item: Item): 'equipped' | 'bag' | 'full' {
+  const slot = freeSlotFor(hero.equipment, item);
+  if (slot) {
+    equipItem(hero, item, slot);
+    return 'equipped';
+  }
+  return addToBag(hero, item) ? 'bag' : 'full';
 }
 
 export function addToBag(hero: Hero, item: Item): boolean {

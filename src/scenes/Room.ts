@@ -5,11 +5,11 @@ import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
-import { itemName, RARITY_INFO, ROOM_DROP_CHANCE, type Item } from '../data/equipment';
-import { generateItem, itemPrice, rollRarity } from '../logic/equipment';
+import { itemName, RARITY_INFO, ROOM_DROP_CHANCE, type EquipSlot, type Item } from '../data/equipment';
+import { categoryOf, freeSlotFor, generateItem, itemPrice, rollRarity } from '../logic/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
 import { lvMark, MAX_TRAIT_LV, TRAITS, TRAIT_BY_ID, traitDesc, type TraitDef } from '../data/traits';
-import { addToBag, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, BAG_SIZE, deriveHero, equipItem } from '../logic/lineage';
+import { addToBag, pickUpItem, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, BAG_SIZE, deriveHero, equipItem } from '../logic/lineage';
 import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
@@ -407,9 +407,9 @@ export class RoomScene extends Phaser.Scene {
         soldOut: () => sold.has(it.uid),
         buy: () => {
           sold.add(it.uid);
-          const ok = addToBag(run.hero, it);
-          if (!ok) equipItem(run.hero, it);
-          return ok ? `${itemName(it)}을(를) 가방에 넣었다. (지도에서 [인벤토리]로 장착)` : '가방이 가득 차서 바로 장착했다.';
+          const got = pickUpItem(run.hero, it);
+          if (got === 'full') equipItem(run.hero, it);
+          return got === 'equipped' ? `${itemName(it)}을(를) 빈 칸에 바로 장착했다.` : got === 'bag' ? `${itemName(it)}을(를) 가방에 넣었다. (같은 칸에 장비가 있어서 — 지도에서 [인벤토리]로 바꿔 낄 수 있다)` : '가방이 가득 차서 바로 장착했다.';
         },
       });
 
@@ -471,8 +471,19 @@ export class RoomScene extends Phaser.Scene {
     const it = this.item ?? generateItem(this.rng, run.floor, rollRarity(this.rng, this.boss ? 'boss' : this.elite ? 'elite' : 'room'));
     const title = this.boss ? '보스의 전리품!' : this.elite ? '정예의 전리품!' : '장비 발견!';
     const bagN = (run.hero.bag ?? []).length;
-    this.show(title, `\n\n\n${itemDesc(it)}`, null, [
-      { label: '장착한다 (지금 장비는 가방으로)', run: () => (equipItem(run.hero, it), `${itemName(it)}을(를) 장착했다.`) },
+    // 오너: 빈 칸이면 묻지 않고 바로 장착
+    if (freeSlotFor(run.hero.equipment, it)) {
+      pickUpItem(run.hero, it);
+      state.save();
+      sfx(this, 'select', 0.6);
+      this.show(title, `\n\n\n${itemDesc(it)}\n\n빈 칸에 바로 장착했다.`, null, [{ label: '계속', run: () => this.leave() }]);
+      this.objs.push(itemIcon(this, W / 2, 132, it, 32).setDepth(5));
+      return;
+    }
+    const cat = categoryOf(it);
+    const cur = run.hero.equipment[cat === 'weapon1h' || cat === 'weapon2h' ? 'weapon1' : (cat as EquipSlot)];
+    this.show(title, `\n\n\n${itemDesc(it)}${cur ? `\n\n지금 장비: ${itemName(cur)}` : ''}`, null, [
+      { label: '바꿔 낀다 (지금 장비는 가방으로)', run: () => (equipItem(run.hero, it), `${itemName(it)}을(를) 장착했다.`) },
       { label: `가방에 넣는다 (${bagN}/${BAG_SIZE})`, disabled: bagN >= BAG_SIZE, run: () => (addToBag(run.hero, it), `${itemName(it)}을(를) 가방에 넣었다. 지도 화면의 [인벤토리]에서 바꿔 낄 수 있다.`) },
       { label: '두고 간다', run: () => this.leave() },
     ]);

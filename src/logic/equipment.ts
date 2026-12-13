@@ -115,6 +115,18 @@ export function equipInto(eq: Equipment, it: Item, target?: EquipSlot): Item[] {
   return out;
 }
 
+/** 비어 있는 칸에 바로 낄 수 있으면 그 칸, 아니면 null (오너: 빈 칸이면 묻지 않고 바로 장착) */
+export function freeSlotFor(eq: Equipment, it: Item): EquipSlot | null {
+  const cat = categoryOf(it);
+  if (cat === 'weapon2h') return !eq.weapon1 && !eq.weapon2 ? 'weapon1' : null;
+  if (cat === 'weapon1h') {
+    if (isTwoHanded(eq.weapon1)) return null;
+    return !eq.weapon1 ? 'weapon1' : !eq.weapon2 ? 'weapon2' : null;
+  }
+  const slot = cat as EquipSlot;
+  return eq[slot] ? null : slot;
+}
+
 export function equippedItems(eq: Equipment): Item[] {
   return EQUIP_SLOTS.map((s) => eq[s]).filter((x): x is Item => !!x);
 }
