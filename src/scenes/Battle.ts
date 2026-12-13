@@ -16,6 +16,7 @@ import { effectSum } from '../logic/equipment';
 import { skillDamage, xpForNextLevel } from '../logic/stats';
 import { applyRewards, type EventBattle } from '../logic/events';
 import { BATTLE_TIME, DIFFICULTY, difficultyAt, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
+import { damageNumberStyle, FEEL_TIERS, HitStop, KNOCKBACK_SPEED, knockbackMult, Trauma, type FeelTier } from '../logic/feel';
 import { settings } from '../settings';
 import { state } from '../state';
 import { UI_ZOOM } from '../ui/ui';
@@ -28,6 +29,8 @@ type Enemy = Phaser.Physics.Arcade.Sprite & {
   chg?: ChargeState; chgDir?: Phaser.Math.Vector2; chgLine?: Phaser.GameObjects.Rectangle;
   /** 도둑형: 훔친 금화, 달아나는 남은 시간 */
   stolen?: number; fleeT?: number;
+  /** 타격감: 원래 크기·찌그러짐 트윈 (T019) */
+  baseS?: number; squashTw?: Phaser.Tweens.Tween;
 };
 /** 보스 패턴 상태: busy 동안 제자리(예고·시전), 끝나면 action 실행 */
 type BossAction = { kind: 'charge'; dx: number; dy: number } | { kind: 'ring'; waves: number; offset: number } | { kind: 'summon'; spots: { x: number; y: number }[] };
@@ -72,6 +75,10 @@ export class BattleScene extends Phaser.Scene {
   }
   private enemyShots!: Phaser.Physics.Arcade.Group;
   private lastShake = -9;
+  /** 타격감 (T019): 흔들림 트라우마·히트스톱·처치 파편 */
+  private trauma = new Trauma();
+  private hitStop = new HitStop();
+  private sparks: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   /** 캐릭터 밑 체력 바 (오너) */
   private hpBg!: Phaser.GameObjects.Rectangle;
   private hpFg!: Phaser.GameObjects.Rectangle;
@@ -124,6 +131,9 @@ export class BattleScene extends Phaser.Scene {
     this.shield = 0;
     this.hasteT = 0;
     this.lastShake = -9;
+    this.trauma = new Trauma();
+    this.hitStop = new HitStop();
+    this.sparks = null;
   }
 
   create(): void {
@@ -261,6 +271,8 @@ export class BattleScene extends Phaser.Scene {
     e.fleeT = 0;
     if (def.scale) e.setScale(def.scale);
     if (def.tint) e.setTint(def.tint);
+    e.baseS = e.scaleX;
+    e.squashTw = undefined;
     const r = def.radius;
     e.body!.setCircle(r, e.width / 2 - r, e.height - r * 2 - 1);
     this.fitSheetBody(e);
@@ -290,6 +302,7 @@ export class BattleScene extends Phaser.Scene {
     e.dmg *= DIFFICULTY.eliteDmg;
     e.shielded = true;
     e.setScale((def.scale ?? 1) * (def.hp < ENEMIES.ogre.hp ? 1.8 : 1.3)).setTint(0xff8a80);
+    e.baseS = e.scaleX;
     this.time.delayedCall(1200, () => {
       warn.destroy();
       if (!e.active) return;
@@ -301,9 +314,13 @@ export class BattleScene extends Phaser.Scene {
   update(_t: number, dtMs: number): void {
     if (this.paused || this.dead) {
       this.player?.setVelocity(0, 0);
+      if (this.hitStop.active) this.hitStop.remaining = 0;
+      this.updateFeel(0);
       return;
     }
-    const dt = Math.min(dtMs, 50) / 1000;
+    const realDt = Math.min(dtMs, 50) / 1000;
+    const slow = this.updateFeel(realDt);
+    const dt = realDt * slow;
     this.movePlayer();
     this.invuln -= dt;
     this.hasteT -= dt;
@@ -966,14 +983,14 @@ export class BattleScene extends Phaser.Scene {
     this.lastHitBy = source;
     this.invuln = 0.6;
     sfx(this, 'hurt', 0.8);
-    // 피격 흔들림 (오너: 멀미 — 풀HD·3배 줌 이후 진폭이 커져 크게 줄임, 연속 피격 시 0.5초에 한 번만)
-    if (settings.screenShake && this.elapsed - this.lastShake > 0.5) {
+    // 피격 흔들림 (오너: 멀미 — 진폭 아주 작게, 연속 피격 시 0.5초에 한 번만). 큰 한 방(최대 HP 20%↑)은 히트스톱까지
+    if (this.elapsed - this.lastShake > 0.5) {
       this.lastShake = this.elapsed;
-      this.cameras.main.shake(70, 0.0006);
+      this.feel(dmg >= this.d.maxHp * 0.2 ? 'large' : 'medium', false);
     }
     this.player.setTintFill(0xffffff);
     this.time.delayedCall(80, () => this.player.clearTint());
-    this.floatText(this.player.x, this.player.y - 12, `-${Math.round(dmg)}`, '#ff5370');
+    this.damageNumber(this.player.x, this.player.y - 12, damageNumberStyle(dmg, { toPlayer: true }));
     // 최후의 기도: 방마다 한 번, HP 30% 이하일 때 회복 (GDD 4.0 조건부 치료)
     const pray = h.skills.lastPrayer ?? 0;
     if (pray > 0 && !this.prayerUsed && h.hp > 0 && h.hp <= this.d.maxHp * 0.3) {
@@ -1020,15 +1037,18 @@ export class BattleScene extends Phaser.Scene {
     const amount = Math.max(1, Math.round(dmg * this.effectDamageMult() * (crit ? 1.8 : 1)));
     e.hp -= amount;
     if (this.curSrc) this.registerHit(this.curSrc);
-    this.floatText(e.x, e.y - 10, String(amount), crit ? '#ffd54f' : '#ffffff');
+    this.damageNumber(e.x, e.y - 10, damageNumberStyle(amount, { crit, share: amount / Math.max(1, e.maxHp) }));
+    this.squash(e, crit ? 0.35 : 0.2);
+    if (crit) this.feel('small');
     e.setTintFill(0xffffff);
     this.time.delayedCall(60, () => {
       if (!e.active) return;
       if (e.def.tint) e.setTint(e.def.tint);
       else e.clearTint();
     });
-    if (knock && !e.isBoss) {
-      e.setVelocity(knock.x * 120, knock.y * 120);
+    const kb = knock ? knockbackMult({ isBoss: e.isBoss, isElite: e.isElite, scale: e.def.scale }) : 0;
+    if (knock && kb > 0) {
+      e.setVelocity(knock.x * KNOCKBACK_SPEED * kb, knock.y * KNOCKBACK_SPEED * kb);
       e.hitCd = 0.3;
     }
     if (e.hp <= 0) this.killEnemy(e);
@@ -1040,6 +1060,9 @@ export class BattleScene extends Phaser.Scene {
     if (effectSum(this.d.effects, 'haste') > 0) this.hasteT = 2;
     sfx(this, 'hit', 0.4, 0.8);
     const def = e.def;
+    // 처치 파편 + 정예·보스 처치는 히트스톱·흔들림
+    this.burst(e.x, e.y, e.isBoss ? 36 : e.isElite ? 20 : 5, def.tint ?? 0xffffff);
+    if (e.isBoss || e.isElite) this.feel('large');
     this.dropPickup(e.x, e.y, 'xp', enemyXp(def.xp, this.run.floor));
     if (this.rng.chance(0.18 * this.d.soulMult)) this.dropPickup(e.x + 4, e.y, 'soul', 1);
     if (this.rng.chance(0.25)) this.dropPickup(e.x - 4, e.y, 'gold', Math.max(1, Math.round(this.rng.int(1, 3) * this.d.goldMult)));
@@ -1093,6 +1116,9 @@ export class BattleScene extends Phaser.Scene {
     const oath = this.run.hero.skills.bloodOath ?? 0;
     if (oath > 0 && (e.isBoss || e.isElite)) this.heal(this.d.maxHp * 0.04 * oath, '피의 맹세');
     e.body!.enable = false;
+    e.squashTw?.stop();
+    e.squashTw = undefined;
+    if (e.baseS) e.setScale(e.baseS);
     if (e.isBoss && def.sheet && this.anims.exists(`${def.anim}_death`)) {
       e.setVelocity(0, 0);
       e.play(`${def.anim}_death`);
@@ -1289,6 +1315,53 @@ export class BattleScene extends Phaser.Scene {
       this.scene.stop('BattleUI');
       this.scene.start(settings.showDeathScene ? 'Death' : 'Legacy', { cause: this.lastHitBy });
     });
+  }
+
+  // ───────── 타격감 (T019) ─────────
+  /** 흔들림·히트스톱 한 번에. 흔들림은 설정으로 끌 수 있음 */
+  private feel(tier: FeelTier, stop = true): void {
+    const t = FEEL_TIERS[tier];
+    if (settings.screenShake) this.trauma.add(t.trauma);
+    if (stop && t.stop > 0) this.hitStop.start(t.stop);
+  }
+
+  /** 매 프레임: 실제 시간으로 흔들림 감소·히트스톱 진행, 이번 프레임 시간 배속 반환 */
+  private updateFeel(realDt: number): number {
+    const slow = this.hitStop.update(realDt);
+    // Arcade timeScale은 클수록 느림
+    this.physics.world.timeScale = 1 / slow;
+    this.time.timeScale = slow;
+    this.tweens.timeScale = slow;
+    const o = this.trauma.update(realDt, settings.screenShake ? 1 : 0);
+    this.cameras.main.setFollowOffset(-o.x, -o.y);
+    return slow;
+  }
+
+  /** 맞은 몹 찌그러짐 (원래 크기로 정확히 돌아옴) */
+  private squash(e: Enemy, amt: number): void {
+    const base = e.baseS ?? 1;
+    e.squashTw?.stop();
+    e.setScale(base * (1 + amt), base * (1 - amt));
+    e.squashTw = this.tweens.add({ targets: e, scaleX: base, scaleY: base, duration: 140, ease: 'Back.easeOut', onComplete: () => e.active && e.setScale(base) });
+  }
+
+  /** 처치 파편 */
+  private burst(x: number, y: number, n: number, tint: number): void {
+    if (!this.sparks) {
+      this.sparks = this.add.particles(0, 0, 'px', {
+        speed: { min: 30, max: 90 }, lifespan: { min: 180, max: 360 }, scale: { start: 1, end: 0 }, alpha: { start: 1, end: 0 }, emitting: false,
+      }).setDepth(800);
+    }
+    this.sparks.setParticleTint(tint);
+    this.sparks.explode(n, x, y);
+  }
+
+  /** 데미지 숫자: 튀어나왔다가(Back) 떠오르며 사라짐 */
+  private damageNumber(x: number, y: number, st: ReturnType<typeof damageNumberStyle>): void {
+    const jx = x + (this.rng.next() - 0.5) * 8;
+    const t = this.add.text(jx, y, st.text, { fontFamily: 'Galmuri9, monospace', fontSize: `${st.size}px`, color: st.color, stroke: '#000', strokeThickness: 2 }).setOrigin(0.5).setDepth(900).setResolution(2 * UI_ZOOM).setScale(st.pop);
+    this.tweens.add({ targets: t, scale: 1, duration: 120, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, y: y - st.rise, alpha: 0, delay: 120, duration: st.duration - 120, ease: 'Quad.easeIn', onComplete: () => t.destroy() });
   }
 
   floatText(x: number, y: number, s: string, color: string): void {

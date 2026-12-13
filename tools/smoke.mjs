@@ -478,6 +478,35 @@ try {
   if (!(thief.stolen > 0 && thief.after === 100 - thief.stolen && thief.back >= thief.after + thief.stolen)) throw new Error('도둑형 이상: ' + JSON.stringify(thief));
   await shot('37-thief');
 
+  // 타격감 (T019): 데미지 숫자·찌그러짐·히트스톱이 끝나면 원래대로
+  await huntWith(['skelet'], 4);
+  const feel = await page.evaluate(async () => {
+    const b = window.__game.scene.getScene('Battle');
+    const mobs = b.enemies.getChildren().filter((e) => e.active && e.hp > 0);
+    mobs.forEach((e, i) => { e.setPosition(b.player.x - 45 + i * 30, b.player.y - 30); e.setVelocity(0, 0); });
+    const keep = b.rng.chance;
+    b.rng.chance = () => true; // 치명타
+    for (const e of mobs.slice(0, 3)) b.hurtEnemy(e, 1234, { x: 1, y: 0 });
+    b.rng.chance = keep;
+    const last = mobs[3];
+    last.isElite = true;
+    last.hp = 1;
+    b.hurtEnemy(last, 5, null); // 정예 처치 → 히트스톱
+    const during = { stop: b.hitStop.active };
+    await new Promise((r) => setTimeout(r, 60));
+    return { during };
+  });
+  await shot('38-hit-feel');
+  await sleep(500);
+  const feelAfter = await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    const bad = b.enemies.getChildren().filter((e) => e.active && e.baseS && Math.abs(e.scaleX - e.baseS) > 1e-6);
+    return { ts: b.time.timeScale, tw: b.tweens.timeScale, phys: b.physics.world.timeScale, stop: b.hitStop.active, badScale: bad.length };
+  });
+  console.log('feel', JSON.stringify(feel), JSON.stringify(feelAfter));
+  if (!feel.during.stop) throw new Error('타격감: 정예 처치 히트스톱이 걸리지 않음');
+  if (feelAfter.ts !== 1 || feelAfter.tw !== 1 || feelAfter.phys !== 1 || feelAfter.stop || feelAfter.badScale) throw new Error('타격감: 원래 상태로 돌아오지 않음 ' + JSON.stringify(feelAfter));
+
   // 이야기 인카운터 → 선택 → 전투 → 이벤트 보상 (오너 2026-12-12)
   await page.evaluate(() => {
     const g = window.__game;
