@@ -7,6 +7,7 @@
 
 ## Audio (CC0 1.0)
 - **RPG Audio, Impact Sounds, Interface Sounds, Music Jingles, Music Loops** by Kenney — https://kenney.nl
+  - BGM (Music Loops): bgm_home = German Virtue, bgm_castle = Infinite Descent, bgm_sad = Sad Descent, bgm_floor2 = Mission Plausible, bgm_floor3 = Time Driving, bgm_final = Retro Mystic, bgm_boss = Drumming Sticks
 
 ## Fonts (SIL Open Font License 1.1)
 - **Galmuri (갈무리)** by Minseo Lee (quiple) — https://github.com/quiple/galmuri — see `public/assets/fonts/OFL-Galmuri.md`

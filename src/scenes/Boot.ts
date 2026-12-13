@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
 import { BOSS_SHEETS } from '../data/enemies';
 import { GEN_REPLACES, genKey } from '../data/genAssets';
+import { BGM_TRACKS } from '../logic/music';
 import { genLoadFor, type GenLoad, type GenManifestEntry } from '../logic/genManifest';
 import { useLogicalFrameSize } from '../ui/hdTexture';
 import { COLORS, H, txt, W } from '../ui/ui';
 
-const AUDIO = ['hit', 'hurt', 'slash', 'pickup', 'select', 'levelup', 'coins', 'cart', 'bgm_castle', 'bgm_sad', 'bgm_home'];
+const AUDIO = ['hit', 'hurt', 'slash', 'pickup', 'select', 'levelup', 'coins', 'cart'];
+/** 배경음은 logic/music BGM_TRACKS — lazy 아닌 것만 부팅 때 */
+const BOOT_BGM = Object.entries(BGM_TRACKS).filter(([, t]) => !t.lazy);
 
 /** 0x72 아틀라스에서 애니메이션으로 만들 캐릭터들 */
 const ANIM_CHARS = [
@@ -37,6 +40,7 @@ export class BootScene extends Phaser.Scene {
     // 장비 아이콘 (16x16 RPG Item Pack, CC0) — 12×6 시트
     this.load.spritesheet('items', 'assets/atlas/items.png', { frameWidth: 16, frameHeight: 16 });
     for (const a of AUDIO) this.load.audio(a, `assets/audio/${a}.ogg`);
+    for (const [k, t] of BOOT_BGM) this.load.audio(k, `assets/audio/${t.file}`);
     // 오너 제작 에셋 덮어쓰기용 (없으면 조용히 무시)
     this.load.json('custom_manifest', 'assets/custom/manifest.json');
     // 오너 PC 생성기(ComfyUI) 결과물 목록

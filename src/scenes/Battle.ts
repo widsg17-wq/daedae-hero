@@ -16,6 +16,7 @@ import { effectSum } from '../logic/equipment';
 import { skillDamage, xpForNextLevel } from '../logic/stats';
 import { applyRewards, type EventBattle } from '../logic/events';
 import { BATTLE_TIME, DIFFICULTY, difficultyAt, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
+import { battleBgm } from '../logic/music';
 import { damageNumberStyle, FEEL_TIERS, HitStop, KNOCKBACK_SPEED, knockbackMult, Trauma, type FeelTier } from '../logic/feel';
 import { settings } from '../settings';
 import { state } from '../state';
@@ -150,7 +151,7 @@ export class BattleScene extends Phaser.Scene {
     this.mult = this.diff.hp * this.d.enemyHpMult;
 
     this.cameras.main.fadeIn(300);
-    bgm(this, 'bgm_castle');
+    bgm(this, battleBgm(this.run.floor, !!this.run.map.final, this.kind));
     this.buildRoom();
 
     this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, 'dungeon', `${this.look}_idle_anim_f0`).play(`${this.look}_idle`);

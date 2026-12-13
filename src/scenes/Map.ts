@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { heroSpriteKey, settings } from '../settings';
 import { bgm, sfx } from '../audio';
+import { floorBgm } from '../logic/music';
 import { GEN_ROOM_ICONS, genKey } from '../data/genAssets';
 import { choicesFrom, isRevealed, ROOM_INFO, type MapNode } from '../logic/map';
 import { deriveHero } from '../logic/lineage';
@@ -31,7 +32,7 @@ export class MapScene extends Phaser.Scene {
     if (!run) return void this.scene.start('Title');
     if (!run.starterChosen) return void this.scene.start('Starter');
     this.cameras.main.fadeIn(300);
-    bgm(this, 'bgm_castle');
+    bgm(this, floorBgm(run.floor, !!run.map.final));
     const map = run.map;
     const d = deriveHero(run.hero, state.legacy);
     const curCol = run.currentNode ? map.nodes[run.currentNode].col : -1;

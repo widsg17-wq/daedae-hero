@@ -578,6 +578,15 @@ try {
   await invuln();
   await sleep(1500);
   await shot('16-boss');
+  // 사운드 (T020): 보스 방 전용 곡을 처음 쓸 때 받아서 재생, 층별 곡 파일 확인
+  const music = await page.evaluate(async () => {
+    const g = window.__game;
+    for (let i = 0; i < 40 && !g.cache.audio.exists('bgm_boss'); i++) await new Promise((r) => setTimeout(r, 100));
+    const files = await Promise.all(['bgm_floor2', 'bgm_floor3', 'bgm_final', 'bgm_boss'].map(async (k) => (await fetch(`assets/audio/${k}.ogg`)).ok));
+    return { bossLoaded: g.cache.audio.exists('bgm_boss'), files };
+  });
+  console.log('music', JSON.stringify(music));
+  if (!music.bossLoaded || music.files.includes(false)) throw new Error('사운드: 보스 곡/층별 곡 파일 문제 ' + JSON.stringify(music));
   const bossInfo = await page.evaluate(() => {
     const b = window.__game.scene.getScene('Battle');
     return { name: b.boss?.def.name, tex: b.boss?.texture.key };
