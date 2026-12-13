@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { floorTile } from '../ui/genArt';
+import { floorTile, hasGen } from '../ui/genArt';
 import { anim, ATLAS, CAST, firstFrame } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { genKey } from '../data/genAssets';
@@ -7,7 +7,7 @@ import { bgm, sfx } from '../audio';
 import { bossForFloor, ENEMIES, spawnTable, type EnemyDef } from '../data/enemies';
 import { ROOM_DROP_CHANCE } from '../data/equipment';
 import { KIND_POWER, SKILL_BY_ID, type SkillDef } from '../data/skills';
-import { bossConfig } from '../data/bosses';
+import { BOSS_ART, bossConfig } from '../data/bosses';
 import { bossPhase, byPhase, chooseBossPattern, newBossBrain, ringAngles, type BossBrain, type BossConfig } from '../logic/boss';
 import { CastSystem } from '../logic/castQueue';
 import { applyRoomClearHeal, deriveHero, tickBuffs, type Derived, type Run } from '../logic/lineage';
@@ -272,8 +272,8 @@ export class BattleScene extends Phaser.Scene {
     const tex = this.textures.get(ATLAS);
     // 0x72 목록에는 zombie_anim_f0이 f10으로 오타 — 있는 첫 프레임 사용
     const frame0 = [`${def.anim}_idle_anim_f0`, `${def.anim}_anim_f0`, `${def.anim}_anim_f1`].find((f) => tex.has(f)) ?? `${def.anim}_anim_f1`;
-    // 오너 2026-12-13: 몬스터도 생성 그림(gen:enemy_<id> → gen:enemy_<anim>)이 있으면 사용. 크기는 원래 그림에 맞춤
-    const gid = def.sheet ? undefined : [`enemy_${def.id}`, `enemy_${def.anim}`].find((id) => this.textures.exists(genKey(id)));
+    // 오너 2026-12-13: 몬스터도 생성 그림(gen:enemy_<id> → 보스 그림 gen:boss_* → gen:enemy_<anim>)이 있으면 사용. 크기는 원래 그림에 맞춤
+    const gid = def.sheet ? undefined : [`enemy_${def.id}`, BOSS_ART[def.id], `enemy_${def.anim}`].find((id) => id && this.textures.exists(genKey(id)));
     let genScale = 1;
     let e: Enemy;
     if (gid) {
@@ -319,8 +319,12 @@ export class BattleScene extends Phaser.Scene {
     const ang = this.rng.next() * Math.PI * 2;
     const x = Phaser.Math.Clamp(this.player.x + Math.cos(ang) * 120, 40, WORLD_W - 40);
     const y = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * 120, 56, WORLD_H - 40);
-    const warn = this.add.circle(x, y, 22, 0xff5252, 0.25).setStrokeStyle(1, 0xff5252, 0.9).setDepth(4);
-    this.tweens.add({ targets: warn, scale: { from: 0.4, to: 1.2 }, alpha: { from: 0.8, to: 0.2 }, duration: 600, yoyo: true });
+    // 바닥 경고: 생성 그림 gen:fx_warning_circle 있으면 그것, 없으면 붉은 원
+    const warn: Phaser.GameObjects.Image | Phaser.GameObjects.Arc = hasGen(this, 'fx_warning_circle')
+      ? this.add.image(x, y, genKey('fx_warning_circle')).setDisplaySize(48, 48).setTint(0xff8a80).setDepth(4)
+      : this.add.circle(x, y, 22, 0xff5252, 0.25).setStrokeStyle(1, 0xff5252, 0.9).setDepth(4);
+    const ws = warn.scaleX;
+    this.tweens.add({ targets: warn, scale: { from: ws * 0.4, to: ws * 1.2 }, alpha: { from: 0.8, to: 0.2 }, duration: 600, yoyo: true });
     this.floatText(x, y - 20, '정예 출현!', '#ff8a80');
     const def = ENEMIES[this.eventBattle?.elite ?? 'ogre'] ?? ENEMIES.ogre;
     // 작은 적이 정예로 나오면 체력 보정 (오거 기준)

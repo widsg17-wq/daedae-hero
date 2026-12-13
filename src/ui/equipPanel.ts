@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { RARITY_INFO, SLOT_NAME, type EquipSlot, type Item } from '../data/equipment';
+import { RARITY_INFO, SLOT_NAME, type EffectId, type EquipSlot, type Item } from '../data/equipment';
 import { genKey } from '../data/genAssets';
 import { isTwoHanded } from '../logic/equipment';
 import type { Hero } from '../logic/lineage';
@@ -30,14 +30,27 @@ export const CELL = 34;
 export class ItemTip {
   private bg: Phaser.GameObjects.Rectangle;
   private text: Phaser.GameObjects.Text;
+  private icons: Phaser.GameObjects.Image[] = [];
 
-  constructor(scene: Phaser.Scene) {
+  constructor(private scene: Phaser.Scene) {
     this.bg = scene.add.rectangle(0, 0, 10, 10, 0x0d0a12, 0.95).setOrigin(0, 0).setDepth(1000).setVisible(false);
     this.text = txt(scene, 0, 0, '', 9).setOrigin(0, 0).setAlign('left').setDepth(1001).setVisible(false).setWordWrapWidth(250);
   }
 
-  show(x: number, y: number, body: string, border = 0x6b5a8a, footer?: string): void {
-    this.text.setText(footer ? `${body}\n\n${footer}` : body).setVisible(true);
+  /** effects: body 안 '✦' 줄 순서대로의 고유 효과 — 생성 아이콘(gen:icon_effect_<id>)이 있으면 ✦ 대신 그림 */
+  show(x: number, y: number, body: string, border = 0x6b5a8a, footer?: string, effects: EffectId[] = []): void {
+    this.clearIcons();
+    const MARK = '✦';
+    const gap = '   ';
+    const keys = effects.map((id) => genKey(`icon_effect_${id}`)).map((k) => (this.scene.textures.exists(k) ? k : null));
+    let i = 0;
+    const shown = body.split('\n').map((l) => (l.includes(MARK) ? (keys[i++] ? l.replace(MARK, gap) : l) : l)).join('\n');
+    // 아이콘 자리(공백) 너비 재기
+    this.text.setText(`  ${gap}`);
+    const padW = this.text.width;
+    this.text.setText('  ');
+    const lead = this.text.width;
+    this.text.setText(footer ? `${shown}\n\n${footer}` : shown).setVisible(true);
     const w = this.text.width + 12;
     const h = this.text.height + 10;
     // 칸 오른쪽에, 화면 밖으로 나가면 왼쪽·위로
@@ -46,14 +59,33 @@ export class ItemTip {
     const py = Phaser.Math.Clamp(y - h / 2, 4, H - h - 4);
     this.bg.setPosition(px, py).setSize(w, h).setStrokeStyle(1, border).setVisible(true);
     this.text.setPosition(px + 6, py + 5);
+    // 효과 아이콘: 줄바꿈된 줄 기준으로 '✦'이 있던 줄 위치에
+    const lines = this.text.getWrappedText();
+    const lh = this.text.height / Math.max(1, lines.length);
+    let k = 0;
+    lines.forEach((l, li) => {
+      if (!l.startsWith(`  ${gap}`) || k >= keys.length) return;
+      while (k < keys.length && !keys[k]) k++;
+      const key = keys[k++];
+      if (!key) return;
+      const ic = this.scene.add.image(px + 6 + (lead + padW) / 2, py + 5 + lh * (li + 0.5), key).setDisplaySize(9, 9).setDepth(1002);
+      this.icons.push(ic);
+    });
+  }
+
+  private clearIcons(): void {
+    this.icons.forEach((o) => o.destroy());
+    this.icons = [];
   }
 
   hide(): void {
     this.bg.setVisible(false);
     this.text.setVisible(false);
+    this.clearIcons();
   }
 
   destroy(): void {
+    this.clearIcons();
     this.bg.destroy();
     this.text.destroy();
   }
@@ -85,7 +117,7 @@ export function itemCell(scene: Phaser.Scene, x: number, y: number, it: Item | u
   slot.setInteractive({ useHandCursor: !!(it && o.onClick) });
   slot.on('pointerover', () => {
     slot.setStrokeStyle(2, 0xffe082);
-    if (it) o.tip.show(x, y, itemDesc(it), RARITY_INFO[it.rarity].hex, o.footer);
+    if (it) o.tip.show(x, y, itemDesc(it), RARITY_INFO[it.rarity].hex, o.footer, it.effects.map((e) => e.id));
   });
   slot.on('pointerout', () => {
     slot.setStrokeStyle(1, border);

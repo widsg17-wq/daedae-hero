@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { skillIcon } from '../ui/genArt';
+import { hasGen, skillIcon } from '../ui/genArt';
+import { genKey } from '../data/genAssets';
+import { BOSS_ART } from '../data/bosses';
 import { ROOM_INFO } from '../logic/map';
 import { SKILL_BY_ID } from '../data/skills';
 import { drawHud, type Hud } from '../ui/hud';
@@ -23,8 +25,12 @@ export class BattleUIScene extends Phaser.Scene {
     const b = this.scene.get('Battle') as BattleScene;
     this.hud = drawHud(this, b.run, b.d);
     const info = ROOM_INFO[b.kind];
-    const label = txt(this, W / 2, H / 2 - 40, `${info.name}!`, 20, `#${info.color.toString(16).padStart(6, '0')}`).setOrigin(0.5).setStroke('#000', 4);
-    this.tweens.add({ targets: label, alpha: 0, y: H / 2 - 60, delay: 700, duration: 500 });
+    const art = b.kind === 'boss' && b.boss ? BOSS_ART[b.boss.def.id] : undefined;
+    if (art && hasGen(this, art)) this.bossIntro(art, b.boss!.def.name);
+    else {
+      const label = txt(this, W / 2, H / 2 - 40, `${info.name}!`, 20, `#${info.color.toString(16).padStart(6, '0')}`).setOrigin(0.5).setStroke('#000', 4);
+      this.tweens.add({ targets: label, alpha: 0, y: H / 2 - 60, delay: 700, duration: 500 });
+    }
     if (b.kind === 'boss' && b.boss) {
       const bg = this.add.rectangle(W / 2, H - 22, 300, 8, 0x3b1f2b).setStrokeStyle(1, 0x000000);
       const fg = this.add.rectangle(W / 2 - 150, H - 22, 300, 8, 0xff1744).setOrigin(0, 0.5);
@@ -41,6 +47,20 @@ export class BattleUIScene extends Phaser.Scene {
       this.banner.setText(b.kind === 'boss' ? '보스 격파!' : '방 클리어!').setVisible(true).setScale(0.5);
       this.tweens.add({ targets: this.banner, scale: 1, duration: 250, ease: 'Back.Out' });
     });
+  }
+
+  /** 보스 등장 소개 컷 (생성 그림 gen:boss_*): 어두운 띠 위로 보스 그림이 밀려 들어오고 이름 표시, 1.8초 뒤 사라짐. 전투는 멈추지 않음 */
+  private bossIntro(art: string, name: string): void {
+    const cy = H / 2 - 30;
+    const band = this.add.rectangle(W / 2, cy, W, 92, 0x000000, 0.7).setStrokeStyle(1, 0xb23a48);
+    const pic = this.add.image(W + 60, cy, genKey(art)).setDisplaySize(84, 84);
+    const title = txt(this, W / 2 - 40, cy - 12, name, 22, COLORS.red).setOrigin(0.5).setStroke('#000', 5).setAlpha(0);
+    const sub = txt(this, W / 2 - 40, cy + 16, '보스 등장!', 11, COLORS.gold).setOrigin(0.5).setStroke('#000', 3).setAlpha(0);
+    band.setScale(1, 0);
+    this.tweens.add({ targets: band, scaleY: 1, duration: 180, ease: 'Quad.Out' });
+    this.tweens.add({ targets: pic, x: W / 2 + 110, duration: 320, ease: 'Back.Out', delay: 80 });
+    this.tweens.add({ targets: [title, sub], alpha: 1, duration: 250, delay: 200 });
+    this.tweens.add({ targets: [band, pic, title, sub], alpha: 0, delay: 1800, duration: 400, onComplete: () => [band, pic, title, sub].forEach((o) => o.destroy()) });
   }
 
   update(): void {

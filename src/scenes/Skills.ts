@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { skillIcon } from '../ui/genArt';
+import { hasGen, skillIcon } from '../ui/genArt';
+import { genKey } from '../data/genAssets';
 import { sfx } from '../audio';
-import { augmentText, KIND_NAME, KIND_POWER, SKILLS, SLOTS, type SkillDef } from '../data/skills';
+import { augmentText, KIND_NAME, KIND_POWER, SKILLS, SLOTS, type SkillDef, type SkillKind } from '../data/skills';
 import { deriveHero, type Derived } from '../logic/lineage';
 import { augmentDamageMult, equipSkill, equippedOfKind, meetsReq, reqText, unequipSkill } from '../logic/skills';
 import { skillDamage, STAT_INFO } from '../logic/stats';
@@ -99,7 +100,9 @@ export class SkillsScene extends Phaser.Scene {
     const equipped = s.kind === 'passive' ? owned : hero.equipped.includes(s.id);
     const unlockable = meetsReq(s, hero.skills, d.stats);
     const color = equipped ? COLORS.green : owned ? COLORS.text : unlockable ? '#c5b8e0' : COLORS.dim;
-    const label = owned ? `${s.name} Lv.${lv}` : `${s.name}${unlockable ? '' : ' 🔒'}`;
+    // 잠김 표시: 생성 자물쇠 그림(gen:icon_lock) 있으면 그림, 없으면 🔒 글자
+    const lockImg = !owned && !unlockable && hasGen(this, 'icon_lock');
+    const label = owned ? `${s.name} Lv.${lv}` : `${s.name}${unlockable || lockImg ? '' : ' 🔒'}`;
     const sub = `${fam} · ${owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '등장 가능' : '잠김'}`;
     const sel = this.selected === s.id;
     const bg = panel(this, x, y, w, 30, equipped ? 0x1f3324 : 0x1c1626).setAlpha(owned || unlockable ? 1 : 0.6);
@@ -108,6 +111,11 @@ export class SkillsScene extends Phaser.Scene {
     const t2 = txt(this, x - w / 2 + 20, y + 7, sub, 7, COLORS.dim).setOrigin(0, 0.5);
     const icon = skillIcon(this, x - w / 2 + 10, y, s, 14).setAlpha(owned ? 1 : 0.5);
     this.objs.push(bg, t1, t2, icon);
+    if (lockImg) this.objs.push(this.add.image(t1.x + t1.width + 6, y - 7, genKey('icon_lock')).setDisplaySize(8, 8));
+    // 오른쪽 위: 스킬 종류 아이콘(액션/주문/패시브), 추가 효과가 있으면 별 아이콘
+    const kk = kindIconKey(s.kind);
+    if (hasGen(this, kk)) this.objs.push(this.add.image(x + w / 2 - 7, y - 8, genKey(kk)).setDisplaySize(9, 9).setAlpha(owned || unlockable ? 1 : 0.5));
+    if ((hero.augments[s.id] ?? []).length && hasGen(this, 'icon_augment')) this.objs.push(this.add.image(x + w / 2 - 7, y + 7, genKey('icon_augment')).setDisplaySize(9, 9));
     bg.setInteractive({ useHandCursor: true });
     bg.on('pointerover', () => {
       if (this.selected === s.id) return;
@@ -136,6 +144,8 @@ export class SkillsScene extends Phaser.Scene {
     add(panel(this, x0 + 78, H / 2 - 6, 160, H - 24));
     add(skillIcon(this, x0 + 10, 22, s, 16));
     add(txt(this, x0 + 22, 22, s.name, 11, COLORS.gold).setOrigin(0, 0.5));
+    const kk = kindIconKey(s.kind);
+    if (hasGen(this, kk)) add(this.add.image(x0 + 148, 22, genKey(kk)).setDisplaySize(12, 12));
     const lines: string[] = [];
     lines.push(`${KIND_NAME[s.kind]} · ${lv ? `Lv.${lv}/${s.maxLevel}` : `최대 Lv.${s.maxLevel}`}`);
     lines.push('');
@@ -177,6 +187,9 @@ export class SkillsScene extends Phaser.Scene {
     add(txt(this, x0, 38, lines.join('\n'), 8, COLORS.text).setOrigin(0, 0).setWordWrapWidth(150).setAlign('left').setLineSpacing(2));
   }
 }
+
+/** 스킬 종류 → 생성 아이콘 id (gen:icon_kind_action/spell/passive) */
+export const kindIconKey = (k: SkillKind): string => `icon_kind_${k === 'body' ? 'action' : k}`;
 
 /**
  * 스킬 트리 배치: 선행 스킬 깊이로 열을 나누고(왼→오), 열 안에서는 부모 위치 평균 순으로 정렬.

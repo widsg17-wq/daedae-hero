@@ -39,3 +39,11 @@ export const DEFAULT_BOSS: BossConfig = {
 export function bossConfig(id: string): BossConfig {
   return BOSS_CONFIGS[id] ?? DEFAULT_BOSS;
 }
+
+/** 보스 id → 오너 생성 그림 id (gen:boss_*). 등장 소개 컷과, 전용 시트가 없는 보스의 전투 그림에 쓴다 */
+export const BOSS_ART: Record<string, string> = {
+  boss_1: 'boss_skeleton_king',
+  boss_2: 'boss_necromancer_boss',
+  boss_3: 'boss_great_demon',
+  boss_final: 'boss_demon_king',
+};

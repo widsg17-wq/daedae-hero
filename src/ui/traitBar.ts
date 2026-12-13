@@ -31,8 +31,9 @@ export function drawTraitBar(scene: Phaser.Scene, legacy: Legacy, y = 36, x0 = 8
       if (x + w > maxX) break;
       const bg = scene.add.rectangle(x, y, w, 13, curse ? 0x3a1420 : 0x14301f, 0.9).setOrigin(0, 0.5).setStrokeStyle(1, curse ? 0xb23a48 : 0x3fae6a);
       label.setPosition(x + 4, y);
-      // 생성 아이콘 gen:icon_trait_<id> 있으면 이름표 앞에
-      const gk = genKey(`icon_trait_${id}`);
+      // 생성 아이콘 gen:icon_trait_<id> 있으면 이름표 앞에, 없으면 공용 축복/저주 아이콘(icon_blessing/icon_curse)
+      const own = genKey(`icon_trait_${id}`);
+      const gk = scene.textures.exists(own) ? own : genKey(curse ? 'icon_curse' : 'icon_blessing');
       if (scene.textures.exists(gk)) {
         const ic = scene.add.image(x + 6, y, gk).setDisplaySize(10, 10).setScrollFactor(0).setDepth(2000.6);
         objs.push(ic);

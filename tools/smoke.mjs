@@ -353,6 +353,27 @@ try {
   });
   await sleep(200);
   await shot('18-inventory-items');
+  // 고유 효과 아이콘이 붙은 설명 (생성 그림 icon_effect_*)
+  await page.evaluate(() => {
+    const h = window.__dd.run.hero;
+    const src = Object.values(h.equipment).find(Boolean);
+    window.__smokeRing = h.equipment.ring;
+    h.equipment.ring = { ...src, uid: 'smoke-ring', base: src.base, rarity: 'legendary', effects: [{ id: 'haste', value: 0.1 }, { id: 'barrier', value: 10 }, { id: 'counter', family: 'str', value: 20 }] };
+    window.__game.scene.getScene('Inventory').scene.restart();
+  });
+  await sleep(400);
+  await page.evaluate(() => {
+    const inv = window.__game.scene.getScene('Inventory');
+    const cells = inv.objs.filter((o) => o.type === 'Rectangle' && o.input && o.width === 34);
+    cells[7]?.emit('pointerover');
+  });
+  await sleep(200);
+  await shot('18b-inventory-effects');
+  await page.evaluate(() => {
+    const h = window.__dd.run.hero;
+    h.equipment.ring = window.__smokeRing;
+    if (!h.equipment.ring) delete h.equipment.ring;
+  });
   // 설정 화면
   await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Settings'));
   await expectScene('Settings');
