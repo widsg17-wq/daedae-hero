@@ -706,6 +706,51 @@ try {
   await shot('18-boss-pattern');
   await invuln();
   await sleep(2500);
+  // 보스 패턴 확장 (T055·T071): 2페이즈 격노 → 장판 낙하·십자(팔방) 광선·내려찍기 예고, 내려찍기 피격 판정
+  const forcePattern = (p) =>
+    page.evaluate((p) => {
+      const b = window.__game.scene.getScene('Battle');
+      b.clearTele();
+      b.bossSt.busy = 0;
+      b.bossSt.action = null;
+      b.bossSt.charging = 0;
+      b.bossCfg = { ...b.bossCfg, patterns: [[p, 1]], phase2Only: [] };
+      b.bossBrain.history = [];
+      b.bossBrain.timer = 0;
+    }, p);
+  await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.boss.hp = b.boss.maxHp * 0.45;
+  });
+  await sleep(300);
+  await forcePattern('zone');
+  await sleep(450);
+  await shot('18b-boss-zone');
+  const zoneTele = await page.evaluate(() => window.__game.scene.getScene('Battle').bossSt.action?.kind);
+  if (zoneTele !== 'zone') throw new Error('boss zone pattern should telegraph, got ' + zoneTele);
+  await forcePattern('cross');
+  await sleep(450);
+  await shot('18c-boss-cross');
+  const crossLines = await page.evaluate(() => window.__game.scene.getScene('Battle').bossSt.action?.angles?.length);
+  if (crossLines !== 8) throw new Error('phase 2 cross should be 8 lines, got ' + crossLines);
+  const slamHit = await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.clearTele();
+    b.bossSt.action = null;
+    b.bossSt.busy = 0.5;
+    b.invuln = 0;
+    b.lastHitBy = '';
+    b.player.setPosition(b.boss.x + 10, b.boss.y);
+    b.runBossAction(b.boss, { kind: 'slam', x: b.boss.x, y: b.boss.y, radius: 58 }, 2);
+    const by = b.lastHitBy;
+    b.invuln = 99;
+    return by;
+  });
+  if (!String(slamHit).includes('내려찍기')) throw new Error('slam should hit nearby hero, lastHitBy=' + slamHit);
+  await forcePattern('slam');
+  await sleep(350);
+  await shot('18d-boss-slam');
+  await invuln();
   // 처치 → 층 클리어
   await page.evaluate(() => {
     const b = window.__game.scene.getScene('Battle');

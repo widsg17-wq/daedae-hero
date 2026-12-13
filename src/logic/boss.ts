@@ -4,7 +4,8 @@
  */
 import type { Rng } from './rng';
 
-export type BossPattern = 'charge' | 'summon' | 'ring';
+/** 돌진·소환·원형 탄막 + (T055/T071) 장판 낙하·근접 내려찍기·십자/팔방 광선 */
+export type BossPattern = 'charge' | 'summon' | 'ring' | 'zone' | 'slam' | 'cross';
 
 export interface BossConfig {
   /** 쓰는 패턴과 기본 가중치 */
@@ -19,7 +20,18 @@ export interface BossConfig {
   summon: { count: [number, number]; minion: string; cap: number };
   /** 원형 탄막: 탄 수·탄속·발사 횟수 [1페이즈, 2페이즈], 예고 시간 */
   ring: { bullets: [number, number]; speed: [number, number]; waves: [number, number]; windup: number };
+  /** 2페이즈부터만 쓰는 패턴 (오너: 2페이즈엔 새 패턴 추가) */
+  phase2Only?: BossPattern[];
+  /** 장판 낙하: 원 개수·예고 시간 [1페이즈, 2페이즈], 반지름(px), 흩어지는 범위(px) */
+  zone?: { count: [number, number]; telegraph: [number, number]; radius: number; spread: number };
+  /** 근접 내려찍기: 예고 시간 [1, 2페이즈], 충격파 반지름(px) */
+  slam?: { telegraph: [number, number]; radius: number };
+  /** 십자 광선: 줄 수 [1페이즈 십자 4, 2페이즈 팔방 8], 예고 시간, 길이·두께(px) */
+  cross?: { lines: [number, number]; telegraph: [number, number]; length: number; width: number };
 }
+
+/** 근접 내려찍기를 고려하는 거리(px) — 이보다 멀면 거의 안 씀 */
+export const SLAM_RANGE = 80;
 
 export interface BossBrain {
   /** 다음 패턴까지 남은 시간 */
@@ -53,16 +65,21 @@ export interface BossContext {
 export function chooseBossPattern(rng: Rng, cfg: BossConfig, brain: BossBrain, ctx: BossContext): BossPattern {
   const last2 = brain.history.slice(-2);
   const banned = last2.length === 2 && last2[0] === last2[1] ? last2[0] : null;
-  const opts = cfg.patterns
+  const phase = bossPhase(cfg, ctx.hpRatio);
+  const usable = cfg.patterns.filter(([p]) => phase === 2 || !cfg.phase2Only?.includes(p));
+  const base = usable.length ? usable : cfg.patterns;
+  const opts = base
     .filter(([p]) => p !== banned)
     .filter(([p]) => p !== 'summon' || ctx.minions < cfg.summon.cap)
     .map(([p, w]): [BossPattern, number] => {
       if (p === 'charge' && ctx.distance > 140) return [p, w * 1.8];
       if (p === 'ring' && ctx.distance < 90) return [p, w * 1.5];
+      if (p === 'slam') return [p, ctx.distance <= SLAM_RANGE ? w * 2.5 : w * 0.1];
+      if (p === 'zone' && ctx.distance > 140) return [p, w * 1.3];
       return [p, w];
     });
-  const pool = opts.length ? opts : cfg.patterns.filter(([p]) => p !== banned);
-  const pick = rng.weighted(pool.length ? pool : cfg.patterns, (o) => o[1])[0];
+  const pool = opts.length ? opts : base.filter(([p]) => p !== banned);
+  const pick = rng.weighted(pool.length ? pool : base, (o) => o[1])[0];
   brain.history.push(pick);
   if (brain.history.length > 6) brain.history.shift();
   brain.timer = cfg.interval[bossPhase(cfg, ctx.hpRatio) - 1];
@@ -78,4 +95,57 @@ export function ringAngles(count: number, offset = 0): number[] {
 /** 페이즈별 값 고르기 */
 export function byPhase<T>(pair: [T, T], phase: 1 | 2): T {
   return pair[phase - 1];
+}
+
+/** 2페이즈 진입 순간인지 (직전 체력 비율 → 지금 비율) */
+export function enteredPhase2(cfg: BossConfig, prevRatio: number, ratio: number): boolean {
+  return bossPhase(cfg, prevRatio) === 1 && bossPhase(cfg, ratio) === 2;
+}
+
+export interface Pt {
+  x: number;
+  y: number;
+}
+
+/**
+ * 장판 낙하 위치. 첫 원은 용사 자리(가만히 있으면 맞음), 나머지는 용사 주변 spread 안에 서로 겹치지 않게.
+ * bounds 안으로 자름.
+ */
+export function zoneSpots(rng: Rng, count: number, target: Pt, spread: number, radius: number, bounds: { x0: number; y0: number; x1: number; y1: number }): Pt[] {
+  const clamp = (p: Pt): Pt => ({ x: Math.min(bounds.x1, Math.max(bounds.x0, p.x)), y: Math.min(bounds.y1, Math.max(bounds.y0, p.y)) });
+  const out: Pt[] = [clamp(target)];
+  const n = Math.max(1, Math.round(count));
+  for (let tries = 0; out.length < n && tries < n * 30; tries++) {
+    const ang = rng.next() * Math.PI * 2;
+    const r = spread * (0.35 + rng.next() * 0.65);
+    const p = clamp({ x: target.x + Math.cos(ang) * r, y: target.y + Math.sin(ang) * r });
+    // 너무 겹치면 다시 (마지막 몇 번은 그냥 받음)
+    if (tries < n * 25 && out.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < radius * 1.3)) continue;
+    out.push(p);
+  }
+  return out;
+}
+
+/** 점이 원 안인지 (반지름에 맞는 쪽 크기 여유 pad) */
+export function inCircle(p: Pt, c: Pt, radius: number, pad = 0): boolean {
+  return Math.hypot(p.x - c.x, p.y - c.y) <= radius + pad;
+}
+
+/** 점에서 선분까지 거리 */
+export function distToSegment(p: Pt, a: Pt, b: Pt): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+/** 십자(4)/팔방(8) 광선 각도. 십자는 상하좌우, 팔방은 대각선 포함 */
+export function crossAngles(lines: number, offset = 0): number[] {
+  return ringAngles(lines, offset);
+}
+
+/** 광선에 맞았는지 — 보스 위치에서 각 방향 length 만큼, 두께 width */
+export function hitByBeams(p: Pt, origin: Pt, angles: number[], length: number, width: number): boolean {
+  return angles.some((a) => distToSegment(p, origin, { x: origin.x + Math.cos(a) * length, y: origin.y + Math.sin(a) * length }) <= width / 2);
 }

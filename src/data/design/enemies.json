@@ -547,8 +547,18 @@
    "weights": {
     "charge": 4,
     "summon": 3,
-    "ring": 4
+    "ring": 4,
+    "zone": 3,
+    "slam": 2,
+    "cross": 0
    },
+   "phase2Only": [
+    "zone"
+   ],
+   "zones": [
+    3,
+    5
+   ],
    "interval": [
     3.4,
     2.4
@@ -574,13 +584,23 @@
   },
   "boss_2": {
    "weights": {
-    "charge": 1,
-    "summon": 1,
-    "ring": 0
+    "charge": 0,
+    "summon": 4,
+    "ring": 3,
+    "zone": 4,
+    "slam": 2,
+    "cross": 3
    },
-   "interval": [
+   "phase2Only": [
+    "cross"
+   ],
+   "zones": [
     4,
-    3
+    6
+   ],
+   "interval": [
+    3.6,
+    2.6
    ],
    "phase2At": 0.5,
    "telegraph": [
@@ -589,27 +609,37 @@
    ],
    "summon": [
     4,
-    5
+    6
    ],
    "minion": "",
    "bullets": [
-    10,
-    14
+    12,
+    16
    ],
    "waves": [
     1,
-    1
+    2
    ]
   },
   "boss_3": {
    "weights": {
-    "charge": 1,
-    "summon": 1,
-    "ring": 0
+    "charge": 3,
+    "summon": 2,
+    "ring": 3,
+    "zone": 4,
+    "slam": 3,
+    "cross": 3
    },
-   "interval": [
+   "phase2Only": [
+    "summon"
+   ],
+   "zones": [
     4,
-    3
+    7
+   ],
+   "interval": [
+    3.2,
+    2.3
    ],
    "phase2At": 0.5,
    "telegraph": [
@@ -617,46 +647,56 @@
     0.45
    ],
    "summon": [
-    4,
+    3,
     5
    ],
    "minion": "",
    "bullets": [
-    10,
-    14
+    14,
+    18
    ],
    "waves": [
     1,
-    1
+    2
    ]
   },
   "boss_final": {
    "weights": {
-    "charge": 1,
-    "summon": 1,
-    "ring": 0
+    "charge": 3,
+    "summon": 2,
+    "ring": 4,
+    "zone": 4,
+    "slam": 3,
+    "cross": 4
    },
+   "phase2Only": [
+    "summon"
+   ],
+   "zones": [
+    5,
+    8
+   ],
    "interval": [
-    4,
-    3
+    3,
+    2
    ],
    "phase2At": 0.5,
    "telegraph": [
-    0.6,
-    0.45
+    0.55,
+    0.4
    ],
    "summon": [
     4,
-    5
+    6
    ],
    "minion": "",
    "bullets": [
-    10,
-    14
+    16,
+    20
    ],
    "waves": [
-    1,
-    1
+    2,
+    3
    ]
   }
  },

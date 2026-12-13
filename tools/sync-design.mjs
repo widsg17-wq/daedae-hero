@@ -194,13 +194,27 @@ function enemies() {
     if (!ids.has(r.몬스터)) errors.push(`출현표: 몬스터 "${r.몬스터}" 없음`);
     (spawns[num(r.층, '출현표')] ??= []).push([r.몬스터, num(r.가중치, '출현표')]);
   }
+  const BOSS_PATTERN_NAMES = { 돌진: 'charge', 소환: 'summon', 탄막: 'ring', 장판: 'zone', 내려찍기: 'slam', 십자: 'cross' };
   const bossPatterns = {};
   for (const r of t.bosspatterns) {
     const w = `보스 패턴 ${r.보스}`;
     if (!ids.has(r.보스)) errors.push(`${w}: 보스 없음`);
     if (r['소환 몹'] && !ids.has(r['소환 몹'])) errors.push(`${w}: 소환 몹 "${r['소환 몹']}" 없음`);
     bossPatterns[r.보스] = {
-      weights: { charge: num(r.돌진, w), summon: num(r.소환, w), ring: num(r.탄막, w) },
+      // 장판·내려찍기·십자·2페이즈 새 패턴·장판 수는 T055에서 추가 — 칸이 없으면 0/빈칸
+      weights: {
+        charge: num(r.돌진, w),
+        summon: num(r.소환, w),
+        ring: num(r.탄막, w),
+        zone: num(r.장판 ?? 0, w),
+        slam: num(r.내려찍기 ?? 0, w),
+        cross: num(r.십자 ?? 0, w),
+      },
+      phase2Only: (r['2페이즈 새 패턴'] ?? '')
+        .split(/[,，、\s]+/)
+        .filter(Boolean)
+        .map((n) => lookup(BOSS_PATTERN_NAMES, n, `${w} 2페이즈 새 패턴`)),
+      zones: [num(r.장판1 ?? 0, w), num(r.장판2 ?? 0, w)],
       interval: [num(r.간격1, w), num(r.간격2, w)],
       phase2At: num(r['2페이즈'], w) / 100,
       telegraph: [num(r['돌진 예고1'], w), num(r['돌진 예고2'], w)],

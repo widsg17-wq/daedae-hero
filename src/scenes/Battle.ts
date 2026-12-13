@@ -8,7 +8,7 @@ import { bossForFloor, ENEMIES, spawnTable, type EnemyDef } from '../data/enemie
 import { ROOM_DROP_CHANCE } from '../data/equipment';
 import { KIND_POWER, SKILL_BY_ID, type SkillDef } from '../data/skills';
 import { BOSS_ART, bossConfig } from '../data/bosses';
-import { bossPhase, byPhase, chooseBossPattern, newBossBrain, ringAngles, type BossBrain, type BossConfig } from '../logic/boss';
+import { bossPhase, byPhase, chooseBossPattern, crossAngles, enteredPhase2, hitByBeams, inCircle, newBossBrain, ringAngles, zoneSpots, type BossBrain, type BossConfig, type Pt } from '../logic/boss';
 import { CastSystem } from '../logic/castQueue';
 import { applyRoomClearHeal, deriveHero, tickBuffs, type Derived, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
@@ -38,8 +38,14 @@ type Enemy = Phaser.Physics.Arcade.Sprite & {
   baseS?: number; squashTw?: Phaser.Tweens.Tween;
 };
 /** 보스 패턴 상태: busy 동안 제자리(예고·시전), 끝나면 action 실행 */
-type BossAction = { kind: 'charge'; dx: number; dy: number } | { kind: 'ring'; waves: number; offset: number } | { kind: 'summon'; spots: { x: number; y: number }[] };
-type BossState = { busy: number; action: BossAction | null; charging: number; tele: Phaser.GameObjects.GameObject[] };
+type BossAction =
+  | { kind: 'charge'; dx: number; dy: number }
+  | { kind: 'ring'; waves: number; offset: number }
+  | { kind: 'summon'; spots: { x: number; y: number }[] }
+  | { kind: 'zone'; spots: Pt[]; radius: number }
+  | { kind: 'slam'; x: number; y: number; radius: number }
+  | { kind: 'cross'; x: number; y: number; angles: number[] };
+type BossState = { busy: number; action: BossAction | null; charging: number; tele: Phaser.GameObjects.GameObject[]; ratio: number };
 type Proj = Phaser.Physics.Arcade.Image & { dmg: number; pierce: number; kind: 'dagger' | 'fireball'; life: number; hitSet: Set<Enemy>; skillId: string };
 type Pickup = Phaser.GameObjects.Image & { kind: 'xp' | 'soul' | 'gold'; value: number; pulled: boolean };
 
@@ -65,7 +71,7 @@ export class BattleScene extends Phaser.Scene {
   boss: Enemy | null = null;
   private bossBrain: BossBrain = newBossBrain();
   private bossCfg: BossConfig = bossConfig('');
-  private bossSt: BossState = { busy: 0, action: null, charging: 0, tele: [] };
+  private bossSt: BossState = { busy: 0, action: null, charging: 0, tele: [], ratio: 1 };
   private bossShots!: Phaser.Physics.Arcade.Group;
   pendingLevels = 0;
   kills = 0;
@@ -231,7 +237,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.boss) this.boss.isBoss = true;
       this.bossCfg = bossConfig(def.id);
       this.bossBrain = newBossBrain(2.5);
-      this.bossSt = { busy: 0, action: null, charging: 0, tele: [] };
+      this.bossSt = { busy: 0, action: null, charging: 0, tele: [], ratio: 1 };
     }
     this.scene.launch('BattleUI');
     this.events.once('shutdown', () => this.scene.stop('BattleUI'));
@@ -857,7 +863,10 @@ export class BattleScene extends Phaser.Scene {
     b.setDepth(b.y);
     this.fitSheetBody(b);
     const st = this.bossSt;
-    const phase = bossPhase(this.bossCfg, b.hp / b.maxHp);
+    const ratio = b.hp / b.maxHp;
+    const phase = bossPhase(this.bossCfg, ratio);
+    if (enteredPhase2(this.bossCfg, st.ratio, ratio)) this.bossEnrage(b);
+    st.ratio = ratio;
     if (st.charging > 0) {
       st.charging -= dt;
       if (st.charging <= 0) {
@@ -905,6 +914,36 @@ export class BattleScene extends Phaser.Scene {
       this.playBoss(b, 'cast');
       st.busy = this.bossCfg.ring.windup;
       st.action = { kind: 'ring', waves: byPhase(this.bossCfg.ring.waves, phase), offset: this.rng.next() * Math.PI };
+    } else if (pattern === 'zone' && this.bossCfg.zone) {
+      const z = this.bossCfg.zone;
+      const spots = zoneSpots(this.rng, byPhase(z.count, phase), { x: this.player.x, y: this.player.y }, z.spread, z.radius, { x0: 20, y0: 36, x1: WORLD_W - 20, y1: WORLD_H - 20 });
+      const tele = byPhase(z.telegraph, phase);
+      for (const p of spots) st.tele.push(...this.warnCircle(p.x, p.y, z.radius, tele, 0xff5252));
+      this.playBoss(b, 'cast');
+      st.busy = tele;
+      st.action = { kind: 'zone', spots, radius: z.radius };
+    } else if (pattern === 'slam' && this.bossCfg.slam) {
+      const sl = this.bossCfg.slam;
+      const tele = byPhase(sl.telegraph, phase);
+      st.tele.push(...this.warnCircle(b.x, b.y, sl.radius, tele, 0xffa040));
+      b.setTint(0xffcc80);
+      this.faceEnemy(b, this.player.x);
+      this.playBoss(b, 'idle');
+      st.busy = tele;
+      st.action = { kind: 'slam', x: b.x, y: b.y, radius: sl.radius };
+    } else if (pattern === 'cross' && this.bossCfg.cross) {
+      const c = this.bossCfg.cross;
+      const lines = byPhase(c.lines, phase);
+      // 십자는 상하좌우 또는 대각선 중 하나 (번갈아 헷갈리게), 팔방은 고정
+      const angles = crossAngles(lines, lines <= 4 && this.rng.chance(0.5) ? Math.PI / 4 : 0);
+      for (const a of angles) {
+        const line = this.add.rectangle(b.x, b.y, c.length, c.width, 0xff1744, 0.3).setOrigin(0, 0.5).setRotation(a).setDepth(5);
+        this.tweens.add({ targets: line, alpha: 0.6, yoyo: true, repeat: -1, duration: 110 });
+        st.tele.push(line);
+      }
+      this.playBoss(b, 'cast');
+      st.busy = byPhase(c.telegraph, phase);
+      st.action = { kind: 'cross', x: b.x, y: b.y, angles };
     } else {
       const n = byPhase(this.bossCfg.summon.count, phase);
       const spots = ringAngles(n, this.rng.next() * Math.PI).map((a) => ({
@@ -940,6 +979,31 @@ export class BattleScene extends Phaser.Scene {
         st.busy = 0.35;
         st.action = { kind: 'ring', waves: a.waves - 1, offset: a.offset + Math.PI / byPhase(this.bossCfg.ring.bullets, phase) };
       }
+    } else if (a.kind === 'zone') {
+      const name = `${b.def.name}의 낙하 공격`;
+      let hit = false;
+      for (const p of a.spots) {
+        this.impactFx(p.x, p.y, a.radius, 0xff7043);
+        if (!hit && inCircle(this.player, p, a.radius, 3)) hit = true;
+      }
+      sfx(this, 'hit', 0.6, 0.4);
+      this.feel('small', false);
+      if (hit) this.takeHit(b.dmg * 0.8, name, false);
+    } else if (a.kind === 'slam') {
+      this.playBoss(b, 'slash');
+      this.impactFx(a.x, a.y, a.radius, 0xffa040);
+      sfx(this, 'slash', 0.7, 0.4);
+      this.feel('medium', false);
+      if (inCircle(this.player, a, a.radius, 3)) this.takeHit(b.dmg * 1.1, `${b.def.name}의 내려찍기`, false);
+    } else if (a.kind === 'cross') {
+      const c = this.bossCfg.cross!;
+      for (const ang of a.angles) {
+        const beam = this.add.rectangle(a.x, a.y, c.length, c.width, 0xffeb3b, 0.85).setOrigin(0, 0.5).setRotation(ang).setDepth(470).setBlendMode(Phaser.BlendModes.ADD);
+        this.tweens.add({ targets: beam, alpha: 0, scaleY: 0.3, duration: 280, onComplete: () => beam.destroy() });
+      }
+      sfx(this, 'hit', 0.7, 0.3);
+      this.feel('small', false);
+      if (hitByBeams(this.player, a, a.angles, c.length, c.width + 6)) this.takeHit(b.dmg * 0.75, `${b.def.name}의 광선`, false);
     } else {
       const minion = ENEMIES[this.bossCfg.summon.minion] ?? ENEMIES[spawnTable(Math.min(this.run.floor, 4))[0][0]];
       for (const p of a.spots) this.spawn(minion, 1, p.x, p.y);
@@ -955,6 +1019,32 @@ export class BattleScene extends Phaser.Scene {
     // 일회성 동작(베기·시전)이 재생 중이면 걷기로 덮지 않음
     if (kind === 'run' && cur && (cur.endsWith('_slash') || cur.endsWith('_cast')) && b.anims.isPlaying) return;
     b.play(key, true);
+  }
+
+  /** 2페이즈 진입 연출: 붉게 번쩍 + '격노!' + 잠깐 멈췄다가 다음 패턴을 바로 */
+  private bossEnrage(b: Enemy): void {
+    this.floatText(b.x, b.y - b.displayHeight / 2 - 8, '격노!', '#ff5252');
+    this.cameras.main.flash(220, 255, 60, 60);
+    this.feel('large', false);
+    this.tweens.add({ targets: b, scale: b.scale * 1.12, yoyo: true, duration: 160, repeat: 1 });
+    this.bossBrain.timer = Math.min(this.bossBrain.timer, 0.9);
+  }
+
+  /** 바닥 경고 원 (생성 그림 gen:fx_warning_circle 있으면 물들여 쓰고, 없으면 원). 예고 시간 동안 안쪽이 차오름 */
+  private warnCircle(x: number, y: number, r: number, time: number, color: number): Phaser.GameObjects.GameObject[] {
+    const ring: Phaser.GameObjects.Image | Phaser.GameObjects.Arc = hasGen(this, 'fx_warning_circle')
+      ? this.add.image(x, y, genKey('fx_warning_circle')).setDisplaySize(r * 2, r * 2).setTint(color).setAlpha(0.75).setDepth(4)
+      : this.add.circle(x, y, r, color, 0.14).setStrokeStyle(1, color, 0.9).setDepth(4);
+    const fill = this.add.circle(x, y, r, color, 0.3).setDepth(4).setScale(0.05);
+    this.tweens.add({ targets: fill, scale: 1, duration: time * 1000, ease: 'Sine.easeIn' });
+    return [ring, fill];
+  }
+
+  /** 장판·내려찍기 터짐 */
+  private impactFx(x: number, y: number, r: number, color: number): void {
+    const boom = this.add.circle(x, y, r, color, 0.6).setDepth(465).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: boom, alpha: 0, scale: 1.25, duration: 260, onComplete: () => boom.destroy() });
+    this.burst(x, y, 6, color);
   }
 
   private clearTele(): void {

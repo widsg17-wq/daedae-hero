@@ -1,4 +1,4 @@
-import type { BossConfig } from '../logic/boss';
+import type { BossConfig, BossPattern } from '../logic/boss';
 
 /**
  * 보스별 패턴 설정 (T010). 키 = EnemyDef.id
@@ -11,12 +11,16 @@ type PatternRow = (typeof design.bossPatterns)[keyof typeof design.bossPatterns]
 /** md 표(data/ENEMIES.md '보스 패턴 수치') → 패턴 설정. 표에 없는 세부(속도·지속 시간 등)는 코드 기본값 */
 function fromRow(r: PatternRow): BossConfig {
   return {
-    patterns: (['charge', 'summon', 'ring'] as const).filter((k) => r.weights[k] > 0).map((k) => [k, r.weights[k]]),
+    patterns: (['charge', 'summon', 'ring', 'zone', 'slam', 'cross'] as const).filter((k) => (r.weights[k] ?? 0) > 0).map((k) => [k, r.weights[k]]),
+    phase2Only: r.phase2Only as BossPattern[],
     interval: r.interval as [number, number],
     phase2At: r.phase2At,
     charge: { telegraph: r.telegraph as [number, number], speed: 230, duration: 0.75 },
     summon: { count: r.summon as [number, number], minion: r.minion, cap: 45 },
     ring: { bullets: r.bullets as [number, number], speed: [75, 95], waves: r.waves as [number, number], windup: 0.6 },
+    zone: { count: r.zones as [number, number], telegraph: [1.1, 0.85], radius: 20, spread: 100 },
+    slam: { telegraph: [0.75, 0.55], radius: 58 },
+    cross: { lines: [4, 8], telegraph: [0.9, 0.7], length: 420, width: 14 },
   };
 }
 
