@@ -60,6 +60,7 @@
 - 0x72 프레임 좌표는 `assets-src/tile_list_v1.7` → `npm run atlas`로 `public/assets/atlas/dungeon.json` 생성.
 - **오너 PC 생성기(RTX 5080 + ComfyUI)**: 새 그림이 필요하면 기획 저장소 `asset_requests.json`에 요청 항목(id, category, size, prompt, use, **what·where·how** — 무엇인지·어디에 어떻게 쓰이는지·보이는 크기를 한국어로 정확히, 오너 규칙)을 추가한다. 생성 결과는 `public/assets/custom/gen/`에 오너가 push하며 Boot가 `gen:<id>` 텍스처로 로드한다. 기존 텍스처를 통째로 대체할 것은 `src/data/genAssets.ts`의 `GEN_REPLACES`에 등록, 그 외는 쓰는 곳에서 `textures.exists('gen:<id>')`로 확인하고 **없으면 기존 에셋으로 폴백**한다. 자세한 규칙은 기획 저장소 `ASSETS.md`.
 - **생성 그림은 매 회차 확인하고, 대체할 수 있으면 대체한다** (오너 2026-12-13). 회차 시작 때 `npm run gen-usage`로 코드에서 아직 안 쓰는 생성 그림을 보고, 맞는 자리가 있으면 그 회차에 연결한다(폴백 유지). 바닥 타일(`tile_*`)·용사(`hero_*`)·몬스터(`enemy_*`)·아이콘처럼 기존 그림을 대신하는 것은 우선.
+- **생성 그림 검수·재생성은 `asset_requests.json`으로 그림 세션과 주고받는다** (오너 2026-12-13): 붙여 보니 요청과 다르거나 안 읽히는 그림은 그 항목에 `regenerate: true` + `review`(problem·fix·status)를 적어 기획 저장소에 push. 회차 시작 때 `review.status`가 `재생성됨`인 항목은 게임에서 확인하고 `확인`으로 바꾸며 임시 처리 코드를 뺀다. 규칙은 기획 저장소 `ASSETS.md` '생성 그림 검수·재생성'.
 - 오너가 넣은 에셋(`public/assets/custom/` 전체, `gen/` 포함)은 수정·삭제하지 말 것.
 
 ## 구조 요약
