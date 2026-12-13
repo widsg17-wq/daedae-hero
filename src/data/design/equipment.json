@@ -2956,5 +2956,64 @@
     }
    ]
   }
- ]
+ ],
+ "forge": {
+  "attempts": 3,
+  "optPer": 0.15,
+  "effectPer": 0.2,
+  "shopChance": 0.3,
+  "shopPrice": 60,
+  "steps": [
+   {
+    "to": 1,
+    "success": 1,
+    "destroy": 0
+   },
+   {
+    "to": 2,
+    "success": 0.9,
+    "destroy": 0
+   },
+   {
+    "to": 3,
+    "success": 0.8,
+    "destroy": 0
+   },
+   {
+    "to": 4,
+    "success": 0.7,
+    "destroy": 0
+   },
+   {
+    "to": 5,
+    "success": 0.6,
+    "destroy": 0
+   },
+   {
+    "to": 6,
+    "success": 0.5,
+    "destroy": 0.05
+   },
+   {
+    "to": 7,
+    "success": 0.4,
+    "destroy": 0.1
+   },
+   {
+    "to": 8,
+    "success": 0.35,
+    "destroy": 0.15
+   },
+   {
+    "to": 9,
+    "success": 0.3,
+    "destroy": 0.2
+   },
+   {
+    "to": 10,
+    "success": 0.25,
+    "destroy": 0.25
+   }
+  ]
+ }
 }

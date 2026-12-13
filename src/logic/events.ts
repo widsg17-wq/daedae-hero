@@ -8,7 +8,7 @@ import { itemName, RARITY_INFO, type ItemCategory, type Rarity } from '../data/e
 import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
 import { generateItem, rollRarity } from './equipment';
-import { addBuff, pickUpItem, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
+import { addBuff, awakenLegacySkill, pickUpItem, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
 import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
@@ -180,6 +180,7 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         }
         const id = rng.pick(pool);
         h.skills[id] = Math.min(SKILL_BY_ID[id].maxLevel, h.skills[id] + (r.n ?? 1));
+        awakenLegacySkill(h);
         out.push(`[${SKILL_BY_ID[id].name}] Lv.${h.skills[id]}`);
         break;
       }
@@ -192,6 +193,7 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         }
         const s = cands[0];
         h.skills[s.id] = 1;
+        awakenLegacySkill(h);
         if (s.kind !== 'passive' && hasFreeSlot(h.equipped, s)) h.equipped = equipSkill(h.equipped, s.id);
         out.push(`새 스킬 [${s.name}]${s.kind !== 'passive' && !h.equipped.includes(s.id) ? ' (칸이 가득 차 보관 — 스킬 트리에서 장착)' : ''}`);
         break;

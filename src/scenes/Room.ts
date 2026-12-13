@@ -6,18 +6,21 @@ import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
-import { itemName, RARITY_INFO, ROOM_DROP_CHANCE, type EquipSlot, type Item } from '../data/equipment';
+import { FORGE, itemName, RARITY_INFO, ROOM_DROP_CHANCE, type EquipSlot, type Item } from '../data/equipment';
+import { forgeChanceText, nextForgeStep, tryForge } from '../logic/forge';
+import { drawEquipDoll, ItemTip } from '../ui/equipPanel';
+import { heroSpriteKey } from '../settings';
 import { categoryOf, currentFor, freeSlotFor, generateItem, itemPrice, rollRarity } from '../logic/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
 import { lvMark, MAX_TRAIT_LV, TRAITS, TRAIT_BY_ID, traitDesc, type TraitDef } from '../data/traits';
-import { pickUpItem, replaceItem, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, deriveHero } from '../logic/lineage';
+import { destroyEquipped, pickUpItem, replaceItem, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, deriveHero } from '../logic/lineage';
 import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
 import { drawHud } from '../ui/hud';
 
-type RoomType = 'encounter' | 'event' | 'shop' | 'loot' | 'floorclear' | 'ending' | 'result';
+type RoomType = 'encounter' | 'event' | 'shop' | 'forge' | 'loot' | 'floorclear' | 'ending' | 'result';
 
 /** 기존(이야기 이벤트 이전) 방 제목 → 삽화 id (gen:<id>) */
 const TITLE_ART: Record<string, string> = {
@@ -85,6 +88,7 @@ export class RoomScene extends Phaser.Scene {
     if (this.kind === 'encounter') this.encounter();
     else if (this.kind === 'event') this.event();
     else if (this.kind === 'shop') this.shop();
+    else if (this.kind === 'forge') this.openForge(FORGE.attempts, () => this.leave());
     else if (this.kind === 'loot') this.loot();
     else if (this.kind === 'ending') this.ending();
     else if (this.kind === 'result') this.show('승리!', this.resultText, null, [{ label: '지도로 돌아간다', run: () => this.leave() }]);
@@ -136,7 +140,7 @@ export class RoomScene extends Phaser.Scene {
   private leave(): void {
     const run = state.run!;
     // 비전투 방도 방 클리어로 친다 (전투 후 보상 화면 loot/floorclear는 이미 계산됨)
-    if (this.kind === 'encounter' || this.kind === 'event' || this.kind === 'shop') {
+    if (this.kind === 'encounter' || this.kind === 'event' || this.kind === 'shop' || this.kind === 'forge') {
       run.roomsCleared++;
       run.pendingRoom = null;
       applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
@@ -406,6 +410,23 @@ export class RoomScene extends Phaser.Scene {
           return `저주 [${TRAIT_BY_ID[id].name}]이(가) 풀렸다.`;
         },
       });
+    // 강화 기회 1회 (오너 2026-12-13): 드물게 판다
+    if (r.chance(FORGE.shopChance)) {
+      let used = false;
+      wares.push({
+        key: 'forge',
+        name: '강화 기회 (1회)',
+        price: () => FORGE.shopPrice + 20 * (run.floor - 1),
+        desc: () => '고블린이 데려온 떠돌이 드워프가 장비 하나를 한 번 강화해 준다. (대장간과 같은 확률)',
+        icon: (x, y) => (this.textures.exists(genKey('icon_forge_ticket')) ? this.add.image(x, y, genKey('icon_forge_ticket')).setDisplaySize(30, 30) : this.add.image(x, y, 'dungeon', 'weapon_hammer').setScale(1.4)),
+        soldOut: () => used,
+        buy: () => {
+          used = true;
+          this.time.delayedCall(0, () => this.openForge(1, () => render('강화를 마쳤다.')));
+          return '';
+        },
+      });
+    }
     for (const it of stock)
       wares.push({
         key: it.uid,
@@ -489,6 +510,94 @@ export class RoomScene extends Phaser.Scene {
       this.input.keyboard?.once('keydown-ESC', () => this.leave());
     };
     render();
+  }
+
+  /**
+   * 대장간 (오너 2026-12-13): 장착한 장비를 골라 강화. attempts번 시도. 단계가 오를수록 성공 확률이 낮아지고 높은 단계는 파괴 위험.
+   * 상점 강화권(1회)도 이 화면을 쓴다 (상점 위에 겹쳐 띄움).
+   */
+  private openForge(attempts: number, onClose: () => void): void {
+    const run = state.run!;
+    let left = attempts;
+    let sel: Item | null = null;
+    let msg = '';
+    let msgColor: string = COLORS.dim;
+    let objs: Phaser.GameObjects.GameObject[] = [];
+    let tip: ItemTip | null = null;
+    const draw = () => {
+      objs.forEach((o) => o.destroy());
+      objs = [];
+      tip?.destroy();
+      tip = new ItemTip(this);
+      this.input.keyboard?.removeAllListeners();
+      const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (objs.push(o), o);
+      add(this.add.rectangle(W / 2, H / 2, W, H, 0x120d18, 0.97).setInteractive());
+      if (this.textures.exists(genKey('scene_forge'))) add(this.add.image(78, 62, genKey('scene_forge')).setDisplaySize(96, 54).setAlpha(0.9));
+      add(txt(this, W / 2, 44, '드워프 대장간', 14, COLORS.gold).setOrigin(0.5));
+      add(txt(this, W / 2, 62, `"망치질 한 번이면 돼. 운이 나쁘면… 뭐, 쇳덩이가 되는 거고."   남은 강화 ${left}번`, 9, left ? COLORS.text : COLORS.dim).setOrigin(0.5));
+      objs.push(
+        ...drawEquipDoll(this, 170, 236, run.hero, tip, {
+          heroKey: `hero_${heroSpriteKey(run.hero)}`,
+          footer: (it) => `${forgeChanceText(it)}\n클릭: 고르기`,
+          onSlot: (_s, it) => {
+            sel = it;
+            msg = '';
+            sfx(this, 'select', 0.5);
+            draw();
+          },
+        }),
+      );
+      const px = 462;
+      add(panel(this, px, 200, 270, 220));
+      if (!sel || !Object.values(run.hero.equipment).some((x) => x?.uid === sel!.uid)) sel = null;
+      if (!Object.keys(run.hero.equipment).length) add(txt(this, px, 150, '강화할 장비가 없다.', 10, COLORS.dim).setOrigin(0.5));
+      else if (!sel) add(txt(this, px, 150, '왼쪽 장비창에서 강화할 장비를 고르세요.', 10, COLORS.dim).setOrigin(0.5));
+      else {
+        add(itemIcon(this, px, 112, sel, 32));
+        add(txt(this, px, 134, `${itemDesc(sel)}`, 9).setOrigin(0.5, 0).setWordWrapWidth(250).setAlign('center'));
+        add(txt(this, px, 222, forgeChanceText(sel), 9, COLORS.gold).setOrigin(0.5).setWordWrapWidth(250).setAlign('center'));
+        const can = left > 0 && !!nextForgeStep(sel);
+        const target = sel;
+        add(
+          button(this, px, 250, 180, 24, can ? '강화한다 (Space)' : left ? '최대 강화' : '강화 기회 없음', () => {
+            if (!can) return;
+            left--;
+            const res = tryForge(this.rng, target);
+            if (res === 'success') {
+              msg = `성공! ${itemName(target)}`;
+              msgColor = COLORS.green;
+              sfx(this, 'levelup', 0.7);
+              this.cameras.main.flash(120, 255, 220, 120);
+            } else if (res === 'destroyed') {
+              destroyEquipped(run.hero, target.uid);
+              msg = `쨍그랑… ${itemName(target)}이(가) 부서졌다.`;
+              msgColor = COLORS.red;
+              sfx(this, 'hit', 0.8, 0.6);
+              this.cameras.main.shake(120, 0.002);
+              sel = null;
+            } else {
+              msg = '실패… 장비는 그대로다.';
+              msgColor = COLORS.dim;
+              sfx(this, 'select', 0.5, 0.7);
+            }
+            state.save();
+            draw();
+          }, { size: 10, hotkey: 'SPACE', color: can ? COLORS.gold : COLORS.dim }),
+        );
+      }
+      if (msg) add(txt(this, px, 282, msg, 10, msgColor).setOrigin(0.5).setWordWrapWidth(260).setAlign('center'));
+      const close = () => {
+        objs.forEach((o) => o.destroy());
+        objs = [];
+        tip?.destroy();
+        state.save();
+        onClose();
+      };
+      add(button(this, W / 2, H - 16, 160, 22, left ? '그만둔다 (ESC)' : '떠난다 (ESC)', close, { size: 11 }));
+      this.input.keyboard?.once('keydown-ESC', close);
+      objs.forEach((o) => (o as unknown as { setDepth?: (d: number) => void }).setDepth?.(200 + ((o as unknown as { depth?: number }).depth ?? 0)));
+    };
+    draw();
   }
 
   /** 장비 발견 (오너 2026-12-13): 빈 칸이면 바로 장착, 같은 부위가 차 있으면 교체할지 묻고 교체하면 이전 장비는 버린다 */

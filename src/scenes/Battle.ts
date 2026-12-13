@@ -423,17 +423,13 @@ export class BattleScene extends Phaser.Scene {
   /** 장착한 스킬 정의 목록 */
   equippedDefs(): SkillDef[] {
     const h = this.run.hero;
-    const list = h.equipped.map((id) => SKILL_BY_ID[id]).filter((d): d is SkillDef => !!d && (h.skills[d.id] ?? 0) > 0);
-    // 가문 비전 스킬 (영혼 '비전 전수'): 장착 칸과 별개로 발동
-    const ls = h.legacySkill;
-    if (ls && SKILL_BY_ID[ls.id] && !list.some((d) => d.id === ls.id)) list.push(SKILL_BY_ID[ls.id]);
-    return list;
+    // 가문 비전 스킬은 배워야(해제) 이어받으므로 따로 발동하지 않는다 (오너 2026-12-13)
+    return h.equipped.map((id) => SKILL_BY_ID[id]).filter((d): d is SkillDef => !!d && (h.skills[d.id] ?? 0) > 0);
   }
 
-  /** 스킬 레벨: 배운 레벨과 가문 비전 스킬 레벨 중 높은 것 */
+  /** 스킬 레벨 */
   skillLv(id: string): number {
-    const h = this.run.hero;
-    return Math.max(h.skills[id] ?? 0, h.legacySkill?.id === id ? h.legacySkill.lv : 0, 1);
+    return Math.max(this.run.hero.skills[id] ?? 0, 1);
   }
 
   private rangeMult(def: SkillDef): number {

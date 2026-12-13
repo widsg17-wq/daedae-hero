@@ -291,8 +291,20 @@ try {
   await shot('13-legacy-upgrades');
   const ups = await page.evaluate(() => window.__dd.legacy.upgrades);
   if (!ups.memory || !ups.coffer) throw new Error('soul tree purchase failed: ' + JSON.stringify(ups));
-  await key('Enter');
-  await sleep(1200);
+  // 비전 고르기 (오너 2026-12-13): 보존할 스킬을 후보 중에서 고르는 화면
+  await page.evaluate(() => {
+    window.__dd.legacy.carry = {};
+    const sc = window.__game.scene.getScene('Legacy');
+    sc.departing = true;
+    sc.deadRun = null;
+    sc.chooseSkill([{ id: 'slash', lv: 3, augments: [{ type: 'cdOnCast', seconds: 0.5 }] }, { id: 'dagger', lv: 2, augments: [] }]);
+  });
+  await sleep(300);
+  await shot('13a-legacy-skill-choice');
+  await key('Digit1');
+  await sleep(2200);
+  const ls = await page.evaluate(() => window.__dd.run?.hero.legacySkill);
+  if (!ls || ls.id !== 'slash' || ls.lv !== 3 || ls.awakened) throw new Error('비전 스킬 보존 실패: ' + JSON.stringify(ls));
   // 새 출발 전 출발 준비(장비창 + 가보함)
   await expectScene('Vault');
   {
@@ -357,6 +369,27 @@ try {
     await sleep(300);
   }
   await shot('17c-shop-bought');
+  // 대장간 (오너 2026-12-13): 장착 장비를 골라 강화 3번
+  await page.evaluate(() => {
+    const h = window.__dd.run.hero;
+    if (!Object.keys(h.equipment).length) h.equipment.helmet = { uid: 'smoke-forge', base: 'leather_cap', rarity: 'epic', floor: 1, opts: { def: 2, hp: 10 }, effects: [{ id: 'barrier', value: 0.1 }] };
+    window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'forge' });
+  });
+  await expectScene('Room');
+  await sleep(500);
+  await page.evaluate(() => {
+    const room = window.__game.scene.getScene('Room');
+    room.children.list.find((o) => o.type === 'Rectangle' && o.input && o.width === 34 && o.input.cursor)?.emit('pointerup');
+  });
+  await sleep(200);
+  await shot('17d-forge-select');
+  const plusBefore = await page.evaluate(() => Object.values(window.__dd.run.hero.equipment).map((x) => x.plus ?? 0).reduce((a, b) => a + b, 0));
+  for (let i = 0; i < 3; i++) { await key('Space'); await sleep(250); }
+  await shot('17e-forge-done');
+  const forgeState = await page.evaluate(() => ({ items: Object.values(window.__dd.run.hero.equipment).map((x) => x.plus ?? 0) }));
+  console.log('forge', JSON.stringify(forgeState), 'before', plusBefore);
+  await key('Escape');
+  await sleep(600);
   const goldAfter = await page.evaluate(() => window.__dd.run.gold);
   if (!(goldAfter < goldBefore)) throw new Error('shop purchase failed');
   await sleep(300);

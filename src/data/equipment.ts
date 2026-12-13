@@ -112,11 +112,20 @@ export interface Item {
   /** 세부 능력치 */
   opts: Partial<Record<SubStat, number>>;
   effects: ItemEffect[];
+  /** 강화 단계 (대장간, 오너 2026-12-13). 없으면 0 */
+  plus?: number;
+  /** 강화 전 원래 수치 (강화할 때 처음 저장) */
+  orig?: { opts: Partial<Record<SubStat, number>>; effects: number[] };
 }
 
 export function itemName(it: Item): string {
-  return BASE_BY_ID[it.base]?.name ?? it.base;
+  const n = BASE_BY_ID[it.base]?.name ?? it.base;
+  return it.plus ? `+${it.plus} ${n}` : n;
 }
+
+/** 강화 설정·확률표 (기획 data/EQUIPMENT.md 7절) */
+export interface ForgeStep { to: number; success: number; destroy: number }
+export const FORGE = design.forge as { attempts: number; optPer: number; effectPer: number; shopChance: number; shopPrice: number; steps: ForgeStep[] };
 
 export function subStatText(id: SubStat, v: number): string {
   const d = SUBSTAT_BY_ID[id];

@@ -1,6 +1,6 @@
 import { Rng } from './rng';
 
-export type RoomType = 'battle' | 'elite' | 'encounter' | 'event' | 'shop' | 'boss';
+export type RoomType = 'battle' | 'elite' | 'encounter' | 'event' | 'shop' | 'forge' | 'boss';
 
 /** icon: 지도에 표시할 아틀라스 프레임 */
 export const ROOM_INFO: Record<RoomType, { name: string; color: number; icon: string }> = {
@@ -9,6 +9,7 @@ export const ROOM_INFO: Record<RoomType, { name: string; color: number; icon: st
   encounter: { name: '인카운터', color: 0xb388ff, icon: 'wizzard_f_idle_anim_f0' },
   event: { name: '이벤트', color: 0x4fc3f7, icon: 'chest_full_open_anim_f0' },
   shop: { name: '상점', color: 0xffd54f, icon: 'goblin_idle_anim_f0' },
+  forge: { name: '대장간', color: 0xff8a65, icon: 'weapon_hammer' },
   boss: { name: '보스', color: 0xff1744, icon: 'big_demon_idle_anim_f0' },
 };
 
@@ -117,16 +118,18 @@ export function generateMap(seed: number, floor = 1, cols = ROOMS_PER_FLOOR + 1)
           ['event', 24],
           ['encounter', 22],
           ['shop', c >= 3 ? 13 : 0],
+          // 대장간 (오너 2026-12-13): 장비 강화 3번
+          ['forge', c >= 2 ? 6 : 0],
           ['elite', c >= 5 ? 9 : 0],
         ];
         n.type = rng.weighted(table, (t) => t[1])[0];
       }
     }
   }
-  // 상점 2연속 방지: 직전 노드가 상점이면 다음 상점은 이벤트로
+  // 상점·대장간 2연속 방지: 직전 노드와 같으면 다음 것은 이벤트로
   for (const n of Object.values(nodes)) {
-    if (n.type !== 'shop') continue;
-    for (const nx of n.next) if (nodes[nx].type === 'shop') nodes[nx].type = 'event';
+    if (n.type !== 'shop' && n.type !== 'forge') continue;
+    for (const nx of n.next) if (nodes[nx].type === n.type) nodes[nx].type = 'event';
   }
 
   return { seed, floor, cols, nodes, columns };

@@ -9,7 +9,7 @@ import { Rng } from './rng';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 /** 가보함에서 한 번에 들고 갈 수 있는 수 [제안] */
 export const VAULT_CARRY = 2;
 
@@ -53,7 +53,18 @@ export interface Carry {
   stats?: Partial<Stats>;
   gold?: number;
   xp?: number;
-  skill?: { id: string; lv: number } | null;
+  skill?: CarriedSkill | null;
+  /** 보존할 스킬 후보 (영혼 '비전 고르기' — 출발 전에 하나 고른다) */
+  skillOptions?: CarriedSkill[];
+}
+
+/** 보존된 스킬: 레벨·추가 효과(트리) 그대로 (오너 2026-12-13) */
+export interface CarriedSkill {
+  id: string;
+  lv: number;
+  augments?: Augment[];
+  /** 이번 용사가 배워서 이어받았는지 */
+  awakened?: boolean;
 }
 
 export interface Hero {
@@ -79,8 +90,11 @@ export interface Hero {
   heirlooms?: string[];
   /** 시작 스탯 (레벨업으로 올린 양 계산용 — 영혼 '가문의 기억') */
   startBase?: Stats;
-  /** 가문 비전 스킬: 지난 용사에게 이어받은 스킬 (장착 칸·스킬 트리와 무관) */
-  legacySkill?: { id: string; lv: number } | null;
+  /**
+   * 가문 비전 스킬 (오너 2026-12-13): 지난 용사가 보존한 스킬. 이번 용사가 그 스킬을 배우는(해제하는) 순간
+   * 레벨·추가 효과를 이어받는다. 배우기 전엔 없고, 못 배우고 죽으면 사라진다.
+   */
+  legacySkill?: CarriedSkill | null;
   /** 이벤트 버프/약화: 남은 전투 수만큼 유지 */
   buffs?: Buff[];
   /** (폐기) 외형 — 용사는 항상 인간 */
@@ -173,7 +187,7 @@ export function createHeir(legacy: Legacy, rng: Rng, pref: GenderPref = 'random'
     equipInto(equipment, legacy.pendingHeirloom);
     heirloomEquipped = legacy.pendingHeirloom.uid;
   }
-  const legacySkill = legacy.carry?.skill && SKILL_BY_ID[legacy.carry.skill.id] ? legacy.carry.skill : null;
+  const legacySkill = legacy.carry?.skill && SKILL_BY_ID[legacy.carry.skill.id] ? { ...legacy.carry.skill, awakened: false } : null;
   const hero: Hero = { name: heroName(legacy, rng, gender), gender, generation: legacy.generation, base, startBase, level: 1, xp: legacy.carry?.xp ?? 0, hp: 0, skills: {}, equipped: [], augments: {}, equipment, bag: [], heirloomEquipped, legacySkill };
   hero.hp = deriveHero(hero, legacy).maxHp;
   return hero;
@@ -344,13 +358,29 @@ export function computeCarry(legacy: Legacy, run: Run, rng: Rng): Carry {
     for (let l = 1; l < hero.level; l++) total += xpForNextLevel(l);
     carry.xp = Math.floor(total * xk);
   }
+  // 비전 전수 (오너 2026-12-13): 배운 스킬 중 하나를 레벨·추가 효과 그대로 보존. '비전 고르기'면 N개 중 고른다
   const sk = soulValue(legacy, 'skillKeep');
-  const pool = [...hero.equipped.filter((id) => SKILL_BY_ID[id]), ...(hero.legacySkill ? [hero.legacySkill.id] : [])];
+  const pool = Object.keys(hero.skills).filter((id) => SKILL_BY_ID[id] && (hero.skills[id] ?? 0) > 0);
   if (sk > 0 && pool.length && rng.chance(sk)) {
-    const id = rng.pick(pool);
-    carry.skill = { id, lv: Math.max(hero.skills[id] ?? 0, hero.legacySkill?.id === id ? hero.legacySkill.lv : 0, 1) };
+    const n = Math.max(1, soulValue(legacy, 'skillChoice'));
+    const opts = rng.shuffle([...pool]).slice(0, n).map((id) => ({ id, lv: hero.skills[id], augments: (hero.augments[id] ?? []).map((a) => ({ ...a })) }));
+    if (opts.length === 1) carry.skill = opts[0];
+    else carry.skillOptions = opts;
   }
   return carry;
+}
+
+/**
+ * 보존된 스킬 깨우기: 이번 용사가 그 스킬을 배웠으면 레벨·추가 효과를 이어받는다. 스킬을 배울 때마다 부른다.
+ * 반환: 이번에 깨웠으면 그 스킬
+ */
+export function awakenLegacySkill(hero: Hero): CarriedSkill | null {
+  const ls = hero.legacySkill;
+  if (!ls || ls.awakened || !((hero.skills[ls.id] ?? 0) > 0)) return null;
+  hero.skills[ls.id] = Math.max(hero.skills[ls.id], ls.lv);
+  if ((ls.augments?.length ?? 0) > (hero.augments[ls.id]?.length ?? 0)) hero.augments[ls.id] = ls.augments!.map((a) => ({ ...a }));
+  ls.awakened = true;
+  return ls;
 }
 
 /** 계승 결정: 아이템 하나를 보관 또는 다음 세대 장착 */
@@ -499,6 +529,14 @@ export function addToBag(hero: Hero, item: Item): boolean {
   if (hero.bag.length >= BAG_SIZE) return false;
   hero.bag.push(item);
   return true;
+}
+
+/** 강화 파괴 (오너 2026-12-13): 장착 장비를 없앤다. 들고 온 가보도 사라진다 */
+export function destroyEquipped(hero: Hero, uid: string): void {
+  for (const k of Object.keys(hero.equipment) as EquipSlot[]) if (hero.equipment[k]?.uid === uid) delete hero.equipment[k];
+  hero.heirlooms = (hero.heirlooms ?? []).filter((u) => u !== uid);
+  if (hero.heirloomEquipped === uid) hero.heirloomEquipped = null;
+  discardItem(hero, uid);
 }
 
 export function discardItem(hero: Hero, uid: string): void {

@@ -4,8 +4,9 @@ import { sfx } from '../audio';
 import { itemName, RARITY_INFO, type Item } from '../data/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
 import { lvMark, TRAIT_BY_ID, UPGRADES, upgradeCost, upgradeDesc, type UpgradeDef } from '../data/traits';
-import { SKILL_BY_ID } from '../data/skills';
-import { bequeath, buyUpgrade, computeCarry, nextGeneration, traitLevel, resolveDeath, upgradeUnlocked, type DeathOutcome, type Run } from '../logic/lineage';
+import { augmentText, SKILL_BY_ID } from '../data/skills';
+import { skillIcon } from '../ui/genArt';
+import { bequeath, buyUpgrade, computeCarry, nextGeneration, traitLevel, resolveDeath, upgradeUnlocked, type CarriedSkill, type DeathOutcome, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
@@ -180,6 +181,35 @@ export class LegacyScene extends Phaser.Scene {
     this.departing = true;
     // 영혼 트리 보존(스탯·금화·경험치·비전 스킬)은 업그레이드를 다 찍은 뒤 계산
     if (this.deadRun) state.legacy.carry = computeCarry(state.legacy, this.deadRun, new Rng(newSeed()));
+    // 비전 고르기 (오너 2026-12-13): 보존할 스킬을 후보 중에서 고른다
+    const opts = state.legacy.carry?.skillOptions;
+    if (opts?.length) return this.chooseSkill(opts);
+    this.proceed();
+  }
+
+  private chooseSkill(opts: CarriedSkill[]): void {
+    this.reset();
+    this.header('어떤 비전을 물려줄까?');
+    this.objs.push(txt(this, W / 2, 70, '고른 스킬은 레벨·추가 효과 그대로 보존된다. 다음 용사가 그 스킬을 배우면 이어받고, 못 배우고 죽으면 사라진다.', 9, COLORS.dim).setOrigin(0.5).setWordWrapWidth(560).setAlign('center'));
+    opts.forEach((o, i) => {
+      const d = SKILL_BY_ID[o.id];
+      const x = W / 2 + (i - (opts.length - 1) / 2) * 190;
+      const aug = (o.augments ?? []).map((a) => `+ ${augmentText(a)}`).join('\n');
+      const body = `\n\n${d?.name ?? o.id}  Lv.${o.lv}\n\n${aug || '추가 효과 없음'}`;
+      this.objs.push(
+        button(this, x, 190, 176, 150, body, () => {
+          const c = state.legacy.carry!;
+          c.skill = o;
+          delete c.skillOptions;
+          sfx(this, 'select');
+          this.proceed();
+        }, { size: 9, hotkey: HOTKEYS[i] }),
+      );
+      if (d) this.objs.push(skillIcon(this, x, 136, d, 22));
+    });
+  }
+
+  private proceed(): void {
     const c = state.legacy.carry;
     nextGeneration(state.legacy);
     state.startRun();
@@ -188,7 +218,7 @@ export class LegacyScene extends Phaser.Scene {
     if (c?.stats && Object.values(c.stats).some((v) => v)) got.push(`스탯 힘+${c.stats.str ?? 0} 민첩+${c.stats.dex ?? 0} 지능+${c.stats.int ?? 0}`);
     if (c?.gold) got.push(`금화 ${c.gold}`);
     if (c?.xp) got.push(`경험치 ${c.xp}`);
-    if (c?.skill) got.push(`비전 스킬 [${SKILL_BY_ID[c.skill.id]?.name} Lv.${c.skill.lv}]`);
+    if (c?.skill) got.push(`비전 스킬 [${SKILL_BY_ID[c.skill.id]?.name} Lv.${c.skill.lv}] 보존 — 배우면 이어받음`);
     if (got.length) {
       this.reset();
       this.header('선대의 힘이 이어진다');

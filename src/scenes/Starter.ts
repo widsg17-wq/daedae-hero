@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { skillIcon } from '../ui/genArt';
+import { awakenLegacySkill } from '../logic/lineage';
 import { sfx } from '../audio';
 import { KIND_NAME, SKILLS } from '../data/skills';
 import { STAT_INFO } from '../logic/stats';
@@ -28,13 +29,16 @@ export class StarterScene extends Phaser.Scene {
         if (picked) return;
         picked = true;
         sfx(this, 'levelup', 0.6);
-        run.hero.skills = { [s.id]: 1 };
+        run.hero.skills = { ...run.hero.skills, [s.id]: Math.max(1, run.hero.skills[s.id] ?? 0) };
+        awakenLegacySkill(run.hero); // 가문 비전 스킬이면 레벨·추가 효과 이어받음
         run.hero.equipped = [s.id];
         run.starterChosen = true;
         state.save();
         fadeTo(this, 'Map');
       }, { size: 10, hotkey: HOTKEYS[i] });
       skillIcon(this, x, 126, s, 26);
+      const ls = run.hero.legacySkill;
+      if (ls && ls.id === s.id) txt(this, x, 284, `👑 가문 비전 Lv.${ls.lv} 이어받음`, 9, COLORS.gold).setOrigin(0.5);
     });
   }
 }

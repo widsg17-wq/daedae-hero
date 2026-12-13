@@ -56,8 +56,8 @@ export const lvMark = (lv: number) => (lv > 1 ? ` +${lv - 1}` : '');
 import soulData from './design/souls.json';
 
 /** 영혼 업그레이드 트리 (GDD 6.3, 오너) — 원본 기획 data/SOULS.md */
-export type SoulKind = 'statKeep' | 'heirChoice' | 'extraHeir' | 'skillKeep' | 'goldKeep' | 'xpKeep' | 'hpFlat' | 'statAll' | 'heirloomSafe';
-export const IMPLEMENTED_SOUL_KINDS: SoulKind[] = ['statKeep', 'heirChoice', 'extraHeir', 'skillKeep', 'goldKeep', 'xpKeep', 'hpFlat', 'statAll', 'heirloomSafe'];
+export type SoulKind = 'statKeep' | 'heirChoice' | 'extraHeir' | 'skillKeep' | 'goldKeep' | 'xpKeep' | 'hpFlat' | 'statAll' | 'heirloomSafe' | 'skillChoice';
+export const IMPLEMENTED_SOUL_KINDS: SoulKind[] = ['statKeep', 'heirChoice', 'extraHeir', 'skillKeep', 'goldKeep', 'xpKeep', 'hpFlat', 'statAll', 'heirloomSafe', 'skillChoice'];
 export interface UpgradeDef {
   id: string;
   name: string;

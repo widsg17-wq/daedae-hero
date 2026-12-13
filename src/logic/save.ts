@@ -40,6 +40,15 @@ export function migrate(raw: unknown): SaveData | null {
   }
   // v6 → v7: 들어간 방 기록(pendingRoom) 추가 — 옛 세이브는 방 밖(지도)에 있는 것으로
   if (run && oldVersion < 7) run.pendingRoom = null;
+  // v8 → v9 (오너 2026-12-13): 장비 강화 단계(plus·orig), 대장간 방, 비전 스킬이 '배우면 이어받음'으로 바뀜.
+  // 새 필드는 선택이라 그대로. 진행 중인 판의 비전 스킬은 이미 배웠으면 이어받은 것으로 처리
+  if (run && oldVersion < 9 && run.hero?.legacySkill) {
+    const ls = run.hero.legacySkill;
+    if ((run.hero.skills?.[ls.id] ?? 0) > 0) {
+      run.hero.skills[ls.id] = Math.max(run.hero.skills[ls.id], ls.lv);
+      ls.awakened = true;
+    }
+  }
   // 손상된 판(필수 필드 없음)은 버리고 가문 기록은 살린다 (T016)
   return { legacy, run: run && isRunValid(run) ? run : null };
 }

@@ -21,6 +21,7 @@ export const GEN_ROOM_ICONS: Record<string, string> = {
   encounter: 'map_room_encounter',
   event: 'map_room_event',
   shop: 'map_room_shop',
+  forge: 'map_room_forge',
   boss: 'map_room_boss',
 };
 

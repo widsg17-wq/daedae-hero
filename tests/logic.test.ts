@@ -4,7 +4,7 @@ import { choicesFrom, generateFinalMap, generateMap, isRevealed, mapForFloor, RO
 import { addAugment, augmentOptions, equipSkill, hasFreeSlot, learnSkill, meetsReq, offerSkills, rollAugment, AUGMENT_PITY } from '../src/logic/skills';
 import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
-import { computeCarry, removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { awakenLegacySkill, computeCarry, removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { clearSave, isRecovered, loadSave, migrate, resumeTarget, slotSummary, writeSave } from '../src/logic/save';
 import { SUB_STATS, equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
 import { CastSystem } from '../src/logic/castQueue';
@@ -402,6 +402,33 @@ describe('lineage', () => {
     expect(L.carry).toEqual({});
     const out = resolveDeath(L, run, 'x', new Rng(2));
     expect(out.candidates.length).toBe(2);
+  });
+  it('preserved skill (owner 2026-12-13): keeps level+augments, dormant until learned, lost if never learned', () => {
+    const L = newLegacy();
+    L.upgrades = { memory: 2, secret_art: 4, secret_choice: 2 };
+    const run = newRun(L, 7);
+    run.hero.skills = { slash: 4, dagger: 2, fireball: 1 };
+    run.hero.augments = { slash: [{ type: 'cdOnCast', seconds: 0.5 }] };
+    let c = computeCarry(L, run, new Rng(1));
+    for (let s = 2; !c.skillOptions && s < 50; s++) c = computeCarry(L, run, new Rng(s));
+    expect(c.skillOptions?.length).toBe(3); // 비전 고르기 2레벨 = 3개 중 하나
+    L.carry = { skill: { id: 'slash', lv: 4, augments: run.hero.augments.slash } };
+    const next = newRun(L, 9);
+    const h = next.hero;
+    expect(h.skills.slash ?? 0).toBe(0); // 배우기 전엔 없음
+    expect(awakenLegacySkill(h)).toBeNull();
+    h.skills.slash = 1; // 배움(해제)
+    expect(awakenLegacySkill(h)?.id).toBe('slash');
+    expect(h.skills.slash).toBe(4);
+    expect(h.augments.slash?.length).toBe(1);
+    expect(awakenLegacySkill(h)).toBeNull(); // 한 번만
+    // 못 배우고 죽으면: 보존 후보에 없음 → 사라짐
+    const L2 = newLegacy();
+    L2.upgrades = { memory: 2, secret_art: 4 };
+    L2.carry = { skill: { id: 'fireball', lv: 5 } };
+    const r2 = newRun(L2, 3);
+    r2.hero.skills = { dagger: 1 };
+    for (let s = 1; s < 30; s++) expect(computeCarry(L2, r2, new Rng(s)).skill?.id ?? 'dagger').toBe('dagger');
   });
   it('save → v3 drops run and old heirlooms, keeps legacy', () => {
     expect(migrate(null)).toBeNull();

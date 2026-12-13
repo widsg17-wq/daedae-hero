@@ -84,7 +84,18 @@ function equipment() {
     if (ids.has(x.id)) errors.push(`장비 id 중복: ${x.id}`);
     ids.add(x.id);
   }
-  return { substats, rarity, slots, bases, effects, named };
+  // 강화 (대장간, 오너 2026-12-13)
+  const fs = Object.fromEntries(t.forgeset.map((r) => [r.항목, num(r.값, `강화 설정 ${r.항목}`)]));
+  const need = (k) => (k in fs ? fs[k] : (errors.push(`강화 설정 '${k}' 없음`), 0));
+  const forge = {
+    attempts: need('대장간 시도'),
+    optPer: need('능력치 증가'),
+    effectPer: need('효과 증가'),
+    shopChance: need('상점 강화권 확률'),
+    shopPrice: need('상점 강화권 가격'),
+    steps: t.forge.map((r) => ({ to: num(r.목표, '강화 목표'), success: num(r.성공, `강화 ${r.목표} 성공`), destroy: num(r.파괴, `강화 ${r.목표} 파괴`) })),
+  };
+  return { substats, rarity, slots, bases, effects, named, forge };
 }
 
 function skills() {

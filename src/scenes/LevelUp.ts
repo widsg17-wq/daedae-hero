@@ -4,7 +4,7 @@ import { hasGen } from '../ui/genArt';
 import { skillIcon } from '../ui/genArt';
 import { sfx } from '../audio';
 import { augmentText, KIND_NAME, SKILL_BY_ID, type Augment, type SkillDef } from '../data/skills';
-import { deriveHero } from '../logic/lineage';
+import { awakenLegacySkill, deriveHero } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
 import { addAugment, augmentOptions, equipSkill, equippedOfKind, hasFreeSlot, learnSkill, offerSkills, rollAugment } from '../logic/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, LEVEL_BONUS_ALL, POINTS_PER_LEVEL, STAT_INFO, STAT_KEYS, type StatKey, type Stats } from '../logic/stats';
@@ -123,8 +123,10 @@ export class LevelUpScene extends Phaser.Scene {
     const full = isNew && !hasFreeSlot(hero.equipped, s);
     const family = s.family.map((f) => STAT_INFO[f].name).join('+');
     const tag = isNew ? (s.req ? '★ 새 스킬 (트리 해금)' : '새 스킬') : `강화 Lv.${lv} → ${lv + 1}`;
+    const ls = hero.legacySkill;
+    const heir = ls && !ls.awakened && ls.id === s.id ? `\n👑 가문 비전 — 배우면 Lv.${ls.lv}${ls.augments?.length ? `·추가 효과 ${ls.augments.length}개` : ''} 이어받음` : '';
     const aug = (hero.augments[s.id] ?? []).map((a) => `+ ${augmentText(a)}`).join('\n');
-    const body = `\n\n${s.name}\n[${KIND_NAME[s.kind]} · ${family}]\n\n${s.desc}\n${aug ? `\n${aug}\n` : ''}\n${tag}${full ? '\n⚠ 칸 가득 — 고르면 교체 필요' : ''}`;
+    const body = `\n\n${s.name}\n[${KIND_NAME[s.kind]} · ${family}]\n\n${s.desc}\n${aug ? `\n${aug}\n` : ''}\n${tag}${heir}${full ? '\n⚠ 칸 가득 — 고르면 교체 필요' : ''}`;
     this.items.push(button(this, x, y, 172, 190, body, () => this.pickSkill(s), { size: 9, hotkey: HOTKEYS[i], color: isNew ? COLORS.text : COLORS.green }));
     this.items.push(skillIcon(this, x, y - 76, s, 20));
     this.items.push(txt(this, x - 80, y - 90, String(i + 1), 9, COLORS.dim));
@@ -135,6 +137,7 @@ export class LevelUpScene extends Phaser.Scene {
     const hero = state.run!.hero;
     const isNew = !hero.skills[s.id];
     hero.skills = learnSkill(hero.skills, s.id);
+    awakenLegacySkill(hero); // 가문 비전 스킬이면 레벨·추가 효과 이어받음 (오너 2026-12-13)
     if (isNew && s.kind !== 'passive') {
       if (hasFreeSlot(hero.equipped, s)) hero.equipped = equipSkill(hero.equipped, s.id);
       else return this.showReplace(s);

@@ -103,10 +103,14 @@ export class SkillsScene extends Phaser.Scene {
     // 잠김 표시: 생성 자물쇠 그림(gen:icon_lock) 있으면 그림, 없으면 🔒 글자
     const lockImg = !owned && !unlockable && hasGen(this, 'icon_lock');
     const label = owned ? `${s.name} Lv.${lv}` : `${s.name}${unlockable || lockImg ? '' : ' 🔒'}`;
-    const sub = `${fam} · ${owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '등장 가능' : '잠김'}`;
+    // 가문 비전 스킬 (오너 2026-12-13): 배우면 레벨·추가 효과를 이어받는다
+    const ls = hero.legacySkill;
+    const heir = ls && !ls.awakened && ls.id === s.id;
+    const sub = `${fam} · ${heir ? `👑 비전 Lv.${ls.lv} — 배우면 이어받음` : owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '등장 가능' : '잠김'}`;
     const sel = this.selected === s.id;
     const bg = panel(this, x, y, w, 30, equipped ? 0x1f3324 : 0x1c1626).setAlpha(owned || unlockable ? 1 : 0.6);
     if (sel) bg.setStrokeStyle(2, 0xffe082);
+    else if (heir) bg.setStrokeStyle(1, 0xffd54f);
     const t1 = txt(this, x - w / 2 + 20, y - 7, label, 8, color).setOrigin(0, 0.5);
     const t2 = txt(this, x - w / 2 + 20, y + 7, sub, 7, COLORS.dim).setOrigin(0, 0.5);
     const icon = skillIcon(this, x - w / 2 + 10, y, s, 14).setAlpha(owned ? 1 : 0.5);
@@ -148,6 +152,10 @@ export class SkillsScene extends Phaser.Scene {
     if (hasGen(this, kk)) add(this.add.image(x0 + 148, 22, genKey(kk)).setDisplaySize(12, 12));
     const lines: string[] = [];
     lines.push(`${KIND_NAME[s.kind]} · ${lv ? `Lv.${lv}/${s.maxLevel}` : `최대 Lv.${s.maxLevel}`}`);
+    const ls = hero.legacySkill;
+    if (ls && !ls.awakened && ls.id === s.id) {
+      lines.push(`👑 가문 비전: 배우면 Lv.${ls.lv}${ls.augments?.length ? ` + 추가 효과 ${ls.augments.length}개` : ''}를 이어받는다. 못 배우고 죽으면 사라진다.`);
+    }
     lines.push('');
     lines.push(s.desc);
     if (s.kind !== 'passive') {
