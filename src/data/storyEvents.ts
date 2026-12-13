@@ -336,4 +336,57 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '구경만 한다', result: { text: '해골들이 투덜거렸다.' } },
     ],
   },
+  // ───────── T072 (2026-12-13) ─────────
+  {
+    id: 'gambler_goblin',
+    kind: 'encounter',
+    title: '도박꾼 고블린',
+    sprite: 'goblin_idle',
+    desc: '고블린 하나가 컵 세 개를 엎어 놓고 손짓한다.\n"자자, 공이 어디 있게? 맞히면 두 배! 키킥."',
+    options: [
+      { label: '금화를 건다 (40% 두 배 / 60% 잃음)', gold: 30, result: { text: '고블린이 컵을 빙글빙글 섞는다…', rewards: [{ t: 'chance', p: 0.4, yes: [{ t: 'gold', n: 60 }], yesText: '맞혔다! 고블린이 이를 갈며 금화를 내준다. (40%)', noText: '빈 컵이다. "키킥, 또 하실?" (60%)' }] } },
+      { label: '손놀림을 간파한다', check: { stat: 'dex', sure: 24 }, success: { text: '공이 고블린 소매 속에 있었다! 들킨 고블린이 판돈을 두고 달아났다.', rewards: [{ t: 'gold', n: 40 }] }, fail: { text: '"감히 날 의심해?" 고블린이 휘파람을 불자 패거리가 몰려왔다.', battle: { kind: 'battle', mobs: ['goblin', 'imp'], reward: [{ t: 'gold', n: 25 }], winText: '패거리를 쫓아내고 판돈을 챙겼다.' } } },
+      { label: '그냥 지나간다', result: { text: '"쳇, 겁쟁이!" 등 뒤로 고블린의 야유가 들렸다.' } },
+    ],
+  },
+  {
+    id: 'twin_doors',
+    kind: 'event',
+    title: '두 개의 문',
+    sprite: 'doors_leaf_closed',
+    desc: '복도 끝에 문이 두 개 있다.\n왼쪽 문 너머로 무거운 숨소리가, 오른쪽 문 틈으로 따뜻한 빛이 새어 나온다.',
+    options: [
+      { label: '왼쪽 문 (정예 전투)', result: { text: '문을 열자 거대한 그림자가 일어섰다!', battle: { kind: 'elite', elite: 'ogre', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'gold', n: 30 }], winText: '괴물이 지키던 보물을 손에 넣었다.' } } },
+      { label: '오른쪽 문 (회복)', result: { text: '작은 기도실이다. 촛불 앞에서 잠시 쉬었다.', rewards: [{ t: 'hp', ratio: 0.35 }] } },
+      { label: '둘 다 열지 않는다', result: { text: '왠지 불길해서 돌아섰다.' } },
+    ],
+  },
+  {
+    id: 'bard',
+    kind: 'encounter',
+    title: '음유시인',
+    sprite: 'elf_m_idle',
+    desc: '류트를 멘 음유시인이 모닥불 옆에 앉아 있다.\n"그 문장… 대대로 마왕에 맞선 가문이군요. 한 곡 들어 보시겠소?"',
+    options: [
+      { label: '가문의 노래를 청한다 (세대가 많을수록 영혼↑)', gold: 10, result: { text: '선조들의 이름이 노래로 이어졌다. 가슴속 무언가가 뜨거워진다.', rewards: [{ t: 'souls', n: 2, perGen: 2 }, { t: 'buff', id: 'might', battles: 1 }] } },
+      { label: '내 무용담을 들려준다', byTopStat: {
+        str: { text: '마왕의 졸개들을 때려눕힌 이야기에 음유시인이 박수를 쳤다.', rewards: [{ t: 'xp', levels: 0.4 }, { t: 'buff', id: 'might', battles: 2 }] },
+        dex: { text: '함정을 뛰어넘은 이야기에 음유시인이 숨을 죽였다.', rewards: [{ t: 'xp', levels: 0.4 }, { t: 'buff', id: 'swift', battles: 2 }] },
+        int: { text: '고대 문자를 풀어낸 이야기에 음유시인이 받아 적었다. 그 대가로 옛 노래 속 비법을 알려 주었다.', rewards: [{ t: 'xp', levels: 0.3 }, { t: 'skillUp' }] },
+      } },
+      { label: '인사만 하고 떠난다', result: { text: '"가문의 영광이 함께하길." 등 뒤로 류트 소리가 이어졌다.' } },
+    ],
+  },
+  {
+    id: 'trapped_hall',
+    kind: 'event',
+    title: '함정 복도',
+    sprite: 'floor_spikes_anim_f3',
+    desc: '바닥 곳곳에 가시 구멍이 뚫린 좁은 복도.\n건너편 바닥에 쓰러진 모험가의 짐 꾸러미가 보인다.',
+    options: [
+      { label: '함정을 피해 건넌다', check: { stat: 'dex', sure: 22 }, success: { text: '가시가 솟기 직전에 몸을 날렸다. 모험가의 짐을 챙겼다.', rewards: [{ t: 'item' }, { t: 'gold', n: 20 }] }, fail: { text: '가시가 다리를 꿰뚫었다!', rewards: [{ t: 'hp', ratio: -0.25 }, { t: 'gold', n: 20 }] } },
+      { label: '장치를 해제한다', check: { stat: 'int', sure: 26 }, success: { text: '톱니 하나를 빼내자 가시가 멈췄다. 천천히 짐을 뒤졌다.', rewards: [{ t: 'item' }, { t: 'xp', levels: 0.3 }] }, fail: { text: '잘못 건드렸다! 가시가 한꺼번에 솟았다.', rewards: [{ t: 'hp', ratio: -0.2 }] } },
+      { label: '돌아간다', result: { text: '목숨이 더 소중하다.' } },
+    ],
+  },
 ];

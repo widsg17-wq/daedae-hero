@@ -26,7 +26,8 @@ export type Reward =
   | { t: 'buff'; id: BuffId; battles: number }
   | { t: 'blessing' }
   | { t: 'curse' }
-  | { t: 'souls'; n: number }
+  /** perGen: 세대마다 더 주는 영혼 (n + perGen × (세대 − 1)) */
+  | { t: 'souls'; n: number; perGen?: number }
   | { t: 'removeCurse' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
@@ -223,7 +224,7 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         break;
       }
       case 'souls': {
-        const n = Math.round(r.n * floorScale(run.floor));
+        const n = Math.round((r.n + (r.perGen ?? 0) * Math.max(0, legacy.generation - 1)) * floorScale(run.floor));
         run.soulsThisRun = Math.max(0, run.soulsThisRun + n);
         out.push(n >= 0 ? `영혼 +${n}` : `영혼 ${n}`);
         break;

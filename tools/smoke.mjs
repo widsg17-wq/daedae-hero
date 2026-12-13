@@ -532,12 +532,32 @@ try {
     window.__dd.run.seenEvents = [];
     room.rng.chance = () => true;
     const ids = ['hidden_demon'];
-    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard'];
     window.__dd.run.seenEvents = all.filter((x) => !ids.includes(x));
     room.playStory('encounter', 1);
   });
   await sleep(300);
   await shot('29-story-encounter');
+  // T072 새 인카운터: 음유시인 (세대 비례 영혼 선택지)
+  const bard = await page.evaluate(() => {
+    const room = window.__game.scene.getScene('Room');
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'hidden_demon'];
+    window.__dd.run.seenEvents = all;
+    room.playStory('encounter', 1);
+    const out = [];
+    const walk = (o) => { if (o.type === 'Text') out.push(o.text); (o.list ?? []).forEach(walk); };
+    room.children.list.forEach(walk);
+    return out.join('|');
+  });
+  if (!bard.includes('음유시인')) throw new Error('음유시인 인카운터가 뜨지 않음: ' + bard.slice(0, 200));
+  await sleep(300);
+  await shot('29b-story-bard');
+  await page.evaluate(() => {
+    const room = window.__game.scene.getScene('Room');
+    window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard'];
+    room.playStory('encounter', 1);
+  });
+  await sleep(300);
   await key('Digit2'); // 죽이고 장비를 빼앗는다 → 전투
   await sleep(300);
   await shot('30-story-to-battle');

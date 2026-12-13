@@ -108,3 +108,24 @@ describe('monsters (owner 2026-12-12)', () => {
     }
   });
 });
+
+describe('T072 인카운터 확장 (12-13)', () => {
+  it('새 이벤트 4종이 있다', () => {
+    const ids = STORY_EVENTS.map((e) => e.id);
+    for (const id of ['gambler_goblin', 'twin_doors', 'bard', 'trapped_hall']) expect(ids).toContain(id);
+  });
+  it('영혼 보상 perGen: 세대가 많을수록 영혼이 많다', () => {
+    const c1 = ctx(3);
+    c1.legacy.generation = 1;
+    const before1 = c1.run.soulsThisRun;
+    applyRewards(c1, [{ t: 'souls', n: 2, perGen: 2 }]);
+    const g1 = c1.run.soulsThisRun - before1;
+    const c5 = ctx(3);
+    c5.legacy.generation = 5;
+    const before5 = c5.run.soulsThisRun;
+    applyRewards(c5, [{ t: 'souls', n: 2, perGen: 2 }]);
+    const g5 = c5.run.soulsThisRun - before5;
+    expect(g1).toBe(2);
+    expect(g5).toBe(10);
+  });
+});
