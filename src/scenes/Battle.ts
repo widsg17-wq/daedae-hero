@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { floorTile } from '../ui/genArt';
 import { anim, ATLAS, CAST, firstFrame } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { genKey } from '../data/genAssets';
@@ -243,7 +244,7 @@ export class BattleScene extends Phaser.Scene {
   private buildRoom(): void {
     const floors = [...Array(14).fill('floor_1'), 'floor_2', 'floor_3', 'floor_4', 'floor_5', 'floor_6', 'floor_7', 'floor_8'];
     for (let x = 0; x < WORLD_W; x += 16) {
-      for (let y = 32; y < WORLD_H; y += 16) this.add.image(x + 8, y + 8, 'dungeon', this.rng.pick(floors)).setDepth(0);
+      for (let y = 32; y < WORLD_H; y += 16) floorTile(this, x + 8, y + 8, this.rng.pick(floors), this.rng.int(0, 3)).setDepth(0);
       this.add.image(x + 8, 8, 'dungeon', 'wall_top_mid').setDepth(1);
       this.add.image(x + 8, 24, 'dungeon', 'wall_mid').setDepth(1);
     }

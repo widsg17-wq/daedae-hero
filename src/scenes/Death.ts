@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { floorTile } from '../ui/genArt';
 import { anim, ATLAS, dwarfBase, hitFrame } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { bgm, sfx } from '../audio';
@@ -26,7 +27,7 @@ export class DeathScene extends Phaser.Scene {
 
     this.add.rectangle(W / 2, H / 2, W, H, 0x0d0a12);
     for (let x = 0; x < W; x += 32) {
-      this.add.image(x + 16, groundY + 24, 'dungeon', 'floor_1').setScale(2).setAlpha(0.5);
+      floorTile(this, x + 16, groundY + 24).setScale(2).setAlpha(0.5);
       this.add.image(x + 16, groundY - 40, 'dungeon', 'wall_mid').setScale(2).setAlpha(0.35);
     }
     // 스포트라이트

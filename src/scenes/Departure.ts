@@ -23,11 +23,8 @@ export class DepartureScene extends Phaser.Scene {
     const run = state.run ?? state.startRun();
     const L = state.legacy;
     const hero = run.hero;
-    // 출발 전 가보함 확인 (보관한 가보가 있을 때만)
-    if (!run.vaultChecked) {
-      if (L.vault.length) return void this.scene.start('Vault');
-      run.vaultChecked = true;
-    }
+    // 출발 준비: 새 출발 전에는 항상 장비창 + 가보함(창고)을 보여 준다 (오너 2026-12-13)
+    if (!run.vaultChecked) return void this.scene.start('Vault');
     if (!settings.showDepartureScene) {
       this.scene.start(run.starterChosen ? 'Map' : 'Starter');
       return;

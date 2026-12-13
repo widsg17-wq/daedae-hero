@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { genKey } from '../data/genAssets';
+import { hasGen } from '../ui/genArt';
 import { skillIcon } from '../ui/genArt';
 import { sfx } from '../audio';
 import { augmentText, KIND_NAME, SKILL_BY_ID, type Augment, type SkillDef } from '../data/skills';
@@ -65,6 +67,8 @@ export class LevelUpScene extends Phaser.Scene {
       const info = STAT_INFO[k];
       const label = `${i + 1}. ${info.name}  ${now[k]} → ${after[k]}   ${this.alloc[k] ? `(+${this.alloc[k]})` : ''}\n${preview(k, now, after)}`;
       this.items.push(button(this, W / 2, 128 + i * 48, 480, 40, label, () => this.addPoint(k), { size: 10, hotkey: HOTKEYS[i] }));
+      // 생성 스탯 아이콘 (gen:icon_stat_str/dex/int) 있으면 버튼 왼쪽에
+      if (hasGen(this, `icon_stat_${k}`)) this.items.push(this.add.image(W / 2 - 220, 128 + i * 48, genKey(`icon_stat_${k}`)).setDisplaySize(26, 26));
     });
     const any = this.left < POINTS_PER_LEVEL;
     this.items.push(button(this, W / 2 - 70, 284, 120, 22, '되돌리기 (R)', () => this.undo(), { size: 10, hotkey: 'R', disabled: !any }));

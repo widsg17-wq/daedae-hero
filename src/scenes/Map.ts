@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { floorTile } from '../ui/genArt';
 import { anim, ATLAS } from '../data/sprites';
 import { heroSpriteKey, settings } from '../settings';
 import { bgm, sfx } from '../audio';
@@ -44,7 +45,7 @@ export class MapScene extends Phaser.Scene {
 
     // 배경
     this.add.rectangle(worldW / 2, H / 2, worldW, H, 0x1a1424);
-    for (let x = 0; x < worldW; x += 32) for (let y = 40; y < H; y += 32) this.add.image(x + 16, y + 16, 'dungeon', 'floor_1').setScale(2).setAlpha(0.07);
+    for (let x = 0; x < worldW; x += 32) for (let y = 40; y < H; y += 32) floorTile(this, x + 16, y + 16).setScale(2).setAlpha(0.07);
 
     // 경로
     const g = this.add.graphics();

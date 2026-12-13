@@ -129,6 +129,8 @@ export interface Run {
   seenEvents?: string[];
   /** 상점 저주 해주 구매 횟수 (살 때마다 비싸짐) */
   cleanses?: number;
+  /** 이벤트로 얻었지만 같은 부위가 차 있어 교체 여부를 물어야 하는 장비 (오너 2026-12-13) */
+  pendingLoot?: Item[];
   /** 들어갔지만 아직 끝내지 않은 방 (T016: 이어하기 시 그 방부터 다시) */
   pendingRoom?: RoomType | null;
 }
@@ -419,8 +421,14 @@ export function takeFromVault(legacy: Legacy, hero: Hero, uid: string): boolean 
   if (!it || (hero.heirlooms ?? []).length >= VAULT_CARRY) return false;
   legacy.vault = legacy.vault.filter((x) => x.uid !== uid);
   (hero.heirlooms ??= []).push(uid);
-  // 가보는 바로 장착 (원래 장비는 가방으로)
-  equipItem(hero, it);
+  // 가보는 바로 장착. 같은 칸에 있던 가보는 가보함으로 되돌림 (오너 2026-12-13: 장비창/창고 방식)
+  const out = equipInto(hero.equipment, it);
+  for (const x of out) {
+    if ((hero.heirlooms ?? []).includes(x.uid)) {
+      hero.heirlooms = hero.heirlooms!.filter((u) => u !== x.uid);
+      legacy.vault.push(x);
+    } else (hero.bag ??= []).push(x);
+  }
   return true;
 }
 
@@ -456,15 +464,32 @@ export function unequipItem(hero: Hero, slot: EquipSlot): boolean {
 }
 
 /**
- * 장비 획득 (오너 2026-12-12): 빈 칸이 있으면 바로 장착, 없으면 가방, 가방도 차면 'full'.
+ * 장비 획득 (오너): 빈 칸이 있으면 바로 장착('equipped'), 같은 부위에 장비가 있으면 'occupied' — 교체할지 묻는다.
  */
-export function pickUpItem(hero: Hero, item: Item): 'equipped' | 'bag' | 'full' {
+export function pickUpItem(hero: Hero, item: Item): 'equipped' | 'occupied' {
   const slot = freeSlotFor(hero.equipment, item);
   if (slot) {
     equipItem(hero, item, slot);
     return 'equipped';
   }
-  return addToBag(hero, item) ? 'bag' : 'full';
+  return 'occupied';
+}
+
+/**
+ * 교체 (오너 2026-12-13): 새 장비를 끼우고 이전 장비는 버린다.
+ * 들고 온 가보는 버리지 않고 가보함으로 되돌린다. 버려진(되돌린) 장비 목록 반환.
+ */
+export function replaceItem(legacy: Legacy, hero: Hero, item: Item, target?: EquipSlot): Item[] {
+  hero.bag = (hero.bag ?? []).filter((x) => x.uid !== item.uid);
+  const out = equipInto(hero.equipment, item, target);
+  for (const x of out) {
+    if ((hero.heirlooms ?? []).includes(x.uid)) {
+      hero.heirlooms = hero.heirlooms!.filter((u) => u !== x.uid);
+      legacy.vault.push(x);
+    }
+    if (hero.heirloomEquipped === x.uid) hero.heirloomEquipped = null;
+  }
+  return out;
 }
 
 export function addToBag(hero: Hero, item: Item): boolean {

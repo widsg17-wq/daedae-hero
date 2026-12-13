@@ -85,6 +85,11 @@ try {
   await sleep(400);
   await shot('01b-slots-new');
   await key('Digit1');
+  // 출발 준비 (오너 2026-12-13): 새 출발 전엔 항상 장비창 + 가보함
+  await expectScene('Vault');
+  await sleep(500);
+  await shot('01c-prepare');
+  await key('Enter');
   await expectScene('Departure');
   await sleep(1800);
   await shot('02-departure');
@@ -271,8 +276,9 @@ try {
   if (!ups.memory || !ups.coffer) throw new Error('soul tree purchase failed: ' + JSON.stringify(ups));
   await key('Enter');
   await sleep(1200);
-  // 가보함에 유품이 있으면 출발 전 가보함 화면이 먼저 나옴
-  if ((await active()).includes('Vault')) {
+  // 새 출발 전 출발 준비(장비창 + 가보함)
+  await expectScene('Vault');
+  {
     await shot('13b-vault-after-death');
     await key('Enter');
   }
@@ -286,6 +292,25 @@ try {
   await shot('16-loot-boss');
   await key('Digit2');
   await sleep(300);
+  // 같은 부위 장비 획득 → 교체할지 묻고, 교체하면 이전 장비는 버림 (오너 2026-12-13)
+  const swapOld = await page.evaluate(() => {
+    const eq = window.__dd.run.hero.equipment;
+    const slot = ['helmet', 'chest', 'legs', 'gloves', 'boots', 'ring', 'necklace', 'weapon1'].find((k) => eq[k]);
+    if (!slot) return null;
+    const old = eq[slot];
+    const it = { uid: 'smoke-swap', base: old.base, rarity: 'epic', floor: 1, opts: { atk: 3 }, effects: [] };
+    window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'loot', item: it });
+    return old.uid;
+  });
+  if (swapOld) {
+    await expectScene('Room');
+    await sleep(500);
+    await shot('16b-loot-swap');
+    await key('Digit1');
+    await sleep(300);
+    const sw = await page.evaluate((u) => { const h = window.__dd.run.hero; const all = [...Object.values(h.equipment), ...(h.bag ?? [])].map((x) => x.uid); return { hasNew: all.includes('smoke-swap'), hasOld: all.includes(u) }; }, swapOld);
+    if (!sw.hasNew || sw.hasOld) throw new Error('교체 실패: ' + JSON.stringify(sw));
+  }
   await page.evaluate(() => { window.__dd.run.gold = 500; window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'shop' }); });
   await sleep(600);
   await shot('17-shop');
@@ -304,6 +329,16 @@ try {
     slots[2]?.emit('pointerup');
   });
   await sleep(300);
+  // 같은 부위가 차 있으면 한 번 더 눌러야 교체 (오너 2026-12-13)
+  if ((await page.evaluate(() => window.__dd.run.gold)) === goldBefore) {
+    await shot('17b2-shop-confirm');
+    await page.evaluate(() => {
+      const room = window.__game.scene.getScene('Room');
+      const slots = room.objs.filter((o) => o.type === 'Rectangle' && o.input && o.width === 44);
+      slots[2]?.emit('pointerup');
+    });
+    await sleep(300);
+  }
   await shot('17c-shop-bought');
   const goldAfter = await page.evaluate(() => window.__dd.run.gold);
   if (!(goldAfter < goldBefore)) throw new Error('shop purchase failed');
@@ -311,6 +346,12 @@ try {
   await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Inventory'));
   await expectScene('Inventory');
   await sleep(400);
+  await page.evaluate(() => {
+    const inv = window.__game.scene.getScene('Inventory');
+    const cells = inv.objs.filter((o) => o.type === 'Rectangle' && o.input && o.width === 34);
+    cells.forEach((c) => c.emit('pointerover'));
+  });
+  await sleep(200);
   await shot('18-inventory-items');
   // 설정 화면
   await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Settings'));
@@ -338,7 +379,7 @@ try {
   await shot('21-vault');
   await page.evaluate(() => {
     const v = window.__game.scene.getScene('Vault');
-    v.objs.find((o) => o.input && o.list)?.emit('pointerup');
+    v.objs.find((o) => o.getData?.('stash') === 'smoke-vault-1')?.emit('pointerup');
   });
   await sleep(300);
   await shot('22-vault-taken');
@@ -662,7 +703,7 @@ try {
   await sleep(500);
   await shot('20-boss-loot');
   if ((await page.evaluate(() => window.__game.scene.getScene('Room').kind)) !== 'loot') throw new Error('boss should drop guaranteed loot first');
-  await key('Digit3'); // 두고 간다 → 층 클리어
+  await page.evaluate(() => { window.__dd.run.pendingLoot = []; window.__game.scene.getScene('Room').leave(); }); // 계속/두고 간다 → 층 클리어 (앞 단계 이벤트에서 밀린 교체 확인은 비움)
   const t2 = Date.now();
   while (Date.now() - t2 < 5000 && (await page.evaluate(() => window.__game.scene.getScene('Room').kind)) !== 'floorclear') await sleep(200);
   await sleep(500);

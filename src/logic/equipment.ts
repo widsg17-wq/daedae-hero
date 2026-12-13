@@ -127,6 +127,13 @@ export function freeSlotFor(eq: Equipment, it: Item): EquipSlot | null {
   return eq[slot] ? null : slot;
 }
 
+/** 이 장비를 끼면 밀려날 지금 장비 (무기는 무기 1 기준) */
+export function currentFor(eq: Equipment, it: Item): Item | undefined {
+  const cat = categoryOf(it);
+  if (cat === 'weapon1h' || cat === 'weapon2h') return eq.weapon1 ?? eq.weapon2;
+  return eq[cat as EquipSlot];
+}
+
 export function equippedItems(eq: Equipment): Item[] {
   return EQUIP_SLOTS.map((s) => eq[s]).filter((x): x is Item => !!x);
 }

@@ -264,7 +264,7 @@ describe('traits & vault (owner)', () => {
   });
   it('take heirlooms from vault (max carry), return them, survivors go back on death', () => {
     const L = newLegacy();
-    const items = [gen('rare', 'greatsword'), gen('epic'), gen('legendary')];
+    const items = [gen('rare', 'greatsword'), gen('epic', 'leather_cap'), gen('legendary', 'leather_vest')];
     L.vault.push(...items);
     const run = newRun(L, 9);
     expect(takeFromVault(L, run.hero, items[0].uid)).toBe(true);

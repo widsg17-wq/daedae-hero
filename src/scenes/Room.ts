@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { floorTile } from '../ui/genArt';
 import { anim, ATLAS, CAST, heroBase } from '../data/sprites';
 import { genKey } from '../data/genAssets';
 import { STORY_EVENTS } from '../data/storyEvents';
@@ -6,10 +7,10 @@ import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionL
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
 import { itemName, RARITY_INFO, ROOM_DROP_CHANCE, type EquipSlot, type Item } from '../data/equipment';
-import { categoryOf, freeSlotFor, generateItem, itemPrice, rollRarity } from '../logic/equipment';
+import { categoryOf, currentFor, freeSlotFor, generateItem, itemPrice, rollRarity } from '../logic/equipment';
 import { itemDesc, itemIcon } from '../ui/itemUi';
 import { lvMark, MAX_TRAIT_LV, TRAITS, TRAIT_BY_ID, traitDesc, type TraitDef } from '../data/traits';
-import { addToBag, pickUpItem, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, BAG_SIZE, deriveHero, equipItem } from '../logic/lineage';
+import { pickUpItem, replaceItem, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, deriveHero } from '../logic/lineage';
 import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
@@ -59,8 +60,11 @@ export class RoomScene extends Phaser.Scene {
 
   /** 이벤트 전투 뒤 결과 문장 */
   private resultText = '';
+  /** 이벤트 보상 장비 교체 확인 */
+  private pendingPick = false;
 
-  init(data: { type: RoomType; item?: Item; boss?: boolean; elite?: boolean; next?: 'floorclear' | 'ending'; text?: string }): void {
+  init(data: { type: RoomType; item?: Item; boss?: boolean; elite?: boolean; next?: 'floorclear' | 'ending'; text?: string; pending?: boolean }): void {
+    this.pendingPick = !!data.pending;
     this.kind = data.type;
     this.resultText = data.text ?? '';
     this.art = null;
@@ -75,7 +79,7 @@ export class RoomScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.fadeIn(300);
     this.add.rectangle(W / 2, H / 2, W, H, 0x150f1d);
-    for (let x = 0; x < W; x += 32) for (let y = 40; y < H; y += 32) this.add.image(x + 16, y + 16, 'dungeon', 'floor_1').setScale(2).setAlpha(0.12);
+    for (let x = 0; x < W; x += 32) for (let y = 40; y < H; y += 32) floorTile(this, x + 16, y + 16).setScale(2).setAlpha(0.12);
     const run = state.run!;
     drawHud(this, run, deriveHero(run.hero, state.legacy));
     if (this.kind === 'encounter') this.encounter();
@@ -138,6 +142,12 @@ export class RoomScene extends Phaser.Scene {
       applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
     }
     state.save();
+    // 이벤트로 얻었는데 같은 부위가 차 있던 장비: 교체할지 하나씩 묻는다 (오너 2026-12-13)
+    const pend = run.pendingLoot?.shift();
+    if (pend) {
+      state.save();
+      return void fadeTo(this, 'Room', { type: 'loot', item: pend, pending: true, next: this.kind === 'loot' ? this.next ?? undefined : undefined });
+    }
     // 보스 보상 후에는 층 클리어/엔딩으로
     if (this.kind === 'loot' && this.next) return void fadeTo(this, 'Room', { type: this.next });
     // 비전투 방도 방 클리어당 15% 장비 드랍 (GDD 6.4)
@@ -374,7 +384,7 @@ export class RoomScene extends Phaser.Scene {
     const r = this.rng;
     const stock = [0, 1, 2, 3, 4, 5].map(() => generateItem(r, run.floor, rollRarity(r)));
     const sold = new Set<string>();
-    type Ware = { key: string; name: string; price: () => number; desc: () => string; icon: (x: number, y: number) => Phaser.GameObjects.GameObject; buy: () => string; soldOut?: () => boolean; color?: string };
+    type Ware = { key: string; name: string; price: () => number; desc: () => string; icon: (x: number, y: number) => Phaser.GameObjects.GameObject; buy: () => string; soldOut?: () => boolean; confirm?: () => string | null; color?: string };
     const flask = (x: number, y: number, gen: string, frame: string) =>
       this.textures.exists(genKey(gen)) ? this.add.image(x, y, genKey(gen)).setDisplaySize(30, 30) : this.add.image(x, y, 'dungeon', frame).setScale(1.8);
     const wares: Ware[] = [
@@ -402,17 +412,25 @@ export class RoomScene extends Phaser.Scene {
         name: itemName(it),
         price: () => itemPrice(it),
         color: RARITY_INFO[it.rarity].color,
-        desc: () => itemDesc(it),
+        desc: () => {
+          const cur = currentFor(run.hero.equipment, it);
+          return `${itemDesc(it)}${cur ? `\n지금 장착: ${itemDesc(cur)}` : ''}`;
+        },
+        confirm: () => {
+          const cur = currentFor(run.hero.equipment, it);
+          return cur && !freeSlotFor(run.hero.equipment, it) ? `같은 부위에 [${itemName(cur)}] 장착 중 — 한 번 더 클릭하면 교체하고 이전 장비는 버린다.` : null;
+        },
         icon: (x, y) => itemIcon(this, x, y, it, 34),
         soldOut: () => sold.has(it.uid),
         buy: () => {
           sold.add(it.uid);
-          const got = pickUpItem(run.hero, it);
-          if (got === 'full') equipItem(run.hero, it);
-          return got === 'equipped' ? `${itemName(it)}을(를) 빈 칸에 바로 장착했다.` : got === 'bag' ? `${itemName(it)}을(를) 가방에 넣었다. (같은 칸에 장비가 있어서 — 지도에서 [인벤토리]로 바꿔 낄 수 있다)` : '가방이 가득 차서 바로 장착했다.';
+          if (pickUpItem(run.hero, it) === 'equipped') return `${itemName(it)}을(를) 빈 칸에 바로 장착했다.`;
+          const old = replaceItem(state.legacy, run.hero, it);
+          return `${itemName(it)}(으)로 교체했다.${old.length ? ` 이전 ${old.map(itemName).join(', ')}은(는) 버렸다.` : ''}`;
         },
       });
 
+    let confirmKey: string | null = null;
     const render = (msg = '') => {
       this.objs.forEach((o) => o.destroy());
       this.objs = [];
@@ -452,6 +470,14 @@ export class RoomScene extends Phaser.Scene {
             tip.setColor(COLORS.red).setText(`금화가 모자라다. (${price - run.gold} 더 필요)`);
             return;
           }
+          const ask = w.confirm?.();
+          if (ask && confirmKey !== w.key) {
+            confirmKey = w.key;
+            sfx(this, 'select', 0.5);
+            tip.setColor(COLORS.gold).setText(ask);
+            return;
+          }
+          confirmKey = null;
           run.gold -= price;
           const result = w.buy();
           sfx(this, 'coins', 0.8); // 짤랑 (오너)
@@ -465,29 +491,40 @@ export class RoomScene extends Phaser.Scene {
     render();
   }
 
-  /** 장비 발견: 장착 / 가방 / 두고 가기 */
+  /** 장비 발견 (오너 2026-12-13): 빈 칸이면 바로 장착, 같은 부위가 차 있으면 교체할지 묻고 교체하면 이전 장비는 버린다 */
   private loot(): void {
     const run = state.run!;
     const it = this.item ?? generateItem(this.rng, run.floor, rollRarity(this.rng, this.boss ? 'boss' : this.elite ? 'elite' : 'room'));
-    const title = this.boss ? '보스의 전리품!' : this.elite ? '정예의 전리품!' : '장비 발견!';
-    const bagN = (run.hero.bag ?? []).length;
-    // 오너: 빈 칸이면 묻지 않고 바로 장착
+    const title = this.pendingPick ? '장비 획득' : this.boss ? '보스의 전리품!' : this.elite ? '정예의 전리품!' : '장비 발견!';
+    // 생성 삽화 gen:scene_loot (보물 상자) 있으면 그 위에 장비 아이콘
+    const lootArt = this.textures.exists(genKey('scene_loot')) ? 'scene_loot' : null;
+    const icon = () => this.objs.push(itemIcon(this, W / 2, lootArt ? 102 : 132, it, 32).setDepth(5));
     if (freeSlotFor(run.hero.equipment, it)) {
       pickUpItem(run.hero, it);
       state.save();
       sfx(this, 'select', 0.6);
-      this.show(title, `\n\n\n${itemDesc(it)}\n\n빈 칸에 바로 장착했다.`, null, [{ label: '계속', run: () => this.leave() }]);
-      this.objs.push(itemIcon(this, W / 2, 132, it, 32).setDepth(5));
+      this.show(title, `${lootArt ? '' : '\n\n\n'}${itemDesc(it)}\n\n빈 칸에 바로 장착했다.`, null, [{ label: '계속', run: () => this.leave() }], lootArt);
+      icon();
       return;
     }
-    const cat = categoryOf(it);
-    const cur = run.hero.equipment[cat === 'weapon1h' || cat === 'weapon2h' ? 'weapon1' : (cat as EquipSlot)];
-    this.show(title, `\n\n\n${itemDesc(it)}${cur ? `\n\n지금 장비: ${itemName(cur)}` : ''}`, null, [
-      { label: '바꿔 낀다 (지금 장비는 가방으로)', run: () => (equipItem(run.hero, it), `${itemName(it)}을(를) 장착했다.`) },
-      { label: `가방에 넣는다 (${bagN}/${BAG_SIZE})`, disabled: bagN >= BAG_SIZE, run: () => (addToBag(run.hero, it), `${itemName(it)}을(를) 가방에 넣었다. 지도 화면의 [인벤토리]에서 바꿔 낄 수 있다.`) },
-      { label: '두고 간다', run: () => this.leave() },
-    ]);
-    this.objs.push(itemIcon(this, W / 2, 132, it, 32).setDepth(5));
+    const eq = run.hero.equipment;
+    const swap = (slot?: EquipSlot) => () => {
+      const old = replaceItem(state.legacy, run.hero, it, slot);
+      state.save();
+      return `${itemName(it)}을(를) 장착했다.${old.length ? `\n이전 ${old.map(itemName).join(', ')}은(는) 버렸다.` : ''}`;
+    };
+    const opts: { label: string; run: () => string | void }[] = [];
+    if (categoryOf(it) === 'weapon1h' && eq.weapon1 && eq.weapon2) {
+      opts.push({ label: `무기 1 [${itemName(eq.weapon1)}] 대신 낀다 (이전 것은 버림)`, run: swap('weapon1') });
+      opts.push({ label: `무기 2 [${itemName(eq.weapon2)}] 대신 낀다 (이전 것은 버림)`, run: swap('weapon2') });
+    } else {
+      const cur = currentFor(eq, it);
+      opts.push({ label: `교체한다 (이전 ${cur ? `[${itemName(cur)}]` : '장비'}은(는) 버림)`, run: swap() });
+    }
+    opts.push({ label: '두고 간다', run: () => this.leave() });
+    const cur = currentFor(eq, it);
+    this.show(title, `${lootArt ? '' : '\n\n\n'}새 장비: ${itemDesc(it)}${cur ? `\n\n지금 장비: ${itemDesc(cur)}` : ''}`, null, opts, lootArt);
+    icon();
   }
 
   private floorClear(): void {

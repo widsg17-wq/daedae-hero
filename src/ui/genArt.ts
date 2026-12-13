@@ -28,3 +28,9 @@ export function genOrAnim(scene: Phaser.Scene, x: number, y: number, id: string,
   if (hasGen(scene, id)) return scene.add.image(x, y, genKey(id));
   return scene.add.sprite(x, y, ATLAS).play(anim);
 }
+
+/** 바닥 타일: 생성 그림 gen:tile_floor_1 있으면 그것(반복이 덜 보이게 무작위 뒤집기), 없으면 0x72 floor_1 (오너 2026-12-13) */
+export function floorTile(scene: Phaser.Scene, x: number, y: number, fallback = 'floor_1', flip = 0): Phaser.GameObjects.Image {
+  if (hasGen(scene, 'tile_floor_1')) return scene.add.image(x, y, genKey('tile_floor_1')).setFlip(!!(flip & 1), !!(flip & 2));
+  return scene.add.image(x, y, ATLAS, fallback);
+}
