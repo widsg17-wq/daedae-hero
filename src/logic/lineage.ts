@@ -9,7 +9,7 @@ import { Rng } from './rng';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 /** 가보함에서 한 번에 들고 갈 수 있는 수 [제안] */
 export const VAULT_CARRY = 2;
 
@@ -45,6 +45,8 @@ export interface Legacy {
   nextHeirGender: Gender | null;
   /** 영혼 트리로 다음 용사에게 넘어갈 것 (스탯·금화·경험치·비전 스킬) */
   carry?: Carry;
+  /** 몬스터 도감 (T085): 가문 전체 몹별 처치 수 */
+  kills?: Record<string, number>;
 }
 
 export interface Carry {

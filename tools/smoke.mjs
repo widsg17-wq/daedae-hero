@@ -123,6 +123,23 @@ try {
   await shot('03c-inventory');
   await key('Escape');
   await expectScene('Map');
+  await sleep(300);
+  // 몬스터 도감 (T085): 처치 기록이 있는 몹은 그림·이름, 없는 몹은 그림자
+  await page.evaluate(() => {
+    const L = window.__dd.legacy;
+    L.kills = { ...(L.kills ?? {}), skelet: 12, imp: 3, goblin: 1, orc_shaman: 2, boss_1: 1 };
+  });
+  await key('KeyB');
+  await expectScene('Bestiary');
+  await sleep(400);
+  await page.mouse.move(...(await page.evaluate(() => {
+    const c = window.__game.canvas.getBoundingClientRect();
+    return [c.left + (22 + 22) * (c.width / 640), c.top + (56 + 27) * (c.height / 360)];
+  })));
+  await sleep(200);
+  await shot('03d-bestiary');
+  await key('Escape');
+  await expectScene('Map');
   await sleep(400);
 
   // HUD 버프 줄 확인용 (T018): 이벤트 버프 2개

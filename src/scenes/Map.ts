@@ -145,6 +145,8 @@ export class MapScene extends Phaser.Scene {
     });
     button(this, W - 128, 50, 76, 20, '스킬 (K)', () => this.scene.start('Skills', { overlay: false }), { size: 9 }).setScrollFactor(0);
     button(this, W - 46, 50, 76, 20, '인벤토리 (I)', () => this.scene.start('Inventory'), { size: 9 }).setScrollFactor(0);
+    button(this, W - 210, 50, 76, 20, '도감 (B)', () => this.scene.start('Bestiary', { from: 'Map' }), { size: 9 }).setScrollFactor(0);
+    this.input.keyboard?.on('keydown-B', () => this.scene.start('Bestiary', { from: 'Map' }));
     this.input.keyboard?.on('keydown-K', () => this.scene.start('Skills', { overlay: false }));
     this.input.keyboard?.on('keydown-I', () => this.scene.start('Inventory'));
     this.input.keyboard?.on('keydown-ESC', () => this.openPause());

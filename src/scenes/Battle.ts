@@ -15,6 +15,7 @@ import { Rng, newSeed } from '../logic/rng';
 import { augmentDamageMult } from '../logic/skills';
 import { newChargeState, splitOffsets, stealAmount, stepCharge, THIEF_FLEE_SPEED, THIEF_FLEE_TIME, type ChargeState } from '../logic/monsters';
 import { effectSum } from '../logic/equipment';
+import { recordKill } from '../logic/bestiary';
 import { skillDamage, xpForNextLevel } from '../logic/stats';
 import { applyRewards, type EventBattle } from '../logic/events';
 import { BATTLE_TIME, DIFFICULTY, difficultyAt, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
@@ -1184,6 +1185,7 @@ export class BattleScene extends Phaser.Scene {
 
   private killEnemy(e: Enemy): void {
     this.kills++;
+    recordKill(state.legacy, e.def.id);
     if (effectSum(this.d.effects, 'haste') > 0) this.hasteT = 2;
     sfx(this, 'hit', 0.4, 0.8);
     const def = e.def;

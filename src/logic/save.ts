@@ -24,6 +24,8 @@ export function migrate(raw: unknown): SaveData | null {
   }
   // v3 → v4: 저주·축복 단계(traitLv), 가보함 가보(hero.heirlooms) 추가 — 선택 필드라 그대로 유지
   legacy.traitLv ??= {};
+  // v7 → v8: 몬스터 도감 처치 기록(kills) 추가 — 옛 세이브는 빈 기록에서 시작
+  legacy.kills ??= {};
   const run = d.run ?? null;
   if (run && oldVersion < 4) run.vaultChecked = true;
   // v4 → v5: 장비가 힘·민첩·지능 대신 세부 능력치(opts)를 가짐 (오너). 옛 장비는 변환
