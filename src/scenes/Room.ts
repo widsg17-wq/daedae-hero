@@ -7,11 +7,11 @@ import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionL
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
 import { FORGE, itemName, RARITY_INFO, ROOM_DROP_CHANCE, type EquipSlot, type Item } from '../data/equipment';
-import { forgeChanceText, nextForgeStep, tryForge } from '../logic/forge';
+import { forgeChanceText, forgePreview, nextForgeStep, tryForge, type ForgeResult } from '../logic/forge';
 import { drawEquipDoll, ItemTip } from '../ui/equipPanel';
-import { heroSpriteKey } from '../settings';
+import { heroSpriteKey, settings } from '../settings';
 import { categoryOf, currentFor, freeSlotFor, generateItem, itemPrice, rollRarity } from '../logic/equipment';
-import { itemDesc, itemIcon } from '../ui/itemUi';
+import { itemDesc, itemIcon, rarityTag } from '../ui/itemUi';
 import { lvMark, MAX_TRAIT_LV, TRAITS, TRAIT_BY_ID, traitDesc, type TraitDef } from '../data/traits';
 import { destroyEquipped, pickUpItem, replaceItem, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, deriveHero } from '../logic/lineage';
 import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
@@ -524,6 +524,8 @@ export class RoomScene extends Phaser.Scene {
     let msgColor: string = COLORS.dim;
     let objs: Phaser.GameObjects.GameObject[] = [];
     let tip: ItemTip | null = null;
+    let busy = false;
+    let pop = false;
     const draw = () => {
       objs.forEach((o) => o.destroy());
       objs = [];
@@ -548,45 +550,66 @@ export class RoomScene extends Phaser.Scene {
         }),
       );
       const px = 462;
-      add(panel(this, px, 200, 270, 220));
+      add(panel(this, px, 200, 270, 236));
       if (!sel || !Object.values(run.hero.equipment).some((x) => x?.uid === sel!.uid)) sel = null;
       if (!Object.keys(run.hero.equipment).length) add(txt(this, px, 150, '강화할 장비가 없다.', 10, COLORS.dim).setOrigin(0.5));
       else if (!sel) add(txt(this, px, 150, '왼쪽 장비창에서 강화할 장비를 고르세요.', 10, COLORS.dim).setOrigin(0.5));
       else {
-        add(itemIcon(this, px, 112, sel, 32));
-        add(txt(this, px, 134, `${itemDesc(sel)}`, 9).setOrigin(0.5, 0).setWordWrapWidth(250).setAlign('center'));
-        add(txt(this, px, 222, forgeChanceText(sel), 9, COLORS.gold).setOrigin(0.5).setWordWrapWidth(250).setAlign('center'));
-        const can = left > 0 && !!nextForgeStep(sel);
+        const icon = add(itemIcon(this, px, 108, sel, 32));
+        if (pop) {
+          // 성공: 아이콘이 튀어 오름 (T089)
+          icon.setScale(1.45);
+          this.tweens.add({ targets: icon, scale: 1, duration: 260, ease: 'Back.Out' });
+          pop = false;
+        }
+        const next = nextForgeStep(sel);
+        if (!next) add(txt(this, px, 130, itemDesc(sel), 9).setOrigin(0.5, 0).setWordWrapWidth(250).setAlign('center'));
+        else {
+          add(txt(this, px, 130, `${rarityTag(sel)} ${itemName(sel)}`, 10, RARITY_INFO[sel.rarity].color).setOrigin(0.5, 0));
+          // 강화 전/후 비교 (T089)
+          add(txt(this, px, 148, `+${next.to} 성공하면`, 8, COLORS.dim).setOrigin(0.5, 0));
+          const diffs = forgePreview(sel);
+          const lines = diffs.length ? diffs.map((d) => `${d.label}  ${d.before} → ${d.after}`) : ['(이번 단계는 수치 변화 없음 — 다음 단계에 오름)'];
+          add(txt(this, px, 162, lines.join('\n'), 9, COLORS.green).setOrigin(0.5, 0).setWordWrapWidth(250).setAlign('center').setLineSpacing(2));
+        }
+        add(txt(this, px, 236, forgeChanceText(sel), 9, COLORS.gold).setOrigin(0.5).setWordWrapWidth(250).setAlign('center'));
+        const can = left > 0 && !!next;
         const target = sel;
         add(
-          button(this, px, 250, 180, 24, can ? '강화한다 (Space)' : left ? '최대 강화' : '강화 기회 없음', () => {
-            if (!can) return;
+          button(this, px, 262, 180, 24, can ? '강화한다 (Space)' : left ? '최대 강화' : '강화 기회 없음', () => {
+            if (!can || busy) return;
+            busy = true;
             left--;
             const res = tryForge(this.rng, target);
-            if (res === 'success') {
-              msg = `성공! ${itemName(target)}`;
-              msgColor = COLORS.green;
-              sfx(this, 'levelup', 0.7);
-              this.cameras.main.flash(120, 255, 220, 120);
-            } else if (res === 'destroyed') {
-              destroyEquipped(run.hero, target.uid);
-              msg = `쨍그랑… ${itemName(target)}이(가) 부서졌다.`;
-              msgColor = COLORS.red;
-              sfx(this, 'hit', 0.8, 0.6);
-              this.cameras.main.shake(120, 0.002);
-              sel = null;
-            } else {
-              msg = '실패… 장비는 그대로다.';
-              msgColor = COLORS.dim;
-              sfx(this, 'select', 0.5, 0.7);
-            }
-            state.save();
-            draw();
+            this.forgeHammer(px, 108, res, () => {
+              busy = false;
+              if (res === 'success') {
+                msg = `성공! ${itemName(target)}`;
+                msgColor = COLORS.green;
+                sfx(this, 'levelup', 0.7);
+                this.cameras.main.flash(120, 255, 220, 120);
+                pop = true;
+              } else if (res === 'destroyed') {
+                destroyEquipped(run.hero, target.uid);
+                msg = `쨍그랑… ${itemName(target)}이(가) 부서졌다.`;
+                msgColor = COLORS.red;
+                sfx(this, 'hit', 0.8, 0.6);
+                if (settings.screenShake) this.cameras.main.shake(120, 0.002);
+                sel = null;
+              } else {
+                msg = '실패… 장비는 그대로다.';
+                msgColor = COLORS.dim;
+                sfx(this, 'select', 0.5, 0.7);
+              }
+              state.save();
+              draw();
+            });
           }, { size: 10, hotkey: 'SPACE', color: can ? COLORS.gold : COLORS.dim }),
         );
       }
-      if (msg) add(txt(this, px, 282, msg, 10, msgColor).setOrigin(0.5).setWordWrapWidth(260).setAlign('center'));
+      if (msg) add(txt(this, px, 296, msg, 10, msgColor).setOrigin(0.5).setWordWrapWidth(260).setAlign('center'));
       const close = () => {
+        if (busy) return;
         objs.forEach((o) => o.destroy());
         objs = [];
         tip?.destroy();
@@ -598,6 +621,35 @@ export class RoomScene extends Phaser.Scene {
       objs.forEach((o) => (o as unknown as { setDepth?: (d: number) => void }).setDepth?.(200 + ((o as unknown as { depth?: number }).depth ?? 0)));
     };
     draw();
+  }
+
+  /** 강화 연출 (T089): 망치가 내려치고 불티가 튄 뒤 결과. 파괴면 파편이 흩어진다 */
+  private forgeHammer(x: number, y: number, res: ForgeResult, done: () => void): void {
+    const D = 400;
+    const hammer = this.add.image(x + 30, y - 26, 'dungeon', 'weapon_hammer').setScale(2).setAngle(-70).setDepth(D);
+    this.tweens.add({
+      targets: hammer,
+      angle: 10,
+      x: x + 16,
+      y: y - 10,
+      duration: 150,
+      ease: 'Quad.In',
+      onComplete: () => {
+        sfx(this, 'hit', 0.6, res === 'destroyed' ? 0.6 : 1.3);
+        if (settings.screenShake) this.cameras.main.shake(80, 0.0015);
+        const colors = res === 'destroyed' ? [0x9e9e9e, 0x6d6d6d, 0xff7043] : [0xffd54f, 0xffab40, 0xfff3c4];
+        const n = res === 'destroyed' ? 14 : res === 'success' ? 12 : 6;
+        for (let i = 0; i < n; i++) {
+          const a = res === 'destroyed' ? Math.random() * Math.PI * 2 : Math.PI * (1.05 + Math.random() * 0.9);
+          const dist = 14 + Math.random() * (res === 'destroyed' ? 34 : 24);
+          const size = res === 'destroyed' ? 3 : 2;
+          const p = this.add.rectangle(x + 4, y - 6, size, size, colors[i % colors.length]).setDepth(D + 1);
+          this.tweens.add({ targets: p, x: p.x + Math.cos(a) * dist, y: p.y + Math.sin(a) * dist + (res === 'destroyed' ? 18 : 6), alpha: 0, duration: 280 + Math.random() * 160, ease: 'Quad.Out', onComplete: () => p.destroy() });
+        }
+        this.tweens.add({ targets: hammer, angle: -30, y: y - 20, alpha: 0, delay: 60, duration: 180, onComplete: () => hammer.destroy() });
+        this.time.delayedCall(240, done);
+      },
+    });
   }
 
   /** 장비 발견 (오너 2026-12-13): 빈 칸이면 바로 장착, 같은 부위가 차 있으면 교체할지 묻고 교체하면 이전 장비는 버린다 */

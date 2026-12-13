@@ -94,6 +94,14 @@ export const EFFECT_BY_ID = Object.fromEntries(design.effects.map((e) => [e.id, 
 
 const STAT_NAME: Record<StatKey, string> = { str: '힘', dex: '민첩', int: '지능' };
 
+/** 효과 수치만 글자로 (퍼센트 효과면 '12.5%') */
+export function effectValueText(e: ItemEffect): string {
+  const def = EFFECT_BY_ID[e.id];
+  if (!def) return '?';
+  const pct = def.desc.includes('{v}%');
+  return pct ? `${Math.round(e.value * 1000) / 10}%` : String(Math.round(e.value * 10) / 10);
+}
+
 export function effectText(e: ItemEffect): string {
   const def = EFFECT_BY_ID[e.id];
   if (!def) return '(사라진 효과)';

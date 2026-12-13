@@ -49,14 +49,18 @@ const key = async (k, hold = 0) => {
   await page.keyboard.up(k);
 };
 /** 레벨업 화면 끝까지 진행: 스탯 3포인트 → 스킬 → (교체/추가 업그레이드 화면이 뜨면 1) */
+// 레벨업 창이 떠 있을 때만 키를 누름 — 닫힌 뒤 바로 뜬 전리품 화면이 키를 받아 넘어가던 간헐 실패(T086)
 const finishLevelUp = async (statKey = 'Digit1', skillKey = 'Digit1') => {
+  const lvUp = async () => (await active()).includes('LevelUp');
   for (let i = 0; i < 3; i++) {
+    if (!(await lvUp())) return;
     await key(statKey);
     await sleep(120);
   }
+  if (!(await lvUp())) return;
   await key(skillKey);
   await sleep(250);
-  for (let i = 0; i < 3 && (await active()).includes('LevelUp'); i++) {
+  for (let i = 0; i < 3 && (await lvUp()); i++) {
     await key('Digit1');
     await sleep(250);
   }
@@ -315,7 +319,8 @@ try {
   await sleep(1500);
   await shot('14-gen2-departure');
   // 장비 획득 화면 (보스 전리품) + 상점
-  await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'loot', boss: true }));
+  // 2세대는 시작 스킬 전이라 지도로 나가면 Starter가 뜬다 → 키 입력을 가로챔(T086). 이 구간은 다른 씬을 모두 멈추고 연다
+  await page.evaluate(() => ((g, k, d) => { g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key)); g.scene.start(k, d); })(window.__game, 'Room', { type: 'loot', boss: true }));
   await expectScene('Room');
   await sleep(500);
   await shot('16-loot-boss');
@@ -328,7 +333,7 @@ try {
     if (!slot) return null;
     const old = eq[slot];
     const it = { uid: 'smoke-swap', base: old.base, rarity: 'epic', floor: 1, opts: { atk: 3 }, effects: [] };
-    window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'loot', item: it });
+    ((g, k, d) => { g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key)); g.scene.start(k, d); })(window.__game, 'Room', { type: 'loot', item: it });
     return old.uid;
   });
   if (swapOld) {
@@ -340,7 +345,7 @@ try {
     const sw = await page.evaluate((u) => { const h = window.__dd.run.hero; const all = [...Object.values(h.equipment), ...(h.bag ?? [])].map((x) => x.uid); return { hasNew: all.includes('smoke-swap'), hasOld: all.includes(u) }; }, swapOld);
     if (!sw.hasNew || sw.hasOld) throw new Error('교체 실패: ' + JSON.stringify(sw));
   }
-  await page.evaluate(() => { window.__dd.run.gold = 500; window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'shop' }); });
+  await page.evaluate(() => { window.__dd.run.gold = 500; ((g, k, d) => { g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key)); g.scene.start(k, d); })(window.__game, 'Room', { type: 'shop' }); });
   await sleep(600);
   await shot('17-shop');
   // 아이콘 격자: 마우스 올리면 설명, 클릭하면 구매
@@ -372,8 +377,9 @@ try {
   // 대장간 (오너 2026-12-13): 장착 장비를 골라 강화 3번
   await page.evaluate(() => {
     const h = window.__dd.run.hero;
-    if (!Object.keys(h.equipment).length) h.equipment.helmet = { uid: 'smoke-forge', base: 'leather_cap', rarity: 'epic', floor: 1, opts: { def: 2, hp: 10 }, effects: [{ id: 'barrier', value: 0.1 }] };
-    window.__game.scene.getScenes(true)[0].scene.start('Room', { type: 'forge' });
+    // 강화 전/후 비교가 보이게 수치가 큰 투구를 씌움 (T089)
+    h.equipment.helmet = { uid: 'smoke-forge', base: 'leather_cap', rarity: 'epic', floor: 3, opts: { def: 8, hp: 40 }, effects: [{ id: 'opening', value: 0.1 }] };
+    ((g, k, d) => { g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key)); g.scene.start(k, d); })(window.__game, 'Room', { type: 'forge' });
   });
   await expectScene('Room');
   await sleep(500);
@@ -384,7 +390,17 @@ try {
   await sleep(200);
   await shot('17d-forge-select');
   const plusBefore = await page.evaluate(() => Object.values(window.__dd.run.hero.equipment).map((x) => x.plus ?? 0).reduce((a, b) => a + b, 0));
-  for (let i = 0; i < 3; i++) { await key('Space'); await sleep(250); }
+  // 첫 망치질은 느리게 돌려 연출을 찍음 (T089)
+  await page.evaluate(() => { const r = window.__game.scene.getScene('Room'); r.tweens.timeScale = 0.12; r.time.timeScale = 0.12; });
+  for (let i = 0; i < 3; i++) {
+    await key('Space');
+    if (i === 0) {
+      await sleep(1350);
+      await shot('17d2-forge-hammer');
+      await page.evaluate(() => { const r = window.__game.scene.getScene('Room'); r.tweens.timeScale = 1; r.time.timeScale = 1; });
+    }
+    await sleep(800);
+  }
   await shot('17e-forge-done');
   const forgeState = await page.evaluate(() => ({ items: Object.values(window.__dd.run.hero.equipment).map((x) => x.plus ?? 0) }));
   console.log('forge', JSON.stringify(forgeState), 'before', plusBefore);
@@ -702,7 +718,7 @@ try {
     const r = window.__game.scene.getScene('Room');
     return { kind: r.kind, elite: r.elite, texts: r.children.list.filter((o) => o.type === 'Text').map((o) => o.text).join('|') };
   });
-  if (eliteLoot.kind !== 'loot' || !eliteLoot.elite || !eliteLoot.texts.includes('정예의 전리품') || eliteLoot.texts.includes('[일반]'))
+  if (eliteLoot.kind !== 'loot' || !eliteLoot.elite || !eliteLoot.texts.includes('정예의 전리품') || /새 장비: \[일반\]|^\[일반\]/m.test(eliteLoot.texts.replace(/지금 장비:[^|]*/g, '')))
     throw new Error(`정예 방 확정 드랍 실패: ${JSON.stringify(eliteLoot).slice(0, 300)}`);
   await shot('32b-elite-loot');
   // 2세대는 시작 스킬을 안 골랐으므로 '두고 간다'로 지도에 가면 Starter가 뜬다 → 보스 화면과 경쟁(T084). 직접 모든 씬을 멈추고 시작
@@ -789,6 +805,7 @@ try {
     b.bossSt.action = null;
     b.bossSt.busy = 0.5;
     b.invuln = 0;
+    b.shield = 0; // 보호막 장비가 있으면 피해가 다 흡수돼 lastHitBy가 안 남음
     b.lastHitBy = '';
     b.player.setPosition(b.boss.x + 10, b.boss.y);
     b.runBossAction(b.boss, { kind: 'slam', x: b.boss.x, y: b.boss.y, radius: 58 }, 2);

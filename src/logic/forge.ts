@@ -1,4 +1,4 @@
-import { FORGE, isPct, type ForgeStep, type Item, type SubStat } from '../data/equipment';
+import { EFFECT_BY_ID, effectValueText, FORGE, isPct, SUBSTAT_BY_ID, type ForgeStep, type Item, type SubStat } from '../data/equipment';
 import type { Rng } from './rng';
 
 /**
@@ -52,4 +52,34 @@ export function forgeChanceText(it: Item): string {
   if (!s) return '최대 강화';
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   return `+${s.to} 강화 — 성공 ${pct(s.success)}${s.destroy ? ` · 파괴 ${pct(s.destroy)}` : ''} · 실패 ${pct(1 - s.success - s.destroy)}(변화 없음)`;
+}
+
+export interface ForgeDiff {
+  /** 세부 능력치 이름 또는 '✦ 효과 이름' */
+  label: string;
+  before: string;
+  after: string;
+}
+
+const optValueText = (k: SubStat, v: number) => (isPct(k) ? `${(v * 100).toFixed(1).replace(/\.0$/, '')}%` : `+${v}`);
+
+/** 다음 강화가 성공하면 바뀌는 수치 (강화 전/후 비교). 최대 강화면 빈 배열 */
+export function forgePreview(it: Item): ForgeDiff[] {
+  const s = nextForgeStep(it);
+  if (!s) return [];
+  const next: Item = JSON.parse(JSON.stringify(it));
+  applyPlus(next, s.to);
+  const out: ForgeDiff[] = [];
+  for (const [k, v] of Object.entries(it.opts) as [SubStat, number][]) {
+    const nv = next.opts[k] ?? v;
+    const before = optValueText(k, v);
+    const after = optValueText(k, nv);
+    if (before !== after) out.push({ label: SUBSTAT_BY_ID[k]?.name ?? k, before, after });
+  }
+  it.effects.forEach((e, i) => {
+    const before = effectValueText(e);
+    const after = effectValueText(next.effects[i]);
+    if (before !== after) out.push({ label: `✦ ${EFFECT_BY_ID[e.id]?.name ?? e.id}`, before, after });
+  });
+  return out;
 }

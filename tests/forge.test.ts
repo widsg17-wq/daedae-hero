@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FORGE, itemName } from '../src/data/equipment';
 import { generateItem } from '../src/logic/equipment';
-import { applyPlus, FORGE_MAX, nextForgeStep, tryForge } from '../src/logic/forge';
+import { applyPlus, FORGE_MAX, forgePreview, nextForgeStep, tryForge } from '../src/logic/forge';
 import { Rng } from '../src/logic/rng';
 
 describe('forge (owner 2026-12-13: 강화)', () => {
@@ -39,5 +39,17 @@ describe('forge (owner 2026-12-13: 강화)', () => {
       seen.add(tryForge(rng, x));
     }
     expect(seen).toEqual(new Set(['success', 'fail', 'destroyed']));
+  });
+  it('forgePreview shows before/after without changing the item', () => {
+    const rng = new Rng(11);
+    const epic = generateItem(rng, 3, 'epic', { category: 'ring' });
+    const snap = JSON.stringify(epic);
+    const d = forgePreview(epic);
+    expect(JSON.stringify(epic)).toBe(snap);
+    expect(d.length).toBeGreaterThan(0);
+    for (const x of d) expect(x.before).not.toBe(x.after);
+    expect(d.some((x) => x.label.startsWith('✦'))).toBe(epic.effects.length > 0);
+    applyPlus(epic, FORGE_MAX);
+    expect(forgePreview(epic)).toEqual([]);
   });
 });
