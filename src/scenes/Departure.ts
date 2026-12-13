@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { anim, ATLAS } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { bgm } from '../audio';
 import { BASE_BY_ID, itemName } from '../data/equipment';
@@ -59,13 +60,13 @@ export class DepartureScene extends Phaser.Scene {
 
     const spouse = this.textures.exists(genKey('hero_spouse'))
       ? this.add.image(185, groundY, genKey('hero_spouse')).setScale(1.5).setOrigin(0.5, 1)
-      : this.add.sprite(185, groundY, 'dungeon').play(`${heroSpriteKey(hero, sg)}_idle`).setScale(1.5).setFlipX(true).setOrigin(0.5, 1);
+      : this.add.sprite(185, groundY, ATLAS).play(anim(heroSpriteKey(hero, sg))).setScale(1.5).setFlipX(true).setOrigin(0.5, 1);
     const child = this.textures.exists(genKey('hero_child'))
       ? this.add.image(205, groundY, genKey('hero_child')).setOrigin(0.5, 1)
-      : this.add.sprite(205, groundY, 'dungeon').play(`${heroSpriteKey(hero, cg)}_idle`).setScale(0.8).setFlipX(true).setOrigin(0.5, 1);
+      : this.add.sprite(205, groundY, ATLAS).play(anim(heroSpriteKey(hero, cg))).setScale(0.8).setFlipX(true).setOrigin(0.5, 1);
     // 생성 정지 그림 gen:hero_<외형>_<성별> 있으면 사용 (걷기는 통통 튀는 트윈)
     const heroGen = genKey(`hero_${heroSpriteKey(hero, g)}`);
-    const heroSpr = (this.textures.exists(heroGen) ? this.add.image(225, groundY, heroGen).setScale(1.5) : this.add.sprite(225, groundY, 'dungeon').play(`${heroSpriteKey(hero, g)}_idle`).setScale(1.5)).setOrigin(0.5, 1);
+    const heroSpr = (this.textures.exists(heroGen) ? this.add.image(225, groundY, heroGen).setScale(1.5) : this.add.sprite(225, groundY, ATLAS).play(anim(heroSpriteKey(hero, g))).setScale(1.5)).setOrigin(0.5, 1);
     // 손 흔들기
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
 
@@ -98,7 +99,7 @@ export class DepartureScene extends Phaser.Scene {
     this.time.delayedCall(700, () => this.tweens.add({ targets: bubble, alpha: 1, duration: 200, hold: 1200, yoyo: true }));
 
     this.time.delayedCall(1600, () => {
-      if (heroSpr instanceof Phaser.GameObjects.Sprite) heroSpr.play(`${heroSpriteKey(hero, g)}_run`);
+      if (heroSpr instanceof Phaser.GameObjects.Sprite) heroSpr.play(anim(heroSpriteKey(hero, g), 'run'));
       else this.tweens.add({ targets: heroSpr, y: '-=2', yoyo: true, repeat: -1, duration: 120 });
       this.tweens.add({ targets: heroSpr, x: W + 20, duration: 2600 });
     });

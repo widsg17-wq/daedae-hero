@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { anim, ATLAS, CAST, heroBase } from '../data/sprites';
 import { genKey } from '../data/genAssets';
 import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
@@ -105,7 +106,7 @@ export class RoomScene extends Phaser.Scene {
     }
     if (sprite) {
       // 발끝을 제목 위에 고정 (큰 보스 시트도 제목을 가리지 않게)
-      const s = this.add.sprite(W / 2, 118, 'dungeon').setOrigin(0.5, 1);
+      const s = this.add.sprite(W / 2, 118, ATLAS).setOrigin(0.5, 1);
       if (this.anims.exists(sprite)) s.play(sprite);
       else s.setFrame(sprite);
       s.setScale(s.height > 40 ? 1.4 : 2);
@@ -195,20 +196,20 @@ export class RoomScene extends Phaser.Scene {
       kinds.push(() => {
         const picks = r.shuffle([...bless]).slice(0, 2);
         const opts: Option[] = picks.map((b) => ({ label: `[${b.name}] ${traitDesc(b)}`, run: () => (addTrait(L, b.id), `가문의 피에 [${b.name}]이(가) 깃들었다.`) }));
-        this.show('떠도는 성직자', '낡은 법의를 입은 노인이 당신 가문의 문장을 알아본다.\n"그 피에 축복을 내려 주지. 대대로 이어질 것이네."\n\n(선택한 축복은 대대손손 계승됩니다)', 'wizzard_m_idle', opts);
+        this.show('떠도는 성직자', '낡은 법의를 입은 노인이 당신 가문의 문장을 알아본다.\n"그 피에 축복을 내려 주지. 대대로 이어질 것이네."\n\n(선택한 축복은 대대손손 계승됩니다)', anim(CAST.cleric), opts);
       });
     // 마녀의 거래: 축복 + 저주 확정
     if (bless.length && curse.length)
       kinds.push(() => {
         const b = r.pick(bless), c = r.pick(curse);
-        this.show('마녀의 거래', `"힘을 원하나? 대가는 네 자손들이 치르게 될 거야."\n\n축복 [${b.name}] ${traitDesc(b)}\n저주 [${c.name}] ${traitDesc(c)}\n(둘 다 대대손손 계승됩니다)`, 'wizzard_f_idle', [
+        this.show('마녀의 거래', `"힘을 원하나? 대가는 네 자손들이 치르게 될 거야."\n\n축복 [${b.name}] ${traitDesc(b)}\n저주 [${c.name}] ${traitDesc(c)}\n(둘 다 대대손손 계승됩니다)`, anim(CAST.witch), [
           { label: `거래한다 (${b.name} + ${c.name})`, run: () => (addTrait(L, b.id), addTrait(L, c.id), `가문의 피에 [${b.name}]과(와) [${c.name}]이(가) 새겨졌다.`) },
           { label: '거절한다', run: () => '마녀가 혀를 차며 사라졌다.' },
         ]);
       });
     // 운명의 점쟁이: 확률 의존 — 50% 축복 / 50% 저주
     kinds.push(() => {
-      this.show('운명의 점쟁이', '눈을 가린 점쟁이가 카드 한 장을 내민다.\n"뒤집어 보게. 운명은 반반이라네."\n\n앞면(50%): 축복을 얻는다 · 뒷면(50%): 저주를 얻는다\n(이미 다 가졌으면 가진 것이 강화 · 대대손손 계승)', 'wizzard_f_idle', [
+      this.show('운명의 점쟁이', '눈을 가린 점쟁이가 카드 한 장을 내민다.\n"뒤집어 보게. 운명은 반반이라네."\n\n앞면(50%): 축복을 얻는다 · 뒷면(50%): 저주를 얻는다\n(이미 다 가졌으면 가진 것이 강화 · 대대손손 계승)', anim(CAST.witch), [
         { label: '카드를 뒤집는다 (축복 50% / 저주 50%)', run: () => (r.chance(0.5) ? `앞면! ${this.gainTrait('blessing')}` : `뒷면… ${this.gainTrait('curse')}`) },
         { label: '운명을 시험하지 않는다', run: () => '"겁쟁이의 피도 피지." 점쟁이가 웃었다.' },
       ]);
@@ -419,7 +420,7 @@ export class RoomScene extends Phaser.Scene {
       const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (this.objs.push(o), o);
       add(panel(this, W / 2, 200, 500, 290));
       if (this.textures.exists(genKey('scene_shop'))) add(this.add.image(W / 2 - 190, 100, genKey('scene_shop')).setDisplaySize(96, 54));
-      else add(this.add.sprite(W / 2 - 190, 104, 'dungeon').play('goblin_idle').setScale(2));
+      else add(this.add.sprite(W / 2 - 190, 104, ATLAS).play(anim(CAST.merchant)).setScale(2));
       add(txt(this, W / 2, 78, '고블린 상점', 16, COLORS.gold).setOrigin(0.5));
       add(txt(this, W / 2, 98, '"킥킥, 금화만 있으면 뭐든 팔지."', 10, COLORS.dim).setOrigin(0.5));
       add(txt(this, W / 2 + 230, 72, `보유 금화 ${run.gold}`, 11, COLORS.gold).setOrigin(1, 0.5));
@@ -484,7 +485,7 @@ export class RoomScene extends Phaser.Scene {
     const toFinal = run.floor >= NORMAL_FLOORS;
     this.show(`${run.floor}층 보스 격파! (${run.floor}/3)`, toFinal
       ? '세 번째 수문장이 쓰러졌다.\n마침내 마왕의 탑이 열린다.\n\n짧고 험한 길 끝에 마왕이 기다린다.'
-      : `마왕성 ${run.floor}층의 보스를 쓰러뜨렸다.\n더 깊은 곳으로 내려간다…\n\n(체력은 자동으로 회복되지 않습니다)`, `${bossForFloor(run.floor).anim}_idle`, [
+      : `마왕성 ${run.floor}층의 보스를 쓰러뜨렸다.\n더 깊은 곳으로 내려간다…\n\n(체력은 자동으로 회복되지 않습니다)`, anim(bossForFloor(run.floor).anim), [
       { label: toFinal ? '마왕의 탑으로' : `${next}층으로`, run: () => {
         run.floor = next;
         run.map = mapForFloor(newSeed(), next);
@@ -498,7 +499,7 @@ export class RoomScene extends Phaser.Scene {
   private ending(): void {
     const run = state.run!;
     const L = state.legacy;
-    this.show('마왕 토벌!', `${run.hero.name}이(가) 마왕을 쓰러뜨렸다!\n${L.familyName} 가문 ${run.hero.generation}대 만의 숙원이 이루어졌다.\n\n드워프들이 이번엔 빈 수레를 끌고 와서 축하해 주었다.`, `knight_${run.hero.gender ?? 'm'}_idle`, [
+    this.show('마왕 토벌!', `${run.hero.name}이(가) 마왕을 쓰러뜨렸다!\n${L.familyName} 가문 ${run.hero.generation}대 만의 숙원이 이루어졌다.\n\n드워프들이 이번엔 빈 수레를 끌고 와서 축하해 주었다.`, anim(heroBase(run.hero)), [
       { label: '가문의 연대기에 기록한다', run: () => {
         fadeTo(this, 'Legacy', { cause: '마왕 토벌 후 은퇴', victory: true });
       } },

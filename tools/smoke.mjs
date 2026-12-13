@@ -425,7 +425,8 @@ try {
       g.scene.start('Battle', { type: 'battle', event: { kind: 'battle', mobs, count, reward: [] } });
     }, { mobs, count });
     await expectScene('Battle');
-    await sleep(900);
+    // 몹이 다 나올 때까지 대기 (등장이 늦으면 스킬에 먼저 죽어 단계가 가끔 실패 — T084)
+    await page.waitForFunction((n) => window.__game.scene.getScene('Battle').enemies.getChildren().filter((e) => e.active && e.hp > 0).length >= n, { timeout: 5000, polling: 50 }, count);
     // 스킬로 금방 죽지 않게 체력을 크게, 용사도 안 죽게
     await page.evaluate(() => {
       const b = window.__game.scene.getScene('Battle');
@@ -433,9 +434,18 @@ try {
       b.enemies.getChildren().forEach((e) => { e.hp = e.maxHp = 99999; });
     });
   };
+  const heroHp0 = await page.evaluate(() => window.__dd.run.hero.hp); // 행동 확인용 무적 체력은 끝나면 되돌림
   await huntWith(['pumpkin_dude'], 2);
+  // 사거리 안에 두고 쿨다운을 비워 바로 돌진하게 (멀리서 나오면 6초 안에 못 다가오는 경우가 있었음 — T084)
+  await page.evaluate(() => {
+    const b = window.__game.scene.getScene('Battle');
+    b.enemies.getChildren().filter((e) => e.active && e.chg).forEach((e, i) => {
+      e.setPosition(b.player.x + (i ? -1 : 1) * Math.min(40, e.def.charge.range * 0.6), b.player.y);
+      e.chg.cd = 0;
+    });
+  });
   let sawWindup = false, sawDash = false;
-  for (let i = 0; i < 60 && !(sawWindup && sawDash); i++) {
+  for (let i = 0; i < 100 && !(sawWindup && sawDash); i++) {
     const ph = await page.evaluate(() => window.__game.scene.getScene('Battle').enemies.getChildren().map((e) => e.chg?.phase));
     if (ph.includes('windup') && !sawWindup) { sawWindup = true; await shot('35-charge-windup'); }
     if (ph.includes('dash')) sawDash = true;
@@ -507,6 +517,8 @@ try {
   if (!feel.during.stop) throw new Error('타격감: 정예 처치 히트스톱이 걸리지 않음');
   if (feelAfter.ts !== 1 || feelAfter.tw !== 1 || feelAfter.phys !== 1 || feelAfter.stop || feelAfter.badScale) throw new Error('타격감: 원래 상태로 돌아오지 않음 ' + JSON.stringify(feelAfter));
 
+  await page.evaluate((hp) => (window.__dd.run.hero.hp = hp), heroHp0);
+
   // 이야기 인카운터 → 선택 → 전투 → 이벤트 보상 (오너 2026-12-12)
   await page.evaluate(() => {
     const g = window.__game;
@@ -561,8 +573,13 @@ try {
   if (eliteLoot.kind !== 'loot' || !eliteLoot.elite || !eliteLoot.texts.includes('정예의 전리품') || eliteLoot.texts.includes('[일반]'))
     throw new Error(`정예 방 확정 드랍 실패: ${JSON.stringify(eliteLoot).slice(0, 300)}`);
   await shot('32b-elite-loot');
-  await key('Digit3');
-  await sleep(300);
+  // 2세대는 시작 스킬을 안 골랐으므로 '두고 간다'로 지도에 가면 Starter가 뜬다 → 보스 화면과 경쟁(T084). 직접 모든 씬을 멈추고 시작
+  await page.evaluate(() => {
+    window.__dd.run.starterChosen = true;
+    const g = window.__game;
+    g.scene.getScenes(true).forEach((sc) => g.scene.stop(sc.scene.key));
+  });
+  await sleep(200);
 
   // 보스전 (T010): 해골 왕 — 패턴·탄막·체력바·처치 후 층 클리어 화면
   await page.evaluate(() => {
@@ -571,7 +588,7 @@ try {
     r.hero.skills = { slash: 1, spin: 1, fireball: 1 };
     r.hero.equipped = ['slash', 'spin', 'fireball'];
     r.currentNode = r.map.columns[r.map.columns.length - 1][0];
-    window.__game.scene.getScenes(true)[0].scene.start('Battle', { type: 'boss' });
+    window.__game.scene.start('Battle', { type: 'boss' });
   });
   await expectScene('Battle');
   const invuln = () => page.evaluate(() => (window.__game.scene.getScene('Battle').invuln = 99));

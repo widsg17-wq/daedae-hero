@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { anim, ATLAS, dwarfBase, hitFrame } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { bgm, sfx } from '../audio';
 import { COLORS, fadeTo, H, txt, W } from '../ui/ui';
@@ -32,16 +33,18 @@ export class DeathScene extends Phaser.Scene {
     this.add.ellipse(W / 2, groundY + 8, 220, 40, 0xfff8e1, 0.06);
 
     const g = hero.gender ?? 'm';
-    const body = this.add.sprite(W / 2, groundY, 'dungeon', `${heroSpriteKey(hero, g)}_hit_anim_f0`).setScale(2).setAngle(90).setTint(0x9e9e9e);
+    const body = this.add.sprite(W / 2, groundY, ATLAS, hitFrame(heroSpriteKey(hero, g))).setScale(2).setAngle(90).setTint(0x9e9e9e);
     txt(this, W / 2, 50, `${hero.name}, 여기 쓰러지다`, 16, COLORS.text).setOrigin(0.5);
     txt(this, W / 2, 72, `${state.run!.floor}층 · Lv.${hero.level} · 사인: ${this.cause}`, 10, COLORS.dim).setOrigin(0.5);
 
     // 드워프 수레단 등장 (왼쪽에서)
     const team = this.add.container(-90, groundY + 4);
     const cart = this.add.image(0, 0, 'cart').setScale(2);
-    const d1 = this.add.sprite(44, -10, 'dungeon').play('dwarf_m_run').setScale(1.6);
-    const d2 = this.add.sprite(64, -8, 'dungeon').play('dwarf_f_run').setScale(1.6);
-    const d3 = this.add.sprite(-40, -10, 'dungeon').play('dwarf_m_run').setScale(1.6);
+    const dm = dwarfBase('m');
+    const df = dwarfBase('f');
+    const d1 = this.add.sprite(44, -10, ATLAS).play(anim(dm, 'run')).setScale(1.6);
+    const d2 = this.add.sprite(64, -8, ATLAS).play(anim(df, 'run')).setScale(1.6);
+    const d3 = this.add.sprite(-40, -10, ATLAS).play(anim(dm, 'run')).setScale(1.6);
     team.add([cart, d1, d2, d3]);
     const shout = txt(this, 0, 0, '', 10, COLORS.gold).setOrigin(0.5).setAlpha(0);
 
@@ -58,7 +61,7 @@ export class DeathScene extends Phaser.Scene {
       duration: 1600,
       ease: 'Sine.Out',
       onComplete: () => {
-        [d1, d2, d3].forEach((d) => d.play(d === d2 ? 'dwarf_f_idle' : 'dwarf_m_idle'));
+        [d1, d2, d3].forEach((d) => d.play(anim(d === d2 ? df : dm)));
         // 시체를 수레 위로
         this.tweens.add({
           targets: body,
@@ -69,9 +72,9 @@ export class DeathScene extends Phaser.Scene {
           delay: 400,
           onComplete: () => {
             body.setVisible(false);
-            const onCart = this.add.image(0, -10, 'dungeon', `${heroSpriteKey(hero, g)}_hit_anim_f0`).setAngle(90).setScale(1.6).setTint(0x9e9e9e);
+            const onCart = this.add.image(0, -10, ATLAS, hitFrame(heroSpriteKey(hero, g))).setAngle(90).setScale(1.6).setTint(0x9e9e9e);
             team.addAt(onCart, 1);
-            [d1, d2, d3].forEach((d) => d.play(d === d2 ? 'dwarf_f_run' : 'dwarf_m_run'));
+            [d1, d2, d3].forEach((d) => d.play(anim(d === d2 ? df : dm, 'run')));
             sfx(this, 'cart', 0.6);
             this.tweens.add({ targets: team, x: W + 120, duration: 2200, ease: 'Sine.In', onComplete: () => this.next() });
             this.tweens.add({ targets: team, y: '-=2', yoyo: true, repeat: -1, duration: 120 });

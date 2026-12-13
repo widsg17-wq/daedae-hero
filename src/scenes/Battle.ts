@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { anim, ATLAS, CAST, firstFrame } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { genKey } from '../data/genAssets';
 import { bgm, sfx } from '../audio';
@@ -101,7 +102,7 @@ export class BattleScene extends Phaser.Scene {
   private col = 0;
   private mult = 1;
   /** 용사 스프라이트 접두사 (인간 기사 + 성별) */
-  private look = 'knight_m';
+  private look: string = CAST.hero.m;
 
   constructor() {
     super('Battle');
@@ -154,7 +155,7 @@ export class BattleScene extends Phaser.Scene {
     bgm(this, battleBgm(this.run.floor, !!this.run.map.final, this.kind));
     this.buildRoom();
 
-    this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, 'dungeon', `${this.look}_idle_anim_f0`).play(`${this.look}_idle`);
+    this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, ATLAS, firstFrame(this.look)).play(anim(this.look));
     this.player.body!.setSize(10, 10).setOffset(3, 16);
     this.player.setCollideWorldBounds(true);
     this.hpBg = this.add.rectangle(0, 0, 22, 4, 0x000000, 0.75).setStrokeStyle(1, 0x000000).setDepth(990);
@@ -256,11 +257,11 @@ export class BattleScene extends Phaser.Scene {
       y = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * dist, 40, WORLD_H - 24);
       if (Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 90) return null;
     }
-    const tex = this.textures.get('dungeon');
+    const tex = this.textures.get(ATLAS);
     // 0x72 목록에는 zombie_anim_f0이 f10으로 오타 — 있는 첫 프레임 사용
     const frame0 = [`${def.anim}_idle_anim_f0`, `${def.anim}_anim_f0`, `${def.anim}_anim_f1`].find((f) => tex.has(f)) ?? `${def.anim}_anim_f1`;
-    const e = (def.sheet ? this.enemies.create(x, y, `${def.anim}_idle`, 0) : this.enemies.create(x, y, 'dungeon', frame0)) as Enemy;
-    e.play(`${def.anim}_run`);
+    const e = (def.sheet ? this.enemies.create(x, y, anim(def.anim), 0) : this.enemies.create(x, y, ATLAS, frame0)) as Enemy;
+    e.play(anim(def.anim, 'run'));
     e.def = def;
     e.maxHp = e.hp = Math.round(def.hp * this.mult * hpScale);
     e.dmg = def.damage * this.diff.dmg;
@@ -361,11 +362,11 @@ export class BattleScene extends Phaser.Scene {
       // 몸 기술 동작 중 이동속도 -30% (GDD 4.1.1)
       const sp = this.d.speed * (this.cast.busy ? 0.7 : 1) * (this.hasteT > 0 ? 1 + effectSum(this.d.effects, 'haste') : 1);
       this.player.setVelocity(v.x * sp, v.y * sp);
-      this.player.anims.play(`${this.look}_run`, true);
+      this.player.anims.play(anim(this.look, 'run'), true);
       if (v.x !== 0) this.player.setFlipX(v.x < 0);
     } else {
       this.player.setVelocity(0, 0);
-      this.player.anims.play(`${this.look}_idle`, true);
+      this.player.anims.play(anim(this.look), true);
     }
   }
 

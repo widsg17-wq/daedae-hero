@@ -1,3 +1,4 @@
+import { heroBase } from './data/sprites';
 /** 설정 (GDD 7.1) — 세이브와 별도 저장 */
 export type GenderSetting = 'random' | 'm' | 'f';
 /** 용사는 항상 인간 (오너 2026-12-12: 엘프·드워프 등 외형 선택 불필요). 디자인 교체는 그림 요청(hero_knight_*)으로 */
@@ -36,5 +37,5 @@ export function saveSettings(): void {
 
 /** 용사 스프라이트 접두사 (인간 기사) + 성별. 예) knight_m → knight_m_idle */
 export function heroSpriteKey(hero: { gender?: 'm' | 'f' } | null | undefined, gender?: 'm' | 'f'): string {
-  return `knight_${gender ?? hero?.gender ?? 'm'}`;
+  return heroBase(hero, gender);
 }

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { anim, ATLAS, CAST } from '../data/sprites';
 import { bgm } from '../audio';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, txt, W } from '../ui/ui';
@@ -21,9 +22,9 @@ export class TitleScene extends Phaser.Scene {
       txt(this, W / 2, 120, '— 우리 가문은 대대로 마왕을 잡는다 —', 11, COLORS.dim).setOrigin(0.5);
     }
     // 장식: 기사 가족
-    this.add.sprite(W / 2 - 24, 190, 'dungeon').play('knight_m_idle').setScale(2);
-    this.add.sprite(W / 2 + 10, 192, 'dungeon').play('knight_f_idle').setScale(2).setFlipX(true);
-    this.add.sprite(W / 2 + 36, 200, 'dungeon').play('elf_m_idle').setScale(1.4).setFlipX(true);
+    this.add.sprite(W / 2 - 24, 190, ATLAS).play(anim(CAST.hero.m)).setScale(2);
+    this.add.sprite(W / 2 + 10, 192, ATLAS).play(anim(CAST.hero.f)).setScale(2).setFlipX(true);
+    this.add.sprite(W / 2 + 36, 200, ATLAS).play(anim(CAST.titleCompanion)).setScale(1.4).setFlipX(true);
 
     const L = state.legacy;
     const hasSave = state.hasAnySave();

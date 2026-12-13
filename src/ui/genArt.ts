@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { ATLAS } from '../data/sprites';
 import { genKey } from '../data/genAssets';
 
 /**
@@ -12,7 +13,7 @@ export function hasGen(scene: Phaser.Scene, id: string): boolean {
 /** 생성 그림 또는 아틀라스 프레임 */
 export function genOrFrame(scene: Phaser.Scene, x: number, y: number, id: string, fallbackFrame: string, size: number, fallbackSize?: { w: number; h: number }): Phaser.GameObjects.Image {
   if (hasGen(scene, id)) return scene.add.image(x, y, genKey(id)).setDisplaySize(size, size);
-  const img = scene.add.image(x, y, 'dungeon', fallbackFrame);
+  const img = scene.add.image(x, y, ATLAS, fallbackFrame);
   if (fallbackSize) img.setDisplaySize(fallbackSize.w, fallbackSize.h);
   return img;
 }
@@ -25,5 +26,5 @@ export function skillIcon(scene: Phaser.Scene, x: number, y: number, skill: { id
 /** 정지 그림(생성)이 있으면 이미지, 없으면 애니메이션 스프라이트 */
 export function genOrAnim(scene: Phaser.Scene, x: number, y: number, id: string, anim: string): Phaser.GameObjects.Image | Phaser.GameObjects.Sprite {
   if (hasGen(scene, id)) return scene.add.image(x, y, genKey(id));
-  return scene.add.sprite(x, y, 'dungeon').play(anim);
+  return scene.add.sprite(x, y, ATLAS).play(anim);
 }

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { anim, ATLAS } from '../data/sprites';
 import { heroSpriteKey, settings } from '../settings';
 import { bgm, sfx } from '../audio';
 import { floorBgm } from '../logic/music';
@@ -92,7 +93,7 @@ export class MapScene extends Phaser.Scene {
       if (here) {
         const hk = genKey(`hero_${heroSpriteKey(run.hero)}`);
         if (this.textures.exists(hk)) this.add.image(p.x, p.y - r - 12, hk);
-        else this.add.sprite(p.x, p.y - r - 12, 'dungeon').play(`${heroSpriteKey(run.hero)}_idle`);
+        else this.add.sprite(p.x, p.y - r - 12, ATLAS).play(anim(heroSpriteKey(run.hero)));
       }
       if (isChoice) this.tweens.add({ targets: circle, scale: 1.18, yoyo: true, repeat: -1, duration: 500 });
 

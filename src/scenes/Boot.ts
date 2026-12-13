@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BOSS_SHEETS } from '../data/enemies';
+import { anim, ANIM_CHARS, ANIM_KINDS, animFrames, ATLAS, SINGLE_ANIM_CHARS } from '../data/sprites';
 import { GEN_REPLACES, genKey } from '../data/genAssets';
 import { BGM_TRACKS } from '../logic/music';
 import { genLoadFor, type GenLoad, type GenManifestEntry } from '../logic/genManifest';
@@ -10,14 +11,6 @@ const AUDIO = ['hit', 'hurt', 'slash', 'pickup', 'select', 'levelup', 'coins', '
 /** 배경음은 logic/music BGM_TRACKS — lazy 아닌 것만 부팅 때 */
 const BOOT_BGM = Object.entries(BGM_TRACKS).filter(([, t]) => !t.lazy);
 
-/** 0x72 아틀라스에서 애니메이션으로 만들 캐릭터들 */
-const ANIM_CHARS = [
-  'knight_m', 'knight_f', 'elf_m', 'elf_f', 'wizzard_m', 'wizzard_f', 'lizard_m', 'lizard_f', 'dwarf_m', 'dwarf_f',
-  'skelet', 'tiny_zombie', 'imp', 'goblin', 'big_zombie', 'ogre', 'big_demon', 'chort', 'masked_orc', 'orc_warrior', 'orc_shaman', 'wogol',
-  'doc', 'pumpkin_dude', 'angel',
-];
-/** idle/run 구분 없이 프레임 하나 세트만 있는 캐릭터 (x_anim_f0~3) → x_idle, x_run 둘 다 같은 프레임으로 */
-const SINGLE_ANIM_CHARS = ['zombie', 'ice_zombie', 'swampy', 'muddy', 'necromancer', 'slug', 'tiny_slug'];
 
 interface CustomManifest {
   images?: Record<string, string>;
@@ -175,18 +168,15 @@ export class BootScene extends Phaser.Scene {
   }
 
   private makeAnims(): void {
-    const tex = this.textures.get('dungeon');
-    for (const c of ANIM_CHARS) {
-      for (const kind of ['idle', 'run']) {
-        const frames = [0, 1, 2, 3].map((i) => `${c}_${kind}_anim_f${i}`).filter((f) => tex.has(f));
-        if (frames.length) this.anims.create({ key: `${c}_${kind}`, frames: frames.map((frame) => ({ key: 'dungeon', frame })), frameRate: kind === 'run' ? 10 : 6, repeat: -1 });
+    const tex = this.textures.get(ATLAS);
+    const mk = (c: string, single: boolean) => {
+      for (const kind of ANIM_KINDS) {
+        const frames = animFrames(c, kind, single).filter((f) => tex.has(f));
+        if (frames.length) this.anims.create({ key: anim(c, kind), frames: frames.map((frame) => ({ key: ATLAS, frame })), frameRate: kind === 'run' ? 10 : 6, repeat: -1 });
       }
-    }
-    for (const c of SINGLE_ANIM_CHARS) {
-      const frames = [0, 1, 2, 3].map((i) => `${c}_anim_f${i}`).filter((f) => tex.has(f));
-      if (!frames.length) continue;
-      for (const kind of ['idle', 'run']) this.anims.create({ key: `${c}_${kind}`, frames: frames.map((frame) => ({ key: 'dungeon', frame })), frameRate: kind === 'run' ? 10 : 6, repeat: -1 });
-    }
+    };
+    for (const c of ANIM_CHARS) mk(c, false);
+    for (const c of SINGLE_ANIM_CHARS) mk(c, true);
     for (const sh of BOSS_SHEETS) {
       if (!this.textures.exists(sh.key)) continue;
       this.anims.create({ key: sh.key, frames: this.anims.generateFrameNumbers(sh.key), frameRate: sh.fps, repeat: sh.loop ? -1 : 0 });
