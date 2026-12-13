@@ -12,7 +12,7 @@ import { bossPhase, byPhase, chooseBossPattern, crossAngles, enteredPhase2, hitB
 import { CastSystem } from '../logic/castQueue';
 import { applyRoomClearHeal, deriveHero, tickBuffs, type Derived, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
-import { augmentDamageMult } from '../logic/skills';
+import { augmentDamageMult, densestPoint, inLineBand, orbitPoints, shadowBladeCount } from '../logic/skills';
 import { newChargeState, splitOffsets, stealAmount, stepCharge, THIEF_FLEE_SPEED, THIEF_FLEE_TIME, type ChargeState } from '../logic/monsters';
 import { effectSum } from '../logic/equipment';
 import { recordKill } from '../logic/bestiary';
@@ -104,6 +104,8 @@ export class BattleScene extends Phaser.Scene {
   private hitWin: Record<string, { n: number; t: number; done: boolean }> = {};
   private fields: { t: number; dps: number; tick: number }[] = [];
   private fieldFx: Phaser.GameObjects.Arc | null = null;
+  /** 그림자 칼날 (T045): 주위를 도는 칼날 묶음 */
+  private orbits: { id: string; t: number; life: number; n: number; dmg: number; imgs: Phaser.GameObjects.Image[]; hitCd: Map<Enemy, number> }[] = [];
   /** 지금 피해를 주는 스킬 (적중 수 집계용) */
   private curSrc: string | null = null;
   /** 장비 효과 '수호막' 남은 보호막, '질주' 남은 시간 */
@@ -140,6 +142,7 @@ export class BattleScene extends Phaser.Scene {
     this.hitWin = {};
     this.fields = [];
     this.fieldFx = null;
+    this.orbits = [];
     this.curSrc = null;
     this.shield = 0;
     this.hasteT = 0;
@@ -366,6 +369,7 @@ export class BattleScene extends Phaser.Scene {
     this.hasteT -= dt;
     this.updateHpBar();
     this.updateHitFields(dt);
+    this.updateOrbits(dt);
 
     if (!this.cleared) {
       this.elapsed += dt;
@@ -525,6 +529,139 @@ export class BattleScene extends Phaser.Scene {
         return this.castFireball(def);
       case 'chain':
         return this.castChain(def, lv);
+      case 'earthSplit':
+        return this.castEarthSplit(def);
+      case 'bladeWhirl':
+        return this.castBladeWhirl(def, lv);
+      case 'shadowBlade':
+        return this.castShadowBlade(def, lv);
+      case 'meteor':
+        return this.castMeteor(def, lv);
+    }
+  }
+
+  /** 지연 판정에서도 '어느 스킬 피해인지'(여진 집계) 유지 */
+  private withSrc(id: string, fn: () => void): void {
+    if (this.cleared || this.dead) return;
+    const prev = this.curSrc;
+    this.curSrc = id;
+    try {
+      fn();
+    } finally {
+      this.curSrc = prev;
+    }
+  }
+
+  /** 대지 가르기 (T045): 바라보는 방향으로 균열이 마디마디 뻗어 나감. 지능 보조로 길이 증가 */
+  private castEarthSplit(def: SkillDef): void {
+    const target = this.nearest(140);
+    const dir = target ? new Phaser.Math.Vector2(target.x - this.player.x, target.y - this.player.y).normalize() : this.facing.clone().normalize();
+    const origin = { x: this.player.x, y: this.player.y + 4 };
+    const length = 96 * this.rangeMult(def);
+    const segs = 4;
+    const dmg = this.dmgFor(def);
+    const hit = new Set<Enemy>();
+    sfx(this, 'hit', 0.6, 0.55);
+    if (settings.screenShake) this.trauma.add(0.12);
+    for (let i = 0; i < segs; i++) {
+      this.time.delayedCall(i * 55, () =>
+        this.withSrc(def.id, () => {
+          const from = (length * i) / segs;
+          const to = (length * (i + 1)) / segs;
+          const cx = origin.x + dir.x * (from + to) / 2;
+          const cy = origin.y + dir.y * (from + to) / 2;
+          const crack = this.add.rectangle(cx, cy, to - from + 4, 10, 0xd7a86e, 0.75).setRotation(dir.angle()).setDepth(4);
+          this.tweens.add({ targets: crack, alpha: 0, scaleY: 1.8, duration: 380, onComplete: () => crack.destroy() });
+          this.burst(cx, cy, 3, 0xbcaaa4);
+          const segOrigin = { x: origin.x + dir.x * from, y: origin.y + dir.y * from };
+          for (const o of [...this.enemies.getChildren()]) {
+            const e = o as Enemy;
+            if (!e.active || hit.has(e)) continue;
+            if (inLineBand({ x: e.x, y: e.y }, segOrigin, dir, to - from, 12, e.def.radius)) {
+              hit.add(e);
+              this.hurtEnemy(e, dmg, dir.clone());
+            }
+          }
+        }),
+      );
+    }
+  }
+
+  /** 칼바람 (T045, 힘+민첩): 주변 베기 + 사방으로 단검 */
+  private castBladeWhirl(def: SkillDef, lv: number): void {
+    this.castSpin(def);
+    const n = 6 + lv;
+    const off = this.rng.next() * Math.PI;
+    const d = this.dmgFor(def) * 0.45;
+    for (let i = 0; i < n; i++) {
+      this.shootDagger(def, off + (i / n) * Math.PI * 2, 1);
+      const p = this.projs.getLast(true) as Proj | null;
+      if (p) p.dmg = d;
+    }
+  }
+
+  /** 그림자 칼날 (T045): 3초 동안 용사 주위를 도는 칼날, 같은 적은 0.35초마다 */
+  private castShadowBlade(def: SkillDef, lv: number): void {
+    const n = shadowBladeCount(lv);
+    const imgs: Phaser.GameObjects.Image[] = [];
+    for (let i = 0; i < n; i++) imgs.push(this.add.image(this.player.x, this.player.y, ATLAS, 'weapon_katana').setTint(0x7e57c2).setDepth(520).setAlpha(0.9));
+    this.orbits.push({ id: def.id, t: 0, life: 3, n, dmg: this.dmgFor(def), imgs, hitCd: new Map() });
+    sfx(this, 'slash', 0.35, 1.4);
+  }
+
+  private updateOrbits(dt: number): void {
+    if (!this.orbits.length) return;
+    for (const ob of this.orbits) {
+      ob.t += dt;
+      const pts = orbitPoints({ x: this.player.x, y: this.player.y + 4 }, ob.n, 30, ob.t, 6);
+      pts.forEach((pt, i) => {
+        const img = ob.imgs[i];
+        img.setPosition(pt.x, pt.y).setRotation(Math.atan2(pt.y - this.player.y - 4, pt.x - this.player.x) + Math.PI);
+        img.setAlpha(ob.life - ob.t < 0.4 ? Math.max(0, (ob.life - ob.t) / 0.4) : 0.9);
+      });
+      for (const [e, cd] of ob.hitCd) ob.hitCd.set(e, cd - dt);
+      if (this.cleared || this.dead) continue;
+      this.withSrc(ob.id, () => {
+        for (const o of [...this.enemies.getChildren()]) {
+          const e = o as Enemy;
+          if (!e.active || e.hp <= 0 || (ob.hitCd.get(e) ?? 0) > 0) continue;
+          if (pts.some((pt) => Math.hypot(e.x - pt.x, e.y - pt.y) <= 9 + e.def.radius)) {
+            ob.hitCd.set(e, 0.35);
+            this.hurtEnemy(e, ob.dmg, null);
+          }
+        }
+      });
+    }
+    for (const ob of this.orbits) if (ob.t >= ob.life) for (const img of ob.imgs) img.destroy();
+    this.orbits = this.orbits.filter((ob) => ob.t < ob.life);
+  }
+
+  /** 메테오 (T045): 적이 가장 붐비는 곳에 붉은 예고(0.7초) 뒤 낙하. 5레벨부터 2개 */
+  private castMeteor(def: SkillDef, lv: number): void {
+    const pts = this.enemies.getChildren().filter((o) => (o as Enemy).active && (o as Enemy).hp > 0).map((o) => ({ x: (o as Enemy).x, y: (o as Enemy).y }));
+    const spot = densestPoint(pts, 40, { x: this.player.x, y: this.player.y }, 260);
+    if (!spot) return;
+    const r = 40;
+    const drops = lv >= 5 ? [spot, { x: spot.x + (this.rng.next() - 0.5) * 80, y: spot.y + (this.rng.next() - 0.5) * 80 }] : [spot];
+    const dmg = this.dmgFor(def);
+    for (const at of drops) {
+      const tele = this.warnCircle(at.x, at.y, r, 0.7, 0xff7043);
+      const rock = this.add.image(at.x + 40, at.y - 140, 'fireball').setDepth(700).setScale(2.2);
+      this.tweens.add({ targets: rock, x: at.x, y: at.y, duration: 700, ease: 'Quad.easeIn' });
+      this.time.delayedCall(700, () => {
+        for (const t of tele) t.destroy();
+        rock.destroy();
+        this.withSrc(def.id, () => {
+          this.impactFx(at.x, at.y, r, 0xff7043);
+          if (settings.screenShake) this.trauma.add(0.18);
+          sfx(this, 'hit', 0.7, 0.5);
+          for (const o of [...this.enemies.getChildren()]) {
+            const e = o as Enemy;
+            const v = new Phaser.Math.Vector2(e.x - at.x, e.y - at.y);
+            if (v.length() <= r + e.def.radius) this.hurtEnemy(e, dmg, v.lengthSq() > 0 ? v.normalize() : null);
+          }
+        });
+      });
     }
   }
 

@@ -743,6 +743,27 @@ try {
   await invuln();
   await sleep(1500);
   await shot('16-boss');
+  // 스킬 트리 확장 (T045): 대지 가르기·칼바람·그림자 칼날·메테오 강제 발동 → 연출·판정 확인
+  const t045 = await page.evaluate(async () => {
+    const b = window.__game.scene.getScene('Battle');
+    const r = window.__dd.run;
+    const saved = { skills: r.hero.skills, equipped: r.hero.equipped };
+    r.hero.skills = { ...saved.skills, earthSplit: 1, bladeWhirl: 1, shadowBlade: 1, meteor: 1 };
+    r.hero.equipped = ['earthSplit', 'bladeWhirl', 'shadowBlade', 'meteor'];
+    const defs = b.equippedDefs();
+    const hp0 = b.boss.hp;
+    b.player.setPosition(b.boss.x - 40, b.boss.y);
+    for (const d of defs) b.fire(d);
+    await new Promise((res) => setTimeout(res, 450));
+    const mid = { orbits: b.orbits.length, ids: defs.map((d) => d.id) };
+    r.hero.skills = saved.skills;
+    r.hero.equipped = saved.equipped;
+    return { ...mid, hit: hp0 - b.boss.hp };
+  });
+  await shot('16c-new-skills');
+  console.log('t045', JSON.stringify(t045));
+  if (t045.ids.length !== 4 || t045.orbits < 1 || !(t045.hit > 0)) throw new Error('새 스킬(T045) 발동 실패: ' + JSON.stringify(t045));
+  await sleep(500);
   // 사운드 (T020): 보스 방 전용 곡을 처음 쓸 때 받아서 재생, 층별 곡 파일 확인
   const music = await page.evaluate(async () => {
     const g = window.__game;

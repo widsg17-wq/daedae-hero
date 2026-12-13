@@ -179,6 +179,120 @@
    "icon": "weapon_lavish_sword"
   },
   {
+   "id": "earthSplit",
+   "name": "대지 가르기",
+   "desc": "땅을 내려찍어 앞으로 뻗어 나가는 균열을 일으킨다. 지능이 높을수록 균열이 길어진다.",
+   "kind": "body",
+   "behavior": "earthSplit",
+   "stat": "str",
+   "scaling": 0.05,
+   "base": 22,
+   "cooldown": 3.2,
+   "castTime": 0.8,
+   "maxLevel": 5,
+   "req": {
+    "skills": {
+     "spin": 3
+    },
+    "stats": {
+     "str": 12
+    }
+   },
+   "secondary": [
+    {
+     "stat": "int",
+     "effect": "range",
+     "per": 0.006
+    }
+   ],
+   "family": [
+    "str"
+   ],
+   "icon": "weapon_big_hammer"
+  },
+  {
+   "id": "bladeWhirl",
+   "name": "칼바람",
+   "desc": "회전베기와 함께 사방으로 단검을 흩뿌린다. 민첩이 높으면 두 번 휘두를 수 있다.",
+   "kind": "body",
+   "behavior": "bladeWhirl",
+   "stat": "str",
+   "scaling": 0.045,
+   "base": 12,
+   "cooldown": 2.8,
+   "castTime": 0.6,
+   "maxLevel": 5,
+   "req": {
+    "skills": {
+     "spin": 2,
+     "dagger": 3
+    }
+   },
+   "secondary": [
+    {
+     "stat": "dex",
+     "effect": "doubleCast",
+     "per": 0.003,
+     "max": 0.4
+    }
+   ],
+   "family": [
+    "str",
+    "dex"
+   ],
+   "icon": "weapon_double_axe"
+  },
+  {
+   "id": "shadowBlade",
+   "name": "그림자 칼날",
+   "desc": "그림자 칼날이 용사 주위를 돌며 닿는 적을 거듭 벤다.",
+   "kind": "spell",
+   "behavior": "shadowBlade",
+   "stat": "dex",
+   "scaling": 0.035,
+   "base": 5,
+   "cooldown": 4.5,
+   "castTime": 0.25,
+   "maxLevel": 5,
+   "req": {
+    "skills": {
+     "daggerStorm": 2
+    },
+    "stats": {
+     "dex": 12
+    }
+   },
+   "family": [
+    "dex"
+   ],
+   "icon": "weapon_katana"
+  },
+  {
+   "id": "meteor",
+   "name": "메테오",
+   "desc": "적이 가장 많이 모인 곳에 붉은 예고 뒤 운석을 떨어뜨린다.",
+   "kind": "spell",
+   "behavior": "meteor",
+   "stat": "int",
+   "scaling": 0.045,
+   "base": 26,
+   "cooldown": 5.5,
+   "castTime": 0.6,
+   "maxLevel": 5,
+   "req": {
+    "skills": {
+     "fireball": 3
+    },
+    "stats": {
+     "int": 14
+    }
+   },
+   "family": [
+    "int"
+   ],
+   "icon": "weapon_red_gem_sword"
+  },
+  {
    "id": "bloodOath",
    "name": "피의 맹세",
    "desc": "정예·보스를 쓰러뜨리면 최대 HP의 4% 회복 (레벨당)",

@@ -8,7 +8,7 @@ import type { StatKey } from '../logic/stats';
 export type SkillKind = 'body' | 'spell' | 'passive';
 
 /** 실제 동작 구현 (Battle 씬) */
-export type SkillBehavior = 'slash' | 'spin' | 'flameSlash' | 'dagger' | 'daggerStorm' | 'fireball' | 'chain' | 'passive';
+export type SkillBehavior = 'slash' | 'spin' | 'flameSlash' | 'dagger' | 'daggerStorm' | 'fireball' | 'chain' | 'earthSplit' | 'bladeWhirl' | 'shadowBlade' | 'meteor' | 'passive';
 
 import design from './design/skills.json';
 
@@ -21,7 +21,7 @@ export const KIND_POWER: Record<SkillKind, number> = { body: design.kinds.body.p
 export const SLOTS: Record<Exclude<SkillKind, 'passive'>, number> = { body: design.kinds.body.slots, spell: design.kinds.spell.slots };
 
 /** 코드에 구현된 동작. md에 새 동작 이름이 오면 그 스킬은 구현 전까지 게임에 나오지 않는다 */
-export const IMPLEMENTED_BEHAVIORS = ['slash', 'spin', 'flameSlash', 'dagger', 'daggerStorm', 'fireball', 'chain', 'passive'] as const;
+export const IMPLEMENTED_BEHAVIORS = ['slash', 'spin', 'flameSlash', 'dagger', 'daggerStorm', 'fireball', 'chain', 'earthSplit', 'bladeWhirl', 'shadowBlade', 'meteor', 'passive'] as const;
 
 export interface SecondaryEffect {
   stat: StatKey;

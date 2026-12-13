@@ -126,3 +126,54 @@ export function augmentDamageMult(list: Augment[] | undefined, stats: Stats): nu
   for (const a of list ?? []) if (a.type === 'statDamage') m += Math.max(0, stats[a.stat]) * a.coef;
   return m;
 }
+
+// ───────── 스킬 판정 도우미 (T045, Phaser 없음) ─────────
+export interface Pt {
+  x: number;
+  y: number;
+}
+
+/** 메테오 낙하 지점: 반지름 안에 적이 가장 많이 모인 적의 위치 (동률이면 용사에 가까운 쪽). 적이 없으면 null */
+export function densestPoint(points: Pt[], radius: number, origin?: Pt, maxDist = Infinity): Pt | null {
+  let best: Pt | null = null;
+  let bestN = -1;
+  let bestD = Infinity;
+  const r2 = radius * radius;
+  for (const p of points) {
+    const d = origin ? Math.hypot(p.x - origin.x, p.y - origin.y) : 0;
+    if (d > maxDist) continue;
+    let n = 0;
+    for (const q of points) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 <= r2) n++;
+    if (n > bestN || (n === bestN && d < bestD)) {
+      best = p;
+      bestN = n;
+      bestD = d;
+    }
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
+
+/** 대지 가르기 균열 판정: 원점에서 dir(단위 벡터) 방향 length 길이, 폭 halfWidth의 띠 안인지 (적 반지름 포함) */
+export function inLineBand(p: Pt, origin: Pt, dir: Pt, length: number, halfWidth: number, radius = 0): boolean {
+  const dx = p.x - origin.x;
+  const dy = p.y - origin.y;
+  const along = dx * dir.x + dy * dir.y;
+  if (along < -radius || along > length + radius) return false;
+  const side = Math.abs(dx * -dir.y + dy * dir.x);
+  return side <= halfWidth + radius;
+}
+
+/** 그림자 칼날 개수: 2개 + 2레벨마다 1개 */
+export function shadowBladeCount(lv: number): number {
+  return 2 + Math.floor(Math.max(1, lv) / 2);
+}
+
+/** 주위를 도는 칼날 n개의 위치 (t초, 초당 회전 rad) */
+export function orbitPoints(center: Pt, n: number, radius: number, t: number, speed: number): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = t * speed + (i / n) * Math.PI * 2;
+    out.push({ x: center.x + Math.cos(a) * radius, y: center.y + Math.sin(a) * radius });
+  }
+  return out;
+}
