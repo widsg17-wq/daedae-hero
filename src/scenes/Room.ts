@@ -275,7 +275,7 @@ export class RoomScene extends Phaser.Scene {
     (run.seenEvents ??= []).push(ev.id);
     const opts = ev.options.filter((o) => !o.when || o.when(ctx));
     // 떠나기 선택지 필수: 아무 결과 없는 선택지가 없으면 '그냥 지나간다' 추가
-    if (!opts.some(isNeutralOption)) opts.push({ label: '그냥 지나간다', result: { text: '발걸음을 돌렸다.' } });
+    if (!ev.noLeave && !opts.some(isNeutralOption)) opts.push({ label: '그냥 지나간다', result: { text: '발걸음을 돌렸다.' } });
     const desc = fillDesc(ev.desc, ctx);
     this.art = `event_${ev.id}`;
     this.show(

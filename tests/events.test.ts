@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { ancestorBlessing, applyRewards, checkChance, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { ancestorBlessing, applyRewards, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
 import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
 import { generateItem } from '../src/logic/equipment';
+import { TRAIT_BY_ID } from '../src/data/traits';
+
+const TRAITS_KIND = (id: string) => TRAIT_BY_ID[id]?.kind;
 
 const ctx = (seed = 1): EventCtx => {
   const legacy = newLegacy();
@@ -327,6 +330,80 @@ describe('인카운터 추가 (T072: 망령·약초꾼·소원 우물·버섯·�
       for (const o of ev.options) {
         const r = resolveOption(c, o);
         expect(r.text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('T072 이벤트 (12-14 밤): 쌍둥이 마녀·거미 둥지·떠도는 영혼·저울 상인·요리사·세리', () => {
+  const ev = (id: string) => STORY_EVENTS.find((e) => e.id === id)!;
+  it('6종 모두 있고, 세리 말고는 떠나기 선택지가 있다', () => {
+    for (const id of ['twin_witches', 'spider_nest', 'wandering_soul', 'scale_merchant', 'cook']) expect(ev(id).options.some(isNeutralOption)).toBe(true);
+    // 세리는 떠나기 대신 '세금을 낸다'(비용·판정 없음, 항상 가능)
+    const tax = ev('tax_collector');
+    expect(tax.noLeave).toBe(true);
+    expect(tax.options[0].gold ?? tax.options[0].souls ?? tax.options[0].check).toBeUndefined();
+  });
+  it('영혼 비용: 모자라면 선택 불가, 고르면 영혼이 빠진다', () => {
+    const c = ctx(3);
+    const o = ev('wandering_soul').options[0];
+    c.run.soulsThisRun = 0;
+    expect(optionDisabled(o, c)).toBe(true);
+    expect(optionLabel(o, c)).toContain('영혼');
+    c.run.soulsThisRun = 20;
+    expect(optionDisabled(o, c)).toBe(false);
+    c.legacy.traits = [];
+    resolveOption(c, o);
+    expect(c.run.soulsThisRun).toBe(20 - scaledSouls(6, c.run.floor));
+    expect(c.legacy.traits.length).toBe(1);
+    expect(isNeutralOption(o)).toBe(false);
+  });
+  it('goldPct: 세금은 가진 금화의 절반', () => {
+    const c = ctx(4);
+    c.run.gold = 81;
+    resolveOption(c, ev('tax_collector').options[0]);
+    expect(c.run.gold).toBe(40);
+    expect(ev('tax_collector').options[2].result?.battle?.kind).toBe('elite');
+  });
+  it('loseBlessing: 가장 옅은 축복부터 한 단계 내주고 영혼을 받는다', () => {
+    const c = ctx(5);
+    c.legacy.traits = ['dragon_blood', 'hero_spirit'];
+    c.legacy.traitLv = { dragon_blood: 2, hero_spirit: 1 };
+    const sell = ev('scale_merchant').options[0];
+    expect(sell.when!(c)).toBe(true);
+    const before = c.run.soulsThisRun;
+    resolveOption(c, sell);
+    expect(c.legacy.traits).toEqual(['dragon_blood']);
+    expect(c.run.soulsThisRun).toBeGreaterThan(before);
+    resolveOption(c, sell);
+    expect(c.legacy.traitLv?.dragon_blood).toBe(1);
+    c.legacy.traits = [];
+    expect(sell.when!(c)).toBe(false);
+  });
+  it('쌍둥이 마녀: 축복·저주가 반반쯤, 지능 확정이면 축복', () => {
+    let bless = 0;
+    for (let i = 0; i < 200; i++) {
+      const c = ctx(700 + i);
+      c.legacy.traits = [];
+      resolveOption(c, ev('twin_witches').options[0]);
+      if (TRAITS_KIND(c.legacy.traits[0]) === 'blessing') bless++;
+    }
+    expect(bless).toBeGreaterThan(70);
+    expect(bless).toBeLessThan(130);
+    const c = ctx(9);
+    c.legacy.traits = [];
+    c.run.hero.base.int = 999;
+    resolveOption(c, ev('twin_witches').options[2]);
+    expect(TRAITS_KIND(c.legacy.traits[0])).toBe('blessing');
+  });
+  it('모든 선택지가 결과 문장을 낸다', () => {
+    for (const id of ['twin_witches', 'spider_nest', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector']) {
+      for (const o of ev(id).options) {
+        const c = ctx(77);
+        c.run.gold = 999;
+        c.run.soulsThisRun = 99;
+        c.legacy.traits = ['dragon_blood'];
+        expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
       }
     }
   });

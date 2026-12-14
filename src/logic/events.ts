@@ -41,6 +41,10 @@ export type Reward =
   | { t: 'vaultUp' }
   /** 선대 망령의 축복: 가장 최근에 쓰러진 선조의 사인에 맞는 축복 (ancestorBlessing 참고) */
   | { t: 'ancestorBlessing' }
+  /** 지금 가진 금화의 비율만큼 잃음(−) 또는 얻음(+) (마왕의 세리) */
+  | { t: 'goldPct'; ratio: number }
+  /** 축복 하나가 사라짐 — 가장 옅은 것부터 (저울 상인에게 팔기) */
+  | { t: 'loseBlessing' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -68,6 +72,8 @@ export interface EventOption {
   label: string;
   /** 선택 비용 (금화가 모자라면 선택 불가, 1층 기준 — 층마다 커짐) */
   gold?: number;
+  /** 선택 비용: 이번 판에 모은 영혼 (모자라면 선택 불가, 1층 기준 — 층마다 커짐) */
+  souls?: number;
   /** 스탯 판정 (확정치는 1층 기준, 층마다 커짐) */
   check?: { stat: StatKey; sure: number; text?: string };
   success?: Outcome;
@@ -93,6 +99,8 @@ export interface StoryEvent {
   when?: (ctx: EventCtx) => boolean;
   /** 이 층부터 */
   minFloor?: number;
+  /** '그냥 지나간다' 자동 추가 안 함 — 비용 없이 항상 고를 수 있는 선택지가 떠나기를 대신할 때 (마왕의 세리: 세금을 낸다) */
+  noLeave?: boolean;
 }
 
 export interface EventCtx {
@@ -125,6 +133,7 @@ const floorScale = (floor: number) => 1 + 0.6 * (Math.max(1, floor) - 1);
 export function optionLabel(o: EventOption, ctx: EventCtx): string {
   const parts: string[] = [];
   if (o.gold) parts.push(`금화 ${scaledGold(o.gold, ctx.run.floor)}`);
+  if (o.souls) parts.push(`영혼 ${scaledSouls(o.souls, ctx.run.floor)}`);
   if (o.check) {
     const d = deriveHero(ctx.run.hero, ctx.legacy);
     const sure = sureValue(o.check.sure, ctx.run.floor);
@@ -136,6 +145,7 @@ export function optionLabel(o: EventOption, ctx: EventCtx): string {
 }
 
 export const scaledGold = (n: number, floor: number) => Math.round(n * floorScale(floor));
+export const scaledSouls = (n: number, floor: number) => Math.round(n * floorScale(floor));
 
 /** 새 축복·저주. 더 얻을 게 없으면 가진 것 하나가 강화 */
 export function gainTrait(legacy: Legacy, rng: Rng, kind: 'blessing' | 'curse'): string {
@@ -315,6 +325,26 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         }
         break;
       }
+      case 'goldPct': {
+        const n = Math.round(run.gold * Math.abs(r.ratio)) * Math.sign(r.ratio);
+        run.gold = Math.max(0, run.gold + n);
+        out.push(n >= 0 ? `금화 +${n}` : `금화 ${n}`);
+        break;
+      }
+      case 'loseBlessing': {
+        const bl = legacy.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'blessing');
+        if (!bl.length) break;
+        const id = bl.reduce((a, b) => (traitLevel(legacy, b) < traitLevel(legacy, a) ? b : a));
+        const lv = traitLevel(legacy, id);
+        if (lv <= 1) {
+          removeTrait(legacy, id);
+          out.push(`축복 [${TRAIT_BY_ID[id].name}]을(를) 내주었다`);
+        } else {
+          (legacy.traitLv ??= {})[id] = lv - 1;
+          out.push(`축복 [${TRAIT_BY_ID[id].name}]이(가) 옅어졌다 (${lv}→${lv - 1}단계)`);
+        }
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -378,6 +408,7 @@ export function fillDesc(desc: string, ctx: EventCtx): string {
 export function resolveOption(ctx: EventCtx, o: EventOption): { text: string; lines: string[]; battle?: EventBattle } {
   let oc: Outcome | undefined;
   if (o.gold) ctx.run.gold = Math.max(0, ctx.run.gold - scaledGold(o.gold, ctx.run.floor));
+  if (o.souls) ctx.run.soulsThisRun = Math.max(0, ctx.run.soulsThisRun - scaledSouls(o.souls, ctx.run.floor));
   if (o.byTopStat) {
     const k = topStat(deriveHero(ctx.run.hero, ctx.legacy).stats);
     oc = o.byTopStat[k] ?? Object.values(o.byTopStat)[0];
@@ -408,12 +439,12 @@ export function cleansePrice(bought: number, floor: number): number {
 
 /** 아무것도 걸지 않는 선택지 (떠나기) */
 export function isNeutralOption(o: EventOption): boolean {
-  return !o.gold && !o.check && !o.byTopStat && !o.roll && !!o.result && !o.result.battle && !(o.result.rewards ?? []).length;
+  return !o.gold && !o.souls && !o.check && !o.byTopStat && !o.roll && !!o.result && !o.result.battle && !(o.result.rewards ?? []).length;
 }
 
 /** 선택 가능 여부 (금화 부족 등) */
 export function optionDisabled(o: EventOption, ctx: EventCtx): boolean {
-  return !!o.gold && ctx.run.gold < scaledGold(o.gold, ctx.run.floor);
+  return (!!o.gold && ctx.run.gold < scaledGold(o.gold, ctx.run.floor)) || (!!o.souls && ctx.run.soulsThisRun < scaledSouls(o.souls, ctx.run.floor));
 }
 
 /** 이 방에 나올 수 있는 이야기 이벤트 */
