@@ -56,8 +56,10 @@ export class DepartureScene extends Phaser.Scene {
     // 묘비: 역대 용사 수만큼
     L.graves.slice(-8).forEach((_, i) => this.add.image(40 + (i % 4) * 16, groundY - Math.floor(i / 4) * 10, 'tombstone').setOrigin(0.5, 1));
 
-    const spouse = this.textures.exists(genKey('hero_spouse'))
-      ? this.add.image(185, groundY, genKey('hero_spouse')).setScale(1.5).setOrigin(0.5, 1)
+    // 배우자 성별 (T093, 오너 2026-12-14): 용사가 수컷이면 아내(hero_spouse), 암컷이면 남편(hero_spouse_m)
+    const spouseKey = genKey(g === 'f' && this.textures.exists(genKey('hero_spouse_m')) ? 'hero_spouse_m' : 'hero_spouse');
+    const spouse = this.textures.exists(spouseKey)
+      ? this.add.image(185, groundY, spouseKey).setScale(1.5).setOrigin(0.5, 1)
       : this.add.sprite(185, groundY, ATLAS).play(anim(heroSpriteKey(hero, sg))).setScale(1.5).setFlipX(true).setOrigin(0.5, 1);
     const child = this.textures.exists(genKey('hero_child'))
       ? this.add.image(205, groundY, genKey('hero_child')).setOrigin(0.5, 1)

@@ -151,8 +151,11 @@ export class MapScene extends Phaser.Scene {
       li.setScale(12 / Math.max(li.width, li.height)).setScrollFactor(0);
       txt(this, x - 13, H - 32, ROOM_INFO[k].name, 9, COLORS.dim).setOrigin(0, 0.5).setScrollFactor(0);
     });
-    button(this, W - 128, 50, 76, 20, '스킬 (K)', () => this.scene.start('Skills', { overlay: false }), { size: 9 }).setScrollFactor(0);
-    button(this, W - 46, 50, 76, 20, '인벤토리 (I)', () => this.scene.start('Inventory'), { size: 9 }).setScrollFactor(0);
+    button(this, W - 128, 50, 76, 20, '    스킬 (K)', () => this.scene.start('Skills', { overlay: false }), { size: 9 }).setScrollFactor(0);
+    button(this, W - 46, 50, 76, 20, '    인벤토리 (I)', () => this.scene.start('Inventory'), { size: 9 }).setScrollFactor(0);
+    // 버튼 생성 아이콘 (오너 2026-12-14): 가방·스킬 트리
+    if (this.textures.exists(genKey('icon_inventory'))) this.add.image(W - 46 - 31, 50, genKey('icon_inventory')).setDisplaySize(13, 13).setScrollFactor(0).setDepth(10);
+    if (this.textures.exists(genKey('icon_skilltree'))) this.add.image(W - 128 - 31, 50, genKey('icon_skilltree')).setDisplaySize(13, 13).setScrollFactor(0).setDepth(10);
     button(this, W - 210, 50, 76, 20, '도감 (B)', () => this.scene.start('Bestiary', { from: 'Map' }), { size: 9 }).setScrollFactor(0);
     this.input.keyboard?.on('keydown-B', () => this.scene.start('Bestiary', { from: 'Map' }));
     this.input.keyboard?.on('keydown-K', () => this.scene.start('Skills', { overlay: false }));

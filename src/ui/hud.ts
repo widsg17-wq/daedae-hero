@@ -25,10 +25,14 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
   const xp = scene.add.rectangle(0, 31, 0, 3, 0x4fc3f7).setOrigin(0, 0.5);
   const xpTxt = txt(scene, 200, 22, '', 8, COLORS.soul).setOrigin(0, 0.5);
   const buffs = scene.add.container(8, 54);
+  // 금화·영혼: 생성 아이콘(gen:icon_gold/icon_soul) 있으면 글자 대신 아이콘 (오너 2026-12-14)
+  const goldIc = scene.textures.exists(genKey('icon_gold')) ? scene.add.image(0, 10, genKey('icon_gold')).setDisplaySize(11, 11) : null;
+  const soulIc = scene.textures.exists(genKey('icon_soul')) ? scene.add.image(0, 10, genKey('icon_soul')).setDisplaySize(11, 11) : null;
+  const soulTxt = txt(scene, W - 8, 4, '', 10, COLORS.soul).setOrigin(1, 0);
   const res = txt(scene, W - 8, 4, '', 10, COLORS.gold).setOrigin(1, 0);
   const extraTxt = txt(scene, W / 2, 8, '', 12).setOrigin(0.5, 0);
   const skills = scene.add.container(W - 8, 22);
-  c.add([name, hpBg, hp, hpTxt, xpBg, xp, xpTxt, res, extraTxt, skills, buffs]);
+  c.add([name, hpBg, hp, hpTxt, xpBg, xp, xpTxt, res, soulTxt, extraTxt, skills, buffs, ...[goldIc, soulIc].filter((x): x is Phaser.GameObjects.Image => !!x)]);
 
   let lastSkillKey = '';
   let lastBuffKey = '';
@@ -65,7 +69,12 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
       // 저주·축복 줄과 겹치지 않게 한 줄 아래 (가문 혈통이 없으면 그 자리)
       buffs.setY(state.legacy.traits.length ? 54 : 40);
     }
-    res.setText(`금화 ${r.gold}   영혼 ${r.soulsThisRun} (보유 ${state.legacy.souls})`);
+    if (goldIc && soulIc) {
+      soulTxt.setText(`${r.soulsThisRun} (보유 ${state.legacy.souls})`);
+      soulIc.setX(soulTxt.x - soulTxt.width - 8);
+      res.setText(`${r.gold}`).setX(soulIc.x - 14);
+      goldIc.setX(res.x - res.width - 8);
+    } else res.setText(`금화 ${r.gold}   영혼 ${r.soulsThisRun} (보유 ${state.legacy.souls})`);
     extraTxt.setText(extra);
     const shown = Object.entries(h.skills).filter(([id]) => h.equipped.includes(id) || SKILL_BY_ID[id]?.kind === 'passive');
     const key = JSON.stringify(shown) + (h.legacySkill?.awakened ? h.legacySkill.id : '');
