@@ -17,11 +17,12 @@ import { xpForNextLevel as fromStats } from '../src/logic/stats';
 const RUNS = 300;
 
 describe('레벨링 곡선 (T028, GDD 4.1 레벨링 목표)', () => {
-  test('요구 경험치는 레벨에 따라 계속 증가하고 증가폭은 완만', () => {
+  test('요구 경험치는 증가하고, 레벨마다 늘어나는 양도 선형으로 커진다 (오너 2026-12-14)', () => {
     for (let l = 1; l < 100; l++) {
       expect(xpForNextLevel(l + 1)).toBeGreaterThan(xpForNextLevel(l));
-      expect(xpForNextLevel(l + 1) - xpForNextLevel(l)).toBeLessThanOrEqual(8);
+      if (l > 1) expect(xpForNextLevel(l + 1) - xpForNextLevel(l)).toBeGreaterThan(xpForNextLevel(l) - xpForNextLevel(l - 1) - 1);
     }
+    expect(xpForNextLevel(41) - xpForNextLevel(40)).toBeGreaterThan(3 * (xpForNextLevel(3) - xpForNextLevel(2)));
     expect(xpForNextLevel(1)).toBeLessThan(30); // 첫 레벨업은 빠르게
     expect(fromStats(10)).toBe(xpForNextLevel(10)); // 기존 import 경로 유지
   });
@@ -63,25 +64,26 @@ describe('레벨링 곡선 (T028, GDD 4.1 레벨링 목표)', () => {
     const [f1, f2, f3, fin] = averageBossLevels(RUNS);
     if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.LEVELSIM_PRINT) printTable();
     // 2026-12-12: 전투 방 비중을 줄여(오너) 1층은 전투 경험치만으로 Lv18 안팎 — 이벤트 경험치 보상으로 보충
-    expect(f1).toBeGreaterThanOrEqual(17);
-    expect(f1).toBeLessThanOrEqual(25);
-    expect(f2).toBeGreaterThanOrEqual(42);
-    expect(f2).toBeLessThanOrEqual(50);
-    expect(f3).toBeGreaterThanOrEqual(62);
-    expect(f3).toBeLessThanOrEqual(70);
-    expect(fin).toBeGreaterThanOrEqual(73);
-    expect(fin).toBeLessThanOrEqual(80);
+    // 2026-12-14 오너: 레벨업 너무 빠름 → 목표 절반 안팎 (레벨당 스탯은 +3 포인트 +전 스탯 1로 두 배)
+    expect(f1).toBeGreaterThanOrEqual(11);
+    expect(f1).toBeLessThanOrEqual(14);
+    expect(f2).toBeGreaterThanOrEqual(23);
+    expect(f2).toBeLessThanOrEqual(27);
+    expect(f3).toBeGreaterThanOrEqual(33);
+    expect(f3).toBeLessThanOrEqual(37);
+    expect(fin).toBeGreaterThanOrEqual(37);
+    expect(fin).toBeLessThanOrEqual(42);
   });
 
-  test('처치율이 달라도(0.55~0.85) 크게 무너지지 않음 — 1층 보스 직전 Lv15~28', () => {
+  test('처치율이 달라도(0.55~0.85) 크게 무너지지 않음 — 1층 보스 직전 Lv9~16', () => {
     for (const killRate of [0.55, 0.85]) {
       const [f1] = averageBossLevels(100, { killRate });
-      expect(f1).toBeGreaterThanOrEqual(15);
-      expect(f1).toBeLessThanOrEqual(28);
+      expect(f1).toBeGreaterThanOrEqual(9);
+      expect(f1).toBeLessThanOrEqual(16);
     }
   });
 
-  test('전투 방당 평균 1.5~2.5레벨', () => {
+  test('전투 방당 평균 0.8~1.6레벨 (2026-12-14 느리게)', () => {
     let lv = 0;
     let combat = 0;
     for (let i = 0; i < 100; i++) {
@@ -90,8 +92,8 @@ describe('레벨링 곡선 (T028, GDD 4.1 레벨링 목표)', () => {
       combat += points[0].combatRooms;
     }
     const perRoom = lv / combat;
-    expect(perRoom).toBeGreaterThanOrEqual(1.5);
-    expect(perRoom).toBeLessThanOrEqual(2.5);
+    expect(perRoom).toBeGreaterThanOrEqual(0.8);
+    expect(perRoom).toBeLessThanOrEqual(1.6);
   });
 });
 

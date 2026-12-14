@@ -1,7 +1,7 @@
 /**
  * 레벨링 곡선 (GDD 4.1 '레벨링 목표', T028)
  * - 전투 방의 적 출현 규칙(웨이브 간격·크기)을 순수 함수로 두고 Battle 씬과 시뮬레이터가 함께 쓴다.
- * - 경험치 요구량·적 경험치를 목표 표(20방 Lv22~25, 40방 Lv45~50, 60방 Lv65~70, 마왕전 Lv75~80)에 맞춘다.
+ * - 경험치 요구량·적 경험치를 목표 표(1층 보스 직전 Lv11~14, 2층 23~27, 3층 33~37, 마왕전 37~42 — 2026-12-14 오너: 레벨업 너무 빠름)에 맞춘다.
  */
 import { generateMap, generateFinalMap, NORMAL_FLOORS, type RoomType } from './map';
 import { Rng } from './rng';
@@ -56,7 +56,7 @@ export function difficultyAt(floor: number, col: number): { hp: number; dmg: num
  * 층별 경험치 배수 (1층, 2층, 3층, 최종 구간).
  * 최종 구간은 정예 3방뿐이라 배수를 크게 둬서 마왕전 Lv75 안팎이 되게 한다.
  */
-export const FLOOR_XP_MULT = [1, 2.25, 2.45, 5.5];
+export const FLOOR_XP_MULT = [1, 4, 6, 14];
 
 /** 적 1마리 경험치 = 기본 경험치 × 층 배수 (보스·정예 포함) */
 export function enemyXp(baseXp: number, floor: number): number {
@@ -65,16 +65,15 @@ export function enemyXp(baseXp: number, floor: number): number {
 }
 
 /**
- * 다음 레벨까지 필요한 경험치.
- * Lv1→2 21, Lv5→6 50, Lv22→23 104, Lv70→71 258. 첫 전투 방에서 약 2레벨, 이후 전투 방마다 약 2레벨.
- * 층이 오를수록 적 경험치 배수(FLOOR_XP_MULT)가 커져 요구량 증가를 따라잡는다.
- * (0회차 6+1.6L은 첫 방에서 10레벨 가까이 올라 너무 빨랐음 — 오너 피드백)
+ * 다음 레벨까지 필요한 경험치 (오너 2026-12-14: 레벨업이 너무 빠름 — 요구량이 선형이 아니라
+ * '레벨마다 늘어나는 양'이 선형으로 커지게). 요구량 = 기본 + 증가×(L−1) + 가속×(L−1)²
+ * → 레벨당 증가폭 = 증가 + 가속×(2L−1) 로 레벨에 비례해 커진다.
+ * 레벨업마다 힘·민첩·지능 +1(2026-12-13)이 붙어 레벨당 성장이 커졌으므로 목표 레벨도 절반 안팎으로 낮춤.
  */
+export const XP_CURVE = { base: 20, lin: 6, quad: 1.0 };
 export function xpForNextLevel(level: number): number {
-  const L = Math.max(1, level);
-  // 첫 몇 레벨은 할인 (Lv1→2 21, Lv2→3 28 …): 첫 방에서 15초 안팎에 첫 레벨업
-  const early = Math.max(0, 16 - 4 * (L - 1));
-  return Math.round(34 + L * 3.2) - early;
+  const n = Math.max(1, level) - 1;
+  return Math.round(XP_CURVE.base + XP_CURVE.lin * n + XP_CURVE.quad * n * n);
 }
 
 /** 레벨 1에서 출발해 누적 경험치 xp로 도달하는 레벨 */

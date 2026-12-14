@@ -7,8 +7,8 @@
 import { itemName, RARITY_INFO, type ItemCategory, type Rarity } from '../data/equipment';
 import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
-import { generateItem, rollRarity } from './equipment';
-import { addBuff, awakenLegacySkill, pickUpItem, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
+import { generateItem, rollRarity, wornIds } from './equipment';
+import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
 import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
@@ -204,10 +204,10 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
           const order: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
           if (order.indexOf(rarity) < order.indexOf(r.minRarity)) rarity = r.minRarity;
         }
-        const it = generateItem(rng, run.floor, rarity, { category: r.category });
-        const got = pickUpItem(h, it);
-        if (got === 'occupied') (run.pendingLoot ??= []).push(it);
-        out.push(`장비 획득: [${RARITY_INFO[it.rarity].name}] ${itemName(it)}${got === 'equipped' ? ' (빈 칸에 장착)' : ' (같은 부위 장비가 있어 바꿀지 묻는다)'}`);
+        const it = generateItem(rng, run.floor, rarity, { category: r.category, exclude: wornIds(h.equipment) });
+        // 상점 밖 획득은 결과 뒤 '장비 획득' 화면에서 크게 보여 주고 교체 여부를 묻는다 (오너 2026-12-14)
+        (run.pendingLoot ??= []).push(it);
+        out.push(`장비 획득: [${RARITY_INFO[it.rarity].name}] ${itemName(it)}`);
         break;
       }
       case 'xp': {

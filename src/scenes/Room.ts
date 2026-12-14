@@ -6,11 +6,11 @@ import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
-import { FORGE, itemName, RARITY_INFO, ROOM_DROP_CHANCE, type EquipSlot, type Item } from '../data/equipment';
+import { CATEGORY_NAME, FORGE, isPct, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, SUBSTAT_BY_ID, type EquipSlot, type Item } from '../data/equipment';
 import { forgeChanceText, forgePreview, nextForgeStep, tryForge, type ForgeResult } from '../logic/forge';
 import { drawEquipDoll, ItemTip } from '../ui/equipPanel';
 import { heroSpriteKey, settings } from '../settings';
-import { categoryOf, currentFor, freeSlotFor, generateItem, itemPrice, rollRarity } from '../logic/equipment';
+import { categoryOf, compareOpts, currentFor, freeSlotFor, generateItem, itemPrice, rollRarity, wornIds } from '../logic/equipment';
 import { itemDesc, itemIcon, rarityTag } from '../ui/itemUi';
 import { lvMark, MAX_TRAIT_LV, TRAITS, TRAIT_BY_ID, traitDesc, type TraitDef } from '../data/traits';
 import { destroyEquipped, pickUpItem, replaceItem, addTrait, removeTrait, traitLevel, upgradeTrait, applyRoomClearHeal, deriveHero } from '../logic/lineage';
@@ -386,7 +386,7 @@ export class RoomScene extends Phaser.Scene {
   private shop(): void {
     const run = state.run!;
     const r = this.rng;
-    const stock = [0, 1, 2, 3, 4, 5].map(() => generateItem(r, run.floor, rollRarity(r)));
+    const stock = [0, 1, 2, 3, 4, 5].map(() => generateItem(r, run.floor, rollRarity(r), { exclude: wornIds(run.hero.equipment) }));
     const sold = new Set<string>();
     type Ware = { key: string; name: string; price: () => number; desc: () => string; icon: (x: number, y: number) => Phaser.GameObjects.GameObject; buy: () => string; soldOut?: () => boolean; confirm?: () => string | null; color?: string };
     const flask = (x: number, y: number, gen: string, frame: string) =>
@@ -655,37 +655,88 @@ export class RoomScene extends Phaser.Scene {
   /** 장비 발견 (오너 2026-12-13): 빈 칸이면 바로 장착, 같은 부위가 차 있으면 교체할지 묻고 교체하면 이전 장비는 버린다 */
   private loot(): void {
     const run = state.run!;
-    const it = this.item ?? generateItem(this.rng, run.floor, rollRarity(this.rng, this.boss ? 'boss' : this.elite ? 'elite' : 'room'));
-    const title = this.pendingPick ? '장비 획득' : this.boss ? '보스의 전리품!' : this.elite ? '정예의 전리품!' : '장비 발견!';
-    // 생성 삽화 gen:scene_loot (보물 상자) 있으면 그 위에 장비 아이콘
-    const lootArt = this.textures.exists(genKey('scene_loot')) ? 'scene_loot' : null;
-    const icon = () => this.objs.push(itemIcon(this, W / 2, lootArt ? 102 : 132, it, 32).setDepth(5));
+    const it = this.item ?? generateItem(this.rng, run.floor, rollRarity(this.rng, this.boss ? 'boss' : this.elite ? 'elite' : 'room'), { exclude: wornIds(run.hero.equipment) });
+    const title = this.pendingPick ? '장비 획득!' : this.boss ? '보스의 전리품!' : this.elite ? '정예의 전리품!' : '장비 획득!';
+    sfx(this, 'levelup', 0.5);
     if (freeSlotFor(run.hero.equipment, it)) {
       pickUpItem(run.hero, it);
       state.save();
-      sfx(this, 'select', 0.6);
-      this.show(title, `${lootArt ? '' : '\n\n\n'}${itemDesc(it)}\n\n빈 칸에 바로 장착했다.`, null, [{ label: '계속', run: () => this.leave() }], lootArt);
-      icon();
+      this.lootView(title, it, null);
       return;
     }
     const eq = run.hero.equipment;
-    const swap = (slot?: EquipSlot) => () => {
-      const old = replaceItem(state.legacy, run.hero, it, slot);
-      state.save();
-      return `${itemName(it)}을(를) 장착했다.${old.length ? `\n이전 ${old.map(itemName).join(', ')}은(는) 버렸다.` : ''}`;
+    const twoWeapons = categoryOf(it) === 'weapon1h' && !!eq.weapon1 && !!eq.weapon2;
+    this.lootView(title, it, twoWeapons ? 'weapon1' : null);
+  }
+
+  /**
+   * 장비 획득 화면 (오너 2026-12-14): 획득을 크게 보여 주고(아이콘·효과), 같은 부위가 차 있으면 곧바로
+   * 왼쪽 '지금 장비' / 오른쪽 '새 장비'로 아이콘·효과를 나란히 비교하는 교체 창. 교체하면 이전 장비는 버린다.
+   * target: 한손 무기 두 칸이 다 찼을 때 비교·교체할 칸
+   */
+  private lootView(title: string, it: Item, target: EquipSlot | null): void {
+    const run = state.run!;
+    const eq = run.hero.equipment;
+    this.objs.forEach((o) => o.destroy());
+    this.objs = [];
+    this.input.keyboard?.removeAllListeners();
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (this.objs.push(o), o);
+    const equippedNow = Object.values(eq).some((x) => x?.uid === it.uid);
+    const cur = equippedNow ? undefined : target ? eq[target] : currentFor(eq, it);
+    const rc = RARITY_INFO[it.rarity];
+    const rcHex = `#${rc.hex.toString(16).padStart(6, '0')}`;
+    add(this.add.rectangle(W / 2, H / 2 + 18, W, H - 36, 0x0d0a12, 0.92));
+    // 크게: 획득 배너
+    const banner = add(txt(this, W / 2, 56, title, 20, COLORS.gold).setOrigin(0.5));
+    banner.setScale(0.4);
+    this.tweens.add({ targets: banner, scale: 1, duration: 260, ease: 'Back.Out' });
+    add(this.add.rectangle(W / 2, 74, 220, 2, rc.hex, 0.9));
+    const card = (cx: number, label: string, x: Item | undefined, glow: boolean) => {
+      add(this.add.rectangle(cx, 178, 250, 176, 0x1c1626).setStrokeStyle(glow ? 2 : 1, x ? RARITY_INFO[x.rarity].hex : 0x3a3346));
+      add(txt(this, cx, 100, label, 9, COLORS.dim).setOrigin(0.5));
+      if (!x) {
+        add(txt(this, cx, 170, '(비어 있음)', 10, COLORS.dim).setOrigin(0.5));
+        return;
+      }
+      const ic = add(itemIcon(this, cx, 128, x, 40));
+      if (glow) this.tweens.add({ targets: ic, scale: { from: 0.2, to: 1 }, duration: 300, ease: 'Back.Out' });
+      add(txt(this, cx, 156, itemName(x), 11, `#${RARITY_INFO[x.rarity].hex.toString(16).padStart(6, '0')}`).setOrigin(0.5));
+      const body = itemDesc(x).split('\n').slice(1);
+      const stats = itemStatText(x);
+      add(txt(this, cx, 170, [`[${RARITY_INFO[x.rarity].name}] ${CATEGORY_NAME[categoryOf(x)]}`, stats, ...body].filter(Boolean).join('\n'), 8).setOrigin(0.5, 0).setWordWrapWidth(236).setAlign('center'));
     };
-    const opts: { label: string; run: () => string | void }[] = [];
-    if (categoryOf(it) === 'weapon1h' && eq.weapon1 && eq.weapon2) {
-      opts.push({ label: `무기 1 [${itemName(eq.weapon1)}] 대신 낀다 (이전 것은 버림)`, run: swap('weapon1') });
-      opts.push({ label: `무기 2 [${itemName(eq.weapon2)}] 대신 낀다 (이전 것은 버림)`, run: swap('weapon2') });
-    } else {
-      const cur = currentFor(eq, it);
-      opts.push({ label: `교체한다 (이전 ${cur ? `[${itemName(cur)}]` : '장비'}은(는) 버림)`, run: swap() });
+    if (equippedNow || !cur) {
+      // 빈 칸에 바로 장착: 가운데 크게
+      card(W / 2, '빈 칸에 바로 장착했다', it, true);
+      add(button(this, W / 2, 292, 160, 24, '계속 (Enter)', () => this.leave(), { size: 11, hotkey: 'ENTER', color: COLORS.gold }));
+      return;
     }
-    opts.push({ label: '두고 간다', run: () => this.leave() });
-    const cur = currentFor(eq, it);
-    this.show(title, `${lootArt ? '' : '\n\n\n'}새 장비: ${itemDesc(it)}${cur ? `\n\n지금 장비: ${itemDesc(cur)}` : ''}`, null, opts, lootArt);
-    icon();
+    card(180, '지금 장비', cur, false);
+    card(460, '새 장비', it, true);
+    add(txt(this, W / 2, 178, '→', 22, rcHex).setOrigin(0.5));
+    // 세부 능력치 비교 (새 것 − 지금 것)
+    const diffs = compareOpts(cur, it);
+    const parts = diffs.map((d) => {
+      const up = d.diff > 0;
+      return `${SUBSTAT_BY_ID[d.id]?.name ?? d.id} ${up ? '▲' : '▼'}${isPct(d.id) ? `${Math.abs(d.diff * 100).toFixed(1).replace(/\.0$/, '')}%` : Math.abs(Math.round(d.diff * 10) / 10)}`;
+    });
+    const effNote = it.effects.length || cur.effects.length ? `   고유 효과: ${cur.effects.length}개 → ${it.effects.length}개` : '';
+    add(txt(this, W / 2, 274, parts.length ? `${parts.join('   ')}${effNote}` : `능력치 차이 없음${effNote}`, 9, COLORS.text).setOrigin(0.5).setWordWrapWidth(600).setAlign('center'));
+    const y = 300;
+    if (target) {
+      const other: EquipSlot = target === 'weapon1' ? 'weapon2' : 'weapon1';
+      add(button(this, 110, y, 150, 22, `무기 ${other === 'weapon1' ? 1 : 2}과 비교 (Tab)`, () => this.lootView(title, it, other), { size: 9, hotkey: 'TAB' }));
+    }
+    add(
+      button(this, W / 2 - 90, y, 170, 24, '교체한다 (1)', () => {
+        const old = replaceItem(state.legacy, run.hero, it, target ?? undefined);
+        state.save();
+        sfx(this, 'select', 0.7);
+        this.show(title, `${itemName(it)}을(를) 장착했다.${old.length ? `\n이전 ${old.map(itemName).join(', ')}은(는) 버렸다.` : ''}`, null, [{ label: '계속', run: () => this.leave() }], null);
+      }, { size: 11, hotkey: 'ONE', color: COLORS.gold }),
+    );
+    add(button(this, W / 2 + 90, y, 170, 24, '두고 간다 (2)', () => this.leave(), { size: 11, hotkey: 'TWO' }));
+    add(txt(this, W / 2, y + 22, '교체하면 지금 장비는 버린다', 8, COLORS.dim).setOrigin(0.5));
   }
 
   private floorClear(): void {

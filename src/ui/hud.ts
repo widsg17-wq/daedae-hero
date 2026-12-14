@@ -70,11 +70,12 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
       buffs.setY(state.legacy.traits.length ? 54 : 40);
     }
     if (goldIc && soulIc) {
-      soulTxt.setText(`${r.soulsThisRun} (보유 ${state.legacy.souls})`);
+      // 영혼은 하나로 (오너 2026-12-14: '123 (보유 12)' 헷갈림) — 가문 보유 + 이번 판에 모은 것
+      soulTxt.setText(`${state.legacy.souls + r.soulsThisRun}`);
       soulIc.setX(soulTxt.x - soulTxt.width - 8);
       res.setText(`${r.gold}`).setX(soulIc.x - 14);
       goldIc.setX(res.x - res.width - 8);
-    } else res.setText(`금화 ${r.gold}   영혼 ${r.soulsThisRun} (보유 ${state.legacy.souls})`);
+    } else res.setText(`금화 ${r.gold}   영혼 ${state.legacy.souls + r.soulsThisRun}`);
     extraTxt.setText(extra);
     const shown = Object.entries(h.skills).filter(([id]) => h.equipped.includes(id) || SKILL_BY_ID[id]?.kind === 'passive');
     const key = JSON.stringify(shown) + (h.legacySkill?.awakened ? h.legacySkill.id : '');

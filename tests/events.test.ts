@@ -46,7 +46,7 @@ describe('story events (owner 2026-12-12)', () => {
     expect(h.base.str).toBe(str0 + 2);
     expect(h.skills.slash).toBe(3);
     expect(Object.keys(h.skills).length).toBe(2);
-    expect([...(h.bag ?? []), ...Object.values(h.equipment)].some((i) => i?.rarity === 'epic')).toBe(true); // 빈 칸이면 바로 장착 (오너 2026-12-13)
+    expect((c.run.pendingLoot ?? []).some((i) => i.rarity === 'epic')).toBe(true); // 상점 밖 획득은 장비 획득 화면에서 (오너 2026-12-14)
     expect(h.xp).toBeGreaterThan(0);
     expect(deriveHero(h, c.legacy).damageMult).toBeGreaterThan(1.2);
     expect(c.legacy.traits.length).toBe(2);

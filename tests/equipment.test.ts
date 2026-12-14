@@ -39,3 +39,17 @@ describe('replaceItem (owner 2026-12-13: 교체하면 이전 장비는 버림, �
     expect(hero.heirlooms).toEqual([]);
   });
 });
+
+describe('generateItem exclude (owner 2026-12-14: 착용 중인 장비는 얻지 않음)', () => {
+  it('never rolls a worn base/named item when others exist', async () => {
+    const { generateItem } = await import('../src/logic/equipment');
+    const { Rng } = await import('../src/logic/rng');
+    const rng = new Rng(11);
+    const worn = generateItem(rng, 1, 'legendary', { category: 'helmet' });
+    const wornC = generateItem(rng, 1, 'common', { category: 'helmet' });
+    for (let i = 0; i < 200; i++) {
+      expect(generateItem(rng, 1, 'legendary', { category: 'helmet', exclude: [worn.base] }).base).not.toBe(worn.base);
+      expect(generateItem(rng, 1, 'common', { category: 'helmet', exclude: [wornC.base] }).base).not.toBe(wornC.base);
+    }
+  });
+});

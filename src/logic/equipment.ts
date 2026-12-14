@@ -50,23 +50,39 @@ export function makeNamed(rng: Rng, def: NamedItemDef, floor: number): Item {
  * - 일반·희귀: 기본 장비(이름 없음) + 부위 기본 옵션 + 랜덤 옵션 n줄
  * - 에픽·전설: 해당 부위의 이름 있는 장비 중 하나
  */
-export function generateItem(rng: Rng, floor: number, rarity: Rarity = rollRarity(rng), opts: { baseId?: string; category?: ItemCategory } = {}): Item {
+/**
+ * @param opts.exclude 지금 착용 중인 장비의 기본/이름 id — 같은 장비는 나오지 않게 (오너 2026-12-14). 다 빠지면 무시.
+ */
+export function generateItem(rng: Rng, floor: number, rarity: Rarity = rollRarity(rng), opts: { baseId?: string; category?: ItemCategory; exclude?: string[] } = {}): Item {
+  const ex = new Set(opts.exclude ?? []);
+  const notWorn = <T extends { id: string }>(p: T[]) => (p.some((b) => !ex.has(b.id)) ? p.filter((b) => !ex.has(b.id)) : p);
   const f = Math.max(1, floor);
   const category = opts.category ?? (opts.baseId ? BASE_BY_ID[opts.baseId]?.category : undefined);
   if (rarity === 'epic' || rarity === 'legendary') {
     const fixed = opts.baseId ? NAMED_BY_ID[opts.baseId] : undefined;
     let pool = NAMED_ITEMS.filter((n) => n.rarity === rarity && (!category || n.category === category));
     if (!pool.length) pool = NAMED_ITEMS.filter((n) => n.rarity === rarity);
-    return makeNamed(rng, fixed ?? rng.pick(pool), f);
+    return makeNamed(rng, fixed ?? rng.pick(notWorn(pool)), f);
   }
   const pool = ITEM_BASES.filter((b) => b.id !== 'rusty_sword' && (!category || b.category === category));
-  const base = (opts.baseId && ITEM_BASES.find((b) => b.id === opts.baseId)) || rng.pick(pool);
+  const base = (opts.baseId && ITEM_BASES.find((b) => b.id === opts.baseId)) || rng.pick(notWorn(pool));
   const slot = SLOT_OPTIONS[base.category];
   const o: Item['opts'] = {};
   addOpts(o, slot.base, rarity, f);
   const extra = rng.shuffle([...slot.random]).slice(0, RARITY_INFO[rarity].randomOpts);
   addOpts(o, extra, rarity, f);
   return { uid: newUid(rng), base: base.id, rarity, floor: f, opts: o, effects: [] };
+}
+
+/** 착용 중인 장비 id 목록 (generateItem exclude용) */
+export function wornIds(eq: Equipment): string[] {
+  return equippedItems(eq).map((i) => i.base);
+}
+
+/** 두 장비 세부 능력치 비교: 새 것 − 지금 것 (오너 2026-12-14 교체 창) */
+export function compareOpts(cur: Item | undefined, next: Item): { id: SubStat; diff: number }[] {
+  const ids = new Set([...Object.keys(cur?.opts ?? {}), ...Object.keys(next.opts)] as SubStat[]);
+  return [...ids].map((id) => ({ id, diff: (next.opts[id] ?? 0) - (cur?.opts[id] ?? 0) })).filter((d) => Math.abs(d.diff) > 1e-9);
 }
 
 /** 시작 장비: 일반 녹슨 검 */
