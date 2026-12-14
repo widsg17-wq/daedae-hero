@@ -88,8 +88,8 @@
       16,
       28
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, kind village woman in simple dress and apron, waving goodbye, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 1,
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cute chubby hamster villager wearing a simple apron, waving goodbye with one paw, full body, standing. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -105,7 +105,9 @@
         "seed": 2837043164
       }
     ],
-    "generated_at": "2026-12-12 10:39:41"
+    "ref": "ref_skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 11:57:46"
   },
   "hero_child": {
     "final": "characters/hero_child.png",
@@ -115,8 +117,8 @@
       14,
       18
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, small cheerful child in a simple tunic, waving goodbye with both open hands raised, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
-    "picked": 2,
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tiny baby hamster in a simple tunic, waving goodbye with both paws raised, full body, standing. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -132,7 +134,9 @@
         "seed": 532429953
       }
     ],
-    "generated_at": "2026-12-12 10:40:02"
+    "ref": "ref_skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 11:57:55"
   },
   "map_room_battle": {
     "final": "icons/map_room_battle.png",
@@ -520,7 +524,7 @@
       16,
       24
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, male young armored knight hero with short cape and small sword, blue and silver armor, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. standing idle pose, full body, front three-quarter view, holding a small sword in right paw. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -537,7 +541,9 @@
         "seed": 2378763883
       }
     ],
-    "generated_at": "2026-12-12 16:33:38"
+    "ref": "ref_skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 11:58:05"
   },
   "hero_knight_f": {
     "final": "characters/hero_knight_f.png",
@@ -547,7 +553,7 @@
       16,
       24
     ],
-    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single character, full body, standing, facing viewer, cute chibi proportions with big head, centered, isolated on a plain flat solid magenta background, female young armored knight hero with short cape and small sword, blue and silver armor, full body, standing, front three-quarter view, cute chibi proportions, bright warm vivid colors, colorful clothing, well lit, cheerful, high readability",
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. same hamster hero with a small ribbon near the ear, standing idle pose, full body, front three-quarter view, holding a small sword in right paw. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -564,7 +570,9 @@
         "seed": 2120199982
       }
     ],
-    "generated_at": "2026-12-12 16:34:07"
+    "ref": "ref_skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 11:58:15"
   },
   "hero_portrait_frame": {
     "final": "icons/hero_portrait_frame.png",
@@ -7545,5 +7553,449 @@
     "ref": "enemy_skelet",
     "ref_stamp": 1797063574,
     "generated_at": "2026-12-12 17:56:57"
+  },
+  "enemy_chort": {
+    "final": "enemies/enemy_chort.png",
+    "final_hd": "enemies/enemy_chort@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small red devil with a pitchfork, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 466083945
+      },
+      {
+        "variant": 1,
+        "seed": 467083948
+      },
+      {
+        "variant": 2,
+        "seed": 468083951
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:57:11"
+  },
+  "enemy_wogol": {
+    "final": "enemies/enemy_wogol.png",
+    "final_hd": "enemies/enemy_wogol@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a wild furry wogol beast, orange, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1953979358
+      },
+      {
+        "variant": 1,
+        "seed": 1954979361
+      },
+      {
+        "variant": 2,
+        "seed": 1955979364
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:57:20"
+  },
+  "enemy_ice_zombie": {
+    "final": "enemies/enemy_ice_zombie.png",
+    "final_hd": "enemies/enemy_ice_zombie@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a frozen zombie with ice crystals, icy blue, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3116701041
+      },
+      {
+        "variant": 1,
+        "seed": 3117701044
+      },
+      {
+        "variant": 2,
+        "seed": 3118701047
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:57:30"
+  },
+  "enemy_necromancer": {
+    "final": "enemies/enemy_necromancer.png",
+    "final_hd": "enemies/enemy_necromancer@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a hooded necromancer priest, dark purple, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 857934725
+      },
+      {
+        "variant": 1,
+        "seed": 858934728
+      },
+      {
+        "variant": 2,
+        "seed": 859934731
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:57:39"
+  },
+  "enemy_imp_caster": {
+    "final": "enemies/enemy_imp_caster.png",
+    "final_hd": "enemies/enemy_imp_caster@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a fire imp holding a flame, bright orange, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 4161786297
+      },
+      {
+        "variant": 1,
+        "seed": 4162786300
+      },
+      {
+        "variant": 2,
+        "seed": 4163786303
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:57:48"
+  },
+  "enemy_big_zombie": {
+    "final": "enemies/enemy_big_zombie.png",
+    "final_hd": "enemies/enemy_big_zombie@3x.png",
+    "hd_scale": 3,
+    "size": [
+      24,
+      24
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a huge bloated zombie, sickly green, full body, facing right, readable silhouette. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 547256493
+      },
+      {
+        "variant": 1,
+        "seed": 548256496
+      },
+      {
+        "variant": 2,
+        "seed": 549256499
+      }
+    ],
+    "ref": "enemy_skelet",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-12 17:57:57"
+  },
+  "title_logo": {
+    "final": "icons/title_logo.png",
+    "final_hd": "icons/title_logo@3x.png",
+    "hd_scale": 3,
+    "size": [
+      300,
+      80
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a fantasy game title logo plate with a sword and family crest, gold letters area, ornate border, no text",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3529070960
+      },
+      {
+        "variant": 1,
+        "seed": 3530070963
+      },
+      {
+        "variant": 2,
+        "seed": 3531070966
+      }
+    ],
+    "generated_at": "2026-12-12 17:58:20"
+  },
+  "icon_gold": {
+    "final": "items/icon_gold.png",
+    "final_hd": "items/icon_gold@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a single shiny gold coin",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1280377914
+      },
+      {
+        "variant": 1,
+        "seed": 1281377917
+      },
+      {
+        "variant": 2,
+        "seed": 1282377920
+      }
+    ],
+    "generated_at": "2026-12-12 17:58:38"
+  },
+  "icon_soul": {
+    "final": "items/icon_soul.png",
+    "final_hd": "items/icon_soul@3x.png",
+    "hd_scale": 3,
+    "size": [
+      10,
+      10
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a small blue wisp soul flame",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2393683100
+      },
+      {
+        "variant": 1,
+        "seed": 2394683103
+      },
+      {
+        "variant": 2,
+        "seed": 2395683106
+      }
+    ],
+    "generated_at": "2026-12-12 17:58:56"
+  },
+  "gem_xp": {
+    "final": "items/gem_xp.png",
+    "final_hd": "items/gem_xp@3x.png",
+    "hd_scale": 3,
+    "size": [
+      8,
+      8
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a small glowing green experience gem",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 929152072
+      },
+      {
+        "variant": 1,
+        "seed": 930152075
+      },
+      {
+        "variant": 2,
+        "seed": 931152078
+      }
+    ],
+    "generated_at": "2026-12-12 17:59:15"
+  },
+  "icon_vault": {
+    "final": "icons/icon_vault.png",
+    "final_hd": "icons/icon_vault@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, an iron bound family treasure chest with a crest",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1620228961
+      },
+      {
+        "variant": 1,
+        "seed": 1621228964
+      },
+      {
+        "variant": 2,
+        "seed": 1622228967
+      }
+    ],
+    "generated_at": "2026-12-12 17:59:33"
+  },
+  "icon_inventory": {
+    "final": "icons/icon_inventory.png",
+    "final_hd": "icons/icon_inventory@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a leather backpack",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1101902989
+      },
+      {
+        "variant": 1,
+        "seed": 1102902992
+      },
+      {
+        "variant": 2,
+        "seed": 1103902995
+      }
+    ],
+    "generated_at": "2026-12-12 17:59:52"
+  },
+  "icon_skilltree": {
+    "final": "icons/icon_skilltree.png",
+    "final_hd": "icons/icon_skilltree@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small glowing skill tree diagram with nodes",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 686106555
+      },
+      {
+        "variant": 1,
+        "seed": 687106558
+      },
+      {
+        "variant": 2,
+        "seed": 688106561
+      }
+    ],
+    "generated_at": "2026-12-12 18:00:10"
+  },
+  "icon_settings": {
+    "final": "icons/icon_settings.png",
+    "final_hd": "icons/icon_settings@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small brass gear cog",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3556062390
+      },
+      {
+        "variant": 1,
+        "seed": 3557062393
+      },
+      {
+        "variant": 2,
+        "seed": 3558062396
+      }
+    ],
+    "generated_at": "2026-12-12 18:00:28"
+  },
+  "icon_potion": {
+    "final": "items/icon_potion.png",
+    "final_hd": "items/icon_potion@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a small red healing potion bottle",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3145322633
+      },
+      {
+        "variant": 1,
+        "seed": 3146322636
+      },
+      {
+        "variant": 2,
+        "seed": 3147322639
+      }
+    ],
+    "generated_at": "2026-12-12 18:00:46"
+  },
+  "icon_cleanse": {
+    "final": "items/icon_cleanse.png",
+    "final_hd": "items/icon_cleanse@3x.png",
+    "hd_scale": 3,
+    "size": [
+      12,
+      12
+    ],
+    "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a holy water vial with white sparkles",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2706542540
+      },
+      {
+        "variant": 1,
+        "seed": 2707542543
+      },
+      {
+        "variant": 2,
+        "seed": 2708542546
+      }
+    ],
+    "generated_at": "2026-12-12 18:01:06"
   }
 }
