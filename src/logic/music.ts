@@ -12,6 +12,7 @@ export const BGM_TRACKS: Record<string, { file: string; lazy: boolean }> = {
   bgm_floor3: { file: 'bgm_floor3.ogg', lazy: true }, // Time Driving — 3층 용암 제단
   bgm_final: { file: 'bgm_final.ogg', lazy: true }, // Retro Mystic — 마왕의 탑
   bgm_boss: { file: 'bgm_boss.ogg', lazy: true }, // Drumming Sticks — 보스 방
+  bgm_ending: { file: 'bgm_ending.ogg', lazy: true }, // Farm Frolics — 엔딩·연대기 (T092)
 };
 
 /** 층(지도·일반 전투) 배경음 */

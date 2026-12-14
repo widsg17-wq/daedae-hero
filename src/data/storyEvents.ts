@@ -389,4 +389,72 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '돌아간다', result: { text: '목숨이 더 소중하다.' } },
     ],
   },
+  {
+    id: 'holy_spring',
+    kind: 'event',
+    title: '성수 웅덩이',
+    sprite: 'wall_fountain_basin_blue_anim_f0',
+    desc: '무너진 예배당 바닥에 맑은 물이 고여 있다.\n물빛이 희미하게 빛나고, 가까이 가자 피가 서늘해진다.',
+    options: [
+      { label: '몸을 담가 저주를 씻는다 (저주 단계 −1)', when: hasCurse, result: { text: '차가운 물이 핏속의 무언가를 끌어냈다. 검은 김이 피어올랐다.', rewards: [{ t: 'easeCurse' }] } },
+      { label: '물을 떠 마신다', result: { text: '목을 타고 내려간 물이 상처를 아물게 했다.', rewards: [{ t: 'hp', ratio: 0.3 }] } },
+      { label: '물병에 담아 간다', result: { text: '성수를 조금 담았다. 다음 싸움에서 몸을 지켜 줄 것이다.', rewards: [{ t: 'buff', id: 'ward', battles: 2 }] } },
+      { label: '그냥 지나간다', result: { text: '물소리가 등 뒤로 멀어졌다.' } },
+    ],
+  },
+  {
+    id: 'bone_pile',
+    kind: 'event',
+    title: '뼈 무덤',
+    sprite: 'skull',
+    desc: '앞서 쓰러진 모험가들의 뼈가 산처럼 쌓여 있다.\n뼈 사이로 녹슬지 않은 금속이 언뜻 반짝인다.',
+    options: [
+      {
+        label: '뼈 더미를 뒤진다 (장비 25% / 해골 습격 35% / 꽝 40%)',
+        roll: [
+          { p: 0.25, text: '갈비뼈 사이에서 멀쩡한 장비를 끄집어냈다!', rewards: [{ t: 'item' }] },
+          { p: 0.35, text: '뼈들이 덜그럭거리며 일어섰다!', battle: { kind: 'battle', mobs: ['skelet', 'skelet_archer'], reward: [{ t: 'item' }, { t: 'xp', levels: 0.3 }], winText: '해골들을 다시 잠재우고 그들이 지키던 장비를 챙겼다.' } },
+        ],
+        result: { text: '녹슨 쇠붙이뿐이었다. 손만 더러워졌다.', rewards: [{ t: 'gold', n: 5 }] },
+      },
+      { label: '뼈에 묵념한다', result: { text: '이름 모를 모험가들의 안식을 빌었다. 마음이 차분해진다.', rewards: [{ t: 'souls', n: 2 }] } },
+      { label: '건드리지 않는다', result: { text: '죽은 자는 죽은 자에게 맡긴다.' } },
+    ],
+  },
+  {
+    id: 'shrine_str',
+    kind: 'event',
+    title: '거인의 사당',
+    sprite: 'column',
+    desc: '이끼 낀 거대한 돌기둥에 주먹 자국이 남아 있다.\n옛 거인을 모시던 사당이다.',
+    options: [
+      { label: '기도한다 (75% 힘 +3 / 25% 신벌)', result: { text: '무릎을 꿇고 눈을 감았다…', rewards: [{ t: 'chance', p: 0.75, yes: [{ t: 'stat', stat: 'str', n: 3 }], yesText: '돌기둥이 울리며 팔에 거인의 힘이 깃들었다. (75%)', no: [{ t: 'hp', ratio: -0.2 }], noText: '"나약한 자여!" 돌기둥이 무너지며 몸을 덮쳤다. (25%)' }] } },
+      { label: '제물을 바친다 (힘 +3 확정)', gold: 30, result: { text: '금화가 제단 위에서 녹아내리듯 사라졌다. 힘이 스며든다.', rewards: [{ t: 'stat', stat: 'str', n: 3 }] } },
+      { label: '지나간다', result: { text: '사당의 기운이 조용히 가라앉았다.' } },
+    ],
+  },
+  {
+    id: 'shrine_dex',
+    kind: 'event',
+    title: '바람의 사당',
+    sprite: 'wall_fountain_mid_blue_anim_f0',
+    desc: '깃털 장식이 달린 작은 제단 위로 바람이 맴돈다.\n발걸음이 저절로 가벼워진다.',
+    options: [
+      { label: '기도한다 (75% 민첩 +3 / 25% 신벌)', result: { text: '무릎을 꿇고 눈을 감았다…', rewards: [{ t: 'chance', p: 0.75, yes: [{ t: 'stat', stat: 'dex', n: 3 }], yesText: '바람이 발끝을 감쌌다. 몸이 깃털처럼 가볍다. (75%)', no: [{ t: 'hp', ratio: -0.15 }, { t: 'buff', id: 'weak', battles: 1 }], noText: '돌풍이 몰아쳐 벽에 내동댕이쳐졌다. (25%)' }] } },
+      { label: '제물을 바친다 (민첩 +3 확정)', gold: 30, result: { text: '금화가 제단 위에서 녹아내리듯 사라졌다. 힘이 스며든다.', rewards: [{ t: 'stat', stat: 'dex', n: 3 }] } },
+      { label: '지나간다', result: { text: '사당의 기운이 조용히 가라앉았다.' } },
+    ],
+  },
+  {
+    id: 'shrine_int',
+    kind: 'event',
+    title: '별의 사당',
+    sprite: 'flask_big_blue',
+    desc: '천장의 구멍으로 별빛이 쏟아지는 둥근 방.\n바닥에 별자리 문양이 새겨져 있다.',
+    options: [
+      { label: '기도한다 (75% 지능 +3 / 25% 신벌)', result: { text: '무릎을 꿇고 눈을 감았다…', rewards: [{ t: 'chance', p: 0.75, yes: [{ t: 'stat', stat: 'int', n: 3 }], yesText: '별자리가 머릿속에 새겨졌다. 생각이 맑아진다. (75%)', no: [{ t: 'hp', ratio: -0.15 }, { t: 'buff', id: 'weak', battles: 1 }], noText: '별빛이 눈을 멀게 했다. 머리가 지끈거린다. (25%)' }] } },
+      { label: '제물을 바친다 (지능 +3 확정)', gold: 30, result: { text: '금화가 제단 위에서 녹아내리듯 사라졌다. 힘이 스며든다.', rewards: [{ t: 'stat', stat: 'int', n: 3 }] } },
+      { label: '지나간다', result: { text: '사당의 기운이 조용히 가라앉았다.' } },
+    ],
+  },
 ];

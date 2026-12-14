@@ -689,6 +689,23 @@ try {
   if (!bard.includes('음유시인')) throw new Error('음유시인 인카운터가 뜨지 않음: ' + bard.slice(0, 200));
   await sleep(300);
   await shot('29b-story-bard');
+  // T072 새 이벤트: 뼈 무덤(확률 갈래)·별의 사당
+  for (const [id, title, name] of [['bone_pile', '뼈 무덤', '29b2-event-bonepile'], ['shrine_int', '별의 사당', '29b3-event-shrine']]) {
+    const txts = await page.evaluate((id) => {
+      const room = window.__game.scene.getScene('Room');
+      const pick = room.rng.pick;
+      room.rng.pick = (arr) => arr.find((e) => e && e.id === id) ?? pick.call(room.rng, arr);
+      room.playStory('event', 1);
+      room.rng.pick = pick;
+      const out = [];
+      const walk = (o) => { if (o.type === 'Text') out.push(o.text); (o.list ?? []).forEach(walk); };
+      room.children.list.forEach(walk);
+      return out.join('|');
+    }, id);
+    if (!txts.includes(title)) throw new Error(`${title} 이벤트가 뜨지 않음: ` + txts.slice(0, 200));
+    await sleep(300);
+    await shot(name);
+  }
   await page.evaluate(() => {
     const room = window.__game.scene.getScene('Room');
     window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard'];
@@ -995,6 +1012,26 @@ try {
   if (!lastCause.includes('토벌')) throw new Error('엔딩 후 묘비 사인: ' + lastCause);
   await sleep(500);
   await shot('30d-ending-legacy');
+
+  // T092: 타이틀 '가문 연대기' → 연대기 다시 보기(토벌 용사 👑) → 기록 → 타이틀
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key));
+    g.scene.start('Title');
+  });
+  await expectScene('Title');
+  await sleep(600);
+  await shot('31-title-chronicle');
+  await key('Digit3');
+  await expectScene('Ending', 4000);
+  if (!(await page.evaluate(() => window.__game.scene.getScene('Ending').replay))) throw new Error('연대기 다시 보기 모드 아님');
+  await sleep(2400);
+  await shot('31b-chronicle-replay');
+  await page.evaluate(() => window.__game.scene.getScene('Ending').advance());
+  await sleep(500);
+  await shot('31c-chronicle-records');
+  await key('Digit1');
+  await expectScene('Title', 4000);
 } catch (e) {
   ok = false;
   console.error('SMOKE FAIL:', e.message);

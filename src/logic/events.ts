@@ -29,6 +29,8 @@ export type Reward =
   /** perGen: 세대마다 더 주는 영혼 (n + perGen × (세대 − 1)) */
   | { t: 'souls'; n: number; perGen?: number }
   | { t: 'removeCurse' }
+  /** 저주 하나의 단계 1 감소 (가장 짙은 것부터, 1단계면 사라짐) */
+  | { t: 'easeCurse' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -60,8 +62,10 @@ export interface EventOption {
   check?: { stat: StatKey; sure: number; text?: string };
   success?: Outcome;
   fail?: Outcome;
-  /** 판정 없는 결과 */
+  /** 판정 없는 결과 (roll이 있으면 어느 갈래에도 안 걸렸을 때) */
   result?: Outcome;
+  /** 확률 갈래: 위에서부터 p씩 차지, 남은 확률은 result (확률은 선택지 이름에 표시) */
+  roll?: Array<Outcome & { p: number }>;
   /** 가장 높은 스탯에 따라 다른 결과 */
   byTopStat?: Partial<Record<StatKey, Outcome>>;
   /** 보일 조건 */
@@ -240,6 +244,20 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         out.push(`저주 [${TRAIT_BY_ID[id].name}]이(가) 사라졌다`);
         break;
       }
+      case 'easeCurse': {
+        const curses = legacy.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'curse');
+        if (!curses.length) break;
+        const id = curses.reduce((a, b) => (traitLevel(legacy, b) > traitLevel(legacy, a) ? b : a));
+        const lv = traitLevel(legacy, id);
+        if (lv <= 1) {
+          removeTrait(legacy, id);
+          out.push(`저주 [${TRAIT_BY_ID[id].name}]이(가) 씻겨 나갔다`);
+        } else {
+          (legacy.traitLv ??= {})[id] = lv - 1;
+          out.push(`저주 [${TRAIT_BY_ID[id].name}]이(가) 옅어졌다 (${lv}→${lv - 1}단계)`);
+        }
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -263,6 +281,16 @@ export function resolveOption(ctx: EventCtx, o: EventOption): { text: string; li
     const d = deriveHero(ctx.run.hero, ctx.legacy);
     const ok = ctx.rng.chance(checkChance(d.stats[o.check.stat], sureValue(o.check.sure, ctx.run.floor)));
     oc = ok ? o.success : o.fail;
+  } else if (o.roll) {
+    let r = ctx.rng.next();
+    oc = o.result;
+    for (const b of o.roll) {
+      if (r < b.p) {
+        oc = b;
+        break;
+      }
+      r -= b.p;
+    }
   } else oc = o.result;
   if (!oc) return { text: '', lines: [] };
   const lines = applyRewards(ctx, oc.rewards ?? []);
@@ -276,7 +304,7 @@ export function cleansePrice(bought: number, floor: number): number {
 
 /** 아무것도 걸지 않는 선택지 (떠나기) */
 export function isNeutralOption(o: EventOption): boolean {
-  return !o.gold && !o.check && !o.byTopStat && !!o.result && !o.result.battle && !(o.result.rewards ?? []).length;
+  return !o.gold && !o.check && !o.byTopStat && !o.roll && !!o.result && !o.result.battle && !(o.result.rewards ?? []).length;
 }
 
 /** 선택 가능 여부 (금화 부족 등) */

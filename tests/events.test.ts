@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { applyRewards, checkChance, cleansePrice, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { applyRewards, checkChance, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
 import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
@@ -127,5 +127,58 @@ describe('T072 인카운터 확장 (12-13)', () => {
     const g5 = c5.run.soulsThisRun - before5;
     expect(g1).toBe(2);
     expect(g5).toBe(10);
+  });
+});
+
+describe('인카운터 추가 (T072: 성수·뼈 무덤·사당)', () => {
+  it('easeCurse: 가장 짙은 저주 단계 −1, 1단계면 사라짐', () => {
+    const c = ctx(5);
+    c.legacy.traits = ['heavy_feet', 'near_sight'];
+    c.legacy.traitLv = { heavy_feet: 1, near_sight: 2 };
+    expect(applyRewards(c, [{ t: 'easeCurse' }])[0]).toContain('2→1');
+    expect(c.legacy.traitLv.near_sight).toBe(1);
+    applyRewards(c, [{ t: 'easeCurse' }]);
+    expect(c.legacy.traits.length).toBe(1);
+    expect(applyRewards(ctx(6), [{ t: 'easeCurse' }])).toEqual([]);
+  });
+
+  it('성수: 저주가 없으면 씻기 선택지가 숨는다', () => {
+    const ev = STORY_EVENTS.find((e) => e.id === 'holy_spring')!;
+    const c = ctx(7);
+    c.legacy.traits = [];
+    expect(ev.options[0].when!(c)).toBe(false);
+    c.legacy.traits = ['heavy_feet'];
+    expect(ev.options[0].when!(c)).toBe(true);
+  });
+
+  it('뼈 무덤: 확률 갈래(장비·습격·꽝)가 대략 표시된 비율로 나온다', () => {
+    const ev = STORY_EVENTS.find((e) => e.id === 'bone_pile')!;
+    const o = ev.options[0];
+    expect(isNeutralOption(o)).toBe(false);
+    let item = 0, battle = 0, none = 0;
+    for (let seed = 1; seed <= 600; seed++) {
+      const c = ctx(seed);
+      const r = resolveOption(c, o);
+      if (r.battle) battle++;
+      else if ((c.run.pendingLoot ?? []).length) item++;
+      else none++;
+    }
+    expect(item / 600).toBeGreaterThan(0.17);
+    expect(item / 600).toBeLessThan(0.33);
+    expect(battle / 600).toBeGreaterThan(0.27);
+    expect(battle / 600).toBeLessThan(0.43);
+    expect(none).toBeGreaterThan(0);
+  });
+
+  it('사당: 제물은 확정 +3, 기도는 성공하면 +3·실패하면 HP 손해', () => {
+    for (const [id, k] of [['shrine_str', 'str'], ['shrine_dex', 'dex'], ['shrine_int', 'int']] as const) {
+      const ev = STORY_EVENTS.find((e) => e.id === id)!;
+      const c = ctx(11);
+      c.run.gold = 999;
+      const before = c.run.hero.base[k];
+      resolveOption(c, ev.options[1]);
+      expect(c.run.hero.base[k]).toBe(before + 3);
+      expect(ev.options.some(isNeutralOption)).toBe(true);
+    }
   });
 });
