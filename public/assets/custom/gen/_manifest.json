@@ -88,7 +88,7 @@
       16,
       28
     ],
-    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cute chubby hamster villager wearing a simple apron, waving goodbye with one paw, full body, standing. Isolated on a plain flat solid magenta background.",
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cute chubby female hamster villager, the hero's wife, bare fluffy head with a small pink flower behind one ear, wearing a simple light blue dress with a white apron, waving goodbye with one paw, full body, standing. Remove the helmet, cape and sword completely: no armor at all. Isolated on a plain flat solid magenta background.",
     "picked": 0,
     "style": "pastel_storybook",
     "candidates": [
@@ -107,7 +107,7 @@
     ],
     "ref": "ref_skill_hero",
     "ref_stamp": 1797062267,
-    "generated_at": "2026-12-14 11:57:46"
+    "generated_at": "2026-12-14 12:01:41"
   },
   "hero_child": {
     "final": "characters/hero_child.png",
@@ -7997,5 +7997,34 @@
       }
     ],
     "generated_at": "2026-12-12 18:01:06"
+  },
+  "hero_spouse_m": {
+    "final": "characters/hero_spouse_m.png",
+    "final_hd": "characters/hero_spouse_m@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      28
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cute chubby male hamster villager, the hero's husband, bare fluffy head, wearing a simple cream shirt and brown trousers, holding a straw hat in one paw and waving goodbye with the other, full body, standing. Remove the helmet, cape and sword completely: no armor at all. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2018057423
+      },
+      {
+        "variant": 1,
+        "seed": 2019057426
+      },
+      {
+        "variant": 2,
+        "seed": 2020057429
+      }
+    ],
+    "ref": "ref_skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 12:01:51"
   }
 }
