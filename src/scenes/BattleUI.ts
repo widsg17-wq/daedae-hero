@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sfx } from '../audio';
 import { legacySkillState } from '../logic/lineage';
 import { hasGen, skillIcon } from '../ui/genArt';
 import { genKey } from '../data/genAssets';
@@ -43,9 +44,10 @@ export class BattleUIScene extends Phaser.Scene {
     this.slots = {};
     button(this, W - 52, 46, 92, 18, '스킬 트리 (TAB)', () => b.openSkillTree(), { size: 8 });
     button(this, W - 52, 67, 92, 18, '일시정지 (ESC)', () => b.openPause(), { size: 8 });
-    this.banner = txt(this, W / 2, H / 2 - 30, '', 22, COLORS.gold).setOrigin(0.5).setStroke('#000', 5).setVisible(false);
+    this.banner = txt(this, W / 2, H / 2 - 30, '', 22, COLORS.gold).setOrigin(0.5).setAlign('center').setStroke('#000', 5).setVisible(false);
     b.events.on('room-cleared', () => {
-      this.banner.setText(b.kind === 'boss' ? '보스 격파!' : '방 클리어!').setVisible(true).setScale(0.5);
+      this.banner.setText(`${b.kind === 'boss' ? '보스 격파!' : '방 클리어!'}${b.battleGold > 0 ? `\n금화 +${b.battleGold}` : ''}`).setVisible(true).setScale(0.5);
+      if (b.battleGold > 0) sfx(this, 'coins', 0.5);
       this.tweens.add({ targets: this.banner, scale: 1, duration: 250, ease: 'Back.Out' });
     });
   }
@@ -68,7 +70,8 @@ export class BattleUIScene extends Phaser.Scene {
     const b = this.scene.get('Battle') as BattleScene;
     if (!b || !b.run) return;
     const extra = b.kind === 'boss' ? '' : b.hunt ? `남은 적 ${b.aliveEnemies()}` : `${Math.max(0, Math.ceil(b.timeLeft))}초`;
-    this.hud.update(b.run, b.d, b.cleared ? '' : extra);
+    // 전투 중 금화는 쌓이는 걸 보여 주지 않고 끝난 뒤 획득량을 보여 준다 (오너 2026-12-14)
+    this.hud.update(b.run, b.d, b.cleared ? '' : extra, { shield: b.shieldNow(), gold: b.run.gold - b.battleGold });
     this.updateSkillBar(b);
     if (this.bossBar) {
       const boss = b.boss;

@@ -99,6 +99,7 @@ export class BattleScene extends Phaser.Scene {
   /** 캐릭터 밑 체력 바 (오너) */
   private hpBg!: Phaser.GameObjects.Rectangle;
   private hpFg!: Phaser.GameObjects.Rectangle;
+  private shFg!: Phaser.GameObjects.Rectangle;
   private elapsed = 0;
   lastHitBy = '마왕성의 함정';
   private spawnTimer = 0;
@@ -114,6 +115,11 @@ export class BattleScene extends Phaser.Scene {
   private curSrc: string | null = null;
   /** 장비 효과 '수호막' 남은 보호막, '질주' 남은 시간 */
   private shield = 0;
+  /** 이번 전투에서 얻은 금화 (전투 끝에 보여 줌) */
+  battleGold = 0;
+  shieldNow(): number {
+    return this.shield;
+  }
   private hasteT = 0;
   private facing = new Phaser.Math.Vector2(1, 0);
   private col = 0;
@@ -149,6 +155,7 @@ export class BattleScene extends Phaser.Scene {
     this.orbits = [];
     this.curSrc = null;
     this.shield = 0;
+    this.battleGold = 0;
     this.hasteT = 0;
     this.lastShake = -9;
     this.trauma = new Trauma();
@@ -187,6 +194,7 @@ export class BattleScene extends Phaser.Scene {
     this.player.setCollideWorldBounds(true);
     this.hpBg = this.add.rectangle(0, 0, 22, 4, 0x000000, 0.75).setStrokeStyle(1, 0x000000).setDepth(990);
     this.hpFg = this.add.rectangle(0, 0, 20, 2, 0xff5370).setOrigin(0, 0.5).setDepth(991);
+    this.shFg = this.add.rectangle(0, 0, 0, 1, 0x4fc3f7).setOrigin(0, 0.5).setDepth(992).setVisible(false);
     this.physics.world.setBounds(16, 32, WORLD_W - 32, WORLD_H - 48);
 
     this.enemies = this.physics.add.group();
@@ -953,8 +961,10 @@ export class BattleScene extends Phaser.Scene {
     const ratio = Phaser.Math.Clamp(this.run.hero.hp / Math.max(1, this.d.maxHp), 0, 1);
     this.hpBg.setPosition(x, y);
     this.hpFg.setPosition(x - 10, y).setSize(20 * ratio, 2).setFillStyle(ratio > 0.5 ? 0x66bb6a : ratio > 0.25 ? 0xffca28 : 0xff5370);
-    const showShield = this.shield > 0;
-    this.hpBg.setStrokeStyle(1, showShield ? 0x81d4fa : 0x000000);
+    this.hpBg.setStrokeStyle(1, 0x000000);
+    // 실드: 체력 바 위 얇은 푸른 바, 길이 = 실드/최대 체력 (오너 2026-12-14)
+    const sr = Phaser.Math.Clamp(this.shield / Math.max(1, this.d.maxHp), 0, 1);
+    this.shFg.setPosition(x - 10, y - 2).setSize(20 * sr, 1).setVisible(sr > 0);
   }
 
   /** 돌진형 (T076): 추적 → 사거리 안이면 붉게 멈칫(예고선) → 직선 돌진 → 빈틈 */
@@ -1476,7 +1486,12 @@ export class BattleScene extends Phaser.Scene {
 
   // ───────── 픽업 ─────────
   private dropPickup(x: number, y: number, kind: Pickup['kind'], value: number): void {
-    const tex = kind === 'xp' ? 'gem_xp' : kind === 'soul' ? 'soul' : 'coin';
+    // 경험치·금화는 구슬·동전 없이 바로 들어온다 (오너 2026-12-14: 너무 복잡). 금화는 전투 끝에 합계로 보여 줌
+    if (kind === 'xp' || kind === 'gold') {
+      this.collect({ kind, value } as Pickup);
+      return;
+    }
+    const tex = 'soul';
     const p = this.add.image(x, y, tex).setDepth(3) as Pickup;
     p.kind = kind;
     p.value = value;
@@ -1508,7 +1523,6 @@ export class BattleScene extends Phaser.Scene {
     const h = this.run.hero;
     if (p.kind === 'xp') {
       h.xp += p.value;
-      sfx(this, 'pickup', 0.25, 1 + this.rng.next() * 0.3);
       while (h.xp >= xpForNextLevel(h.level)) {
         h.xp -= xpForNextLevel(h.level);
         h.level++;
@@ -1519,7 +1533,7 @@ export class BattleScene extends Phaser.Scene {
       sfx(this, 'pickup', 0.3, 0.7);
     } else {
       this.run.gold += p.value;
-      sfx(this, 'coins', 0.2);
+      this.battleGold += p.value;
     }
   }
 

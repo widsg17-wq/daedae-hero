@@ -9,7 +9,7 @@ import { Rng } from './rng';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, STAT_KEYS, type Stats } from './stats';
 import type { SkillLevels } from './skills';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 /** 가보함에서 한 번에 들고 갈 수 있는 수 [제안] */
 export const VAULT_CARRY = 2;
 
@@ -23,6 +23,9 @@ export interface Grave {
   floor: number;
   level: number;
   cause: string;
+  /** 마왕을 토벌하고 무사히 귀환 (오너 2026-12-14) */
+  victory?: boolean;
+  gender?: 'm' | 'f';
 }
 
 export interface Legacy {
@@ -145,6 +148,8 @@ export interface Run {
   seenEvents?: string[];
   /** 상점 저주 해주 구매 횟수 (살 때마다 비싸짐) */
   cleanses?: number;
+  /** 마왕 토벌 보상: 고른 장비·스킬 (오너 2026-12-14) */
+  victoryPick?: { itemUid?: string; skill?: CarriedSkill };
   /** 이벤트로 얻었지만 같은 부위가 차 있어 교체 여부를 물어야 하는 장비 (오너 2026-12-13) */
   pendingLoot?: Item[];
   /** 들어갔지만 아직 끝내지 않은 방 (T016: 이어하기 시 그 방부터 다시) */
@@ -294,7 +299,7 @@ export interface DeathOutcome {
 export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, victory = false): DeathOutcome {
   const hero = run.hero;
   legacy.souls += run.soulsThisRun;
-  legacy.graves.push({ name: hero.name, generation: hero.generation, floor: run.floor, level: hero.level, cause });
+  legacy.graves.push({ name: hero.name, generation: hero.generation, floor: run.floor, level: hero.level, cause, ...(victory ? { victory: true } : {}), gender: hero.gender });
   let heirloomLost: Item | null = null;
   const heirloomsLost: Item[] = [];
   const heirloomsReturned: Item[] = [];
@@ -324,10 +329,12 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
   // 시작 장비(녹슨 검)는 물려줄 대상이 아님 — 장비를 얻기 전에 죽으면 아무것도 없다 (오너)
   const all = [...equippedItems(hero.equipment), ...(hero.bag ?? [])].filter((x) => !isStarterItem(x));
   const pickN = Math.max(1, soulValue(legacy, 'heirChoice'));
-  const candidates = rng.shuffle([...all]).slice(0, pickN);
+  // 마왕 토벌: 고른 장비가 확정 유품 (오너 2026-12-14)
+  const vp = victory ? all.find((x) => x.uid === run.victoryPick?.itemUid) : undefined;
+  const candidates = vp ? [vp] : rng.shuffle([...all]).slice(0, pickN);
   let extra: Item | null = null;
   const rest = all.filter((x) => !candidates.includes(x));
-  if (rest.length && rng.chance(soulValue(legacy, 'extraHeir'))) {
+  if (!vp && rest.length && rng.chance(soulValue(legacy, 'extraHeir'))) {
     extra = rng.pick(rest);
     legacy.vault.push(extra);
   }
@@ -359,6 +366,11 @@ export function computeCarry(legacy: Legacy, run: Run, rng: Rng): Carry {
     carry.xp = Math.floor(total * xk);
   }
   // 비전 전수 (오너 2026-12-13): 배운 스킬 중 하나를 레벨·추가 효과 그대로 보존. '비전 고르기'면 N개 중 고른다
+  // 마왕 토벌: 고른 스킬은 확정 보존 (오너 2026-12-14)
+  if (run.victoryPick?.skill && SKILL_BY_ID[run.victoryPick.skill.id]) {
+    carry.skill = run.victoryPick.skill;
+    return carry;
+  }
   const sk = soulValue(legacy, 'skillKeep');
   const pool = Object.keys(hero.skills).filter((id) => SKILL_BY_ID[id] && (hero.skills[id] ?? 0) > 0);
   if (sk > 0 && pool.length && rng.chance(sk)) {

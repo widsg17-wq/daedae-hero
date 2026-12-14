@@ -6,7 +6,7 @@ import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
-import { CATEGORY_NAME, FORGE, isPct, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, SUBSTAT_BY_ID, type EquipSlot, type Item } from '../data/equipment';
+import { CATEGORY_NAME, FORGE, isPct, RARITIES, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, SUBSTAT_BY_ID, type EquipSlot, type Item } from '../data/equipment';
 import { forgeChanceText, forgePreview, nextForgeStep, tryForge, type ForgeResult } from '../logic/forge';
 import { drawEquipDoll, ItemTip } from '../ui/equipPanel';
 import { heroSpriteKey, settings } from '../settings';
@@ -18,7 +18,7 @@ import { mapForFloor, NORMAL_FLOORS } from '../logic/map';
 import { Rng, newSeed } from '../logic/rng';
 import { state } from '../state';
 import { button, COLORS, fadeTo, H, HOTKEYS, panel, txt, W } from '../ui/ui';
-import { drawHud } from '../ui/hud';
+import { drawHud, type Hud } from '../ui/hud';
 
 type RoomType = 'encounter' | 'event' | 'shop' | 'forge' | 'loot' | 'floorclear' | 'ending' | 'result';
 
@@ -65,6 +65,8 @@ export class RoomScene extends Phaser.Scene {
   private resultText = '';
   /** 이벤트 보상 장비 교체 확인 */
   private pendingPick = false;
+  /** 낮은 등급 교체 확인 중 */
+  private downgradeOk = false;
 
   init(data: { type: RoomType; item?: Item; boss?: boolean; elite?: boolean; next?: 'floorclear' | 'ending'; text?: string; pending?: boolean }): void {
     this.pendingPick = !!data.pending;
@@ -84,7 +86,7 @@ export class RoomScene extends Phaser.Scene {
     this.add.rectangle(W / 2, H / 2, W, H, 0x150f1d);
     for (let x = 0; x < W; x += 32) for (let y = 40; y < H; y += 32) floorTile(this, x + 16, y + 16).setScale(2).setAlpha(0.12);
     const run = state.run!;
-    drawHud(this, run, deriveHero(run.hero, state.legacy));
+    this.hud = drawHud(this, run, deriveHero(run.hero, state.legacy));
     if (this.kind === 'encounter') this.encounter();
     else if (this.kind === 'event') this.event();
     else if (this.kind === 'shop') this.shop();
@@ -159,12 +161,34 @@ export class RoomScene extends Phaser.Scene {
     fadeTo(this, 'Map');
   }
 
+  private hud: Hud | null = null;
+
+  /** HUD를 지금 상태로 다시 그림 (회복·구매 뒤) */
+  private refreshHud(): void {
+    const run = state.run;
+    if (run && this.hud) this.hud.update(run, deriveHero(run.hero, state.legacy));
+  }
+
+  /** 회복 연출 (오너 2026-12-14): 회복음 + 화면 초록 번쩍임 + 체력 바 번쩍임 + '+N' 글자 */
+  private healFx(n: number): void {
+    if (n <= 0) return;
+    sfx(this, 'heal', 0.8);
+    this.cameras.main.flash(260, 120, 255, 150);
+    this.refreshHud();
+    const flashBar = this.add.rectangle(8, 22, 140, 8, 0xb9f6ca, 0.9).setOrigin(0, 0.5).setDepth(1001);
+    this.tweens.add({ targets: flashBar, alpha: 0, duration: 500, repeat: 1, onComplete: () => flashBar.destroy() });
+    const t = txt(this, 160, 40, `HP +${n}`, 14, COLORS.green).setOrigin(0, 0.5).setStroke('#000', 4).setDepth(1001);
+    this.tweens.add({ targets: t, y: 28, alpha: 0, delay: 500, duration: 700, onComplete: () => t.destroy() });
+  }
+
   private heal(ratio: number): number {
     const h = state.run!.hero;
     const max = deriveHero(h, state.legacy).maxHp;
     const before = h.hp;
     h.hp = Math.min(max, h.hp + max * ratio);
-    return Math.round(h.hp - before);
+    const n = Math.round(h.hp - before);
+    this.healFx(n);
+    return n;
   }
 
   private tName(t: TraitDef, lv = traitLevel(state.legacy, t.id) || 1): string {
@@ -388,11 +412,24 @@ export class RoomScene extends Phaser.Scene {
     const r = this.rng;
     const stock = [0, 1, 2, 3, 4, 5].map(() => generateItem(r, run.floor, rollRarity(r), { exclude: wornIds(run.hero.equipment) }));
     const sold = new Set<string>();
-    type Ware = { key: string; name: string; price: () => number; desc: () => string; icon: (x: number, y: number) => Phaser.GameObjects.GameObject; buy: () => string; soldOut?: () => boolean; confirm?: () => string | null; color?: string };
+    type Ware = { key: string; name: string; price: () => number; desc: () => string; icon: (x: number, y: number) => Phaser.GameObjects.GameObject; buy: () => string; soldOut?: () => boolean; confirm?: () => string | null; block?: () => string | null; color?: string };
     const flask = (x: number, y: number, gen: string, frame: string) =>
       this.textures.exists(genKey(gen)) ? this.add.image(x, y, genKey(gen)).setDisplaySize(30, 30) : this.add.image(x, y, 'dungeon', frame).setScale(1.8);
     const wares: Ware[] = [
-      { key: 'potion', name: '회복약', price: () => 15, desc: () => 'HP를 최대 HP의 40% 회복한다.', icon: (x, y) => flask(x, y, 'icon_potion', 'flask_big_red'), buy: () => `HP를 ${this.heal(0.4)} 회복했다.` },
+      // 회복약 (오너 2026-12-14: 무한 구매·회복 안 됨 버그): 상점마다 2병, 두 번째는 비쌈, 체력이 가득하면 못 삼
+      {
+        key: 'potion',
+        name: '회복약',
+        price: () => (potions === 0 ? 15 : 30),
+        desc: () => `HP를 최대 HP의 40% 회복한다. (남은 ${POTION_MAX - potions}병)`,
+        icon: (x, y) => flask(x, y, 'icon_potion', 'flask_big_red'),
+        soldOut: () => potions >= POTION_MAX,
+        block: () => (run.hero.hp >= deriveHero(run.hero, state.legacy).maxHp ? '체력이 이미 가득 차 있다.' : null),
+        buy: () => {
+          potions++;
+          return `HP를 ${this.heal(0.4)} 회복했다.`;
+        },
+      },
     ];
     const curses = () => state.legacy.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'curse');
     if (curses().length)
@@ -439,7 +476,7 @@ export class RoomScene extends Phaser.Scene {
         },
         confirm: () => {
           const cur = currentFor(run.hero.equipment, it);
-          return cur && !freeSlotFor(run.hero.equipment, it) ? `같은 부위에 [${itemName(cur)}] 장착 중 — 한 번 더 클릭하면 교체하고 이전 장비는 버린다.` : null;
+          return cur && !freeSlotFor(run.hero.equipment, it) ? `같은 부위에 [${itemName(cur)}] 장착 중${RARITIES.indexOf(it.rarity) < RARITIES.indexOf(cur.rarity) ? ` — ⚠ 지금 것보다 낮은 등급(${RARITY_INFO[cur.rarity].name} → ${RARITY_INFO[it.rarity].name})!` : ''} — 한 번 더 클릭하면 교체하고 이전 장비는 버린다.` : null;
         },
         icon: (x, y) => itemIcon(this, x, y, it, 34),
         soldOut: () => sold.has(it.uid),
@@ -451,6 +488,8 @@ export class RoomScene extends Phaser.Scene {
         },
       });
 
+    let potions = 0;
+    const POTION_MAX = 2;
     let confirmKey: string | null = null;
     const render = (msg = '') => {
       this.objs.forEach((o) => o.destroy());
@@ -491,6 +530,12 @@ export class RoomScene extends Phaser.Scene {
             tip.setColor(COLORS.red).setText(`금화가 모자라다. (${price - run.gold} 더 필요)`);
             return;
           }
+          const blocked = w.block?.();
+          if (blocked) {
+            sfx(this, 'select', 0.4, 0.6);
+            tip.setColor(COLORS.red).setText(blocked);
+            return;
+          }
           const ask = w.confirm?.();
           if (ask && confirmKey !== w.key) {
             confirmKey = w.key;
@@ -501,6 +546,7 @@ export class RoomScene extends Phaser.Scene {
           confirmKey = null;
           run.gold -= price;
           const result = w.buy();
+          this.refreshHud();
           sfx(this, 'coins', 0.8); // 짤랑 (오너)
           state.save();
           render(result);
@@ -729,12 +775,30 @@ export class RoomScene extends Phaser.Scene {
     }
     add(
       button(this, W / 2 - 90, y, 170, 24, '교체한다 (1)', () => {
+        // 더 낮은 등급으로 바꾸면 한 번 더 묻는다 (오너 2026-12-14)
+        if (RARITIES.indexOf(it.rarity) < RARITIES.indexOf(cur.rarity) && !this.downgradeOk) {
+          this.downgradeOk = true;
+          this.input.keyboard?.removeAllListeners();
+          const warn = add(this.add.rectangle(W / 2, H / 2 + 10, 380, 96, 0x1a1020, 0.97).setStrokeStyle(2, 0xff8a80).setDepth(50));
+          const t = add(txt(this, W / 2, H / 2 - 12, `지금 장비보다 낮은 등급이다.\n[${RARITY_INFO[cur.rarity].name}] → [${RARITY_INFO[it.rarity].name}]  정말 교체할까?`, 10, COLORS.red).setOrigin(0.5).setAlign('center').setDepth(51));
+          const yes = add(button(this, W / 2 - 80, H / 2 + 34, 140, 22, '그래도 교체 (1)', () => doSwap(), { size: 10, hotkey: 'ONE' }).setDepth(52));
+          const no = add(button(this, W / 2 + 80, H / 2 + 34, 140, 22, '그만둔다 (2)', () => {
+            this.downgradeOk = false;
+            [warn, t, yes, no].forEach((o) => o.destroy());
+            this.lootView(title, it, target);
+          }, { size: 10, hotkey: 'TWO' }).setDepth(52));
+          return;
+        }
+        doSwap();
+      }, { size: 11, hotkey: 'ONE', color: COLORS.gold }),
+    );
+    const doSwap = () => {
+        this.downgradeOk = false;
         const old = replaceItem(state.legacy, run.hero, it, target ?? undefined);
         state.save();
         sfx(this, 'select', 0.7);
         this.show(title, `${itemName(it)}을(를) 장착했다.${old.length ? `\n이전 ${old.map(itemName).join(', ')}은(는) 버렸다.` : ''}`, null, [{ label: '계속', run: () => this.leave() }], null);
-      }, { size: 11, hotkey: 'ONE', color: COLORS.gold }),
-    );
+    };
     add(button(this, W / 2 + 90, y, 170, 24, '두고 간다 (2)', () => this.leave(), { size: 11, hotkey: 'TWO' }));
     add(txt(this, W / 2, y + 22, '교체하면 지금 장비는 버린다', 8, COLORS.dim).setOrigin(0.5));
   }

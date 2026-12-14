@@ -49,6 +49,7 @@ export function migrate(raw: unknown): SaveData | null {
       ls.awakened = true;
     }
   }
+  // v9 → v10 (오너 2026-12-14): run.victoryPick(마왕 토벌 보상 선택) 선택 필드 추가 — 변환 불필요
   // 손상된 판(필수 필드 없음)은 버리고 가문 기록은 살린다 (T016)
   return { legacy, run: run && isRunValid(run) ? run : null };
 }

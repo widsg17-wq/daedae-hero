@@ -88,7 +88,7 @@ export class EndingScene extends Phaser.Scene {
     const run = state.run!;
     this.objs.push(txt(this, W / 2, 110, '그리고 가문은 평화롭게 살았다.', 16, COLORS.gold).setOrigin(0.5).setDepth(10).setStroke('#000000', 3));
     this.objs.push(txt(this, W / 2, 150, endingOutro(state.legacy, run), 11).setOrigin(0.5, 0).setDepth(10).setStroke('#000000', 3));
-    const b = button(this, W / 2, 262, 260, 28, '1. 가문의 연대기에 기록한다', () => fadeTo(this, 'Legacy', { cause: '마왕 토벌 후 은퇴', victory: true }, 600), { hotkey: 'ONE' });
+    const b = button(this, W / 2, 262, 260, 28, '1. 가문의 연대기에 기록한다', () => fadeTo(this, 'VictoryPick', undefined, 600), { hotkey: 'ONE' });
     b.setDepth(10).setAlpha(0);
     this.objs.push(b);
     this.tweens.add({ targets: b, alpha: 1, delay: 500, duration: 400 });

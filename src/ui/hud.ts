@@ -9,7 +9,7 @@ import { COLORS, txt, W } from './ui';
 import { drawTraitBar } from './traitBar';
 
 export interface Hud {
-  update(run: Run, d: Derived, extra?: string): void;
+  update(run: Run, d: Derived, extra?: string, o?: { shield?: number; gold?: number }): void;
   container: Phaser.GameObjects.Container;
 }
 
@@ -21,8 +21,11 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
   const hpBg = scene.add.rectangle(8, 22, 140, 6, 0x3b1f2b).setOrigin(0, 0.5);
   const hp = scene.add.rectangle(8, 22, 140, 6, 0xff5370).setOrigin(0, 0.5);
   const hpTxt = txt(scene, 152, 22, '', 8).setOrigin(0, 0.5);
-  const xpBg = scene.add.rectangle(0, 31, W, 3, 0x1a2b3a).setOrigin(0, 0.5);
-  const xp = scene.add.rectangle(0, 31, 0, 3, 0x4fc3f7).setOrigin(0, 0.5);
+  // 경험치 바는 체력 바 바로 밑 (오너 2026-12-14)
+  const xpBg = scene.add.rectangle(8, 28, 140, 3, 0x1a2b3a).setOrigin(0, 0.5);
+  const xp = scene.add.rectangle(8, 28, 0, 3, 0x4fc3f7).setOrigin(0, 0.5);
+  // 실드: 체력 바 위 얇은 푸른 바, 길이 = 실드/최대 체력 (체력의 절반이면 바의 절반) (오너 2026-12-14)
+  const shieldBar = scene.add.rectangle(8, 17.5, 0, 2, 0x4fc3f7).setOrigin(0, 0.5).setVisible(false);
   const xpTxt = txt(scene, 200, 22, '', 8, COLORS.soul).setOrigin(0, 0.5);
   const buffs = scene.add.container(8, 54);
   // 금화·영혼: 생성 아이콘(gen:icon_gold/icon_soul) 있으면 글자 대신 아이콘 (오너 2026-12-14)
@@ -32,11 +35,11 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
   const res = txt(scene, W - 8, 4, '', 10, COLORS.gold).setOrigin(1, 0);
   const extraTxt = txt(scene, W / 2, 8, '', 12).setOrigin(0.5, 0);
   const skills = scene.add.container(W - 8, 22);
-  c.add([name, hpBg, hp, hpTxt, xpBg, xp, xpTxt, res, soulTxt, extraTxt, skills, buffs, ...[goldIc, soulIc].filter((x): x is Phaser.GameObjects.Image => !!x)]);
+  c.add([name, hpBg, hp, hpTxt, xpBg, xp, xpTxt, shieldBar, res, soulTxt, extraTxt, skills, buffs, ...[goldIc, soulIc].filter((x): x is Phaser.GameObjects.Image => !!x)]);
 
   let lastSkillKey = '';
   let lastBuffKey = '';
-  const update = (r: Run, dd: Derived, extra = '') => {
+  const update = (r: Run, dd: Derived, extra = '', o: { shield?: number; gold?: number } = {}) => {
     const h = r.hero;
     name.setText(`${h.name} (${h.generation}대) Lv.${h.level}`);
     hp.width = 140 * Phaser.Math.Clamp(h.hp / dd.maxHp, 0, 1);
@@ -45,8 +48,10 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
     const low = h.hp > 0 && h.hp / dd.maxHp < 0.3;
     hp.setFillStyle(low && Math.floor(scene.time.now / 250) % 2 ? 0xffcdd2 : 0xff5370);
     const need = xpForNextLevel(h.level);
-    xp.width = W * Phaser.Math.Clamp(h.xp / need, 0, 1);
-    xpTxt.setX(hpTxt.x + hpTxt.width + 10).setText(`경험치 ${Math.floor(h.xp)}/${need}`);
+    xp.width = 140 * Phaser.Math.Clamp(h.xp / need, 0, 1);
+    const sh = o.shield ?? 0;
+    shieldBar.setVisible(sh > 0).width = 140 * Phaser.Math.Clamp(sh / dd.maxHp, 0, 1);
+    xpTxt.setX(hpTxt.x + hpTxt.width + 10).setText(`경험치 ${Math.floor(h.xp)}/${need}${sh > 0 ? `   실드 ${Math.ceil(sh)}` : ''}`);
     // 이벤트 버프/약화 (남은 전투 수)
     const bl = (h.buffs ?? []).filter((b) => BUFFS[b.id]);
     const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',');
@@ -73,9 +78,9 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
       // 영혼은 하나로 (오너 2026-12-14: '123 (보유 12)' 헷갈림) — 가문 보유 + 이번 판에 모은 것
       soulTxt.setText(`${state.legacy.souls + r.soulsThisRun}`);
       soulIc.setX(soulTxt.x - soulTxt.width - 8);
-      res.setText(`${r.gold}`).setX(soulIc.x - 14);
+      res.setText(`${o.gold ?? r.gold}`).setX(soulIc.x - 14);
       goldIc.setX(res.x - res.width - 8);
-    } else res.setText(`금화 ${r.gold}   영혼 ${state.legacy.souls + r.soulsThisRun}`);
+    } else res.setText(`금화 ${o.gold ?? r.gold}   영혼 ${state.legacy.souls + r.soulsThisRun}`);
     extraTxt.setText(extra);
     const shown = Object.entries(h.skills).filter(([id]) => h.equipped.includes(id) || SKILL_BY_ID[id]?.kind === 'passive');
     const key = JSON.stringify(shown) + (h.legacySkill?.awakened ? h.legacySkill.id : '');

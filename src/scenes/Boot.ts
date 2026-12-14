@@ -7,7 +7,7 @@ import { genLoadFor, type GenLoad, type GenManifestEntry } from '../logic/genMan
 import { useLogicalFrameSize } from '../ui/hdTexture';
 import { COLORS, H, txt, W } from '../ui/ui';
 
-const AUDIO = ['hit', 'hurt', 'slash', 'pickup', 'select', 'levelup', 'coins', 'cart'];
+const AUDIO = ['hit', 'hurt', 'slash', 'pickup', 'select', 'levelup', 'coins', 'cart', 'heal'];
 /** 배경음은 logic/music BGM_TRACKS — lazy 아닌 것만 부팅 때 */
 const BOOT_BGM = Object.entries(BGM_TRACKS).filter(([, t]) => !t.lazy);
 

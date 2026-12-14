@@ -82,11 +82,27 @@ export class DepartureScene extends Phaser.Scene {
       this.events.once('shutdown', () => this.events.off('update', follow));
     }
 
+    // 선대가 마왕을 토벌하고 돌아온 뒤의 출발은 다르게 (오너 2026-12-14): 귀환한 선대 용사가 직접 배웅
+    const prev = L.graves.at(-1);
+    const afterVictory = !!prev?.victory;
     const lines = [
       `${L.familyName} 가문 ${hero.generation}대 용사, ${hero.name}`,
-      L.generation === 1 ? '가문의 첫 번째 용사가 마왕성으로 떠난다.' : `선대 ${L.graves.length}명의 뜻을 이어, 다시 마왕성으로.`,
+      afterVictory
+        ? `${prev!.name}은(는) 마왕을 쓰러뜨리고 무사히 돌아왔지만,\n마왕성 깊은 곳에서 새로운 마왕이 깨어났다.`
+        : L.generation === 1 ? '가문의 첫 번째 용사가 마왕성으로 떠난다.' : `선대 ${L.graves.length}명의 뜻을 이어, 다시 마왕성으로.`,
     ];
-    lines.push(`배웅하는 ${sg === 'f' ? '아내와' : '남편과'} ${cg === 'm' ? '아들' : '딸'} — 이 아이가 다음 세대 용사가 된다.`);
+    if (afterVictory) lines.push(`이번엔 ${prev!.name}의 아이가 떠난다 — 선대 용사가 직접 배웅한다.`);
+    else lines.push(`배웅하는 ${sg === 'f' ? '아내와' : '남편과'} ${cg === 'm' ? '아들' : '딸'} — 이 아이가 다음 세대 용사가 된다.`);
+    if (afterVictory) {
+      // 귀환한 선대 용사 (같은 햄스터 용사 그림)
+      const vk = genKey(`hero_knight_${prev!.gender ?? 'm'}`);
+      if (this.textures.exists(vk)) {
+        const vet = this.add.image(160, groundY, vk).setScale(1.5).setOrigin(0.5, 1).setFlipX(true);
+        const vb = txt(this, 160, groundY - 54, '내 몫까지 부탁한다!', 9, COLORS.gold).setOrigin(0.5).setAlpha(0).setStroke('#000000', 4).setDepth(11);
+        this.time.delayedCall(1300, () => this.tweens.add({ targets: vb, alpha: 1, duration: 200, hold: 1400, yoyo: true }));
+        this.tweens.add({ targets: vet, angle: { from: -4, to: 4 }, yoyo: true, repeat: -1, duration: 400 });
+      }
+    }
     drawTraitBar(this, L, 4);
     const caption = txt(this, W / 2, 40, lines.join('\n'), 12).setOrigin(0.5, 0).setAlpha(0).setDepth(11).setStroke('#000000', 3);
     // 밝은 배경에서도 읽히도록 어두운 띠 (오너 피드백)

@@ -343,6 +343,12 @@ try {
     await shot('16b-loot-swap');
     await key('Digit1');
     await sleep(300);
+    // 낮은 등급이면 한 번 더 묻는다 (오너 2026-12-14)
+    if (!(await page.evaluate(() => Object.values(window.__dd.run.hero.equipment).some((x) => x.uid === 'smoke-swap')))) {
+      await shot('16b2-loot-downgrade-confirm');
+      await key('Digit1');
+      await sleep(300);
+    }
     const sw = await page.evaluate((u) => { const h = window.__dd.run.hero; const all = [...Object.values(h.equipment), ...(h.bag ?? [])].map((x) => x.uid); return { hasNew: all.includes('smoke-swap'), hasOld: all.includes(u) }; }, swapOld);
     if (!sw.hasNew || sw.hasOld) throw new Error('교체 실패: ' + JSON.stringify(sw));
   }
@@ -964,7 +970,25 @@ try {
   await sleep(1000);
   await shot('30c-ending-outro');
   await key('Digit1');
+  // 마왕 토벌 보상 (오너 2026-12-14): 장비 1개·스킬 1개 골라 남김
+  await expectScene('VictoryPick', 4000);
+  await sleep(600);
+  await page.evaluate(() => {
+    const h = window.__dd.run.hero;
+    if (!Object.keys(h.equipment).length) h.equipment.helmet = { uid: 'smoke-vp', base: 'leather_cap', rarity: 'rare', floor: 3, opts: { def: 3 }, effects: [] };
+    if (!Object.values(h.skills).some((v) => v > 0)) h.skills.slash = 3;
+    const sc = window.__game.scene.getScene('VictoryPick');
+    sc.itemUid = Object.values(h.equipment)[0].uid;
+    sc.skillId = Object.keys(h.skills).find((k) => h.skills[k] > 0);
+    sc.render();
+  });
+  await sleep(300);
+  await shot('30c2-victory-pick');
+  const vpItem = await page.evaluate(() => window.__game.scene.getScene('VictoryPick').itemUid);
+  await key('Enter');
   await expectScene('Legacy', 4000);
+  const vaultHas = await page.evaluate((u) => window.__game.scene.getScene('Legacy').outcome.candidates[0]?.uid === u, vpItem);
+  if (!vaultHas) throw new Error('마왕 토벌 보상 장비가 가보함에 없음');
   const lastCause = await page.evaluate(() => window.__dd.legacy.graves.at(-1).cause);
   if (!lastCause.includes('토벌')) throw new Error('엔딩 후 묘비 사인: ' + lastCause);
   await sleep(500);
