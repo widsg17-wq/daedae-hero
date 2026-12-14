@@ -5,11 +5,12 @@
  * 확정치(check.sure)는 1층 기준 — 층마다 자동으로 커짐(logic/events sureValue).
  * 금화 수치도 1층 기준 — 층마다 커짐.
  */
-import type { StoryEvent } from '../logic/events';
+import { vaultUpTarget, type StoryEvent } from '../logic/events';
 
 import { TRAIT_BY_ID } from './traits';
 
 const hasCurse = (c: { legacy: { traits: string[] } }) => c.legacy.traits.some((t) => TRAIT_BY_ID[t]?.kind === 'curse');
+const hasBlessing = (c: { legacy: { traits: string[] } }) => c.legacy.traits.some((t) => TRAIT_BY_ID[t]?.kind === 'blessing');
 
 export const STORY_EVENTS: StoryEvent[] = [
   // ───────── 인카운터: 사람·존재와의 선택 ─────────
@@ -455,6 +456,69 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '기도한다 (75% 지능 +3 / 25% 신벌)', result: { text: '무릎을 꿇고 눈을 감았다…', rewards: [{ t: 'chance', p: 0.75, yes: [{ t: 'stat', stat: 'int', n: 3 }], yesText: '별자리가 머릿속에 새겨졌다. 생각이 맑아진다. (75%)', no: [{ t: 'hp', ratio: -0.15 }, { t: 'buff', id: 'weak', battles: 1 }], noText: '별빛이 눈을 멀게 했다. 머리가 지끈거린다. (25%)' }] } },
       { label: '제물을 바친다 (지능 +3 확정)', gold: 30, result: { text: '금화가 제단 위에서 녹아내리듯 사라졌다. 힘이 스며든다.', rewards: [{ t: 'stat', stat: 'int', n: 3 }] } },
       { label: '지나간다', result: { text: '사당의 기운이 조용히 가라앉았다.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-14 낮) ─────────
+  {
+    id: 'dwarf_peddler',
+    kind: 'encounter',
+    title: '떠돌이 드워프 행상',
+    sprite: 'dwarf_m_idle',
+    desc: '등에 모루를 짊어진 드워프가 길을 막는다.\n"{family} 가문이라… 집에 묵혀 둔 가보가 있겠지? 이 몸이 손봐 주지. 물론 공짜는 아니고."',
+    when: (c) => !!vaultUpTarget(c.legacy),
+    options: [
+      { label: '가보를 맡긴다 (가보함 장비 강화 +1, 실패 없음)', gold: 40, result: { text: '드워프가 망치를 몇 번 내리치더니 껄껄 웃었다. "집에 가면 볼 수 있을 게다."', rewards: [{ t: 'vaultUp' }] } },
+      { label: '값을 깎는다', check: { stat: 'int', sure: 26 }, success: { text: '"허, 말솜씨 하고는!" 드워프가 투덜대며 공짜로 손봐 주었다.', rewards: [{ t: 'vaultUp' }] }, fail: { text: '"흥정은 안 해!" 드워프가 짐을 꾸려 떠나 버렸다.' } },
+      { label: '필요 없다', result: { text: '"아쉬우면 다음에 또 보자고." 드워프가 터벅터벅 사라졌다.' } },
+    ],
+  },
+  {
+    id: 'cursed_mirror',
+    kind: 'event',
+    title: '저주받은 거울',
+    sprite: 'wall_fountain_mid_red_anim_f0',
+    desc: '금박 테두리의 커다란 거울. 비친 내 모습이 먼저 웃는다.\n"네 핏속의 축복 하나만 다오. 대신 그 무엇보다 강한 무기를 주마."',
+    when: hasBlessing,
+    options: [
+      { label: '거래한다 (축복 하나 → 저주, 에픽 이상 장비)', result: { text: '거울 속 손이 가슴을 뚫고 들어왔다 나갔다. 손에는 빛나는 장비가 쥐여 있다.', rewards: [{ t: 'flipBlessing' }, { t: 'item', minRarity: 'epic' }] } },
+      { label: '거울을 깬다 (영혼 / 30% 저주)', result: { text: '거울이 산산조각 났다. 조각마다 비명이 새어 나온다.', rewards: [{ t: 'souls', n: 3 }, { t: 'chance', p: 0.3, yes: [{ t: 'curse' }], yesText: '파편 하나가 피에 박혔다… (30%)', noText: '비명이 잦아들었다. (70%)' }] } },
+      { label: '천으로 덮고 지나간다', result: { text: '거울 속 웃음소리가 천 너머로 잦아들었다.' } },
+    ],
+  },
+  {
+    id: 'library',
+    kind: 'event',
+    title: '금서 서고',
+    sprite: 'flask_big_yellow',
+    desc: '쇠사슬로 묶인 책들이 빼곡한 서고.\n펼친 책장마다 글자가 꿈틀거리며 읽는 이를 시험한다.',
+    options: [
+      { label: '금서를 읽는다 (실패: 저주)', check: { stat: 'int', sure: 26 }, success: { text: '꿈틀대던 글자가 얌전히 머릿속에 자리 잡았다. 기술이 한층 깊어졌다.', rewards: [{ t: 'skillUp' }, { t: 'xp', levels: 0.2 }] }, fail: { text: '글자가 눈을 타고 핏속으로 기어 들어왔다!', rewards: [{ t: 'curse' }] } },
+      { label: '평범한 책만 골라 읽는다', result: { text: '옛 모험가의 일지를 읽었다. 쓸 만한 요령이 적혀 있다.', rewards: [{ t: 'xp', levels: 0.3 }] } },
+      { label: '서고를 나간다', result: { text: '등 뒤에서 책장 넘어가는 소리가 들렸다.' } },
+    ],
+  },
+  {
+    id: 'anvil',
+    kind: 'event',
+    title: '녹슨 모루',
+    sprite: 'crate',
+    desc: '버려진 대장간 한가운데 녹슨 모루가 있다.\n화덕에는 아직 불씨가 남아 있다.',
+    options: [
+      { label: '숯을 사서 두드린다 (착용 장비 하나 옵션 다시 굴림)', gold: 25, result: { text: '불꽃이 튀고, 장비가 새로 벼려졌다.', rewards: [{ t: 'reforge' }] } },
+      { label: '불씨로 직접 두드린다 (실패: 화상)', check: { stat: 'str', sure: 24 }, success: { text: '팔 힘으로 밀어붙였다. 장비가 새로 벼려졌다.', rewards: [{ t: 'reforge' }] }, fail: { text: '망치가 미끄러져 불씨가 튀었다!', rewards: [{ t: 'hp', ratio: -0.15 }] } },
+      { label: '지나간다', result: { text: '모루 위로 먼지가 내려앉았다.' } },
+    ],
+  },
+  {
+    id: 'cursed_gold',
+    kind: 'event',
+    title: '저주받은 금화 더미',
+    sprite: 'chest_full_open_anim_f0',
+    desc: '무너진 금고에서 금화가 산처럼 쏟아져 나와 있다.\n금화마다 붉은 해골 문양이 찍혀 있다.',
+    options: [
+      { label: '몽땅 쓸어 담는다 (금화 대량 · 저주 확정)', result: { text: '주머니가 터질 듯 무거워졌다. 그리고 등 뒤가 서늘해졌다.', rewards: [{ t: 'gold', n: 90 }, { t: 'curse' }] } },
+      { label: '한 줌만 집는다 (50% 저주)', result: { text: '조심스럽게 한 줌만 쥐었다…', rewards: [{ t: 'gold', n: 25 }, { t: 'chance', p: 0.5, yes: [{ t: 'curse' }], yesText: '손바닥에 해골 문양이 번졌다. (50%)', noText: '아무 일도 일어나지 않았다. (50%)' }] } },
+      { label: '손대지 않는다', result: { text: '탐욕은 가문을 망친다. 선조의 말씀이다.' } },
     ],
   },
 ];

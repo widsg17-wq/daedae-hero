@@ -211,3 +211,17 @@ export { SUB_STATS };
 export function effectSum(effects: ItemEffect[], id: ItemEffect['id']): number {
   return effects.filter((e) => e.id === id).reduce((s, e) => s + e.value, 0);
 }
+
+/**
+ * 옵션 다시 굴리기 (녹슨 모루 이벤트, T072): 같은 장비·같은 희귀도로 수치를 새로 굴린다.
+ * 수치 규모는 장비가 만들어진 층과 지금 층 중 높은 쪽. 강화 단계(+N)는 유지. uid도 유지(가보 표시 등).
+ */
+export function rerollItem(rng: Rng, it: Item, floor: number): void {
+  const f = Math.max(it.floor, floor);
+  const named = NAMED_BY_ID[it.base];
+  const fresh = named ? makeNamed(rng, named, f) : generateItem(rng, f, it.rarity, { baseId: it.base });
+  it.floor = f;
+  it.opts = fresh.opts;
+  it.effects = fresh.effects;
+  delete it.orig;
+}

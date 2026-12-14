@@ -4,10 +4,11 @@
  * - 가장 높은 스탯에 따라 결과가 갈리는 선택지
  * - 보상: 금화·HP·스탯·스킬 레벨업·새 스킬·장비·경험치·버프·축복·저주·영혼, 그리고 전투로 이어지는 선택
  */
-import { itemName, RARITY_INFO, type ItemCategory, type Rarity } from '../data/equipment';
+import { isPct, itemName, RARITY_INFO, type Item, type ItemCategory, type Rarity, type SubStat } from '../data/equipment';
 import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
-import { generateItem, rollRarity, wornIds } from './equipment';
+import { equippedItems, generateItem, rerollItem, rollRarity, wornIds } from './equipment';
+import { applyPlus, FORGE_MAX } from './forge';
 import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
@@ -31,6 +32,12 @@ export type Reward =
   | { t: 'removeCurse' }
   /** 저주 하나의 단계 1 감소 (가장 짙은 것부터, 1단계면 사라짐) */
   | { t: 'easeCurse' }
+  /** 착용 중인 장비 하나의 옵션을 다시 굴림 (녹슨 모루) */
+  | { t: 'reforge' }
+  /** 축복 하나가 사라지고 저주 하나가 새겨짐 (저주받은 거울) */
+  | { t: 'flipBlessing' }
+  /** 가보함 장비 하나 강화 단계 +1, 실패·파괴 없음 (떠돌이 드워프 행상) */
+  | { t: 'vaultUp' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -258,6 +265,34 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         }
         break;
       }
+      case 'reforge': {
+        const items = equippedItems(h.equipment);
+        if (!items.length) break;
+        const it = rng.pick(items);
+        const before = optTotal(it);
+        rerollItem(rng, it, run.floor);
+        if (it.plus) applyPlus(it, it.plus);
+        const after = optTotal(it);
+        out.push(`[${itemName(it)}] 옵션을 다시 굴렸다${after > before ? ' — 더 좋아졌다!' : after < before ? ' — 조금 아쉽다' : ''}`);
+        break;
+      }
+      case 'flipBlessing': {
+        const bl = legacy.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'blessing');
+        if (!bl.length) break;
+        const id = rng.pick(bl);
+        removeTrait(legacy, id);
+        out.push(`축복 [${TRAIT_BY_ID[id].name}]이(가) 검게 물들어 사라졌다`);
+        const t = gainTrait(legacy, rng, 'curse');
+        if (t) out.push(t);
+        break;
+      }
+      case 'vaultUp': {
+        const it = vaultUpTarget(legacy);
+        if (!it) break;
+        applyPlus(it, (it.plus ?? 0) + 1);
+        out.push(`가보함의 [${itemName(it)}]이(가) 단단해졌다 (+${it.plus})`);
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -268,6 +303,23 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
     }
   }
   return out.filter(Boolean);
+}
+
+/** 옵션 비교용 대략 합계 (퍼센트 옵션은 ×100) */
+function optTotal(it: Item): number {
+  return (Object.entries(it.opts) as [SubStat, number][]).reduce((a, [k, v]) => a + (isPct(k) ? v * 100 : v), 0);
+}
+
+/** 행상이 강화해 줄 가보: 최대 단계 미만 중 희귀도 높은 것 → 단계 낮은 것 */
+export function vaultUpTarget(legacy: Legacy): Item | null {
+  const order = ['common', 'rare', 'epic', 'legendary'];
+  const cands = legacy.vault.filter((it) => (it.plus ?? 0) < FORGE_MAX);
+  if (!cands.length) return null;
+  return cands.reduce((a, b) => {
+    const ra = order.indexOf(a.rarity), rb = order.indexOf(b.rarity);
+    if (rb !== ra) return rb > ra ? b : a;
+    return (b.plus ?? 0) < (a.plus ?? 0) ? b : a;
+  });
 }
 
 /** 선택지 실행 → 결과 (전투로 이어지면 battle 포함) */

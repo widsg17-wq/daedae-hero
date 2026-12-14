@@ -6,6 +6,7 @@ import { applyRewards, checkChance, cleansePrice, isNeutralOption, optionLabel, 
 import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
+import { generateItem } from '../src/logic/equipment';
 
 const ctx = (seed = 1): EventCtx => {
   const legacy = newLegacy();
@@ -180,5 +181,70 @@ describe('인카운터 추가 (T072: 성수·뼈 무덤·사당)', () => {
       expect(c.run.hero.base[k]).toBe(before + 3);
       expect(ev.options.some(isNeutralOption)).toBe(true);
     }
+  });
+});
+
+describe('인카운터 추가 (T072: 행상·거울·서고·모루·금화 더미)', () => {
+  const evOf = (id: string) => STORY_EVENTS.find((e) => e.id === id)!;
+
+  it('reforge: 착용 장비 옵션을 다시 굴리고 강화 단계·uid는 유지', () => {
+    const c = ctx(21);
+    c.run.floor = 3;
+    const it = generateItem(new Rng(5), 1, 'rare', { category: 'weapon1h' });
+    c.run.hero.equipment = { weapon1: it };
+    const uid = it.uid;
+    it.plus = 2;
+    const lines = applyRewards(c, [{ t: 'reforge' }]);
+    expect(lines[0]).toContain('옵션을 다시 굴렸다');
+    expect(it.uid).toBe(uid);
+    expect(it.plus).toBe(2);
+    expect(it.floor).toBe(3);
+    expect(it.orig).toBeDefined();
+  });
+
+  it('flipBlessing: 축복 하나가 사라지고 저주가 생긴다', () => {
+    const c = ctx(22);
+    c.legacy.traits = ['dragon_blood'];
+    const lines = applyRewards(c, [{ t: 'flipBlessing' }]);
+    expect(c.legacy.traits).not.toContain('dragon_blood');
+    expect(c.legacy.traits.length).toBe(1);
+    expect(lines.length).toBe(2);
+    // 축복이 없으면 거울 이벤트는 나오지 않는다
+    c.legacy.traits = [];
+    expect(evOf('cursed_mirror').when!(c)).toBe(false);
+  });
+
+  it('vaultUp: 가보함에서 희귀도 높은 장비를 +1, 가보함이 비면 행상이 안 나온다', () => {
+    const c = ctx(23);
+    expect(evOf('dwarf_peddler').when!(c)).toBe(false);
+    const a = generateItem(new Rng(6), 1, 'common');
+    const b = generateItem(new Rng(7), 1, 'rare');
+    c.legacy.vault = [a, b];
+    expect(evOf('dwarf_peddler').when!(c)).toBe(true);
+    applyRewards(c, [{ t: 'vaultUp' }]);
+    expect(b.plus).toBe(1);
+    expect(a.plus ?? 0).toBe(0);
+  });
+
+  it('새 이벤트 5종: 떠나기 선택지가 있고 결과가 비어 있지 않다', () => {
+    for (const id of ['dwarf_peddler', 'cursed_mirror', 'library', 'anvil', 'cursed_gold']) {
+      const ev = evOf(id);
+      expect(ev.options.some(isNeutralOption)).toBe(true);
+      const c = ctx(30);
+      c.run.gold = 999;
+      c.legacy.traits = ['dragon_blood'];
+      c.legacy.vault = [generateItem(new Rng(8), 1, 'epic')];
+      c.run.hero.equipment = { weapon1: generateItem(new Rng(9), 1, 'legendary') };
+      for (const o of ev.options) expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('금화 더미: 몽땅 담으면 금화와 저주 확정', () => {
+    const c = ctx(31);
+    c.legacy.traits = [];
+    const g = c.run.gold;
+    resolveOption(c, evOf('cursed_gold').options[0]);
+    expect(c.run.gold).toBeGreaterThan(g);
+    expect(c.legacy.traits.length).toBe(1);
   });
 });

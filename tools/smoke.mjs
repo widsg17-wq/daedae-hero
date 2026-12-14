@@ -563,7 +563,14 @@ try {
     }, { mobs, count });
     await expectScene('Battle');
     // 몹이 다 나올 때까지 대기 (등장이 늦으면 스킬에 먼저 죽어 단계가 가끔 실패 — T084)
-    await page.waitForFunction((n) => window.__game.scene.getScene('Battle').enemies.getChildren().filter((e) => e.active && e.hp > 0).length >= n, { timeout: 5000, polling: 50 }, count);
+    // 나오는 즉시 체력을 키워 시작 스킬에 먼저 죽지 않게 (2세대 강한 시작 스킬로 1마리가 죽어 간헐 실패)
+    await page.waitForFunction((n) => {
+      const b = window.__game.scene.getScene('Battle');
+      b.run.hero.hp = 99999;
+      const alive = b.enemies.getChildren().filter((e) => e.active && e.hp > 0);
+      alive.forEach((e) => { if (e.maxHp < 99999) e.hp = e.maxHp = 99999; });
+      return alive.length >= n;
+    }, { timeout: 5000, polling: 20 }, count);
     // 스킬로 금방 죽지 않게 체력을 크게, 용사도 안 죽게
     await page.evaluate(() => {
       const b = window.__game.scene.getScene('Battle');
@@ -669,7 +676,7 @@ try {
     window.__dd.run.seenEvents = [];
     room.rng.chance = () => true;
     const ids = ['hidden_demon'];
-    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler'];
     window.__dd.run.seenEvents = all.filter((x) => !ids.includes(x));
     room.playStory('encounter', 1);
   });
@@ -678,7 +685,7 @@ try {
   // T072 새 인카운터: 음유시인 (세대 비례 영혼 선택지)
   const bard = await page.evaluate(() => {
     const room = window.__game.scene.getScene('Room');
-    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'hidden_demon'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'hidden_demon', 'dwarf_peddler'];
     window.__dd.run.seenEvents = all;
     room.playStory('encounter', 1);
     const out = [];
@@ -690,25 +697,32 @@ try {
   await sleep(300);
   await shot('29b-story-bard');
   // T072 새 이벤트: 뼈 무덤(확률 갈래)·별의 사당
-  for (const [id, title, name] of [['bone_pile', '뼈 무덤', '29b2-event-bonepile'], ['shrine_int', '별의 사당', '29b3-event-shrine']]) {
-    const txts = await page.evaluate((id) => {
+  for (const [id, title, name, kind] of [['bone_pile', '뼈 무덤', '29b2-event-bonepile'], ['shrine_int', '별의 사당', '29b3-event-shrine'], ['library', '금서 서고', '29b4-event-library'], ['cursed_mirror', '저주받은 거울', '29b5-event-mirror'], ['dwarf_peddler', '떠돌이 드워프 행상', '29b6-encounter-peddler', 'encounter'], ['anvil', '녹슨 모루', '29b7-event-anvil']]) {
+    const txts = await page.evaluate(([id, kind]) => {
       const room = window.__game.scene.getScene('Room');
+      const L = window.__dd.legacy;
+      // 조건부 이벤트(거울: 축복 필요, 행상: 가보함 필요)가 뜨게 잠시 준비
+      const restore = { traits: [...L.traits], vault: [...L.vault] };
+      if (id === 'cursed_mirror' && !L.traits.includes('dragon_blood')) L.traits.push('dragon_blood');
+      if (id === 'dwarf_peddler' && !L.vault.length) L.vault.push({ ...Object.values(window.__dd.run.hero.equipment).find(Boolean), uid: 'smoke_vault' });
       const pick = room.rng.pick;
       room.rng.pick = (arr) => arr.find((e) => e && e.id === id) ?? pick.call(room.rng, arr);
-      room.playStory('event', 1);
+      room.playStory(kind ?? 'event', 1);
       room.rng.pick = pick;
+      L.traits = restore.traits;
+      L.vault = restore.vault;
       const out = [];
       const walk = (o) => { if (o.type === 'Text') out.push(o.text); (o.list ?? []).forEach(walk); };
       room.children.list.forEach(walk);
       return out.join('|');
-    }, id);
+    }, [id, kind]);
     if (!txts.includes(title)) throw new Error(`${title} 이벤트가 뜨지 않음: ` + txts.slice(0, 200));
     await sleep(300);
     await shot(name);
   }
   await page.evaluate(() => {
     const room = window.__game.scene.getScene('Room');
-    window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard'];
+    window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler'];
     room.playStory('encounter', 1);
   });
   await sleep(300);
