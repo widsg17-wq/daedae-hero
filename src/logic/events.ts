@@ -5,11 +5,12 @@
  * - 보상: 금화·HP·스탯·스킬 레벨업·새 스킬·장비·경험치·버프·축복·저주·영혼, 그리고 전투로 이어지는 선택
  */
 import { isPct, itemName, RARITY_INFO, type Item, type ItemCategory, type Rarity, type SubStat } from '../data/equipment';
+import { ENEMIES } from '../data/enemies';
 import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
 import { equippedItems, generateItem, rerollItem, rollRarity, wornIds } from './equipment';
 import { applyPlus, FORGE_MAX } from './forge';
-import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Legacy, type Run } from './lineage';
+import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Legacy, type Run } from './lineage';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
 import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
@@ -38,6 +39,8 @@ export type Reward =
   | { t: 'flipBlessing' }
   /** 가보함 장비 하나 강화 단계 +1, 실패·파괴 없음 (떠돌이 드워프 행상) */
   | { t: 'vaultUp' }
+  /** 선대 망령의 축복: 가장 최근에 쓰러진 선조의 사인에 맞는 축복 (ancestorBlessing 참고) */
+  | { t: 'ancestorBlessing' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -293,6 +296,25 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         out.push(`가보함의 [${itemName(it)}]이(가) 단단해졌다 (+${it.plus})`);
         break;
       }
+      case 'ancestorBlessing': {
+        const g = ghostAncestor(legacy);
+        if (!g) {
+          const t = gainTrait(legacy, rng, 'blessing');
+          if (t) out.push(t);
+          break;
+        }
+        const id = ancestorBlessing(g);
+        const name = TRAIT_BY_ID[id].name;
+        if (!legacy.traits.includes(id)) {
+          addTrait(legacy, id);
+          out.push(`축복 [${name}]이(가) 가문의 피에 새겨졌다.`);
+        } else if (upgradeTrait(legacy, id)) out.push(`축복 [${name}]이(가) 더 짙어졌다.`);
+        else {
+          const t = gainTrait(legacy, rng, 'blessing');
+          if (t) out.push(t);
+        }
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -320,6 +342,36 @@ export function vaultUpTarget(legacy: Legacy): Item | null {
     if (rb !== ra) return rb > ra ? b : a;
     return (b.plus ?? 0) < (a.plus ?? 0) ? b : a;
   });
+}
+
+/** 선대 용사의 망령(T072 #38)으로 나타날 선조: 토벌하지 못하고 쓰러진 가장 최근 선조 */
+export function ghostAncestor(legacy: Legacy): Grave | null {
+  const fallen = legacy.graves.filter((g) => !g.victory);
+  return fallen.length ? fallen[fallen.length - 1] : null;
+}
+
+const ENEMY_NAMES = new Set(Object.values(ENEMIES).map((e) => e.name));
+const BOSS_NAMES = new Set(Object.values(ENEMIES).filter((e) => e.id.startsWith('boss')).map((e) => e.name));
+
+/**
+ * 사인에 맞는 축복: 보스에게 쓰러짐 → 영웅의 기백(피해 +, 원수를 갚아라),
+ * 스스로 포기 → 매의 눈(길을 잃지 마라), 그 밖(잡몹에게 쓰러짐) → 용의 피(살아남아라)
+ */
+export function ancestorBlessing(g: Grave): string {
+  if (BOSS_NAMES.has(g.cause)) return 'hero_spirit';
+  if (g.cause.includes('포기')) return 'far_sight';
+  return 'dragon_blood';
+}
+
+/** 이벤트 본문 자리표시자: {family} {hero} {ancestor}(선조 이름) {cause}(선조 사인) {afloor}(선조가 쓰러진 층) */
+export function fillDesc(desc: string, ctx: EventCtx): string {
+  const g = ghostAncestor(ctx.legacy);
+  return desc
+    .replaceAll('{family}', ctx.legacy.familyName)
+    .replaceAll('{hero}', ctx.run.hero.name)
+    .replaceAll('{ancestor}', g ? `${g.generation}대 ${g.name}` : '이름 모를 선조')
+    .replaceAll('{cause}', g ? (ENEMY_NAMES.has(g.cause) ? `${g.cause}에게 쓰러졌지` : g.cause) : '알 수 없는 이유로')
+    .replaceAll('{afloor}', String(g?.floor ?? 1));
 }
 
 /** 선택지 실행 → 결과 (전투로 이어지면 battle 포함) */

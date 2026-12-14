@@ -3,7 +3,7 @@ import { floorTile } from '../ui/genArt';
 import { anim, ATLAS, CAST } from '../data/sprites';
 import { genKey } from '../data/genAssets';
 import { STORY_EVENTS } from '../data/storyEvents';
-import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
+import { availableEvents, cleansePrice, fillDesc, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
 import { CATEGORY_NAME, FORGE, isPct, RARITIES, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, SUBSTAT_BY_ID, type EquipSlot, type Item } from '../data/equipment';
@@ -276,7 +276,7 @@ export class RoomScene extends Phaser.Scene {
     const opts = ev.options.filter((o) => !o.when || o.when(ctx));
     // 떠나기 선택지 필수: 아무 결과 없는 선택지가 없으면 '그냥 지나간다' 추가
     if (!opts.some(isNeutralOption)) opts.push({ label: '그냥 지나간다', result: { text: '발걸음을 돌렸다.' } });
-    const desc = ev.desc.replaceAll('{family}', state.legacy.familyName).replaceAll('{hero}', run.hero.name);
+    const desc = fillDesc(ev.desc, ctx);
     this.art = `event_${ev.id}`;
     this.show(
       ev.title,

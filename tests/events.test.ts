@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { applyRewards, checkChance, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { ancestorBlessing, applyRewards, checkChance, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
 import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
@@ -246,5 +246,88 @@ describe('인카운터 추가 (T072: 행상·거울·서고·모루·금화 더�
     resolveOption(c, evOf('cursed_gold').options[0]);
     expect(c.run.gold).toBeGreaterThan(g);
     expect(c.legacy.traits.length).toBe(1);
+  });
+});
+
+describe('인카운터 추가 (T072: 망령·약초꾼·소원 우물·버섯·예배당·잠든 오거)', () => {
+  const evOf = (id: string) => STORY_EVENTS.find((e) => e.id === id)!;
+  const grave = (cause: string, extra: Partial<{ victory: boolean; floor: number }> = {}) => ({ name: '철수', generation: 1, floor: extra.floor ?? 2, level: 5, cause, ...extra });
+
+  it('망령: 토벌 못 하고 쓰러진 선조가 있어야 나오고, 가장 최근 선조를 고른다', () => {
+    const c = ctx(40);
+    const ev = evOf('ghost_knight');
+    expect(ev.when!(c)).toBe(false);
+    c.legacy.graves = [grave('마왕 토벌 후 은퇴', { victory: true })];
+    expect(ev.when!(c)).toBe(false);
+    c.legacy.graves = [grave('해골병'), { ...grave('스스로 여정을 포기'), name: '영희', generation: 2 }, grave('마왕 토벌 후 은퇴', { victory: true })];
+    expect(ghostAncestor(c.legacy)!.name).toBe('영희');
+    expect(fillDesc(ev.desc, c)).toContain('2대 영희');
+    expect(fillDesc(ev.desc, c)).toContain('스스로 여정을 포기');
+    c.legacy.graves = [grave('해골병')];
+    expect(fillDesc(ev.desc, c)).toContain('해골병에게 쓰러졌지');
+  });
+
+  it('망령 축복: 보스 → 영웅의 기백, 포기 → 매의 눈, 잡몹 → 용의 피 (있으면 단계 +1)', () => {
+    const boss = Object.values(ENEMIES).find((e) => e.id.startsWith('boss'))!;
+    expect(ancestorBlessing(grave(boss.name))).toBe('hero_spirit');
+    expect(ancestorBlessing(grave('스스로 여정을 포기'))).toBe('far_sight');
+    expect(ancestorBlessing(grave('해골병'))).toBe('dragon_blood');
+    const c = ctx(41);
+    c.legacy.traits = [];
+    c.legacy.graves = [grave('해골병')];
+    applyRewards(c, [{ t: 'ancestorBlessing' }]);
+    expect(c.legacy.traits).toEqual(['dragon_blood']);
+    applyRewards(c, [{ t: 'ancestorBlessing' }]);
+    expect(c.legacy.traitLv?.dragon_blood).toBe(2);
+  });
+
+  it('예배당: 저주가 있을 때만 나오고, 헌금 기도는 대부분 저주를 지운다', () => {
+    const ev = evOf('chapel');
+    const c0 = ctx(42);
+    c0.legacy.traits = [];
+    expect(ev.when!(c0)).toBe(false);
+    let removed = 0;
+    for (let i = 0; i < 200; i++) {
+      const c = ctx(100 + i);
+      c.legacy.traits = ['frail'];
+      c.run.gold = 999;
+      resolveOption(c, ev.options[1]);
+      if (!c.legacy.traits.includes('frail')) removed++;
+    }
+    expect(removed / 200).toBeGreaterThan(0.65);
+    expect(removed / 200).toBeLessThan(0.93);
+  });
+
+  it('소원 우물: 많이 바칠수록 축복 확률이 높다', () => {
+    const ev = evOf('wishing_well');
+    const rate = (k: number) => {
+      let n = 0;
+      for (let i = 0; i < 300; i++) {
+        const c = ctx(500 + i);
+        c.legacy.traits = [];
+        c.run.gold = 999;
+        resolveOption(c, ev.options[k]);
+        if (c.legacy.traits.length) n++;
+      }
+      return n / 300;
+    };
+    const [a, b, d] = [rate(0), rate(1), rate(2)];
+    expect(a).toBeLessThan(b);
+    expect(b).toBeLessThan(d);
+  });
+
+  it('새 이벤트 6종: 떠나기 선택지가 있고 결과가 비어 있지 않다', () => {
+    for (const id of ['ghost_knight', 'herbalist', 'wishing_well', 'mushroom', 'chapel', 'sleeping_ogre']) {
+      const ev = evOf(id);
+      expect(ev.options.some(isNeutralOption)).toBe(true);
+      const c = ctx(60);
+      c.run.gold = 999;
+      c.legacy.traits = ['frail'];
+      c.legacy.graves = [grave('해골병')];
+      for (const o of ev.options) {
+        const r = resolveOption(c, o);
+        expect(r.text.length).toBeGreaterThan(0);
+      }
+    }
   });
 });

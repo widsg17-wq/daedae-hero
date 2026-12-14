@@ -5,7 +5,7 @@
  * 확정치(check.sure)는 1층 기준 — 층마다 자동으로 커짐(logic/events sureValue).
  * 금화 수치도 1층 기준 — 층마다 커짐.
  */
-import { vaultUpTarget, type StoryEvent } from '../logic/events';
+import { ghostAncestor, vaultUpTarget, type StoryEvent } from '../logic/events';
 
 import { TRAIT_BY_ID } from './traits';
 
@@ -519,6 +519,90 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '몽땅 쓸어 담는다 (금화 대량 · 저주 확정)', result: { text: '주머니가 터질 듯 무거워졌다. 그리고 등 뒤가 서늘해졌다.', rewards: [{ t: 'gold', n: 90 }, { t: 'curse' }] } },
       { label: '한 줌만 집는다 (50% 저주)', result: { text: '조심스럽게 한 줌만 쥐었다…', rewards: [{ t: 'gold', n: 25 }, { t: 'chance', p: 0.5, yes: [{ t: 'curse' }], yesText: '손바닥에 해골 문양이 번졌다. (50%)', noText: '아무 일도 일어나지 않았다. (50%)' }] } },
       { label: '손대지 않는다', result: { text: '탐욕은 가문을 망친다. 선조의 말씀이다.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-14 오후) ─────────
+  {
+    id: 'ghost_knight',
+    kind: 'encounter',
+    title: '선대 용사의 망령',
+    sprite: 'knight_m_idle',
+    desc: '희미하게 빛나는 갑옷 차림의 망령이 앞을 막는다. {ancestor}이다.\n"{afloor}층, {cause}… 거기서 내 여정은 끝났다. 후손아, 내 이야기를 들어 다오."',
+    when: (c) => !!ghostAncestor(c.legacy),
+    options: [
+      { label: '선조의 이야기를 듣는다 (사인에 맞는 축복)', result: { text: '망령이 마지막 싸움을 들려주었다. 이야기가 끝나자 차가운 손이 어깨에 얹혔다.', rewards: [{ t: 'ancestorBlessing' }] } },
+      { label: '원수를 갚겠다고 맹세한다 (다음 3번 전투 피해 +25%)', result: { text: '"그 말, 믿겠다." 망령의 눈빛이 칼날처럼 번뜩였다.', rewards: [{ t: 'buff', id: 'might', battles: 3 }] } },
+      { label: '고개 숙여 인사하고 지나간다', result: { text: '망령이 고개를 끄덕이고 흩어졌다.' } },
+    ],
+  },
+  {
+    id: 'herbalist',
+    kind: 'encounter',
+    title: '약초꾼',
+    sprite: 'elf_f_idle',
+    desc: '바구니 가득 풀을 캔 약초꾼이 콧노래를 부른다.\n"다친 데 있수? 싸게 해 드리지. 아, 그쪽 보라색 풀은 만지지 마쇼."',
+    options: [
+      { label: '약초를 산다 (HP 50% 회복)', gold: 12, result: { text: '쓰디쓴 약초를 씹자 상처가 아물었다.', rewards: [{ t: 'hp', ratio: 0.5 }] } },
+      { label: '보라색 독초를 맛본다 (HP −20%, 영혼)', result: { text: '혀끝이 타들어 가고 눈앞에 저승이 어른거렸다… 무언가가 보였다.', rewards: [{ t: 'hp', ratio: -0.2 }, { t: 'souls', n: 4 }] } },
+      { label: '약초 다루는 법을 배운다 (실패: HP −10%)', check: { stat: 'int', sure: 22 }, success: { text: '"오, 눈썰미가 좋구먼!" 약초꾼이 비법을 알려 주었다. 몸이 가벼워진다.', rewards: [{ t: 'hp', ratio: 0.25 }, { t: 'buff', id: 'ward', battles: 2 }] }, fail: { text: '독초와 약초를 헷갈렸다. 입안이 얼얼하다.', rewards: [{ t: 'hp', ratio: -0.1 }] } },
+      { label: '인사만 하고 지나간다', result: { text: '"몸조심하쇼!" 약초꾼이 손을 흔들었다.' } },
+    ],
+  },
+  {
+    id: 'wishing_well',
+    kind: 'event',
+    title: '소원 우물',
+    sprite: 'wall_fountain_mid_blue_anim_f0',
+    desc: '바닥이 보이지 않는 우물. 물 위에 금화가 별처럼 반짝인다.\n돌 테두리에 새겨진 글: "많이 바칠수록 많이 이루리라."',
+    options: [
+      { label: '한 닢 던진다 (축복 15%)', gold: 8, result: { text: '퐁— 금화가 가라앉았다…', rewards: [{ t: 'chance', p: 0.15, yes: [{ t: 'blessing' }], yesText: '우물이 푸르게 빛났다! (15%)', noText: '잔물결만 일었다. (85%)' }] } },
+      { label: '한 주먹 던진다 (축복 40%)', gold: 25, result: { text: '금화가 소나기처럼 쏟아져 들어갔다…', rewards: [{ t: 'chance', p: 0.4, yes: [{ t: 'blessing' }], yesText: '우물이 푸르게 빛났다! (40%)', noText: '우물이 조용히 금화를 삼켰다. (60%)' }] } },
+      { label: '주머니째 던진다 (축복 75%)', gold: 55, result: { text: '묵직한 주머니가 물보라를 일으켰다…', rewards: [{ t: 'chance', p: 0.75, yes: [{ t: 'blessing' }], yesText: '우물 밑에서 빛기둥이 솟았다! (75%)', noText: '…꼬르륵. 아무 일도 없었다. (25%)' }] } },
+      { label: '소원은 스스로 이룬다', result: { text: '우물을 등지고 걸음을 옮겼다.' } },
+    ],
+  },
+  {
+    id: 'mushroom',
+    kind: 'event',
+    title: '빛나는 버섯',
+    sprite: 'flask_big_green',
+    desc: '어두운 동굴 바닥에 버섯이 무리 지어 은은하게 빛난다.\n맛있는 냄새가 난다. 아마도.',
+    options: [
+      {
+        label: '하나 먹어 본다 (축복 15% · 환각 저주 20% · 나머지 회복)',
+        roll: [
+          { p: 0.15, text: '온몸에 빛이 번졌다! 가문의 피가 노래한다. (15%)', rewards: [{ t: 'blessing' }] },
+          { p: 0.2, text: '벽이 춤추고 바닥이 웃는다… 정신을 차려 보니 무언가 잘못됐다. (20%)', rewards: [{ t: 'curse' }] },
+        ],
+        result: { text: '쫄깃하고 고소하다. 기운이 솟는다. (65%)', rewards: [{ t: 'hp', ratio: 0.35 }] },
+      },
+      { label: '따서 팔 거리로 챙긴다', result: { text: '조심조심 버섯을 땄다. 상인이 좋아하겠다.', rewards: [{ t: 'gold', n: 12 }] } },
+      { label: '먹지 않는다', result: { text: '수상한 건 안 먹는다. 선조의 가르침이다.' } },
+    ],
+  },
+  {
+    id: 'chapel',
+    kind: 'event',
+    title: '무너진 예배당',
+    sprite: 'column',
+    desc: '지붕이 무너진 예배당에 달빛이 쏟아진다.\n제단 앞에 서자 핏속의 저주가 욱신거린다.',
+    when: (c) => c.legacy.traits.some((t) => TRAIT_BY_ID[t]?.kind === 'curse'),
+    options: [
+      { label: '무릎 꿇고 기도한다 (저주 하나 50% 제거)', result: { text: '눈을 감고 오래도록 기도했다…', rewards: [{ t: 'chance', p: 0.5, yes: [{ t: 'removeCurse' }], yesText: '달빛이 가슴을 관통했다. (50%)', noText: '저주는 꿈쩍도 하지 않았다. (50%)' }] } },
+      { label: '헌금하고 기도한다 (저주 하나 80% 제거)', gold: 30, result: { text: '헌금함에 금화를 넣고 기도했다…', rewards: [{ t: 'chance', p: 0.8, yes: [{ t: 'removeCurse' }], yesText: '제단의 촛불이 일제히 타올랐다. (80%)', noText: '촛불이 흔들리다 꺼졌다. (20%)' }] } },
+      { label: '조용히 나간다', result: { text: '무너진 문 너머로 달빛이 따라왔다.' } },
+    ],
+  },
+  {
+    id: 'sleeping_ogre',
+    kind: 'event',
+    title: '잠든 오거',
+    sprite: 'ogre_idle',
+    desc: '거대한 오거가 보물 더미를 베고 코를 곤다.\n콧김에 금화가 짤랑짤랑 흔들린다.',
+    options: [
+      { label: '몰래 훔친다 (실패: 오거가 깬다)', check: { stat: 'dex', sure: 24 }, success: { text: '숨도 쉬지 않고 금화와 장비 하나를 빼냈다. 오거는 여전히 쿨쿨.', rewards: [{ t: 'gold', n: 30 }, { t: 'item' }] }, fail: { text: '금화 한 닢이 굴러떨어졌다. 짤랑— 오거의 눈이 번쩍 뜨였다!', battle: { kind: 'elite', elite: 'ogre', reward: [{ t: 'gold', n: 30 }], winText: '오거를 쓰러뜨리고 금화를 챙겼다.' } } },
+      { label: '깨워서 정정당당히 싸운다', result: { text: '"이놈! 일어나라!" 오거가 몽둥이를 집어 들었다.', battle: { kind: 'elite', elite: 'ogre', reward: [{ t: 'gold', n: 40 }, { t: 'item', minRarity: 'rare' }], winText: '오거가 쓰러졌다. 보물 더미가 모두 내 것이다.' } } },
+      { label: '깨우지 않게 지나간다', result: { text: '발끝으로 살금살금 지나갔다.' } },
     ],
   },
 ];
