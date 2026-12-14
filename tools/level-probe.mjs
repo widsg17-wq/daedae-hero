@@ -32,6 +32,8 @@ try {
   for (const starter of ['Digit1', 'Digit2', 'Digit3']) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 720 });
+    page.setDefaultNavigationTimeout(120000);
+    page.setDefaultTimeout(120000);
     const active = () => page.evaluate(() => window.__game.scene.getScenes(true).map((s) => s.scene.key));
     const key = async (k, hold = 60) => {
       await page.keyboard.down(k);
@@ -41,12 +43,18 @@ try {
     const waitScene = async (k) => {
       for (let i = 0; i < 60 && !(await active()).includes(k); i++) await sleep(150);
     };
-    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle0' });
+    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });
     await page.evaluate(() => localStorage.clear());
-    await page.reload({ waitUntil: 'networkidle0' });
+    await page.reload({ waitUntil: 'load' });
     await waitScene('Title');
+    await sleep(600);
+    await key('Digit1'); // 새로 시작 → 세이브 칸 1
+    await waitScene('SaveSlots');
     await sleep(400);
     await key('Digit1');
+    await waitScene('Vault'); // 출발 준비
+    await sleep(500);
+    await key('Enter');
     await waitScene('Departure');
     await sleep(600);
     await key('Space');

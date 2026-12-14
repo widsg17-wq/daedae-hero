@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SKILL_BY_ID } from '../src/data/skills';
-import { densestPoint, inLineBand, meetsReq, orbitPoints, shadowBladeCount } from '../src/logic/skills';
+import { densestPoint, frostSlow, inLineBand, meetsReq, orbitPoints, pickStrikeTargets, shadowBladeCount, thunderCount } from '../src/logic/skills';
 
 const st = (str: number, dex: number, int: number) => ({ str, dex, int });
 
@@ -46,5 +46,40 @@ describe('스킬 트리 확장 (T045)', () => {
     const p = orbitPoints({ x: 10, y: 10 }, 4, 30, 0, 6);
     expect(p).toHaveLength(4);
     for (const q of p) expect(Math.hypot(q.x - 10, q.y - 10)).toBeCloseTo(30);
+  });
+});
+
+describe('지능 계열 보강 (T063)', () => {
+  it('서리 고리·낙뢰가 게임에 나오고 지능 계열이다', () => {
+    expect(SKILL_BY_ID.frostNova?.family).toContain('int');
+    expect(SKILL_BY_ID.thunder?.family).toContain('int');
+    expect(SKILL_BY_ID.frostNova.kind).toBe('spell');
+  });
+
+  it('선행 조건: 서리 고리는 화염구 2, 낙뢰는 연쇄 번개 2 + 지능 12', () => {
+    expect(meetsReq(SKILL_BY_ID.frostNova, { fireball: 1 }, st(5, 5, 5))).toBe(false);
+    expect(meetsReq(SKILL_BY_ID.frostNova, { fireball: 2 }, st(5, 5, 5))).toBe(true);
+    expect(meetsReq(SKILL_BY_ID.thunder, { fireball: 2, chain: 2 }, st(5, 5, 11))).toBe(false);
+    expect(meetsReq(SKILL_BY_ID.thunder, { fireball: 2, chain: 2 }, st(5, 5, 12))).toBe(true);
+  });
+
+  it('둔화: 레벨마다 길어지고 보스는 덜 느려진다', () => {
+    expect(frostSlow(1)).toEqual({ duration: 1.5, factor: 0.5 });
+    expect(frostSlow(5).duration).toBeCloseTo(2.5);
+    expect(frostSlow(3, true).factor).toBeGreaterThan(frostSlow(3).factor);
+  });
+
+  it('낙뢰는 사거리 안에서 HP 많은 적부터 n명', () => {
+    expect(thunderCount(1)).toBe(2);
+    expect(thunderCount(5)).toBe(4);
+    const list = [
+      { id: 'a', x: 10, y: 0, hp: 5 },
+      { id: 'b', x: 20, y: 0, hp: 50 },
+      { id: 'c', x: 500, y: 0, hp: 999 },
+      { id: 'd', x: 0, y: 30, hp: 20 },
+      { id: 'e', x: 0, y: 10, hp: 0 },
+    ];
+    expect(pickStrikeTargets(list, { x: 0, y: 0 }, 220, 2).map((e) => e.id)).toEqual(['b', 'd']);
+    expect(pickStrikeTargets(list, { x: 0, y: 0 }, 220, 9).map((e) => e.id)).toEqual(['b', 'd', 'a']);
   });
 });

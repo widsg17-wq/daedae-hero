@@ -177,3 +177,22 @@ export function orbitPoints(center: Pt, n: number, radius: number, t: number, sp
   }
   return out;
 }
+
+/** 서리 고리 (T063): 둔화 시간(초)·이동 속도 배율. 보스는 절반만 느려짐 */
+export function frostSlow(lv: number, boss = false): { duration: number; factor: number } {
+  const l = Math.max(1, lv);
+  return { duration: 1.5 + 0.25 * (l - 1), factor: boss ? 0.75 : 0.5 };
+}
+
+/** 낙뢰 (T063): 떨어지는 번개 수 — 2개 + 2레벨마다 1개 */
+export function thunderCount(lv: number): number {
+  return 2 + Math.floor(Math.max(1, lv) / 2);
+}
+
+/** 낙뢰 대상: 사거리 안에서 남은 HP가 많은 순으로 n명 (정예·보스를 먼저 노림) */
+export function pickStrikeTargets<T extends Pt & { hp: number }>(list: T[], origin: Pt, range: number, n: number): T[] {
+  return list
+    .filter((e) => e.hp > 0 && Math.hypot(e.x - origin.x, e.y - origin.y) <= range)
+    .sort((a, b) => b.hp - a.hp)
+    .slice(0, Math.max(0, n));
+}

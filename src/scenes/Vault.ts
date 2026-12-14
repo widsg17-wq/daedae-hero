@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from '../audio';
 import { heroSpriteKey } from '../settings';
 import { heirloomLossChance, returnToVault, takeFromVault, VAULT_CARRY } from '../logic/lineage';
+import { genKey } from '../data/genAssets';
 import { state } from '../state';
 import { CELL, drawEquipDoll, itemCell, ItemTip } from '../ui/equipPanel';
 import { button, COLORS, fadeTo, H, panel, txt, W } from '../ui/ui';
@@ -80,7 +81,9 @@ export class VaultScene extends Phaser.Scene {
     const per = STASH_COLS * STASH_ROWS;
     const pages = Math.max(1, Math.ceil(L.vault.length / per));
     this.page = Math.min(this.page, pages - 1);
-    add(txt(this, sx, 34, `${L.familyName} 가문 가보함 (${L.vault.length})  ·  들고 감 ${carried.size}/${VAULT_CARRY}`, 10, COLORS.gold).setOrigin(0.5));
+    const title = add(txt(this, sx, 34, `${L.familyName} 가문 가보함 (${L.vault.length})  ·  들고 감 ${carried.size}/${VAULT_CARRY}`, 10, COLORS.gold).setOrigin(0.5));
+    // 가보함 아이콘 (생성 그림 있으면 제목 왼쪽에)
+    if (this.textures.exists(genKey('icon_vault'))) add(this.add.image(sx - title.width / 2 - 10, 34, genKey('icon_vault')).setDisplaySize(14, 14));
     const gw = STASH_COLS * (CELL + 4);
     add(panel(this, sx, 60 + (STASH_ROWS * (CELL + 4)) / 2 + 4, gw + 14, STASH_ROWS * (CELL + 4) + 14));
     const items = L.vault.slice(this.page * per, this.page * per + per);

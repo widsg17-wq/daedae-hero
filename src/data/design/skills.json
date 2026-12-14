@@ -293,6 +293,62 @@
    "icon": "weapon_red_gem_sword"
   },
   {
+   "id": "frostNova",
+   "name": "서리 고리",
+   "desc": "용사 주위로 서리 고리가 퍼져 닿은 적을 얼리고 잠시 느리게 만든다.",
+   "kind": "spell",
+   "behavior": "frostNova",
+   "stat": "int",
+   "scaling": 0.035,
+   "base": 8,
+   "cooldown": 3.6,
+   "castTime": 0.35,
+   "maxLevel": 5,
+   "req": {
+    "skills": {
+     "fireball": 2
+    }
+   },
+   "family": [
+    "int"
+   ],
+   "icon": "weapon_green_magic_staff"
+  },
+  {
+   "id": "thunder",
+   "name": "낙뢰",
+   "desc": "하늘에서 번개가 떨어져 체력이 많은 적부터 내리친다. 민첩이 높으면 두 번 시전될 수 있다.",
+   "kind": "spell",
+   "behavior": "thunder",
+   "stat": "int",
+   "scaling": 0.04,
+   "base": 15,
+   "cooldown": 3.8,
+   "castTime": 0.45,
+   "maxLevel": 5,
+   "req": {
+    "skills": {
+     "chain": 2
+    },
+    "stats": {
+     "int": 12
+    }
+   },
+   "secondary": [
+    {
+     "stat": "dex",
+     "effect": "doubleCast",
+     "per": 0.003,
+     "max": 0.4
+    }
+   ],
+   "family": [
+    "int",
+    "dex"
+   ],
+   "icon": "weapon_golden_sword"
+  },
+  {
    "id": "bloodOath",
    "name": "피의 맹세",
    "desc": "정예·보스를 쓰러뜨리면 최대 HP의 4% 회복 (레벨당)",

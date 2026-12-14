@@ -766,6 +766,27 @@ try {
   console.log('t045', JSON.stringify(t045));
   if (t045.ids.length !== 4 || t045.orbits < 1 || !(t045.hit > 0)) throw new Error('새 스킬(T045) 발동 실패: ' + JSON.stringify(t045));
   await sleep(500);
+  // 지능 계열 보강 (T063): 서리 고리(피해+둔화)·낙뢰(HP 많은 적부터) 강제 발동
+  const t063 = await page.evaluate(async () => {
+    const b = window.__game.scene.getScene('Battle');
+    const r = window.__dd.run;
+    const saved = { skills: r.hero.skills, equipped: r.hero.equipped };
+    r.hero.skills = { ...saved.skills, frostNova: 3, thunder: 3 };
+    r.hero.equipped = ['frostNova', 'thunder'];
+    const defs = b.equippedDefs();
+    b.player.setPosition(b.boss.x - 30, b.boss.y);
+    const hp0 = b.boss.hp;
+    for (const d of defs) b.fire(d);
+    await new Promise((res) => setTimeout(res, 120));
+    const slowed = b.boss.slowT > 0 && b.boss.slowF < 1;
+    await new Promise((res) => setTimeout(res, 200));
+    r.hero.skills = saved.skills;
+    r.hero.equipped = saved.equipped;
+    return { ids: defs.map((d) => d.id), slowed, hit: hp0 - b.boss.hp };
+  });
+  await shot('16d-int-skills');
+  console.log('t063', JSON.stringify(t063));
+  if (t063.ids.length !== 2 || !t063.slowed || !(t063.hit > 0)) throw new Error('지능 스킬(T063) 발동 실패: ' + JSON.stringify(t063));
   // 사운드 (T020): 보스 방 전용 곡을 처음 쓸 때 받아서 재생, 층별 곡 파일 확인
   const music = await page.evaluate(async () => {
     const g = window.__game;

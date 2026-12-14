@@ -13,7 +13,7 @@ import { bossPhase, byPhase, chooseBossPattern, crossAngles, enteredPhase2, hitB
 import { CastSystem } from '../logic/castQueue';
 import { applyRoomClearHeal, deriveHero, tickBuffs, type Derived, type Run } from '../logic/lineage';
 import { Rng, newSeed } from '../logic/rng';
-import { augmentDamageMult, densestPoint, inLineBand, orbitPoints, shadowBladeCount } from '../logic/skills';
+import { augmentDamageMult, densestPoint, frostSlow, inLineBand, orbitPoints, pickStrikeTargets, shadowBladeCount, thunderCount } from '../logic/skills';
 import { newChargeState, splitOffsets, stealAmount, stepCharge, THIEF_FLEE_SPEED, THIEF_FLEE_TIME, type ChargeState } from '../logic/monsters';
 import { effectSum } from '../logic/equipment';
 import { recordKill } from '../logic/bestiary';
@@ -27,6 +27,7 @@ import { state } from '../state';
 import { UI_ZOOM } from '../ui/ui';
 
 type RoomKind = 'battle' | 'elite' | 'boss';
+const FROST_TINT = 0x81d4fa;
 
 type Enemy = Phaser.Physics.Arcade.Sprite & {
   /** 생성 정지 그림 사용 (애니메이션 없음) */
@@ -38,6 +39,8 @@ type Enemy = Phaser.Physics.Arcade.Sprite & {
   stolen?: number; fleeT?: number;
   /** 타격감: 원래 크기·찌그러짐 트윈 (T019) */
   baseS?: number; squashTw?: Phaser.Tweens.Tween;
+  /** 서리 고리 둔화 (T063): 남은 시간·속도 배율 */
+  slowT?: number; slowF?: number;
 };
 /** 보스 패턴 상태: busy 동안 제자리(예고·시전), 끝나면 action 실행 */
 type BossAction =
@@ -540,6 +543,10 @@ export class BattleScene extends Phaser.Scene {
         return this.castShadowBlade(def, lv);
       case 'meteor':
         return this.castMeteor(def, lv);
+      case 'frostNova':
+        return this.castFrostNova(def, lv);
+      case 'thunder':
+        return this.castThunder(def, lv);
     }
   }
 
@@ -637,6 +644,62 @@ export class BattleScene extends Phaser.Scene {
     }
     for (const ob of this.orbits) if (ob.t >= ob.life) for (const img of ob.imgs) img.destroy();
     this.orbits = this.orbits.filter((ob) => ob.t < ob.life);
+  }
+
+  /** 서리 고리 (T063): 용사 주위로 퍼지는 고리 — 피해 + 둔화(보스는 약하게) */
+  private castFrostNova(def: SkillDef, lv: number): void {
+    const reach = 52 * this.rangeMult(def);
+    const ring = this.add.image(this.player.x, this.player.y + 4, 'ring').setDepth(500).setScale(0.2).setTint(FROST_TINT);
+    this.tweens.add({ targets: ring, scale: reach / 30, alpha: 0, duration: 360, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+    this.burst(this.player.x, this.player.y + 4, 8, 0xe1f5fe);
+    sfx(this, 'slash', 0.4, 1.7);
+    const dmg = this.dmgFor(def);
+    for (const o of [...this.enemies.getChildren()]) {
+      const e = o as Enemy;
+      if (!e.active || e.hp <= 0) continue;
+      if (Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) > reach + e.def.radius) continue;
+      const sl = frostSlow(lv, !!e.isBoss);
+      e.slowT = Math.max(e.slowT ?? 0, sl.duration);
+      e.slowF = sl.factor;
+      this.hurtEnemy(e, dmg, null);
+      if (e.active && e.hp > 0) this.restoreTint(e);
+    }
+  }
+
+  /** 낙뢰 (T063): 사거리 안에서 체력 많은 적부터 번개가 떨어짐 (짧은 예고 후 판정) */
+  private castThunder(def: SkillDef, lv: number): void {
+    const live = this.enemies.getChildren().filter((o) => (o as Enemy).active && (o as Enemy).hp > 0) as Enemy[];
+    const targets = pickStrikeTargets(live, { x: this.player.x, y: this.player.y }, 220, thunderCount(lv));
+    if (!targets.length) return;
+    const dmg = this.dmgFor(def);
+    targets.forEach((e, i) => {
+      this.time.delayedCall(i * 90, () =>
+        this.withSrc(def.id, () => {
+          if (!e.active || e.hp <= 0) return;
+          const g = this.add.graphics().setDepth(650);
+          g.lineStyle(3, 0xfff59d, 1);
+          let x = e.x, y = e.y - 120;
+          g.beginPath();
+          g.moveTo(x, y);
+          for (let k = 1; k <= 5; k++) {
+            x = e.x + (k < 5 ? (this.rng.next() - 0.5) * 14 : 0);
+            y = e.y - 120 + (120 * k) / 5;
+            g.lineTo(x, y);
+          }
+          g.strokePath();
+          this.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
+          this.impactFx(e.x, e.y + 2, 14, 0xfff59d);
+          sfx(this, 'hit', 0.45, 1.9);
+          // 맞은 적 바로 옆(반지름 14)도 살짝 감전
+          for (const o of [...this.enemies.getChildren()]) {
+            const n = o as Enemy;
+            if (n === e || !n.active || n.hp <= 0) continue;
+            if (Phaser.Math.Distance.Between(n.x, n.y, e.x, e.y) <= 14 + n.def.radius) this.hurtEnemy(n, dmg * 0.4, null);
+          }
+          this.hurtEnemy(e, dmg, null);
+        }),
+      );
+    });
   }
 
   /** 메테오 (T045): 적이 가장 붐비는 곳에 붉은 예고(0.7초) 뒤 낙하. 5레벨부터 2개 */
@@ -850,6 +913,10 @@ export class BattleScene extends Phaser.Scene {
       const e = o as Enemy;
       if (!e.active || e.hp <= 0) continue;
       e.hitCd -= dt;
+      if (e.slowT! > 0) {
+        e.slowT! -= dt;
+        if (e.slowT! <= 0) this.restoreTint(e);
+      }
       // 정지 그림 몹은 움직일 때 좌우로 뒤뚱
       if (e.genArt && !e.isBoss) e.setAngle(e.body && e.body.velocity.lengthSq() > 4 ? Math.sin(this.time.now / 70 + e.wob!) * 8 : 0);
       if (this.cleared) {
@@ -873,7 +940,7 @@ export class BattleScene extends Phaser.Scene {
         this.thiefFlee(e, dt);
         continue;
       }
-      this.physics.moveToObject(e, this.player, e.def.speed);
+      this.physics.moveToObject(e, this.player, this.spd(e));
       this.faceEnemy(e, this.player.x);
       e.setDepth(e.y);
     }
@@ -910,7 +977,7 @@ export class BattleScene extends Phaser.Scene {
       e.setVelocity(e.chgDir!.x * cfg.speed, e.chgDir!.y * cfg.speed);
     } else if (ev === 'end') e.setVelocity(0, 0);
     if (st.phase === 'chase') {
-      this.physics.moveToObject(e, this.player, e.def.speed);
+      this.physics.moveToObject(e, this.player, this.spd(e));
       this.faceEnemy(e, this.player.x);
     } else if (st.phase !== 'dash') e.setVelocity(0, 0);
   }
@@ -927,7 +994,7 @@ export class BattleScene extends Phaser.Scene {
   private thiefFlee(e: Enemy, dt: number): void {
     e.fleeT! -= dt;
     const a = Math.atan2(e.y - this.player.y, e.x - this.player.x);
-    const v = e.def.speed * THIEF_FLEE_SPEED;
+    const v = this.spd(e) * THIEF_FLEE_SPEED;
     e.setVelocity(Math.cos(a) * v, Math.sin(a) * v);
     this.faceEnemy(e, e.x + Math.cos(a));
     e.setDepth(e.y);
@@ -956,10 +1023,10 @@ export class BattleScene extends Phaser.Scene {
   private rangedLogic(e: Enemy, dt: number): void {
     const r = e.def.ranged!;
     const d = Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y);
-    if (d > r.range) this.physics.moveToObject(e, this.player, e.def.speed);
+    if (d > r.range) this.physics.moveToObject(e, this.player, this.spd(e));
     else if (d < r.range * 0.5) {
       const a = Math.atan2(e.y - this.player.y, e.x - this.player.x);
-      e.setVelocity(Math.cos(a) * e.def.speed * 0.8, Math.sin(a) * e.def.speed * 0.8);
+      e.setVelocity(Math.cos(a) * this.spd(e) * 0.8, Math.sin(a) * this.spd(e) * 0.8);
     } else e.setVelocity(0, 0);
     this.faceEnemy(e, this.player.x);
     e.setDepth(e.y);
@@ -1024,7 +1091,7 @@ export class BattleScene extends Phaser.Scene {
       }
       return;
     }
-    this.physics.moveToObject(b, this.player, b.def.speed * (phase === 2 ? 1.25 : 1));
+    this.physics.moveToObject(b, this.player, this.spd(b) * (phase === 2 ? 1.25 : 1));
     this.faceEnemy(b, this.player.x);
     this.playBoss(b, 'run');
     this.bossBrain.timer -= dt;
@@ -1294,6 +1361,19 @@ export class BattleScene extends Phaser.Scene {
     if (got > 0) this.floatText(this.player.x, this.player.y - 20, `+${got} ${label}`, '#a5d6a7');
   }
 
+  /** 이동 속도 (서리 고리 둔화 반영) */
+  private spd(e: Enemy): number {
+    return e.def.speed * (e.slowT! > 0 ? e.slowF ?? 1 : 1);
+  }
+
+  /** 원래 색으로 (둔화 중이면 서리색) */
+  private restoreTint(e: Enemy): void {
+    if (e.shielded) return;
+    if (e.slowT! > 0) e.setTint(FROST_TINT);
+    else if (e.def.tint) e.setTint(e.def.tint);
+    else e.clearTint();
+  }
+
   hurtEnemy(e: Enemy, dmg: number, knock: Phaser.Math.Vector2 | null): void {
     if (!e.active || e.hp <= 0) return;
     if (e.shielded) return void this.floatText(e.x, e.y - 10, '무적', '#90a4ae');
@@ -1305,11 +1385,7 @@ export class BattleScene extends Phaser.Scene {
     this.squash(e, crit ? 0.35 : 0.2);
     if (crit) this.feel('small');
     e.setTintFill(0xffffff);
-    this.time.delayedCall(60, () => {
-      if (!e.active) return;
-      if (e.def.tint) e.setTint(e.def.tint);
-      else e.clearTint();
-    });
+    this.time.delayedCall(60, () => e.active && this.restoreTint(e));
     const kb = knock ? knockbackMult({ isBoss: e.isBoss, isElite: e.isElite, scale: e.def.scale }) : 0;
     if (knock && kb > 0) {
       e.setVelocity(knock.x * KNOCKBACK_SPEED * kb, knock.y * KNOCKBACK_SPEED * kb);
