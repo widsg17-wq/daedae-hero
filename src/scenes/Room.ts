@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { floorTile } from '../ui/genArt';
-import { anim, ATLAS, CAST, heroBase } from '../data/sprites';
+import { anim, ATLAS, CAST } from '../data/sprites';
 import { genKey } from '../data/genAssets';
 import { STORY_EVENTS } from '../data/storyEvents';
 import { availableEvents, cleansePrice, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
@@ -705,14 +705,9 @@ export class RoomScene extends Phaser.Scene {
     ]);
   }
 
+  /** 마왕 토벌 → 엔딩 연출 씬 (T047) */
   private ending(): void {
-    const run = state.run!;
-    const L = state.legacy;
-    this.show('마왕 토벌!', `${run.hero.name}이(가) 마왕을 쓰러뜨렸다!\n${L.familyName} 가문 ${run.hero.generation}대 만의 숙원이 이루어졌다.\n\n드워프들이 이번엔 빈 수레를 끌고 와서 축하해 주었다.`, anim(heroBase(run.hero)), [
-      { label: '가문의 연대기에 기록한다', run: () => {
-        fadeTo(this, 'Legacy', { cause: '마왕 토벌 후 은퇴', victory: true });
-      } },
-    ]);
+    fadeTo(this, 'Ending', undefined, 800);
   }
 }
 

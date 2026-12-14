@@ -4,7 +4,7 @@ import { choicesFrom, generateFinalMap, generateMap, isRevealed, mapForFloor, RO
 import { addAugment, augmentOptions, equipSkill, hasFreeSlot, learnSkill, meetsReq, offerSkills, rollAugment, AUGMENT_PITY } from '../src/logic/skills';
 import { SKILL_BY_ID, SKILLS } from '../src/data/skills';
 import { castSpeedFor, cooldownSpeedFor, evasionFor, maxHpFor, moveSpeedFor, skillDamage, type Stats } from '../src/logic/stats';
-import { awakenLegacySkill, computeCarry, removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { awakenLegacySkill, legacySkillState, computeCarry, removeTrait, returnToVault, takeFromVault, traitLevel, upgradeTrait, VAULT_CARRY, SAVE_VERSION, addTrait, applyRoomClearHeal, bequeath, buyUpgrade, createHeir, deriveHero, equipItem, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { clearSave, isRecovered, loadSave, migrate, resumeTarget, slotSummary, writeSave } from '../src/logic/save';
 import { SUB_STATS, equipInto, generateItem, isTwoHanded, itemPrice, rollRarity, type Equipment } from '../src/logic/equipment';
 import { CastSystem } from '../src/logic/castQueue';
@@ -417,8 +417,11 @@ describe('lineage', () => {
     const h = next.hero;
     expect(h.skills.slash ?? 0).toBe(0); // 배우기 전엔 없음
     expect(awakenLegacySkill(h)).toBeNull();
+    expect(legacySkillState(h, 'slash')).toBe('dormant');
+    expect(legacySkillState(h, 'dagger')).toBeNull();
     h.skills.slash = 1; // 배움(해제)
     expect(awakenLegacySkill(h)?.id).toBe('slash');
+    expect(legacySkillState(h, 'slash')).toBe('awakened');
     expect(h.skills.slash).toBe(4);
     expect(h.augments.slash?.length).toBe(1);
     expect(awakenLegacySkill(h)).toBeNull(); // 한 번만

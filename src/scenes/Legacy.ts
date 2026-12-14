@@ -51,7 +51,8 @@ export class LegacyScene extends Phaser.Scene {
   private header(sub: string): void {
     const L = state.legacy;
     this.objs.push(txt(this, W / 2, 24, `${L.familyName} 가문의 계승`, 18, COLORS.gold).setOrigin(0.5));
-    this.objs.push(txt(this, W / 2, 46, sub, 10, COLORS.dim).setOrigin(0.5));
+    // 여러 줄이어도 제목과 겹치지 않게 위쪽 기준으로
+    this.objs.push(txt(this, W / 2, 38, sub, 10, COLORS.dim).setOrigin(0.5, 0));
   }
 
   /**

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { legacySkillState } from '../logic/lineage';
 import { hasGen, skillIcon } from '../ui/genArt';
 import { genKey } from '../data/genAssets';
 import { BOSS_ART } from '../data/bosses';
@@ -102,6 +103,9 @@ export class BattleUIScene extends Phaser.Scene {
         ids.forEach((id, i) => {
           const def = SKILL_BY_ID[id];
           const x = 66 + i * (S + 5);
+          // 이어받은 가문 비전: 바깥 금테 (T083) — 글자는 Lv·쿨다운과 겹쳐 빼고 스킬 트리에 👑로 표시
+          const heir = legacySkillState(b.run.hero, id) === 'awakened';
+          if (heir) this.bar.add(this.add.rectangle(x, y, S + 4, S + 4, 0xffd54f));
           this.bar.add(this.add.rectangle(x, y, S, S, 0x241c31));
           this.bar.add(skillIcon(this, x, y, def, 24));
           const cover = this.add.rectangle(x - S / 2, y + S / 2, S, 0, 0x000000, 0.65).setOrigin(0, 1);

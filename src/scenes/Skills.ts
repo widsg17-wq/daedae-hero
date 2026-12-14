@@ -3,7 +3,7 @@ import { hasGen, skillIcon } from '../ui/genArt';
 import { genKey } from '../data/genAssets';
 import { sfx } from '../audio';
 import { augmentText, KIND_NAME, KIND_POWER, SKILLS, SLOTS, type SkillDef, type SkillKind } from '../data/skills';
-import { deriveHero, type Derived } from '../logic/lineage';
+import { deriveHero, legacySkillState, type Derived } from '../logic/lineage';
 import { augmentDamageMult, equipSkill, equippedOfKind, meetsReq, reqText, unequipSkill } from '../logic/skills';
 import { skillDamage, STAT_INFO } from '../logic/stats';
 import { state } from '../state';
@@ -106,11 +106,12 @@ export class SkillsScene extends Phaser.Scene {
     // 가문 비전 스킬 (오너 2026-12-13): 배우면 레벨·추가 효과를 이어받는다
     const ls = hero.legacySkill;
     const heir = ls && !ls.awakened && ls.id === s.id;
-    const sub = `${fam} · ${heir ? `👑 비전 Lv.${ls.lv} — 배우면 이어받음` : owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '등장 가능' : '잠김'}`;
+    const awakened = legacySkillState(hero, s.id) === 'awakened'; // 이어받은 비전 (T083)
+    const sub = `${fam} · ${heir ? `👑 비전 Lv.${ls.lv} — 배우면 이어받음` : `${awakened ? '👑 비전 · ' : ''}${owned ? (equipped ? (s.kind === 'passive' ? '적용 중' : '장착') : '보관') : unlockable ? '등장 가능' : '잠김'}`}`;
     const sel = this.selected === s.id;
     const bg = panel(this, x, y, w, 30, equipped ? 0x1f3324 : 0x1c1626).setAlpha(owned || unlockable ? 1 : 0.6);
     if (sel) bg.setStrokeStyle(2, 0xffe082);
-    else if (heir) bg.setStrokeStyle(1, 0xffd54f);
+    else if (heir || awakened) bg.setStrokeStyle(1, 0xffd54f);
     const t1 = txt(this, x - w / 2 + 20, y - 7, label, 8, color).setOrigin(0, 0.5);
     const t2 = txt(this, x - w / 2 + 20, y + 7, sub, 7, COLORS.dim).setOrigin(0, 0.5);
     const icon = skillIcon(this, x - w / 2 + 10, y, s, 14).setAlpha(owned ? 1 : 0.5);
@@ -155,6 +156,8 @@ export class SkillsScene extends Phaser.Scene {
     const ls = hero.legacySkill;
     if (ls && !ls.awakened && ls.id === s.id) {
       lines.push(`👑 가문 비전: 배우면 Lv.${ls.lv}${ls.augments?.length ? ` + 추가 효과 ${ls.augments.length}개` : ''}를 이어받는다. 못 배우고 죽으면 사라진다.`);
+    } else if (ls && ls.awakened && ls.id === s.id) {
+      lines.push(`👑 가문 비전: 선대에게서 Lv.${ls.lv}${ls.augments?.length ? ` + 추가 효과 ${ls.augments.length}개` : ''}를 이어받았다.`);
     }
     lines.push('');
     lines.push(s.desc);

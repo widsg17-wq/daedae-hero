@@ -329,7 +329,8 @@ try {
   // 같은 부위 장비 획득 → 교체할지 묻고, 교체하면 이전 장비는 버림 (오너 2026-12-13)
   const swapOld = await page.evaluate(() => {
     const eq = window.__dd.run.hero.equipment;
-    const slot = ['helmet', 'chest', 'legs', 'gloves', 'boots', 'ring', 'necklace', 'weapon1'].find((k) => eq[k]);
+    // 빈 칸이 남아 있으면 교체 대신 자동 장착되므로(한손 무기 + 빈 무기 2칸) 그런 경우는 고르지 않는다
+    const slot = ['helmet', 'chest', 'legs', 'gloves', 'boots', 'ring', 'necklace', 'weapon1'].find((k) => eq[k] && (k !== 'weapon1' || eq.weapon2));
     if (!slot) return null;
     const old = eq[slot];
     const it = { uid: 'smoke-swap', base: old.base, rarity: 'epic', floor: 1, opts: { atk: 3 }, effects: [] };
@@ -735,6 +736,7 @@ try {
     // 상태창 확인용: 액션 2개(큐 밀림) + 자동 시전 1개
     r.hero.skills = { slash: 1, spin: 1, fireball: 1 };
     r.hero.equipped = ['slash', 'spin', 'fireball'];
+    if (r.hero.legacySkill?.id === 'slash') r.hero.legacySkill.awakened = true; // T083: 이어받은 비전 표시(금테·'비전')
     r.currentNode = r.map.columns[r.map.columns.length - 1][0];
     window.__game.scene.start('Battle', { type: 'boss' });
   });
@@ -908,6 +910,44 @@ try {
   await sleep(800);
   await shot('28c-resume-battle');
   console.log('resume', await page.evaluate(() => ({ pending: window.__dd.run.pendingRoom, kind: window.__game.scene.getScene('Battle').kind })));
+
+  // T047: 3층 클리어 → 마왕의 탑 지도(소개 띠·붉은 밤) → 엔딩(문구 → 연대기 → 기록) → 계승
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key));
+    window.__dd.run.floor = 3;
+    window.__dd.run.pendingRoom = null;
+    g.scene.start('Room', { type: 'floorclear' });
+  });
+  await expectScene('Room');
+  await sleep(500);
+  await key('Digit1');
+  await expectScene('Map');
+  if (!(await page.evaluate(() => window.__dd.run.map.final))) throw new Error('3층 클리어 후 마왕의 탑이 아님');
+  await sleep(1000);
+  await shot('29-tower-map');
+  await page.evaluate(() => {
+    const L = window.__dd.legacy;
+    if (L.graves.length < 3) L.graves.push({ name: '용돌쇠', generation: 1, floor: 2, level: 11, cause: '해골왕에게 쓰러짐' }, { name: '용말순', generation: 1, floor: 4, level: 24, cause: '마왕에게 쓰러짐' });
+    const g = window.__game;
+    g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key));
+    g.scene.start('Room', { type: 'ending' });
+  });
+  await expectScene('Ending');
+  await sleep(2600);
+  await shot('30-ending-intro');
+  await page.evaluate(() => window.__game.scene.getScene('Ending').advance());
+  await sleep(2200);
+  await shot('30b-ending-chronicle');
+  await page.evaluate(() => window.__game.scene.getScene('Ending').advance());
+  await sleep(1000);
+  await shot('30c-ending-outro');
+  await key('Digit1');
+  await expectScene('Legacy', 4000);
+  const lastCause = await page.evaluate(() => window.__dd.legacy.graves.at(-1).cause);
+  if (!lastCause.includes('토벌')) throw new Error('엔딩 후 묘비 사인: ' + lastCause);
+  await sleep(500);
+  await shot('30d-ending-legacy');
 } catch (e) {
   ok = false;
   console.error('SMOKE FAIL:', e.message);

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { floorTile } from '../ui/genArt';
+import { drawTowerScene, embers } from '../ui/towerArt';
 import { anim, ATLAS } from '../data/sprites';
 import { heroSpriteKey, settings } from '../settings';
 import { bgm, sfx } from '../audio';
@@ -44,8 +45,15 @@ export class MapScene extends Phaser.Scene {
     const pos = (n: MapNode) => ({ x: MARGIN_X + n.col * COL_GAP, y: TOP + n.y * MAP_H });
 
     // 배경
-    this.add.rectangle(worldW / 2, H / 2, worldW, H, 0x1a1424);
-    for (let x = 0; x < worldW; x += 32) for (let y = 40; y < H; y += 32) floorTile(this, x + 16, y + 16).setScale(2).setAlpha(0.07);
+    if (map.final) {
+      // 마왕의 탑 (T047): 붉은 밤하늘과 탑 실루엣을 화면에 고정, 불티가 올라온다
+      for (const o of drawTowerScene(this, W, H, 'night', 'scene_tower_bg')) (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
+      this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.35).setScrollFactor(0);
+      embers(this, W, H, 'night', 1).setScrollFactor(0);
+    } else {
+      this.add.rectangle(worldW / 2, H / 2, worldW, H, 0x1a1424);
+      for (let x = 0; x < worldW; x += 32) for (let y = 40; y < H; y += 32) floorTile(this, x + 16, y + 16).setScale(2).setAlpha(0.07);
+    }
 
     // 경로
     const g = this.add.graphics();
@@ -150,6 +158,19 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-K', () => this.scene.start('Skills', { overlay: false }));
     this.input.keyboard?.on('keydown-I', () => this.scene.start('Inventory'));
     this.input.keyboard?.on('keydown-ESC', () => this.openPause());
+    if (map.final && !run.currentNode) this.towerTitle();
+  }
+
+  /** 마왕의 탑 첫 입장 소개 띠 (T047) — 입력은 막지 않는다 */
+  private towerTitle(): void {
+    const band = this.add.rectangle(W / 2, H / 2 - 20, W, 74, 0x000000, 0.75).setScrollFactor(0).setDepth(200);
+    const t1 = txt(this, W / 2, H / 2 - 32, '마왕의 탑', 24, '#ff8a80').setOrigin(0.5).setScrollFactor(0).setDepth(201).setStroke('#2a0000', 4);
+    const t2 = txt(this, W / 2, H / 2 - 4, '되돌아갈 길은 없다. 정예의 길 끝에 마왕이 기다린다.', 10, COLORS.dim).setOrigin(0.5).setScrollFactor(0).setDepth(201);
+    const all = [band, t1, t2];
+    all.forEach((o) => o.setAlpha(0));
+    this.tweens.add({ targets: all, alpha: 1, duration: 500 });
+    this.tweens.add({ targets: t1, scale: { from: 1.25, to: 1 }, duration: 600, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: all, alpha: 0, delay: 2400, duration: 600, onComplete: () => all.forEach((o) => o.destroy()) });
   }
 
   /** 일시정지 메뉴 (T017) — 지도에서도 옵션·포기 */

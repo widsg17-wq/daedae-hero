@@ -383,6 +383,13 @@ export function awakenLegacySkill(hero: Hero): CarriedSkill | null {
   return ls;
 }
 
+/** 가문 비전 표시 (T083): 'dormant' 아직 못 배움(배우면 이어받음) / 'awakened' 이어받아 쓰는 중 / null 비전 아님 */
+export function legacySkillState(hero: Hero, id: string): 'dormant' | 'awakened' | null {
+  const ls = hero.legacySkill;
+  if (!ls || ls.id !== id) return null;
+  return ls.awakened ? 'awakened' : 'dormant';
+}
+
 /** 계승 결정: 아이템 하나를 보관 또는 다음 세대 장착 */
 /**
  * 유품은 항상 가보함에 저장된다 (오너 2026-12-12): 사망 → "가보함에 저장됨" 알림 → 출발 전 가보함에서 골라 들고 감.

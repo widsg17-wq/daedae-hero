@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { floorTile, hasGen } from '../ui/genArt';
+import { embers } from '../ui/towerArt';
 import { anim, ATLAS, CAST, firstFrame } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { genKey } from '../data/genAssets';
@@ -267,6 +268,7 @@ export class BattleScene extends Phaser.Scene {
     // 층별 분위기
     const tint = [0, 0, 0x1b2a1b, 0x3a1010, 0x2a0d3a][Math.min(4, this.run.floor)];
     if (tint) this.add.rectangle(WORLD_W / 2, WORLD_H / 2, WORLD_W, WORLD_H, tint, 0.25).setDepth(2);
+    if (this.run.map.final) embers(this, WORLD_W, WORLD_H, 'night', 3); // 마왕의 탑: 바닥에서 불티 (T047)
     this.add.rectangle(WORLD_W / 2, WORLD_H / 2, WORLD_W, WORLD_H, 0x000000, 0).setStrokeStyle(24, 0x000000, 0.35).setDepth(50);
   }
 
