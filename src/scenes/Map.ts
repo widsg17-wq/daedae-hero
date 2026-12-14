@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { floorTile } from '../ui/genArt';
+import { attachLooks, floorTile, heroLookKeys } from '../ui/genArt';
 import { drawTowerScene, embers } from '../ui/towerArt';
 import { anim, ATLAS } from '../data/sprites';
 import { heroSpriteKey, settings } from '../settings';
@@ -101,7 +101,7 @@ export class MapScene extends Phaser.Scene {
       if (past) circle.setAlpha(0.35);
       if (here) {
         const hk = genKey(`hero_${heroSpriteKey(run.hero)}`);
-        if (this.textures.exists(hk)) this.add.image(p.x, p.y - r - 12, hk);
+        if (this.textures.exists(hk)) attachLooks(this, this.add.image(p.x, p.y - r - 12, hk), heroLookKeys(this, run.hero));
         else this.add.sprite(p.x, p.y - r - 12, ATLAS).play(anim(heroSpriteKey(run.hero)));
       }
       if (isChoice) this.tweens.add({ targets: circle, scale: 1.18, yoyo: true, repeat: -1, duration: 500 });

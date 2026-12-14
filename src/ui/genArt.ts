@@ -34,3 +34,43 @@ export function floorTile(scene: Phaser.Scene, x: number, y: number, fallback = 
   if (hasGen(scene, 'tile_floor_1')) return scene.add.image(x, y, genKey('tile_floor_1')).setFlip(!!(flip & 1), !!(flip & 2));
   return scene.add.image(x, y, ATLAS, fallback);
 }
+
+/**
+ * 전설 장비 외형 (오너 2026-12-14): 전설 무기·투구·갑옷을 끼면 용사 그림 위에 외형 그림을 겹친다.
+ * 그림 id: look_<부위>_<장비 id> (예: look_helmet_first_hero_helm). 용사 그림과 같은 캔버스·자세, 투명 배경.
+ * 그림이 없으면 아무것도 하지 않는다 (지금은 여지만).
+ */
+const LOOK_SLOTS = ['chest', 'helmet', 'weapon1'] as const;
+export function heroLookKeys(scene: Phaser.Scene, hero: { equipment: Partial<Record<string, { base: string; rarity: string } | undefined>> }): string[] {
+  const out: string[] = [];
+  for (const slot of LOOK_SLOTS) {
+    const it = hero.equipment[slot];
+    if (!it || it.rarity !== 'legendary') continue;
+    const id = `look_${slot}_${it.base}`;
+    if (hasGen(scene, id)) out.push(genKey(id));
+  }
+  return out;
+}
+
+/** 외형 그림을 대상(용사 그림) 위에 겹치고 매 프레임 위치·뒤집기·기울기·크기를 맞춘다 */
+export function attachLooks(scene: Phaser.Scene, target: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, keys: string[]): Phaser.GameObjects.Image[] {
+  if (!keys.length) return [];
+  const imgs = keys.map((k) => scene.add.image(target.x, target.y, k));
+  const sync = () => {
+    if (!target.active) return;
+    imgs.forEach((im, i) => {
+      im.setPosition(target.x, target.y)
+        .setOrigin(target.originX, target.originY)
+        .setScale(target.scaleX, target.scaleY)
+        .setFlip(target.flipX, target.flipY)
+        .setAngle(target.angle)
+        .setAlpha(target.alpha)
+        .setVisible(target.visible)
+        .setDepth(target.depth + 0.01 * (i + 1));
+    });
+  };
+  sync();
+  scene.events.on('postupdate', sync);
+  scene.events.once('shutdown', () => scene.events.off('postupdate', sync));
+  return imgs;
+}

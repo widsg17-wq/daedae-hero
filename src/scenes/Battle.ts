@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { floorTile, hasGen } from '../ui/genArt';
+import { attachLooks, floorTile, hasGen, heroLookKeys } from '../ui/genArt';
 import { embers } from '../ui/towerArt';
 import { anim, ATLAS, CAST, firstFrame } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
@@ -176,6 +176,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.heroGen) {
       this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, heroGen);
       this.player.body!.setSize(10, 10).setOffset(3, this.player.height - 12);
+      attachLooks(this, this.player, heroLookKeys(this, this.run.hero)); // 전설 장비 외형 (오너 2026-12-14)
     } else {
       this.player = this.physics.add.sprite(WORLD_W / 2, WORLD_H / 2, ATLAS, firstFrame(this.look)).play(anim(this.look));
       this.player.body!.setSize(10, 10).setOffset(3, 16);

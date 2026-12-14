@@ -1,7 +1,7 @@
 import { heroBase } from './data/sprites';
 /** 설정 (GDD 7.1) — 세이브와 별도 저장 */
 export type GenderSetting = 'random' | 'm' | 'f';
-/** 용사는 항상 인간 (오너 2026-12-12: 엘프·드워프 등 외형 선택 불필요). 디자인 교체는 그림 요청(hero_knight_*)으로 */
+/** 용사는 햄스터 (오너 2026-12-14, 이전 '항상 인간' 대체 — 생성 그림 gen:hero_knight_m/f). 외형 선택 없음. 디자인 교체는 그림 요청(hero_knight_*)으로 */
 export type HeroLook = 'knight';
 export interface Settings {
   showDeathScene: boolean;

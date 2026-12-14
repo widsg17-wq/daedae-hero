@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { attachLooks, heroLookKeys } from '../ui/genArt';
 import { anim, ATLAS } from '../data/sprites';
 import { heroSpriteKey } from '../settings';
 import { bgm } from '../audio';
@@ -64,6 +65,7 @@ export class DepartureScene extends Phaser.Scene {
     // 생성 정지 그림 gen:hero_<외형>_<성별> 있으면 사용 (걷기는 통통 튀는 트윈)
     const heroGen = genKey(`hero_${heroSpriteKey(hero, g)}`);
     const heroSpr = (this.textures.exists(heroGen) ? this.add.image(225, groundY, heroGen).setScale(1.5) : this.add.sprite(225, groundY, ATLAS).play(anim(heroSpriteKey(hero, g))).setScale(1.5)).setOrigin(0.5, 1);
+    if (heroSpr instanceof Phaser.GameObjects.Image) attachLooks(this, heroSpr, heroLookKeys(this, hero)); // 전설 장비 외형 (오너 2026-12-14)
     // 손 흔들기
     this.tweens.add({ targets: [spouse, child], y: '-=3', yoyo: true, repeat: -1, duration: 260, delay: (_t: unknown, _k: string, _v: unknown, i: number) => i * 120 });
 
