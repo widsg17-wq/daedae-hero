@@ -308,20 +308,36 @@ export class BattleScene extends Phaser.Scene {
       blockers.add(z);
     }
     for (const p of this.arena.pits) {
-      for (let x = p.x; x < p.x + p.w; x += 16) for (let y = p.y; y < p.y + p.h; y += 16) this.add.image(x + 8, y + 8, ATLAS, 'hole').setDepth(1);
+      for (let x = p.x; x < p.x + p.w; x += 16) for (let y = p.y; y < p.y + p.h; y += 16) this.prop(x + 8, y + 8, 'tile_pit', 'hole').setDepth(1);
     }
-    for (const p of this.arena.pillars) this.add.image(p.x, p.y + 8, ATLAS, 'column').setOrigin(0.5, 1).setDepth(p.y + 8);
-    for (const c of this.arena.crates) this.add.image(c.x, c.y + 6, ATLAS, 'crate').setOrigin(0.5, 1).setDepth(c.y + 6);
-    this.spikeImgs = this.arena.spikes.map((s) => [0, 1, 2, 3].map((i) => this.add.image(s.x + (i % 2) * 16, s.y + Math.floor(i / 2) * 16, ATLAS, 'floor_spikes_anim_f0').setDepth(1)));
+    for (const p of this.arena.pillars) this.prop(p.x, p.y + 8, 'prop_pillar', 'column').setOrigin(0.5, 1).setDepth(p.y + 8);
+    for (const c of this.arena.crates) this.prop(c.x, c.y + 6, 'prop_crate', 'crate').setOrigin(0.5, 1).setDepth(c.y + 6);
+    this.spikeImgs = this.arena.spikes.map((s) => [0, 1, 2, 3].map((i) => this.prop(s.x + (i % 2) * 16, s.y + Math.floor(i / 2) * 16, 'trap_spikes_down', 'floor_spikes_anim_f0').setDepth(1)));
     this.physics.add.collider(this.player, blockers);
     this.physics.add.collider(this.enemies, blockers);
+  }
+
+  /** 지형 그림: 생성 그림(gen:<id>) 있으면 그것, 없으면 0x72 프레임 */
+  private prop(x: number, y: number, gen: string, frame: string): Phaser.GameObjects.Image {
+    return this.textures.exists(genKey(gen)) ? this.add.image(x, y, genKey(gen)) : this.add.image(x, y, ATLAS, frame);
   }
 
   private updateSpikes(dt: number): void {
     if (!this.arena?.spikes.length) return;
     const st = spikeState(this.elapsed);
-    const frame = st === 'up' ? 'floor_spikes_anim_f3' : st === 'warn' ? 'floor_spikes_anim_f1' : 'floor_spikes_anim_f0';
-    this.spikeImgs.forEach((imgs) => imgs.forEach((im) => im.frame.name !== frame && im.setFrame(frame)));
+    const genUp = this.textures.exists(genKey('trap_spikes_up')) && this.textures.exists(genKey('trap_spikes_down'));
+    this.spikeImgs.forEach((imgs) =>
+      imgs.forEach((im) => {
+        if (genUp) {
+          const k = genKey(st === 'up' ? 'trap_spikes_up' : 'trap_spikes_down');
+          if (im.texture.key !== k) im.setTexture(k);
+          im.setTint(st === 'warn' ? 0xff8a80 : 0xffffff);
+        } else {
+          const frame = st === 'up' ? 'floor_spikes_anim_f3' : st === 'warn' ? 'floor_spikes_anim_f1' : 'floor_spikes_anim_f0';
+          if (im.frame.name !== frame) im.setFrame(frame);
+        }
+      }),
+    );
     if (st !== 'up' || this.cleared) return;
     const r = (s: { x: number; y: number }) => ({ x: s.x - 8, y: s.y - 8, w: 32, h: 32 });
     for (const s of this.arena.spikes) {
