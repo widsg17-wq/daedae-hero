@@ -89,7 +89,7 @@
       28
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cute chubby female hamster villager, the hero's wife, bare fluffy head with a small pink flower behind one ear, wearing a simple light blue dress with a white apron, waving goodbye with one paw, full body, standing. Remove the helmet, cape and sword completely: no armor at all. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -525,7 +525,7 @@
       24
     ],
     "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. standing idle pose, full body, front three-quarter view, holding a small sword in right paw. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -554,7 +554,7 @@
       24
     ],
     "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. same hamster hero with a small ribbon near the ear, standing idle pose, full body, front three-quarter view, holding a small sword in right paw. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -871,7 +871,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small crossed swords emblem, silver, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -900,7 +900,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small open spellbook with blue glowing rune, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1280,7 +1280,7 @@
       12
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small glowing four pointed star spark, gold, no creature",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1423,7 +1423,7 @@
       20
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a rolled parchment contract with a dwarf axe wax seal, beige and red, game upgrade icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1568,7 +1568,7 @@
       360
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, a candle lit ancestral hall with family portraits on stone walls, a large glowing family tree mural, warm gold light, cozy and solemn",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1622,7 +1622,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an open hand holding a shining gold coin and a four leaf clover, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1651,7 +1651,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a heroic flaming sword emblem with golden aura, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1680,7 +1680,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a hawk eye emblem with golden iris, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1738,7 +1738,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cracked monocle with dark fog, gray and purple, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1767,7 +1767,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a glowing red demonic sigil mark on dark skin, crimson and black, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1854,7 +1854,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small glowing blue shield, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1883,7 +1883,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a broken sword in gray with purple glow, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -1970,7 +1970,7 @@
       10
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a feather with wind swirl, green, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2028,7 +2028,7 @@
       10
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a steel shield, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2086,7 +2086,7 @@
       10
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an hourglass with a green arrow, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2115,7 +2115,7 @@
       10
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a magic circle with a speed arrow, cyan, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2144,7 +2144,7 @@
       10
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sword with a red up arrow, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2202,7 +2202,7 @@
       10
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: two crossed sharp swords, orange, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2231,7 +2231,7 @@
       10
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a winged boot, light green, tiny stat icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2260,7 +2260,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a shockwave ring on the ground with purple sparks, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2289,7 +2289,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a circular energy wave pulse, gold, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2318,7 +2318,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: two overlapping spell runes, blue echo, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2347,7 +2347,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a skull exploding into orange sparks, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2463,7 +2463,7 @@
       12
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sunrise over a sword tip, gold, small status icon, no creature. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2521,7 +2521,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a rusty short sword, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2550,7 +2550,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a simple steel dagger, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2579,7 +2579,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a slim wooden magic wand with a gem tip, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2608,7 +2608,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small hatchet, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2637,7 +2637,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a large two handed greatsword, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2666,7 +2666,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a wooden longbow, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2724,7 +2724,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a heavy two handed warhammer, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2811,7 +2811,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a pointed wizard hat, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2840,7 +2840,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a brown leather vest, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2869,7 +2869,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a chainmail shirt, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2898,7 +2898,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a blue mage robe, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2927,7 +2927,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: brown leather pants, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2956,7 +2956,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: steel plate greaves, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -2985,7 +2985,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: blue cloth trousers, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3014,7 +3014,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: brown leather gloves, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3043,7 +3043,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: steel gauntlets, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3072,7 +3072,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: white silk gloves, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3130,7 +3130,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: iron boots, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3159,7 +3159,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: soft blue mage shoes, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3188,7 +3188,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a plain silver ring, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3217,7 +3217,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a gold ring with a red gem, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3246,7 +3246,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a simple gold band ring, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3275,7 +3275,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a silver pendant necklace, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3304,7 +3304,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a star shaped pendant necklace, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3333,7 +3333,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a necklace of small bones, game item icon, plain. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3362,7 +3362,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a curved dagger with a wolf fang blade, white bone and gray, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3420,7 +3420,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a wand topped with a twinkling star, silver and pale blue, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3449,7 +3449,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a hatchet with a blood stained blade, dark red, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3478,7 +3478,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a holy mace with a golden sun head, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3507,7 +3507,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black dagger trailing purple shadow smoke, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3536,7 +3536,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a legendary sword with a dragon skull guard, gold and red, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3565,7 +3565,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ornate scepter with a floating blue orb, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3623,7 +3623,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ancient heroic sword glowing gold, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3652,7 +3652,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an enormous slab greatsword, dark iron, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3681,7 +3681,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a hunters longbow with feathers, green and brown, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3710,7 +3710,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a staff with a burning ember top, orange flame, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3739,7 +3739,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a stone headed war hammer with moss, brown and green, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3768,7 +3768,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tall pilgrim walking staff with a bell, beige, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3797,7 +3797,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a colossal greatsword cracked like a mountain ridge, gray and gold, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3826,7 +3826,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an elegant longbow with wind ribbons, white and teal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3855,7 +3855,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dark staff with a purple skull crystal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3884,7 +3884,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a war hammer crackling with lightning, blue and silver, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3913,7 +3913,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a gnarled wooden staff with glowing moss and runes, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3942,7 +3942,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a gray wolf pelt hood, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -3971,7 +3971,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a polished knight helmet with a blue plume, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4029,7 +4029,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a horned iron helmet with red war paint, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4058,7 +4058,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a simple brown monk hood, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4087,7 +4087,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a regal helmet missing its crown, gold and steel, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4145,7 +4145,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black half mask with purple smoke, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4174,7 +4174,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a crown made of red crystal spikes, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4203,7 +4203,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an old family helmet with a faded crest, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4232,7 +4232,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a green hunters leather vest, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4261,7 +4261,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a royal guard chainmail with blue tabard, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4290,7 +4290,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a purple mage robe with silver runes, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4348,7 +4348,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a warm beige pilgrim coat, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4377,7 +4377,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a suit of red dragon scale armor, legendary, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4406,7 +4406,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a night sky robe with stars, deep blue, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4435,7 +4435,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a light leather armor with wind feathers, teal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4464,7 +4464,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a white and gold battered holy armor, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4493,7 +4493,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an ancient heroic plate armor glowing gold, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4522,7 +4522,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: light green scout trousers, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4580,7 +4580,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: trousers stitched with glowing blue thread, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4609,7 +4609,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: bronze gladiator greaves, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4638,7 +4638,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: shimmering silver cloth trousers, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4667,7 +4667,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: greaves with small wind wings, teal, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4696,7 +4696,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: huge iron greaves with rivets, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4725,7 +4725,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: black silk trousers with purple sheen, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4754,7 +4754,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: blood stained bronze greaves, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4783,7 +4783,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: old family trousers with a faded crest patch, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4812,7 +4812,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: thin black fingerless gloves, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4870,7 +4870,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: elegant white silk gloves with blue rune, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4899,7 +4899,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: red wrapped brawler fist wraps, epic, purple glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -4986,7 +4986,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an oversized iron fist gauntlet, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -5015,7 +5015,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: gloves with flowing blue mana streams, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -5044,7 +5044,7 @@
       16
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: spiked black gauntlets with red glow, legendary, bright golden glow accent, game item icon. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6030,7 +6030,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a proud knight in shining silver armor blocking a dungeon corridor with a drawn sword, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6059,7 +6059,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a paladin in white armor corrupted by black smoke, glowing red eyes, kneeling, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6088,7 +6088,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a young apprentice necromancer in oversized purple robes trying to raise a skeleton, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6117,7 +6117,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a band of stout dwarf mercenaries sitting around a campfire with axes, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6146,7 +6146,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a skeleton knight wearing an old family crest tabard, faint red eye glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6175,7 +6175,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a mischievous red imp hanging upside down from the ceiling, grinning, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6233,7 +6233,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an underground arena with a big green ogre arena master gesturing, crowd silhouettes, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6291,7 +6291,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a huge dark demon merchant with an open ledger and a goblet of red liquid, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6320,7 +6320,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a teal lizardfolk scout aiming a bow from the shadows, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6349,7 +6349,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a pale angel with broken white wings bound by black flaming chains, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6378,7 +6378,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dungeon corridor with the ceiling collapsing, falling stone blocks, dust, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6407,7 +6407,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dark library with chained books floating and whispering, eerie green glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6436,7 +6436,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an abandoned knights training hall with wooden dummies and practice swords, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6465,7 +6465,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a bubbling crimson pool in a stone chamber, eerie red glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6494,7 +6494,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dungeon prison in chaos, prisoners and orc guards fighting, open cell doors, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6523,7 +6523,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tall ornate mirror with a knight stepping out of the reflection, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6552,7 +6552,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a war god shrine piled with bloody weapons and a giant axe, braziers, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6581,7 +6581,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a dungeon corridor filled with thick green poison fog, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6610,7 +6610,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a small red baby dragon sleeping on a pile of gold treasure, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6668,7 +6668,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a calm stone fountain with clear blue water in a dungeon room, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6726,7 +6726,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a family name scratched on a dungeon wall beside an old broken helmet, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6755,7 +6755,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a stone altar with a pure white blue flame, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6784,7 +6784,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a golden grail filled with glowing red liquid on a pedestal, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6813,7 +6813,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a black stone idol whispering with purple glow, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6842,7 +6842,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a misty pale spring of forgetting with silver water, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6871,7 +6871,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: an old wandering priest in a worn robe with a lantern, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6900,7 +6900,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a sly witch offering a glowing potion, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6958,7 +6958,7 @@
       90
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a chained coffin with gold coins piled on top, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -6987,7 +6987,7 @@
       90
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, a cozy goblin merchant stall in a dungeon with potions and weapons on shelves, lanterns",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -7014,7 +7014,7 @@
       90
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, wide game scene illustration, side view, an opened treasure chest spilling golden light in a dark room",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -7041,7 +7041,7 @@
       64
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a tall necromancer in tattered purple robes holding a skull staff, green ghost fire, full body, menacing but cute. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "moon_cute_4",
     "candidates": [
       {
@@ -7845,7 +7845,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, an iron bound family treasure chest with a crest",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -7872,7 +7872,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a leather backpack",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -7899,7 +7899,7 @@
       16
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single ui icon, simple symbol, rich mid-tone colors with small highlights only, thick dark outline, readable on a dark background, centered, isolated on a plain flat solid magenta background, a small glowing skill tree diagram with nodes",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -7953,7 +7953,7 @@
       12
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a small red healing potion bottle",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -7980,7 +7980,7 @@
       12
     ],
     "prompt": "cute soft pastel pixel art, bright cheerful storybook, rounded chubby shapes, light pastel colors, minimal outline, crisp pixels, single game item icon, centered, isolated on a plain flat solid magenta background, a holy water vial with white sparkles",
-    "picked": 0,
+    "picked": 2,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -8007,7 +8007,7 @@
       28
     ],
     "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a cute chubby male hamster villager, the hero's husband, bare fluffy head, wearing a simple cream shirt and brown trousers, holding a straw hat in one paw and waving goodbye with the other, full body, standing. Remove the helmet, cape and sword completely: no armor at all. Isolated on a plain flat solid magenta background.",
-    "picked": 0,
+    "picked": 1,
     "style": "pastel_storybook",
     "candidates": [
       {
@@ -8026,5 +8026,353 @@
     "ref": "ref_skill_hero",
     "ref_stamp": 1797062267,
     "generated_at": "2026-12-14 12:01:51"
+  },
+  "tile_floor_2": {
+    "final": "tiles/tile_floor_2.png",
+    "final_hd": "tiles/tile_floor_2@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a plain muted green gray courtyard stone tile, low contrast. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2009486141
+      },
+      {
+        "variant": 1,
+        "seed": 2010486144
+      },
+      {
+        "variant": 2,
+        "seed": 2011486147
+      }
+    ],
+    "ref": "tile_floor_1",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:34:52"
+  },
+  "tile_floor_3": {
+    "final": "tiles/tile_floor_3.png",
+    "final_hd": "tiles/tile_floor_3@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a plain dark reddish stone floor tile with faint warmth, low contrast. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1165825394
+      },
+      {
+        "variant": 1,
+        "seed": 1166825397
+      },
+      {
+        "variant": 2,
+        "seed": 1167825400
+      }
+    ],
+    "ref": "tile_floor_1",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:35:01"
+  },
+  "tile_floor_4": {
+    "final": "tiles/tile_floor_4.png",
+    "final_hd": "tiles/tile_floor_4@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a plain dark purple polished stone tile, low contrast. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1923075281
+      },
+      {
+        "variant": 1,
+        "seed": 1924075284
+      },
+      {
+        "variant": 2,
+        "seed": 1925075287
+      }
+    ],
+    "ref": "tile_floor_1",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:35:11"
+  },
+  "tile_wall": {
+    "final": "tiles/tile_wall.png",
+    "final_hd": "tiles/tile_wall@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a castle stone brick wall tile, gray. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "moon_cute_4",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 1041702916
+      },
+      {
+        "variant": 1,
+        "seed": 1042702919
+      },
+      {
+        "variant": 2,
+        "seed": 1043702922
+      }
+    ],
+    "ref": "tile_floor_1",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:35:20"
+  },
+  "event_gambler_goblin": {
+    "final": "scenes/event_gambler_goblin.png",
+    "final_hd": "scenes/event_gambler_goblin@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a grinning goblin gambler with three upside-down cups on a crate, coins scattered, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2264363694
+      },
+      {
+        "variant": 1,
+        "seed": 2265363697
+      },
+      {
+        "variant": 2,
+        "seed": 2266363700
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:35:34"
+  },
+  "event_twin_doors": {
+    "final": "scenes/event_twin_doors.png",
+    "final_hd": "scenes/event_twin_doors@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: two dungeon doors side by side, left door dark with glowing red eyes behind the gap, right door with warm candle light leaking, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3217432488
+      },
+      {
+        "variant": 1,
+        "seed": 3218432491
+      },
+      {
+        "variant": 2,
+        "seed": 3219432494
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:35:47"
+  },
+  "event_bard": {
+    "final": "scenes/event_bard.png",
+    "final_hd": "scenes/event_bard@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a wandering bard with a lute sitting by a small campfire in a dungeon corridor, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 973430618
+      },
+      {
+        "variant": 1,
+        "seed": 974430621
+      },
+      {
+        "variant": 2,
+        "seed": 975430624
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:36:00"
+  },
+  "event_trapped_hall": {
+    "final": "scenes/event_trapped_hall.png",
+    "final_hd": "scenes/event_trapped_hall@3x.png",
+    "hd_scale": 3,
+    "size": [
+      160,
+      90
+    ],
+    "prompt": "Use the reference image only as a style guide: match its pixel art style, outline thickness, shading, color palette, level of detail and framing exactly. Do not copy its subject. Draw instead: a narrow dungeon corridor with spike traps in the floor, an adventurer's backpack lying at the far end, small dungeon vignette illustration, dark moonlit gothic but cute. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3647151186
+      },
+      {
+        "variant": 1,
+        "seed": 3648151189
+      },
+      {
+        "variant": 2,
+        "seed": 3649151192
+      }
+    ],
+    "ref": "event_dying_comrade",
+    "ref_stamp": 1797063574,
+    "generated_at": "2026-12-14 12:36:13"
+  },
+  "icon_skill_earthSplit": {
+    "final": "icons/icon_skill_earthSplit.png",
+    "final_hd": "icons/icon_skill_earthSplit@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster slamming a big hammer into the ground, a jagged brown crack shooting forward with rock debris. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 3404279882
+      },
+      {
+        "variant": 1,
+        "seed": 3405279885
+      },
+      {
+        "variant": 2,
+        "seed": 3406279888
+      }
+    ],
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 12:36:22"
+  },
+  "icon_skill_bladeWhirl": {
+    "final": "icons/icon_skill_bladeWhirl.png",
+    "final_hd": "icons/icon_skill_bladeWhirl@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster spinning with a sword in a circular slash while small daggers fly outward in all directions. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2098272251
+      },
+      {
+        "variant": 1,
+        "seed": 2099272254
+      },
+      {
+        "variant": 2,
+        "seed": 2100272257
+      }
+    ],
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 12:36:32"
+  },
+  "icon_skill_shadowBlade": {
+    "final": "icons/icon_skill_shadowBlade.png",
+    "final_hd": "icons/icon_skill_shadowBlade@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. the hamster surrounded by three dark purple shadowy katana blades orbiting around it. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 2786088335
+      },
+      {
+        "variant": 1,
+        "seed": 2787088338
+      },
+      {
+        "variant": 2,
+        "seed": 2788088341
+      }
+    ],
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 12:36:41"
+  },
+  "icon_skill_meteor": {
+    "final": "icons/icon_skill_meteor.png",
+    "final_hd": "icons/icon_skill_meteor@3x.png",
+    "hd_scale": 3,
+    "size": [
+      16,
+      16
+    ],
+    "prompt": "Keep exactly the same character as in the reference image: same face, hair, outfit, colors, proportions and pixel art style. a flaming meteor falling diagonally toward a red warning circle on the ground, the hamster mage pointing a staff upward. Square game icon composition, subject centered and fully visible. Isolated on a plain flat solid magenta background.",
+    "picked": 0,
+    "style": "pastel_storybook",
+    "candidates": [
+      {
+        "variant": 0,
+        "seed": 46544159
+      },
+      {
+        "variant": 1,
+        "seed": 47544162
+      },
+      {
+        "variant": 2,
+        "seed": 48544165
+      }
+    ],
+    "ref": "skill_hero",
+    "ref_stamp": 1797062267,
+    "generated_at": "2026-12-14 12:36:51"
   }
 }
