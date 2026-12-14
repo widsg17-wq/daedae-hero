@@ -707,6 +707,11 @@
   "dmgQuad": 0.0008,
   "eliteHp": 3,
   "eliteDmg": 1.5,
-  "bossHp": 1.5
+  "bossHp": 1.5,
+  "lvHp": 0.04,
+  "lvDmg": 0.015,
+  "waveBase": 11,
+  "waveGrow": 2,
+  "waveHp": 0.04
  }
 }

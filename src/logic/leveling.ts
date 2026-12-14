@@ -43,14 +43,31 @@ export function waveSize(kind: CombatKind, col: number, intensity: number, floor
  * - 공격력 배율: 1층 끝 ≈2.4배, 2층 끝 ≈4.6배, 3층 끝 ≈7.3배
  */
 /** 원본: 기획 저장소 data/ENEMIES.md '난이도' 표 */
-export const DIFFICULTY = enemyDesign.difficulty as { hpLin: number; hpQuad: number; dmgLin: number; dmgQuad: number; eliteHp: number; eliteDmg: number; bossHp: number };
+export const DIFFICULTY = enemyDesign.difficulty as { hpLin: number; hpQuad: number; dmgLin: number; dmgQuad: number; eliteHp: number; eliteDmg: number; bossHp: number; lvHp: number; lvDmg: number; waveBase: number; waveGrow: number; waveHp: number };
 export function progressIndex(floor: number, col: number): number {
   return (Math.max(1, floor) - 1) * 20 + Math.max(0, col) * (floor > NORMAL_FLOORS ? 4 : 1);
 }
-export function difficultyAt(floor: number, col: number): { hp: number; dmg: number } {
+export function difficultyAt(floor: number, col: number, heroLevel = 1): { hp: number; dmg: number } {
   const p = progressIndex(floor, col);
-  return { hp: 1 + DIFFICULTY.hpLin * p + DIFFICULTY.hpQuad * p * p, dmg: 1 + DIFFICULTY.dmgLin * p + DIFFICULTY.dmgQuad * p * p };
+  // 용사 레벨에 따라 몬스터도 강해진다 (오너 2026-12-14)
+  const l = Math.max(0, heroLevel - 1);
+  const lh = 1 + DIFFICULTY.lvHp * l;
+  const ld = 1 + DIFFICULTY.lvDmg * l;
+  return { hp: (1 + DIFFICULTY.hpLin * p + DIFFICULTY.hpQuad * p * p) * lh, dmg: (1 + DIFFICULTY.dmgLin * p + DIFFICULTY.dmgQuad * p * p) * ld };
 }
+
+/**
+ * 웨이브 전투 (오너 2026-12-14): 일반 전투는 웨이브 단위. 지금 웨이브를 다 잡으면 다음 웨이브가 나온다.
+ * 강할수록 제한 시간 안에 더 많은 웨이브를 깨서 성장을 당길 수 있다. wave = 0부터.
+ */
+export function clearWaveSize(wave: number, col: number, floor = 1): number {
+  return Math.round(DIFFICULTY.waveBase + DIFFICULTY.waveGrow * wave + Math.floor(col / 4) + 2 * (Math.max(1, floor) - 1));
+}
+export function waveHpMult(wave: number): number {
+  return 1 + DIFFICULTY.waveHp * wave;
+}
+/** 시뮬레이터 가정: 보통 실력이면 40초 안에 깨는 웨이브 수 */
+export const EXPECTED_WAVES = 8;
 
 /**
  * 층별 경험치 배수 (1층, 2층, 3층, 최종 구간).
@@ -112,7 +129,13 @@ export interface SimOptions {
 
 /** 방 하나에서 출현하는 일반 적 수 기댓값 (웨이브 규칙을 시간 순으로 따라감) */
 export function roomSpawns(kind: CombatKind, col: number, floor = 1): number {
-  const total = kind === 'boss' ? BOSS_FIGHT_TIME : kind === 'elite' ? ELITE_TIME : BATTLE_TIME;
+  // 일반 전투: 웨이브 방식 — 보통 실력 기준 EXPECTED_WAVES개 (오너 2026-12-14)
+  if (kind === 'battle') {
+    let n = 0;
+    for (let w = 0; w < EXPECTED_WAVES; w++) n += clearWaveSize(w, col, floor);
+    return n;
+  }
+  const total = kind === 'boss' ? BOSS_FIGHT_TIME : ELITE_TIME;
   let t = 0.5; // 첫 웨이브
   let n = 0;
   while (t < total) {

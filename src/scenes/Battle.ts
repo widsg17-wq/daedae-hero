@@ -19,7 +19,8 @@ import { effectSum } from '../logic/equipment';
 import { recordKill } from '../logic/bestiary';
 import { skillDamage, xpForNextLevel } from '../logic/stats';
 import { applyRewards, type EventBattle } from '../logic/events';
-import { BATTLE_TIME, DIFFICULTY, difficultyAt, ELITE_TIME, enemyXp, intensityAt, waveInterval, waveSize } from '../logic/leveling';
+import { BATTLE_TIME, clearWaveSize, DIFFICULTY, difficultyAt, ELITE_TIME, enemyXp, intensityAt, waveHpMult, waveInterval, waveSize } from '../logic/leveling';
+import { blockRects, generateArena, inRect, spikeState, type ArenaLayout, type Rect } from '../logic/arena';
 import { battleBgm } from '../logic/music';
 import { damageNumberStyle, FEEL_TIERS, HitStop, KNOCKBACK_SPEED, knockbackMult, Trauma, type FeelTier } from '../logic/feel';
 import { settings } from '../settings';
@@ -31,7 +32,7 @@ const FROST_TINT = 0x81d4fa;
 
 type Enemy = Phaser.Physics.Arcade.Sprite & {
   /** 생성 정지 그림 사용 (애니메이션 없음) */
-  genArt?: boolean; wob?: number;
+  genArt?: boolean; wob?: number; trapCd?: number;
   def: EnemyDef; hp: number; maxHp: number; dmg: number; isBoss?: boolean; isElite?: boolean; hitCd: number; special: number; shielded?: boolean;
   /** 돌진형 상태 (T076) */
   chg?: ChargeState; chgDir?: Phaser.Math.Vector2; chgLine?: Phaser.GameObjects.Rectangle;
@@ -85,6 +86,12 @@ export class BattleScene extends Phaser.Scene {
   private diff = { hp: 1, dmg: 1 };
   /** 사냥 전투: 시간 제한 없이 나온 몹을 다 잡으면 끝 */
   hunt = false;
+  /** 웨이브 전투 (오너 2026-12-14): 지금 웨이브(0부터), 다음 웨이브 준비 중 */
+  wave = -1;
+  private waveSpawning = false;
+  private arena: ArenaLayout | null = null;
+  private blockRects: Rect[] = [];
+  private spikeImgs: Phaser.GameObjects.Image[][] = [];
   private heroGen = false;
   private huntPending = 0;
   aliveEnemies(): number {
@@ -142,6 +149,8 @@ export class BattleScene extends Phaser.Scene {
     this.timeLeft = this.kind === 'elite' ? ELITE_TIME : BATTLE_TIME;
     this.elapsed = 0;
     this.spawned = 0;
+    this.wave = -1;
+    this.waveSpawning = false;
     this.cleared = this.dead = this.paused = false;
     this.boss = null;
     this.pendingLevels = 0;
@@ -173,7 +182,7 @@ export class BattleScene extends Phaser.Scene {
     const node = this.run.currentNode ? this.run.map.nodes[this.run.currentNode] : null;
     this.col = node?.col ?? 0;
     // 진행도별 적 강화 (logic/leveling DIFFICULTY)
-    this.diff = difficultyAt(this.run.floor, this.col);
+    this.diff = difficultyAt(this.run.floor, this.col, this.run.hero.level);
     this.mult = this.diff.hp * this.d.enemyHpMult;
 
     this.cameras.main.fadeIn(300);
@@ -200,6 +209,7 @@ export class BattleScene extends Phaser.Scene {
     this.enemies = this.physics.add.group();
     this.projs = this.physics.add.group();
     this.physics.add.collider(this.enemies, this.enemies);
+    this.buildArena();
     this.physics.add.overlap(this.player, this.enemies, (_p, e) => this.onTouch(e as Enemy));
     this.physics.add.overlap(this.projs, this.enemies, (p, e) => this.onProjHit(p as Proj, e as Enemy));
     // 보스 탄막 (풀링)
@@ -261,6 +271,8 @@ export class BattleScene extends Phaser.Scene {
     // 씬 인스턴스는 재사용되므로 이전 방에서 등록한 리스너를 먼저 제거
     this.events.off('levelup-done');
     this.events.off('room-cleared');
+    this.events.off('wave');
+    this.events.off('countdown');
     this.events.on('levelup-done', () => this.afterLevelUp());
   }
 
@@ -284,6 +296,61 @@ export class BattleScene extends Phaser.Scene {
     this.add.rectangle(WORLD_W / 2, WORLD_H / 2, WORLD_W, WORLD_H, 0x000000, 0).setStrokeStyle(24, 0x000000, 0.35).setDepth(50);
   }
 
+  /** 지형 (오너 2026-12-14): 기둥·상자·구멍은 막힘, 가시 함정은 주기적으로 솟아 피해 */
+  private buildArena(): void {
+    const kind = this.kind === 'boss' ? 'boss' : this.kind === 'elite' ? 'elite' : 'battle';
+    this.arena = generateArena(this.rng, kind, this.run.map.final ? 4 : this.run.floor);
+    this.blockRects = blockRects(this.arena);
+    const blockers = this.physics.add.staticGroup();
+    for (const r of this.blockRects) {
+      const z = this.add.zone(r.x + r.w / 2, r.y + r.h / 2, r.w, r.h);
+      this.physics.add.existing(z, true);
+      blockers.add(z);
+    }
+    for (const p of this.arena.pits) {
+      for (let x = p.x; x < p.x + p.w; x += 16) for (let y = p.y; y < p.y + p.h; y += 16) this.add.image(x + 8, y + 8, ATLAS, 'hole').setDepth(1);
+    }
+    for (const p of this.arena.pillars) this.add.image(p.x, p.y + 8, ATLAS, 'column').setOrigin(0.5, 1).setDepth(p.y + 8);
+    for (const c of this.arena.crates) this.add.image(c.x, c.y + 6, ATLAS, 'crate').setOrigin(0.5, 1).setDepth(c.y + 6);
+    this.spikeImgs = this.arena.spikes.map((s) => [0, 1, 2, 3].map((i) => this.add.image(s.x + (i % 2) * 16, s.y + Math.floor(i / 2) * 16, ATLAS, 'floor_spikes_anim_f0').setDepth(1)));
+    this.physics.add.collider(this.player, blockers);
+    this.physics.add.collider(this.enemies, blockers);
+  }
+
+  private updateSpikes(dt: number): void {
+    if (!this.arena?.spikes.length) return;
+    const st = spikeState(this.elapsed);
+    const frame = st === 'up' ? 'floor_spikes_anim_f3' : st === 'warn' ? 'floor_spikes_anim_f1' : 'floor_spikes_anim_f0';
+    this.spikeImgs.forEach((imgs) => imgs.forEach((im) => im.frame.name !== frame && im.setFrame(frame)));
+    if (st !== 'up' || this.cleared) return;
+    const r = (s: { x: number; y: number }) => ({ x: s.x - 8, y: s.y - 8, w: 32, h: 32 });
+    for (const s of this.arena.spikes) {
+      const rect = r(s);
+      if (inRect(this.player.x, this.player.y + 6, rect)) this.takeHit(this.d.maxHp * 0.08 + 2 * this.run.floor, '가시 함정', false);
+      for (const o of this.enemies.getChildren()) {
+        const e = o as Enemy;
+        if (!e.active || e.hp <= 0 || e.isBoss) continue;
+        e.trapCd = (e.trapCd ?? 0) - dt;
+        if (e.trapCd > 0 || !inRect(e.x, e.y + 4, rect)) continue;
+        e.trapCd = 0.6;
+        this.hurtEnemy(e, Math.max(1, e.maxHp * 0.15), null);
+      }
+    }
+  }
+
+  /** 막힌 곳 앞이면 옆으로 돌아간다 (간단한 길 찾기) */
+  private steerAround(e: Enemy): void {
+    const b = e.body as Phaser.Physics.Arcade.Body | null;
+    if (!b || !this.blockRects.length) return;
+    const vx = b.velocity.x, vy = b.velocity.y;
+    const sp = Math.hypot(vx, vy);
+    if (sp < 1) return;
+    const ax = e.x + (vx / sp) * 12, ay = e.y + 4 + (vy / sp) * 12;
+    if (!this.blockRects.some((r) => inRect(ax, ay, r, 4))) return;
+    const side = (this.player.x - e.x) * vy - (this.player.y - e.y) * vx > 0 ? 1 : -1;
+    b.velocity.set(-vy * side, vx * side);
+  }
+
   private spawn(def: EnemyDef, hpScale: number, x?: number, y?: number): Enemy | null {
     if (this.enemies.countActive() >= 140) return null;
     if (x === undefined || y === undefined) {
@@ -292,6 +359,8 @@ export class BattleScene extends Phaser.Scene {
       x = Phaser.Math.Clamp(this.player.x + Math.cos(ang) * dist, 24, WORLD_W - 24);
       y = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * dist, 40, WORLD_H - 24);
       if (Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 90) return null;
+      const px = x, py = y;
+      if (this.blockRects.some((r) => inRect(px, py, r, 10))) return null;
     }
     const tex = this.textures.get(ATLAS);
     // 0x72 목록에는 zombie_anim_f0이 f10으로 오타 — 있는 첫 프레임 사용
@@ -383,6 +452,7 @@ export class BattleScene extends Phaser.Scene {
     this.hasteT -= dt;
     this.updateHpBar();
     this.updateHitFields(dt);
+    this.updateSpikes(dt);
     this.updateOrbits(dt);
 
     if (!this.cleared) {
@@ -391,7 +461,10 @@ export class BattleScene extends Phaser.Scene {
         this.timeLeft -= dt;
         if (this.timeLeft <= 0) this.clearRoom();
       }
-      if (!this.hunt) {
+      if (!this.hunt && this.kind === 'battle') {
+        // 웨이브: 지금 웨이브를 다 잡으면 다음 웨이브 (오너 2026-12-14)
+        if (!this.waveSpawning && this.aliveEnemies() === 0) this.nextWave();
+      } else if (!this.hunt) {
         this.spawnTimer -= dt;
         if (this.spawnTimer <= 0 && !this.cleared) this.spawnWave();
       } else if (this.huntPending <= 0 && this.elapsed > 1 && this.aliveEnemies() === 0) this.clearRoom();
@@ -426,6 +499,26 @@ export class BattleScene extends Phaser.Scene {
       if (this.heroGen) this.player.setAngle(0);
       else this.player.anims.play(anim(this.look), true);
     }
+  }
+
+  private nextWave(): void {
+    this.waveSpawning = true;
+    this.wave++;
+    const n = clearWaveSize(this.wave, this.col, this.run.floor);
+    const table = spawnTable(this.run.floor);
+    this.events.emit('wave', this.wave + 1);
+    let left = n;
+    // 첫 웨이브는 곧바로, 다음 웨이브는 0.6초 숨 고르고. 여러 마리가 조금씩 나뉘어 등장
+    this.time.delayedCall(this.wave === 0 ? 300 : 600, () => {
+      for (let i = 0; i < n; i++)
+        this.time.delayedCall(i * 70, () => {
+          if (this.cleared || this.dead) return;
+          let e: Enemy | null = null;
+          for (let t = 0; t < 6 && !e; t++) e = this.spawn(ENEMIES[this.rng.weighted(table, (x) => x[1])[0]], waveHpMult(this.wave));
+          if (e) this.spawned++;
+          if (--left <= 0) this.waveSpawning = false;
+        });
+    });
   }
 
   private spawnWave(): void {
@@ -949,6 +1042,7 @@ export class BattleScene extends Phaser.Scene {
         continue;
       }
       this.physics.moveToObject(e, this.player, this.spd(e));
+      this.steerAround(e);
       this.faceEnemy(e, this.player.x);
       e.setDepth(e.y);
     }
@@ -1603,6 +1697,14 @@ export class BattleScene extends Phaser.Scene {
       this.time.delayedCall(10, () => this.scene.launch('LevelUp'));
       return;
     }
+    // 스킬 고른 뒤 바로 시작하면 맞기 쉬움 → 2초 카운트다운 (오너 2026-12-14, 설정에서 끌 수 있음)
+    if (settings.resumeCountdown !== false) {
+      this.events.emit('countdown', 2);
+      this.time.delayedCall(2000, () => this.resumeBattle());
+    } else this.resumeBattle();
+  }
+
+  private resumeBattle(): void {
     this.paused = false;
     this.physics.resume();
     this.anims.resumeAll();

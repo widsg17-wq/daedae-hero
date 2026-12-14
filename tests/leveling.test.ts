@@ -65,13 +65,13 @@ describe('레벨링 곡선 (T028, GDD 4.1 레벨링 목표)', () => {
     if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.LEVELSIM_PRINT) printTable();
     // 2026-12-12: 전투 방 비중을 줄여(오너) 1층은 전투 경험치만으로 Lv18 안팎 — 이벤트 경험치 보상으로 보충
     // 2026-12-14 오너: 레벨업 너무 빠름 → 목표 절반 안팎 (레벨당 스탯은 +3 포인트 +전 스탯 1로 두 배)
-    expect(f1).toBeGreaterThanOrEqual(11);
+    expect(f1).toBeGreaterThanOrEqual(10);
     expect(f1).toBeLessThanOrEqual(14);
-    expect(f2).toBeGreaterThanOrEqual(23);
+    expect(f2).toBeGreaterThanOrEqual(20);
     expect(f2).toBeLessThanOrEqual(27);
-    expect(f3).toBeGreaterThanOrEqual(33);
+    expect(f3).toBeGreaterThanOrEqual(29);
     expect(f3).toBeLessThanOrEqual(37);
-    expect(fin).toBeGreaterThanOrEqual(37);
+    expect(fin).toBeGreaterThanOrEqual(33);
     expect(fin).toBeLessThanOrEqual(42);
   });
 

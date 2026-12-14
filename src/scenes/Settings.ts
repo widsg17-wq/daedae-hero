@@ -35,6 +35,7 @@ export class SettingsScene extends Phaser.Scene {
       [`출발 연출 (가족 배웅): ${on(settings.showDepartureScene)}`, () => (settings.showDepartureScene = !settings.showDepartureScene)],
       [`용사 성별: ${genderName[settings.heroGender]}`, () => (settings.heroGender = nextGender[settings.heroGender])],
       [`화면 흔들림: ${on(settings.screenShake)}`, () => (settings.screenShake = !settings.screenShake)],
+      [`레벨업 뒤 카운트다운: ${on(settings.resumeCountdown !== false)}`, () => (settings.resumeCountdown = settings.resumeCountdown === false)],
       [`배경음 볼륨: ${Math.round(settings.bgmVolume * 100)}%`, () => (settings.bgmVolume = nextVolume(settings.bgmVolume))],
       [`효과음 볼륨: ${Math.round(settings.sfxVolume * 100)}%`, () => (settings.sfxVolume = nextVolume(settings.sfxVolume))],
     ];

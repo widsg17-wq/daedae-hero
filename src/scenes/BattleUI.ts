@@ -45,6 +45,22 @@ export class BattleUIScene extends Phaser.Scene {
     button(this, W - 52, 46, 92, 18, '스킬 트리 (TAB)', () => b.openSkillTree(), { size: 8 });
     button(this, W - 52, 67, 92, 18, '일시정지 (ESC)', () => b.openPause(), { size: 8 });
     this.banner = txt(this, W / 2, H / 2 - 30, '', 22, COLORS.gold).setOrigin(0.5).setAlign('center').setStroke('#000', 5).setVisible(false);
+    // 레벨업 뒤 카운트다운 (오너 2026-12-14)
+    b.events.on('wave', (n: number) => {
+      if (n <= 1) return;
+      const t = txt(this, W / 2, 92, `웨이브 ${n}`, 16, COLORS.gold).setOrigin(0.5).setStroke('#000', 5).setScale(0.6);
+      this.tweens.add({ targets: t, scale: 1, duration: 200, ease: 'Back.Out' });
+      this.tweens.add({ targets: t, alpha: 0, delay: 900, duration: 400, onComplete: () => t.destroy() });
+    });
+    b.events.on('countdown', (n: number) => {
+      for (let i = 0; i < n; i++) {
+        this.time.delayedCall(i * 1000, () => {
+          const t = txt(this, W / 2, H / 2 - 20, String(n - i), 40, COLORS.gold).setOrigin(0.5).setStroke('#000', 6).setScale(1.6);
+          sfx(this, 'select', 0.5, 1 + i * 0.2);
+          this.tweens.add({ targets: t, scale: 1, alpha: 0, duration: 900, onComplete: () => t.destroy() });
+        });
+      }
+    });
     b.events.on('room-cleared', () => {
       this.banner.setText(`${b.kind === 'boss' ? '보스 격파!' : '방 클리어!'}${b.battleGold > 0 ? `\n금화 +${b.battleGold}` : ''}`).setVisible(true).setScale(0.5);
       if (b.battleGold > 0) sfx(this, 'coins', 0.5);
@@ -69,9 +85,9 @@ export class BattleUIScene extends Phaser.Scene {
   update(): void {
     const b = this.scene.get('Battle') as BattleScene;
     if (!b || !b.run) return;
-    const extra = b.kind === 'boss' ? '' : b.hunt ? `남은 적 ${b.aliveEnemies()}` : `${Math.max(0, Math.ceil(b.timeLeft))}초`;
+    const extra = b.kind === 'boss' ? '' : b.hunt ? `남은 적 ${b.aliveEnemies()}` : `${b.wave >= 0 ? `웨이브 ${b.wave + 1} · ` : ''}${Math.max(0, Math.ceil(b.timeLeft))}초`;
     // 전투 중 금화는 쌓이는 걸 보여 주지 않고 끝난 뒤 획득량을 보여 준다 (오너 2026-12-14)
-    this.hud.update(b.run, b.d, b.cleared ? '' : extra, { shield: b.shieldNow(), gold: b.run.gold - b.battleGold });
+    this.hud.update(b.run, b.d, b.cleared ? '' : extra, { shield: b.shieldNow(), gold: Math.max(0, b.run.gold - b.battleGold) });
     this.updateSkillBar(b);
     if (this.bossBar) {
       const boss = b.boss;

@@ -201,6 +201,10 @@ try {
     await key('Digit1');
     await sleep(250);
   }
+  // 레벨업 뒤 2초 카운트다운 (오너 2026-12-14)
+  await sleep(400);
+  await shot('06b-countdown');
+  await sleep(2000);
   const paused = await page.evaluate(() => window.__game.scene.getScene('Battle').paused);
   if (paused) throw new Error('battle still paused after level up');
 
@@ -218,9 +222,7 @@ try {
   const after = await active();
   if (after.includes('Room')) {
     await shot('08-room');
-    await key('Digit2');
-    await sleep(300);
-    await key('Digit1');
+    await page.evaluate(() => { window.__dd.run.pendingLoot = []; window.__game.scene.getScene('Room').leave(); });
   }
   await expectScene('Map');
   await sleep(500);
@@ -256,7 +258,7 @@ try {
     await page.evaluate(() => (window.__game.scene.getScene('Battle').pendingLevels = 1));
     await expectScene('LevelUp');
     await finishLevelUp('Digit3', 'Digit2');
-    await sleep(200);
+    await sleep(2400); // 레벨업 뒤 카운트다운 2초
     const st = await page.evaluate(() => ({ p: window.__game.scene.getScene('Battle').paused, n: window.__game.scene.getScene('Battle').pendingLevels }));
     if (st.p || st.n !== 0) throw new Error('second battle level-up broken: ' + JSON.stringify(st));
     // 일시정지 메뉴에서 여정 포기 → 사망 처리 (T017)

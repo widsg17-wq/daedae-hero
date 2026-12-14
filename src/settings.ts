@@ -10,11 +10,13 @@ export interface Settings {
   bgmVolume: number;
   sfxVolume: number;
   screenShake: boolean;
+  /** 레벨업 뒤 2초 카운트다운 후 전투 재개 (오너 2026-12-14) */
+  resumeCountdown: boolean;
 }
 
 const KEY = 'daedae-hero/settings';
 
-export const DEFAULT_SETTINGS: Settings = { showDeathScene: true, showDepartureScene: true, heroGender: 'random', bgmVolume: 0.35, sfxVolume: 0.5, screenShake: true };
+export const DEFAULT_SETTINGS: Settings = { showDeathScene: true, showDepartureScene: true, heroGender: 'random', bgmVolume: 0.35, sfxVolume: 0.5, screenShake: true, resumeCountdown: true };
 
 function load(): Settings {
   try {
