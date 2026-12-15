@@ -5,6 +5,7 @@
  * 확정치(check.sure)는 1층 기준 — 층마다 자동으로 커짐(logic/events sureValue).
  * 금화 수치도 1층 기준 — 층마다 커짐.
  */
+import { rarityUpTarget } from '../logic/equipment';
 import { ghostAncestor, vaultUpTarget, type StoryEvent } from '../logic/events';
 
 import { TRAIT_BY_ID } from './traits';
@@ -689,6 +690,60 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '세금을 낸다 (가진 금화 절반)', result: { text: '"착하군." 세리가 장부에 줄을 그었다.', rewards: [{ t: 'goldPct', ratio: -0.5 }] } },
       { label: '장부를 슬쩍 고친다 (실패: 세금 + 벌금)', check: { stat: 'int', sure: 24 }, success: { text: '세리가 한눈판 사이 장부의 숫자를 고쳤다. "…이미 냈다고? 그럼 가." 남는 금화까지 챙겼다.', rewards: [{ t: 'gold', n: 15 }] }, fail: { text: '"감히 장부를!" 세금에 벌금까지 붙었다.', rewards: [{ t: 'goldPct', ratio: -0.7 }] } },
       { label: '거부한다', result: { text: '"그럼 몸으로 내라!" 세리가 덤벼든다.', battle: { kind: 'elite', elite: 'chort', reward: [{ t: 'gold', n: 40 }, { t: 'xp', levels: 0.4 }], winText: '세리가 쓰러졌다. 세금 주머니가 통째로 굴러떨어졌다.' } } },
+    ],
+  },
+  // ───────── T072 (2026-12-15 새벽) ─────────
+  {
+    id: 'thief',
+    kind: 'encounter',
+    title: '소매치기',
+    sprite: 'goblin_idle',
+    noLeave: true,
+    when: (c) => c.run.gold >= 10,
+    desc: '모퉁이에서 튀어나온 고블린이 어깨를 툭 치고 달아난다.\n허리춤이 가볍다 — 금화 주머니가 없어졌다!',
+    options: [
+      { label: '쫓아간다 (고블린 무리와 전투)', result: { text: '"끼햐햐! 잡아 봐라!" 골목 끝에 고블린 패거리가 기다리고 있었다.', battle: { kind: 'battle', mobs: ['goblin'], reward: [{ t: 'gold', n: 30 }, { t: 'xp', levels: 0.2 }], winText: '패거리를 쓰러뜨리고 주머니를 되찾았다. 놈들이 훔쳐 둔 금화까지 덤으로.' } } },
+      { label: '손목을 낚아챈다 (실패: 금화 30% 잃음)', check: { stat: 'dex', sure: 24 }, success: { text: '두 걸음 만에 따라잡아 손목을 비틀었다. "아야야! 돌려줄게, 돌려줄게!" 놈의 주머니까지 털었다.', rewards: [{ t: 'gold', n: 15 }] }, fail: { text: '손끝이 스쳤지만 놈은 벽 틈으로 쏙 빠져나갔다…', rewards: [{ t: 'goldPct', ratio: -0.3 }] } },
+      { label: '그냥 놓아준다 (금화 30% 잃음)', result: { text: '쫓아갈 기운도 없다. 남은 동전이나 세어 본다.', rewards: [{ t: 'goldPct', ratio: -0.3 }] } },
+    ],
+  },
+  {
+    id: 'knight_duel',
+    kind: 'encounter',
+    title: '결투 신청',
+    sprite: 'knight_f_idle',
+    desc: '검은 갑옷의 기사가 장갑을 바닥에 던졌다.\n"너도 용사라지? 마왕성 앞에서 누가 진짜인지 가려 보자. 이기면 내 장비를 가져가라."',
+    options: [
+      { label: '결투를 받아들인다 (정예 1:1)', result: { text: '기사가 투구를 내리고 검을 겨눴다.', battle: { kind: 'elite', elite: 'orc_warrior', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'xp', levels: 0.3 }], winText: '"…졌다." 기사가 검과 갑옷 한 벌을 내려놓고 떠났다.' } } },
+      { label: '금화를 걸고 싸운다 (정예 1:1, 이기면 에픽 이상)', gold: 30, result: { text: '"좋지, 판돈이 있어야 재밌지." 기사가 웃으며 금화 주머니를 던졌다.', battle: { kind: 'elite', elite: 'orc_warrior', reward: [{ t: 'item', minRarity: 'epic' }, { t: 'gold', n: 60 }], winText: '판돈과 함께 기사가 아끼던 장비를 손에 넣었다.' } } },
+      { label: '첫 수에 끝낸다 (실패: HP −15% 뒤 결투)', check: { stat: 'dex', sure: 26 }, success: { text: '기사가 자세를 잡기도 전에 칼끝이 투구 틈에 닿았다. "…졌소." 기사가 순순히 장비를 넘겼다.', rewards: [{ t: 'item', minRarity: 'rare' }] }, fail: { text: '기사가 가볍게 흘리고 반격했다! 정면 승부다.', rewards: [{ t: 'hp', ratio: -0.15 }], battle: { kind: 'elite', elite: 'orc_warrior', reward: [{ t: 'item', minRarity: 'rare' }], winText: '힘겹게 이겼다. 기사가 장비를 내려놓았다.' } } },
+      { label: '결투를 거절한다', result: { text: '"겁쟁이 가문이군." 기사가 코웃음 치며 사라졌다.' } },
+    ],
+  },
+  {
+    id: 'blood_altar',
+    kind: 'event',
+    title: '피의 제단',
+    sprite: 'wall_fountain_mid_red_anim_f0',
+    desc: '검붉게 물든 제단 위로 낡은 문양이 맥박처럼 깜빡인다.\n"피를 바쳐라. 그만큼 네 기술을 벼려 주마."',
+    options: [
+      { label: '손바닥을 긋는다 (HP −20% → 스킬 레벨 +1)', result: { text: '핏방울이 문양에 스며들자 손끝에 익숙한 감각이 날카로워졌다.', rewards: [{ t: 'hp', ratio: -0.2 }, { t: 'skillUp' }] } },
+      { label: '피를 쏟는다 (HP −45% → 스킬 레벨 +1 두 번)', result: { text: '눈앞이 흐려질 만큼 피를 바쳤다. 제단이 붉게 타오르며 기술 두 가지를 벼려 주었다.', rewards: [{ t: 'hp', ratio: -0.45 }, { t: 'skillUp' }, { t: 'skillUp' }] } },
+      { label: '문양을 거꾸로 읽는다 (실패: HP −20%·약화)', check: { stat: 'int', sure: 24 }, success: { text: '문양을 거꾸로 읽자 제단이 피 대신 빛을 토해 냈다. 대가 없이 기술이 깊어졌다.', rewards: [{ t: 'skillUp' }, { t: 'xp', levels: 0.2 }] }, fail: { text: '제단이 성난 듯 피를 빨아들였다!', rewards: [{ t: 'hp', ratio: -0.2 }, { t: 'buff', id: 'weak', battles: 1 }] } },
+      { label: '제단을 지나친다', result: { text: '맥박 소리가 등 뒤에서 오래도록 울렸다.' } },
+    ],
+  },
+  {
+    id: 'blacksmith_ghost',
+    kind: 'encounter',
+    title: '대장장이 유령',
+    sprite: 'dwarf_m_idle',
+    when: (c) => !!rarityUpTarget(c.run.hero.equipment),
+    desc: '식어 버린 화로 앞에서 반투명한 드워프가 망치를 들고 서 있다.\n"내 화로는 영혼으로 탄다. 조금만 나눠 주면 그 무기, 한 단계 위로 벼려 주지."',
+    options: [
+      { label: '영혼을 바친다 (무기 희귀도 한 단계 상승)', souls: 12, result: { text: '푸른 불꽃이 화로에 되살아났다. 유령이 무기를 두드리자 쇠가 새 빛을 띠었다.', rewards: [{ t: 'rarityUp' }] } },
+      { label: '풀무질을 돕는다 (실패: 불똥에 HP −10%)', check: { stat: 'str', sure: 24 }, success: { text: '"좋은 팔이군!" 화로가 잠깐 살아났다. 유령이 걸친 장비 하나를 다시 두드려 주었다.', rewards: [{ t: 'reforge' }, { t: 'xp', levels: 0.2 }] }, fail: { text: '풀무가 터지며 불똥이 튀었다!', rewards: [{ t: 'hp', ratio: -0.1 }] } },
+      { label: '고개 숙여 인사하고 떠난다', result: { text: '"다음에 또 오게." 유령이 식은 화로 속으로 스며들었다.' } },
     ],
   },
 ];

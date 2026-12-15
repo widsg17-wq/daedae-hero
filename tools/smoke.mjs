@@ -676,7 +676,7 @@ try {
     window.__dd.run.seenEvents = [];
     room.rng.chance = () => true;
     const ids = ['hidden_demon'];
-    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost'];
     window.__dd.run.seenEvents = all.filter((x) => !ids.includes(x));
     room.playStory('encounter', 1);
   });
@@ -685,7 +685,7 @@ try {
   // T072 새 인카운터: 음유시인 (세대 비례 영혼 선택지)
   const bard = await page.evaluate(() => {
     const room = window.__game.scene.getScene('Room');
-    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'hidden_demon', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'hidden_demon', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost'];
     window.__dd.run.seenEvents = all;
     room.playStory('encounter', 1);
     const out = [];
@@ -697,7 +697,7 @@ try {
   await sleep(300);
   await shot('29b-story-bard');
   // T072 새 이벤트: 뼈 무덤(확률 갈래)·별의 사당
-  for (const [id, title, name, kind] of [['bone_pile', '뼈 무덤', '29b2-event-bonepile'], ['shrine_int', '별의 사당', '29b3-event-shrine'], ['library', '금서 서고', '29b4-event-library'], ['cursed_mirror', '저주받은 거울', '29b5-event-mirror'], ['dwarf_peddler', '떠돌이 드워프 행상', '29b6-encounter-peddler', 'encounter'], ['anvil', '녹슨 모루', '29b7-event-anvil'], ['ghost_knight', '선대 용사의 망령', '29b8-encounter-ghost', 'encounter'], ['wishing_well', '소원 우물', '29b9-event-well'], ['mushroom', '빛나는 버섯', '29b10-event-mushroom'], ['chapel', '무너진 예배당', '29b11-event-chapel'], ['sleeping_ogre', '잠든 오거', '29b12-event-ogre'], ['herbalist', '약초꾼', '29b13-encounter-herbalist', 'encounter'], ['twin_witches', '쌍둥이 마녀', '29b14-encounter-twins', 'encounter'], ['spider_nest', '거미 둥지', '29b15-event-spider'], ['wandering_soul', '떠도는 영혼', '29b16-encounter-soul', 'encounter'], ['scale_merchant', '저울 상인', '29b17-encounter-scale', 'encounter'], ['cook', '마왕성 요리사', '29b18-encounter-cook', 'encounter'], ['tax_collector', '마왕의 세리', '29b19-encounter-tax', 'encounter']]) {
+  for (const [id, title, name, kind] of [['bone_pile', '뼈 무덤', '29b2-event-bonepile'], ['shrine_int', '별의 사당', '29b3-event-shrine'], ['library', '금서 서고', '29b4-event-library'], ['cursed_mirror', '저주받은 거울', '29b5-event-mirror'], ['dwarf_peddler', '떠돌이 드워프 행상', '29b6-encounter-peddler', 'encounter'], ['anvil', '녹슨 모루', '29b7-event-anvil'], ['ghost_knight', '선대 용사의 망령', '29b8-encounter-ghost', 'encounter'], ['wishing_well', '소원 우물', '29b9-event-well'], ['mushroom', '빛나는 버섯', '29b10-event-mushroom'], ['chapel', '무너진 예배당', '29b11-event-chapel'], ['sleeping_ogre', '잠든 오거', '29b12-event-ogre'], ['herbalist', '약초꾼', '29b13-encounter-herbalist', 'encounter'], ['twin_witches', '쌍둥이 마녀', '29b14-encounter-twins', 'encounter'], ['spider_nest', '거미 둥지', '29b15-event-spider'], ['wandering_soul', '떠도는 영혼', '29b16-encounter-soul', 'encounter'], ['scale_merchant', '저울 상인', '29b17-encounter-scale', 'encounter'], ['cook', '마왕성 요리사', '29b18-encounter-cook', 'encounter'], ['tax_collector', '마왕의 세리', '29b19-encounter-tax', 'encounter'], ['thief', '소매치기', '29b20-encounter-thief', 'encounter'], ['knight_duel', '결투 신청', '29b21-encounter-duel', 'encounter'], ['blood_altar', '피의 제단', '29b22-event-altar'], ['blacksmith_ghost', '대장장이 유령', '29b23-encounter-smith', 'encounter']]) {
     const txts = await page.evaluate(([id, kind]) => {
       const room = window.__game.scene.getScene('Room');
       const L = window.__dd.legacy;
@@ -705,6 +705,8 @@ try {
       const restore = { traits: [...L.traits], vault: [...L.vault] };
       if ((id === 'cursed_mirror' || id === 'scale_merchant') && !L.traits.includes('dragon_blood')) L.traits.push('dragon_blood');
       if (id === 'chapel' && !L.traits.includes('frail')) L.traits.push('frail');
+      if (id === 'thief' && window.__dd.run.gold < 10) window.__dd.run.gold = 50;
+      if (id === 'blacksmith_ghost') window.__dd.run.soulsThisRun = Math.max(window.__dd.run.soulsThisRun, 20);
       const restoreGraves = [...L.graves];
       if (id === 'ghost_knight' && !L.graves.some((g) => !g.victory)) L.graves.push({ name: '스모크', generation: 1, floor: 1, level: 1, cause: '해골병' });
       if (id === 'dwarf_peddler' && !L.vault.length) L.vault.push({ ...Object.values(window.__dd.run.hero.equipment).find(Boolean), uid: 'smoke_vault' });
@@ -726,7 +728,7 @@ try {
   }
   await page.evaluate(() => {
     const room = window.__game.scene.getScene('Room');
-    window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector'];
+    window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost'];
     room.playStory('encounter', 1);
   });
   await sleep(300);

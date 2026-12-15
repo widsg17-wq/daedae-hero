@@ -225,3 +225,31 @@ export function rerollItem(rng: Rng, it: Item, floor: number): void {
   it.effects = fresh.effects;
   delete it.orig;
 }
+
+/** 착용 무기 중 희귀도를 올릴 수 있는 것 (대장장이 유령, T072): 희귀도 낮은 것부터, 전설은 제외 */
+export function rarityUpTarget(eq: Equipment): Item | undefined {
+  const ws = (['weapon1', 'weapon2'] as EquipSlot[]).map((s) => eq[s]).filter((x): x is Item => !!x && x.rarity !== 'legendary');
+  if (!ws.length) return undefined;
+  return ws.reduce((a, b) => (RARITIES.indexOf(b.rarity) < RARITIES.indexOf(a.rarity) ? b : a));
+}
+
+/**
+ * 장비 희귀도 한 단계 올리기 (대장장이 유령, T072). 같은 부위(한손/양손)·같은 uid·강화 단계 유지.
+ * 일반→희귀는 같은 기본 장비, 희귀→에픽·에픽→전설은 같은 부위의 이름 있는 장비로 다시 벼림.
+ * 수치 규모는 만든 층과 지금 층 중 높은 쪽. 전설이면 false.
+ */
+export function upgradeRarity(rng: Rng, it: Item, floor: number): boolean {
+  const i = RARITIES.indexOf(it.rarity);
+  if (i < 0 || i >= RARITIES.length - 1) return false;
+  const next = RARITIES[i + 1];
+  const f = Math.max(it.floor, floor);
+  const category = BASE_BY_ID[it.base]?.category;
+  const fresh = next === 'rare' ? generateItem(rng, f, next, { baseId: it.base }) : generateItem(rng, f, next, { category, exclude: [it.base] });
+  it.base = fresh.base;
+  it.rarity = next;
+  it.floor = f;
+  it.opts = fresh.opts;
+  it.effects = fresh.effects;
+  delete it.orig;
+  return true;
+}

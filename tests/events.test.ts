@@ -6,7 +6,8 @@ import { ancestorBlessing, applyRewards, checkChance, optionDisabled, scaledSoul
 import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
-import { generateItem } from '../src/logic/equipment';
+import { generateItem, rarityUpTarget, upgradeRarity } from '../src/logic/equipment';
+import { BASE_BY_ID } from '../src/data/equipment';
 import { TRAIT_BY_ID } from '../src/data/traits';
 
 const TRAITS_KIND = (id: string) => TRAIT_BY_ID[id]?.kind;
@@ -403,6 +404,94 @@ describe('T072 이벤트 (12-14 밤): 쌍둥이 마녀·거미 둥지·떠도는
         c.run.gold = 999;
         c.run.soulsThisRun = 99;
         c.legacy.traits = ['dragon_blood'];
+        expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('T072 이벤트 (12-15 새벽): 소매치기·결투·피의 제단·대장장이 유령', () => {
+  const ev = (id: string) => STORY_EVENTS.find((e) => e.id === id)!;
+  it('upgradeRarity: 한 단계씩, 부위·uid·강화 유지, 전설은 멈춤', () => {
+    const rng = new Rng(11);
+    const it = generateItem(rng, 1, 'common', { category: 'weapon2h' });
+    it.plus = 2;
+    const uid = it.uid;
+    const base0 = it.base;
+    expect(upgradeRarity(rng, it, 2)).toBe(true);
+    expect(it.rarity).toBe('rare');
+    expect(it.base).toBe(base0);
+    expect(it.floor).toBe(2);
+    expect(upgradeRarity(rng, it, 1)).toBe(true);
+    expect(it.rarity).toBe('epic');
+    expect(BASE_BY_ID[it.base].category).toBe('weapon2h');
+    expect(upgradeRarity(rng, it, 1)).toBe(true);
+    expect(it.rarity).toBe('legendary');
+    expect(BASE_BY_ID[it.base].category).toBe('weapon2h');
+    expect(it.uid).toBe(uid);
+    expect(it.plus).toBe(2);
+    expect(upgradeRarity(rng, it, 1)).toBe(false);
+  });
+  it('대장장이 유령: 희귀도 낮은 무기부터, 영혼 대가, 전설뿐이면 안 나옴', () => {
+    const c = ctx(21);
+    const rng = new Rng(3);
+    const w1 = generateItem(rng, 1, 'rare', { category: 'weapon1h' });
+    const w2 = generateItem(rng, 1, 'common', { category: 'weapon1h' });
+    c.run.hero.equipment = { weapon1: w1, weapon2: w2 };
+    expect(rarityUpTarget(c.run.hero.equipment)).toBe(w2);
+    expect(ev('blacksmith_ghost').when!(c)).toBe(true);
+    const o = ev('blacksmith_ghost').options[0];
+    c.run.soulsThisRun = 5;
+    expect(optionDisabled(o, c)).toBe(true);
+    c.run.soulsThisRun = 20;
+    const lines = resolveOption(c, o).lines;
+    expect(w2.rarity).toBe('rare');
+    expect(c.run.soulsThisRun).toBe(8);
+    expect(lines.join()).toMatch(/일반→희귀/);
+    w1.rarity = 'legendary';
+    w2.rarity = 'legendary';
+    expect(ev('blacksmith_ghost').when!(c)).toBe(false);
+    c.run.hero.equipment = {};
+    expect(ev('blacksmith_ghost').when!(c)).toBe(false);
+  });
+  it('피의 제단: HP를 바치고 스킬 레벨이 오름', () => {
+    const c = ctx(22);
+    c.run.hero.hp = deriveHero(c.run.hero, c.legacy).maxHp;
+    const hp0 = c.run.hero.hp;
+    resolveOption(c, ev('blood_altar').options[1]);
+    expect(c.run.hero.skills.slash).toBe(4);
+    expect(c.run.hero.hp).toBeLessThan(hp0);
+    expect(c.run.hero.hp).toBeGreaterThanOrEqual(1);
+  });
+  it('소매치기: 금화 있을 때만, 놓아주면 30% 잃음, 쫓아가면 고블린 전투', () => {
+    const c = ctx(23);
+    c.run.gold = 5;
+    expect(ev('thief').when!(c)).toBe(false);
+    c.run.gold = 100;
+    expect(ev('thief').when!(c)).toBe(true);
+    resolveOption(c, ev('thief').options[2]);
+    expect(c.run.gold).toBe(70);
+    const b = resolveOption(c, ev('thief').options[0]).battle!;
+    expect(b.mobs).toEqual(['goblin']);
+    expect(ev('thief').noLeave).toBe(true);
+    expect(ev('thief').options.some((o) => !o.gold && !o.souls && !o.check && !o.when)).toBe(true);
+  });
+  it('결투 신청: 판돈 결투는 에픽 이상, 실패하면 피해 뒤 결투', () => {
+    expect(ev('knight_duel').options[1].result?.battle?.reward).toContainEqual({ t: 'item', minRarity: 'epic' });
+    const c = ctx(24);
+    c.run.hero.base.dex = 0;
+    c.rng.chance = () => false;
+    const r = resolveOption(c, ev('knight_duel').options[2]);
+    expect(r.battle?.kind).toBe('elite');
+    expect(ENEMIES[r.battle!.elite!]).toBeTruthy();
+  });
+  it('모든 선택지가 결과 문장을 낸다', () => {
+    for (const id of ['thief', 'knight_duel', 'blood_altar', 'blacksmith_ghost']) {
+      for (const o of ev(id).options) {
+        const c = ctx(78);
+        c.run.gold = 999;
+        c.run.soulsThisRun = 99;
+        c.run.hero.equipment = { weapon1: generateItem(new Rng(1), 1, 'common', { category: 'weapon1h' }) };
         expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
       }
     }

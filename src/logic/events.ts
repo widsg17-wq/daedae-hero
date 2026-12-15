@@ -8,7 +8,7 @@ import { isPct, itemName, RARITY_INFO, type Item, type ItemCategory, type Rarity
 import { ENEMIES } from '../data/enemies';
 import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
-import { equippedItems, generateItem, rerollItem, rollRarity, wornIds } from './equipment';
+import { equippedItems, generateItem, rarityUpTarget, rerollItem, rollRarity, upgradeRarity, wornIds } from './equipment';
 import { applyPlus, FORGE_MAX } from './forge';
 import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Legacy, type Run } from './lineage';
 import type { Rng } from './rng';
@@ -45,6 +45,8 @@ export type Reward =
   | { t: 'goldPct'; ratio: number }
   /** 축복 하나가 사라짐 — 가장 옅은 것부터 (저울 상인에게 팔기) */
   | { t: 'loseBlessing' }
+  /** 착용 무기 하나의 희귀도 한 단계 상승 — 희귀도 낮은 무기부터 (대장장이 유령) */
+  | { t: 'rarityUp' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -287,6 +289,16 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         if (it.plus) applyPlus(it, it.plus);
         const after = optTotal(it);
         out.push(`[${itemName(it)}] 옵션을 다시 굴렸다${after > before ? ' — 더 좋아졌다!' : after < before ? ' — 조금 아쉽다' : ''}`);
+        break;
+      }
+      case 'rarityUp': {
+        const it = rarityUpTarget(h.equipment);
+        if (!it) break;
+        const before = itemName(it);
+        const from = RARITY_INFO[it.rarity].name;
+        if (!upgradeRarity(rng, it, run.floor)) break;
+        if (it.plus) applyPlus(it, it.plus);
+        out.push(`[${before}] → [${RARITY_INFO[it.rarity].name}] ${itemName(it)} (${from}→${RARITY_INFO[it.rarity].name})`);
         break;
       }
       case 'flipBlessing': {
