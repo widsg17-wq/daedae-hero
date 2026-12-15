@@ -54,7 +54,7 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
     xpTxt.setX(hpTxt.x + hpTxt.width + 10).setText(`경험치 ${Math.floor(h.xp)}/${need}${sh > 0 ? `   실드 ${Math.ceil(sh)}` : ''}`);
     // 이벤트 버프/약화 (남은 전투 수)
     const bl = (h.buffs ?? []).filter((b) => BUFFS[b.id]);
-    const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',');
+    const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',') + (h.fairy ? ',fairy' : '');
     if (bkey !== lastBuffKey) {
       lastBuffKey = bkey;
       buffs.removeAll(true);
@@ -70,6 +70,11 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
         label.setX(lx);
         buffs.add(icon ? [bg, icon, label] : [bg, label]);
         x += w + 4;
+      }
+      if (h.fairy) {
+        const label = txt(scene, x + 4, 0, '요정의 병', 8, '#fff59d').setOrigin(0, 0.5);
+        const bg = scene.add.rectangle(x, 0, label.width + 8, 13, 0x3a3410, 0.9).setOrigin(0, 0.5).setStrokeStyle(1, 0xd4c04a);
+        buffs.add([bg, label]);
       }
       // 저주·축복 줄과 겹치지 않게 한 줄 아래 (가문 혈통이 없으면 그 자리)
       buffs.setY(state.legacy.traits.length ? 54 : 40);

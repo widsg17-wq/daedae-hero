@@ -496,4 +496,63 @@ describe('T072 이벤트 (12-15 새벽): 소매치기·결투·피의 제단·�
       }
     }
   });
+  it('선조의 석상: 세대가 많을수록 최대 HP가 더 늘고 이번 판에만', () => {
+    const c = ctx(31);
+    const m0 = deriveHero(c.run.hero, c.legacy).maxHp;
+    resolveOption(c, ev('ancestor_statue').options[0]);
+    expect(deriveHero(c.run.hero, c.legacy).maxHp).toBe(m0 + 6);
+    const c3 = ctx(32);
+    c3.legacy.generation = 3;
+    const m3 = deriveHero(c3.run.hero, c3.legacy).maxHp;
+    resolveOption(c3, ev('ancestor_statue').options[0]);
+    expect(deriveHero(c3.run.hero, c3.legacy).maxHp).toBe(m3 + 14);
+    expect(c3.run.hero.bonusHp).toBe(14);
+  });
+  it('길 잃은 요정: 병에 담으면 요정 표시, 두 번째는 회복으로', () => {
+    const c = ctx(33);
+    resolveOption(c, ev('lost_fairy').options[0]);
+    expect(c.run.hero.fairy).toBe(true);
+    c.run.hero.hp = 1;
+    const lines = resolveOption(c, ev('lost_fairy').options[0]).lines;
+    expect(lines.join()).toMatch(/이미 요정/);
+    expect(c.run.hero.hp).toBeGreaterThan(1);
+  });
+  it('체스 유령: 영혼을 걸면 먼저 내고, 이기면 세 배', () => {
+    const c = ctx(34);
+    const o = ev('chess_ghost').options[1];
+    c.run.soulsThisRun = 2;
+    expect(optionDisabled(o, c)).toBe(true);
+    c.run.soulsThisRun = 10;
+    c.rng.chance = () => true;
+    resolveOption(c, o);
+    expect(c.run.soulsThisRun).toBe(10 - 5 + 15);
+    c.rng.chance = () => false;
+    resolveOption(c, o);
+    expect(c.run.soulsThisRun).toBe(15);
+  });
+  it('미믹 왕·쥐떼: 확률은 이름에 표시, 전투 몹이 실제로 있음', () => {
+    expect(ev('mimic_king').options[0].label).toMatch(/33%/);
+    expect(ev('mimic_king').options[0].roll![0].p).toBeCloseTo(1 / 3);
+    const c = ctx(35);
+    for (const id of ['rat_swarm', 'mimic_king', 'chess_ghost']) {
+      for (const o of ev(id).options) {
+        const b = o.result?.battle;
+        if (b?.mobs) for (const m of b.mobs) expect(ENEMIES[m]).toBeTruthy();
+        if (b?.elite) expect(ENEMIES[b.elite]).toBeTruthy();
+      }
+    }
+    c.run.gold = 100;
+    resolveOption(c, ev('rat_swarm').options[0]);
+    expect(c.run.gold).toBe(80);
+  });
+  it('새 이벤트 5종: 모든 선택지가 결과 문장을 낸다', () => {
+    for (const id of ['rat_swarm', 'mimic_king', 'chess_ghost', 'ancestor_statue', 'lost_fairy']) {
+      for (const o of ev(id).options) {
+        const c = ctx(79);
+        c.run.gold = 999;
+        c.run.soulsThisRun = 99;
+        expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
+      }
+    }
+  });
 });

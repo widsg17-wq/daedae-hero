@@ -58,7 +58,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     id: 'wandering_knight',
     kind: 'encounter',
     title: '방랑 기사의 결투',
-    sprite: 'knight_m_idle',
+    sprite: 'knight_m_idle_anim_f0',
     desc: '은빛 갑옷의 기사가 길을 막았다.\n"그대의 가문이 얼마나 강한지 보여 주시오!"',
     options: [
       { label: '결투를 받아들인다', result: { text: '기사가 검을 뽑았다.', battle: { kind: 'elite', elite: 'masked_orc', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'stat', stat: 'top', n: 3 }], winText: '"훌륭하오!" 기사가 무릎을 꿇고 자신의 장비와 검술의 요체를 넘겨주었다.' } } },
@@ -70,7 +70,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     id: 'fallen_paladin',
     kind: 'encounter',
     title: '타락한 성기사',
-    sprite: 'knight_m_idle',
+    sprite: 'knight_m_idle_anim_f0',
     desc: '검은 기운에 물든 성기사가 비틀거린다.\n"죽여 줘… 아니, 구해 줘…"',
     options: [
       {
@@ -239,7 +239,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     id: 'training_hall',
     kind: 'event',
     title: '버려진 수련장',
-    sprite: 'knight_m_idle',
+    sprite: 'knight_m_idle_anim_f0',
     desc: '옛 기사단의 수련장이다. 허수아비와 목검, 명상 자리가 남아 있다.',
     options: [
       { label: '목검을 휘두른다 (힘 +2)', result: { text: '땀을 흘렸다.', rewards: [{ t: 'hp', ratio: -0.12 }, { t: 'stat', stat: 'str', n: 2 }] } },
@@ -427,7 +427,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     id: 'shrine_str',
     kind: 'event',
     title: '거인의 사당',
-    sprite: 'column',
+    sprite: 'knight_m_idle_anim_f0',
     desc: '이끼 낀 거대한 돌기둥에 주먹 자국이 남아 있다.\n옛 거인을 모시던 사당이다.',
     options: [
       { label: '기도한다 (75% 힘 +3 / 25% 신벌)', result: { text: '무릎을 꿇고 눈을 감았다…', rewards: [{ t: 'chance', p: 0.75, yes: [{ t: 'stat', stat: 'str', n: 3 }], yesText: '돌기둥이 울리며 팔에 거인의 힘이 깃들었다. (75%)', no: [{ t: 'hp', ratio: -0.2 }], noText: '"나약한 자여!" 돌기둥이 무너지며 몸을 덮쳤다. (25%)' }] } },
@@ -527,7 +527,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     id: 'ghost_knight',
     kind: 'encounter',
     title: '선대 용사의 망령',
-    sprite: 'knight_m_idle',
+    sprite: 'knight_m_idle_anim_f0',
     desc: '희미하게 빛나는 갑옷 차림의 망령이 앞을 막는다. {ancestor}이다.\n"{afloor}층, {cause}… 거기서 내 여정은 끝났다. 후손아, 내 이야기를 들어 다오."',
     when: (c) => !!ghostAncestor(c.legacy),
     options: [
@@ -585,7 +585,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     id: 'chapel',
     kind: 'event',
     title: '무너진 예배당',
-    sprite: 'column',
+    sprite: 'knight_m_idle_anim_f0',
     desc: '지붕이 무너진 예배당에 달빛이 쏟아진다.\n제단 앞에 서자 핏속의 저주가 욱신거린다.',
     when: (c) => c.legacy.traits.some((t) => TRAIT_BY_ID[t]?.kind === 'curse'),
     options: [
@@ -744,6 +744,77 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '영혼을 바친다 (무기 희귀도 한 단계 상승)', souls: 12, result: { text: '푸른 불꽃이 화로에 되살아났다. 유령이 무기를 두드리자 쇠가 새 빛을 띠었다.', rewards: [{ t: 'rarityUp' }] } },
       { label: '풀무질을 돕는다 (실패: 불똥에 HP −10%)', check: { stat: 'str', sure: 24 }, success: { text: '"좋은 팔이군!" 화로가 잠깐 살아났다. 유령이 걸친 장비 하나를 다시 두드려 주었다.', rewards: [{ t: 'reforge' }, { t: 'xp', levels: 0.2 }] }, fail: { text: '풀무가 터지며 불똥이 튀었다!', rewards: [{ t: 'hp', ratio: -0.1 }] } },
       { label: '고개 숙여 인사하고 떠난다', result: { text: '"다음에 또 오게." 유령이 식은 화로 속으로 스며들었다.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-15 아침) ─────────
+  {
+    id: 'rat_swarm',
+    kind: 'event',
+    title: '쥐떼',
+    sprite: 'tiny_slug_anim_f0',
+    // 금화를 던져 주는 선택지가 항상 가능해 막히지 않음 — '그냥 지나간다'를 붙이면 금화 손해가 의미 없어짐
+    noLeave: true,
+    desc: '벽 틈에서 찍찍 소리가 쏟아져 나온다. 수백 마리 쥐떼가 복도를 메웠다.\n녀석들의 눈이 허리춤의 금화 주머니에 꽂혀 있다.',
+    options: [
+      { label: '금화 한 줌을 던져 준다 (가진 금화 20% 잃음)', result: { text: '금화가 바닥에 흩어지자 쥐떼가 우르르 몰려갔다. 그 틈에 지나갔다.', rewards: [{ t: 'goldPct', ratio: -0.2 }] } },
+      { label: '횃불로 쫓아낸다 (실패: 물려서 HP −15%)', check: { stat: 'int', sure: 20 }, success: { text: '불을 들이밀자 쥐떼가 갈라졌다. 녀석들이 굴에 모아 둔 반짝이는 것들이 보인다.', rewards: [{ t: 'gold', n: 20 }] }, fail: { text: '횃불이 꺼졌다! 쥐떼가 다리를 타고 올라왔다.', rewards: [{ t: 'hp', ratio: -0.15 }] } },
+      { label: '쥐떼를 부리는 놈을 찾아 싸운다', result: { text: '쥐떼 뒤에서 피리를 불던 임프들이 튀어나왔다!', battle: { kind: 'battle', mobs: ['imp', 'tiny_slug'], reward: [{ t: 'gold', n: 25 }, { t: 'xp', levels: 0.3 }], winText: '피리가 부러지자 쥐떼가 흩어졌다. 임프들이 긁어모은 금화가 남았다.' } } },
+      { label: '벽에 붙어 조용히 기다린다 (실패: 금화 20% 잃음)', check: { stat: 'dex', sure: 20 }, success: { text: '숨을 죽이자 쥐떼가 발치를 스쳐 지나갔다. 아무것도 잃지 않았다.', rewards: [{ t: 'xp', levels: 0.2 }] }, fail: { text: '쥐 한 마리가 주머니를 물어뜯었다!', rewards: [{ t: 'goldPct', ratio: -0.2 }] } },
+    ],
+  },
+  {
+    id: 'mimic_king',
+    kind: 'event',
+    title: '미믹 왕',
+    sprite: 'chest_mimic_open_anim_f0',
+    desc: '방 한가운데 똑같은 보물상자 셋이 놓여 있다. 어디선가 낮은 웃음소리가 울린다.\n"하나는 진짜, 둘은 나의 신하들. 골라 보아라."',
+    options: [
+      {
+        label: '하나를 연다 (진짜 33%: 장비·금화 / 미믹 67%: 물림 HP −20%)',
+        roll: [{ p: 1 / 3, text: '덜컥 — 진짜 보물상자였다! (33%)', rewards: [{ t: 'item', minRarity: 'rare' }, { t: 'gold', n: 30 }] }],
+        result: { text: '상자에 이빨이 돋았다! 미믹이 팔을 물고 늘어졌다. (67%)', rewards: [{ t: 'hp', ratio: -0.2 }] },
+      },
+      { label: '진짜를 가려낸다 (실패: 미믹에게 물림)', check: { stat: 'int', sure: 26 }, success: { text: '두 상자의 경첩에 침 자국이 있다. 남은 하나를 열었다 — 진짜다!', rewards: [{ t: 'item', minRarity: 'rare' }, { t: 'gold', n: 30 }] }, fail: { text: '골랐는데… 상자가 혀를 날름거렸다!', rewards: [{ t: 'hp', ratio: -0.2 }] } },
+      { label: '상자 셋을 모두 부순다 (미믹 왕과 전투)', result: { text: '"감히 내 신하들을!" 가장 큰 상자가 열리며 상자를 갑옷처럼 두른 오거가 기어 나왔다.', battle: { kind: 'elite', elite: 'ogre', reward: [{ t: 'item', minRarity: 'epic' }, { t: 'gold', n: 40 }], winText: '미믹 왕이 쓰러지며 삼켰던 보물을 토해 냈다.' } } },
+      { label: '상자를 건드리지 않는다', result: { text: '"재미없는 녀석." 상자들이 실망한 듯 덜컹거렸다.' } },
+    ],
+  },
+  {
+    id: 'chess_ghost',
+    kind: 'encounter',
+    title: '체스 두는 유령',
+    sprite: 'necromancer_anim_f0',
+    desc: '먼지 쌓인 체스판 앞에 귀족 차림의 유령이 앉아 있다.\n"삼백 년째 상대가 없었지. 한 판 두겠나? 이기면 내가 모은 영혼을 주지."',
+    options: [
+      { label: '한 판 둔다 (실패: 약화 1전투)', check: { stat: 'int', sure: 24 }, success: { text: '"체크메이트." 유령이 한참 판을 내려다보다 웃었다. "훌륭하군." 푸른 빛 조각을 건넸다.', rewards: [{ t: 'souls', n: 6, perGen: 1 }, { t: 'xp', levels: 0.2 }] }, fail: { text: '스무 수 만에 졌다. 유령이 차갑게 웃자 기운이 빠져나갔다.', rewards: [{ t: 'buff', id: 'weak', battles: 1 }] } },
+      { label: '영혼을 걸고 둔다 (이기면 세 배, 실패: 건 영혼 잃음)', souls: 5, check: { stat: 'int', sure: 26 }, success: { text: '"…내가 졌네." 유령이 판돈의 세 배를 밀어 주었다.', rewards: [{ t: 'souls', n: 15, perGen: 2 }] }, fail: { text: '"판돈은 잘 받겠네." 유령이 영혼을 삼켰다.' } },
+      { label: '판을 엎는다', result: { text: '"무례한 놈!" 체스 말들이 해골병이 되어 일어섰다.', battle: { kind: 'battle', mobs: ['skelet', 'skelet_archer'], reward: [{ t: 'souls', n: 4 }, { t: 'gold', n: 15 }], winText: '말들이 다시 상아 조각으로 흩어졌다. 판 밑에 영혼 몇 조각이 숨겨져 있었다.' } } },
+      { label: '정중히 사양한다', result: { text: '"아쉽군. 또 삼백 년을 기다려야겠어."' } },
+    ],
+  },
+  {
+    id: 'ancestor_statue',
+    kind: 'event',
+    title: '선조의 석상',
+    sprite: 'knight_m_idle_anim_f0',
+    desc: '이끼 낀 석상이 길목을 지키고 있다. 받침대에 새겨진 문장이… 우리 가문의 것이다.\n이 길을 먼저 걸었던 선조들의 이름이 빼곡하다.',
+    options: [
+      { label: '석상 앞에 무릎 꿇는다 (최대 HP +, 세대가 많을수록 더)', result: { text: '선조들의 이름이 하나씩 빛났다. 대대로 이어진 피가 몸을 단단하게 감쌌다.', rewards: [{ t: 'maxHp', n: 6, perGen: 4 }] } },
+      { label: '내 이름을 새긴다 (최대 HP + 더 많이, 회복)', gold: 15, result: { text: '선조들의 이름 아래 내 이름을 새겼다. 석상이 따뜻해졌다.', rewards: [{ t: 'maxHp', n: 10, perGen: 5 }, { t: 'hp', ratio: 0.2 }] } },
+      { label: '석상을 지나간다', result: { text: '석상의 시선이 등 뒤를 오래 따라왔다.' } },
+    ],
+  },
+  {
+    id: 'lost_fairy',
+    kind: 'encounter',
+    title: '길 잃은 요정',
+    sprite: 'angel_idle',
+    desc: '손가락만 한 요정이 거미줄에 걸려 파닥거린다. 날개 빛이 점점 흐려진다.\n"꺼내 줘… 은혜는 꼭 갚을게!"',
+    options: [
+      { label: '꺼내서 병에 담아 데려간다 (다음 사망 1회 방지)', result: { text: '요정이 빈 물약병 속에서 반짝였다. "위험해지면 내가 지켜 줄게!"', rewards: [{ t: 'fairy' }] } },
+      { label: '꺼내서 놓아준다 (회복)', result: { text: '요정이 머리 위를 세 바퀴 돌며 빛가루를 뿌렸다.', rewards: [{ t: 'hp', ratio: 0.4 }, { t: 'chance', p: 0.3, yes: [{ t: 'blessing' }], yesText: '빛가루에 진짜 축복이 섞여 있었다! (30%)' }] } },
+      { label: '요정 가루를 턴다 (금화 · 50% 저주)', result: { text: '날개에서 가루를 털어 모았다. 요정이 울며 날아갔다…', rewards: [{ t: 'gold', n: 35 }, { t: 'chance', p: 0.5, yes: [{ t: 'curse' }], yesText: '요정의 울음이 저주가 되어 따라왔다. (50%)' }] } },
+      { label: '못 본 척 지나간다', result: { text: '희미한 날갯짓 소리가 멀어졌다.' } },
     ],
   },
 ];

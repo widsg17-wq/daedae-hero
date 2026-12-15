@@ -100,6 +100,10 @@ export interface Hero {
   legacySkill?: CarriedSkill | null;
   /** 이벤트 버프/약화: 남은 전투 수만큼 유지 */
   buffs?: Buff[];
+  /** 이번 판 최대 HP 추가분 (선조의 석상 등 이벤트, T072). 다음 세대로 안 넘어감 */
+  bonusHp?: number;
+  /** 병에 담은 요정: 다음 사망 1회 방지 (길 잃은 요정 이벤트, T072) */
+  fairy?: boolean;
   /** (폐기) 외형 — 용사는 항상 인간 */
   look?: string;
 }
@@ -235,7 +239,7 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
   // 장비는 힘·민첩·지능을 직접 주지 않는다 — 세부 능력치만 (오너)
   const stats = { ...hero.base };
   const tot = equipmentTotals(hero.equipment);
-  const hpFlat = soulValue(legacy, 'hpFlat') + tot.hp;
+  const hpFlat = soulValue(legacy, 'hpFlat') + tot.hp + (hero.bonusHp ?? 0);
   let hpMult = 1, speedMult = 1, goldMult = 1, soulMult = 1, enemyHpMult = 1, damageMult = 1, sight = 3;
   for (const tid of legacy.traits) {
     const t = TRAIT_BY_ID[tid];

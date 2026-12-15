@@ -47,6 +47,10 @@ export type Reward =
   | { t: 'loseBlessing' }
   /** 착용 무기 하나의 희귀도 한 단계 상승 — 희귀도 낮은 무기부터 (대장장이 유령) */
   | { t: 'rarityUp' }
+  /** 이번 판 최대 HP +n (perGen: 세대마다 더, n + perGen × (세대 − 1)). 늘어난 만큼 HP도 채움 (선조의 석상) */
+  | { t: 'maxHp'; n: number; perGen?: number }
+  /** 요정을 병에 담음: 다음 사망 1회 방지 (길 잃은 요정) */
+  | { t: 'fairy' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -355,6 +359,24 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
           (legacy.traitLv ??= {})[id] = lv - 1;
           out.push(`축복 [${TRAIT_BY_ID[id].name}]이(가) 옅어졌다 (${lv}→${lv - 1}단계)`);
         }
+        break;
+      }
+      case 'maxHp': {
+        const n = r.n + (r.perGen ?? 0) * Math.max(0, legacy.generation - 1);
+        if (n <= 0) break;
+        h.bonusHp = (h.bonusHp ?? 0) + n;
+        h.hp = Math.min(deriveHero(h, legacy).maxHp, h.hp + n);
+        out.push(`최대 HP +${n} (이번 판)`);
+        break;
+      }
+      case 'fairy': {
+        if (h.fairy) {
+          out.push('병에는 이미 요정이 있다 — 요정이 고마워하며 상처를 돌봐 주었다');
+          out.push(...applyRewards(ctx, [{ t: 'hp', ratio: 0.3 }]));
+          break;
+        }
+        h.fairy = true;
+        out.push('요정의 병: 쓰러질 때 한 번 되살아남');
         break;
       }
       case 'chance': {

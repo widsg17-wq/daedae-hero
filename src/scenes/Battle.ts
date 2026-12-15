@@ -1448,6 +1448,16 @@ export class BattleScene extends Phaser.Scene {
       this.prayerUsed = true;
       this.heal(this.d.maxHp * (0.1 + 0.05 * (pray - 1)), '최후의 기도');
     }
+    // 길 잃은 요정 (이벤트 T072): 쓰러지는 순간 한 번 되살림
+    if (h.hp <= 0 && h.fairy) {
+      h.fairy = false;
+      h.hp = Math.max(1, Math.round(this.d.maxHp * 0.3));
+      this.invuln = 1.5;
+      const ring = this.add.circle(this.player.x, this.player.y, 30, 0xfff59d, 0.45).setDepth(450);
+      this.tweens.add({ targets: ring, alpha: 0, scale: 2.2, duration: 600, onComplete: () => ring.destroy() });
+      this.floatText(this.player.x, this.player.y - 24, '요정이 되살렸다!', '#fff59d');
+      return;
+    }
     if (h.hp <= 0) this.die();
   }
 
