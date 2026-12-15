@@ -51,8 +51,36 @@ export type Reward =
   | { t: 'maxHp'; n: number; perGen?: number }
   /** 요정을 병에 담음: 다음 사망 1회 방지 (길 잃은 요정) */
   | { t: 'fairy' }
+  /** 장비 n개(기본 3)를 늘어놓고 하나만 고르게 함 — 결과 화면 전에 고르기 화면 (무기·갑옷 거치대) */
+  | { t: 'pickItem'; group: RackGroup; n?: number; minRarity?: Rarity }
+  /** 특정 축복·저주를 새기거나(없으면) 한 단계 짙게 (최대 단계면 다른 같은 종류) */
+  | { t: 'trait'; id: string }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
+
+export type RackGroup = 'weapon' | 'armor';
+const RACK_CATEGORIES: Record<RackGroup, ItemCategory[]> = {
+  weapon: ['weapon1h', 'weapon2h'],
+  armor: ['helmet', 'chest', 'legs', 'gloves', 'boots'],
+};
+
+/**
+ * 거치대에 걸린 장비 n개: 서로 다른 장비(가능하면 다른 부위), 착용 중인 것은 빼고, 희귀도는 보통 굴림(최소 minRarity)
+ */
+export function rackItems(rng: Rng, floor: number, group: RackGroup, exclude: string[], n = 3, minRarity?: Rarity): Item[] {
+  const order: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+  const cats = rng.shuffle([...RACK_CATEGORIES[group]]);
+  const out: Item[] = [];
+  const ex = [...exclude];
+  for (let i = 0; i < n; i++) {
+    let rarity = rollRarity(rng);
+    if (minRarity && order.indexOf(rarity) < order.indexOf(minRarity)) rarity = minRarity;
+    const it = generateItem(rng, floor, rarity, { category: cats[i % cats.length], exclude: ex });
+    ex.push(it.base);
+    out.push(it);
+  }
+  return out;
+}
 
 /** 선택지가 전투로 이어질 때 */
 export interface EventBattle {
@@ -377,6 +405,25 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         }
         h.fairy = true;
         out.push('요정의 병: 쓰러질 때 한 번 되살아남');
+        break;
+      }
+      case 'pickItem': {
+        run.pendingChoice = rackItems(rng, run.floor, r.group, wornIds(h.equipment), r.n ?? 3, r.minRarity);
+        out.push(`${r.group === 'weapon' ? '무기' : '방어구'} ${run.pendingChoice.length}개 중 하나를 고른다`);
+        break;
+      }
+      case 'trait': {
+        const t = TRAIT_BY_ID[r.id];
+        if (!t) break;
+        const word = t.kind === 'curse' ? '저주' : '축복';
+        if (!legacy.traits.includes(r.id)) {
+          addTrait(legacy, r.id);
+          out.push(`${word} [${t.name}]이(가) 가문의 피에 새겨졌다.`);
+        } else if (upgradeTrait(legacy, r.id)) out.push(`${word} [${t.name}]이(가) 더 짙어졌다.`);
+        else {
+          const g = gainTrait(legacy, rng, t.kind);
+          if (g) out.push(g);
+        }
         break;
       }
       case 'chance': {

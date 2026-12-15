@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { ancestorBlessing, applyRewards, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
 import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
@@ -551,6 +551,65 @@ describe('T072 이벤트 (12-15 새벽): 소매치기·결투·피의 제단·�
         const c = ctx(79);
         c.run.gold = 999;
         c.run.soulsThisRun = 99;
+        expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+  it('무기·갑옷 거치대: 서로 다른 장비 3개를 늘어놓고, 착용 중인 것은 빼고, 최소 희귀도 지킴', () => {
+    const c = ctx(41);
+    resolveOption(c, ev('weapon_rack').options[0]);
+    const ws = c.run.pendingChoice!;
+    expect(ws).toHaveLength(3);
+    expect(new Set(ws.map((i) => i.base)).size).toBe(3);
+    for (const it of ws) expect(['weapon1h', 'weapon2h']).toContain(BASE_BY_ID[it.base].category);
+    const worn = c.run.hero.equipment.weapon1?.base;
+    if (worn) expect(ws.map((i) => i.base)).not.toContain(worn);
+    for (let seed = 0; seed < 20; seed++) {
+      const items = rackItems(new Rng(seed), 2, 'armor', [], 3, 'rare');
+      expect(new Set(items.map((i) => BASE_BY_ID[i.base].category)).size).toBe(3);
+      for (const it of items) {
+        expect(['helmet', 'chest', 'legs', 'gloves', 'boots']).toContain(BASE_BY_ID[it.base].category);
+        expect(it.rarity).not.toBe('common');
+      }
+    }
+  });
+  it('행운의 고양이: [행운의 손]을 새기고, 있으면 한 단계 짙게', () => {
+    const c = ctx(42);
+    applyRewards(c, [{ t: 'trait', id: 'lucky_hand' }]);
+    expect(c.legacy.traits).toContain('lucky_hand');
+    const lines = applyRewards(c, [{ t: 'trait', id: 'lucky_hand' }]);
+    expect(lines.join()).toMatch(/짙어졌다/);
+    expect(ev('lucky_cat').options[0].label).toMatch(/40%/);
+  });
+  it('드워프 선술집: 한잔하면 회복 + 취기(이동 속도 감소)', () => {
+    const c = ctx(43);
+    c.run.gold = 50;
+    const s0 = deriveHero(c.run.hero, c.legacy).speed;
+    resolveOption(c, ev('dwarf_tavern').options[0]);
+    expect(c.run.hero.buffs?.some((b) => b.id === 'tipsy')).toBe(true);
+    expect(deriveHero(c.run.hero, c.legacy).speed).toBeLessThan(s0);
+  });
+  it('떠도는 수녀: 저주가 있을 때만, 헌금하면 저주 단계 −1', () => {
+    const c = ctx(44);
+    expect(ev('nun').when!(c)).toBe(false);
+    const curse = Object.values(TRAIT_BY_ID).find((t) => t.kind === 'curse')!;
+    c.legacy.traits.push(curse.id);
+    expect(ev('nun').when!(c)).toBe(true);
+    c.run.gold = 100;
+    resolveOption(c, ev('nun').options[0]);
+    expect(c.legacy.traits).not.toContain(curse.id);
+  });
+  it('새 이벤트 5종(거치대·수녀·고양이·선술집): 모든 선택지가 결과 문장을 내고 전투 몹이 있음', () => {
+    for (const id of ['weapon_rack', 'armor_rack', 'nun', 'lucky_cat', 'dwarf_tavern']) {
+      for (const o of ev(id).options) {
+        for (const b of [o.result?.battle, o.fail?.battle, ...(o.roll ?? []).map((r) => r.battle)]) {
+          if (b?.mobs) for (const m of b.mobs) expect(ENEMIES[m]).toBeTruthy();
+          if (b?.elite) expect(ENEMIES[b.elite]).toBeTruthy();
+        }
+        const c = ctx(80);
+        c.run.gold = 999;
+        c.run.soulsThisRun = 99;
+        c.legacy.traits.push(Object.values(TRAIT_BY_ID).find((t) => t.kind === 'curse')!.id);
         expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
       }
     }

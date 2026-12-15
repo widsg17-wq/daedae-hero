@@ -108,7 +108,7 @@ export interface Hero {
   look?: string;
 }
 
-export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail';
+export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail' | 'tipsy';
 export interface Buff {
   id: BuffId;
   battles: number;
@@ -120,6 +120,7 @@ export const BUFFS: Record<BuffId, { name: string; desc: string; good: boolean; 
   ward: { name: '가호', desc: '받는 피해 -25%', good: true, taken: 0.75 },
   weak: { name: '쇠약', desc: '주는 피해 -20%', good: false, dmg: 0.8 },
   frail: { name: '상처', desc: '받는 피해 +25%', good: false, taken: 1.25 },
+  tipsy: { name: '취기', desc: '이동 속도 -20%', good: false, speed: 0.8 },
 };
 
 export function addBuff(hero: Hero, id: BuffId, battles: number): void {
@@ -156,6 +157,8 @@ export interface Run {
   victoryPick?: { itemUid?: string; skill?: CarriedSkill };
   /** 이벤트로 얻었지만 같은 부위가 차 있어 교체 여부를 물어야 하는 장비 (오너 2026-12-13) */
   pendingLoot?: Item[];
+  /** 고르기 화면에 늘어놓을 장비 (무기·갑옷 거치대 — 하나 고르면 pendingLoot로) */
+  pendingChoice?: Item[];
   /** 들어갔지만 아직 끝내지 않은 방 (T016: 이어하기 시 그 방부터 다시) */
   pendingRoom?: RoomType | null;
 }

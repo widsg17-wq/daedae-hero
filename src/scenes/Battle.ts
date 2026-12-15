@@ -370,13 +370,18 @@ export class BattleScene extends Phaser.Scene {
   private spawn(def: EnemyDef, hpScale: number, x?: number, y?: number): Enemy | null {
     if (this.enemies.countActive() >= 140) return null;
     if (x === undefined || y === undefined) {
-      const ang = this.rng.next() * Math.PI * 2;
-      const dist = 190 + this.rng.next() * 40;
-      x = Phaser.Math.Clamp(this.player.x + Math.cos(ang) * dist, 24, WORLD_W - 24);
-      y = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * dist, 40, WORLD_H - 24);
-      if (Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 90) return null;
-      const px = x, py = y;
-      if (this.blockRects.some((r) => inRect(px, py, r, 10))) return null;
+      // 자리가 막혔으면(벽 모서리·지형) 몇 번 다시 고른다 — 사냥 전투에서 몹이 조용히 빠져 수가 모자라던 문제
+      let ok = false;
+      for (let tries = 0; tries < 8 && !ok; tries++) {
+        const ang = this.rng.next() * Math.PI * 2;
+        const dist = 190 + this.rng.next() * 40;
+        const px = Phaser.Math.Clamp(this.player.x + Math.cos(ang) * dist, 24, WORLD_W - 24);
+        const py = Phaser.Math.Clamp(this.player.y + Math.sin(ang) * dist, 40, WORLD_H - 24);
+        ok = Phaser.Math.Distance.Between(px, py, this.player.x, this.player.y) >= 90 && !this.blockRects.some((r) => inRect(px, py, r, 10));
+        x = px;
+        y = py;
+      }
+      if (!ok || x === undefined || y === undefined) return null;
     }
     const tex = this.textures.get(ATLAS);
     // 0x72 목록에는 zombie_anim_f0이 f10으로 오타 — 있는 첫 프레임 사용

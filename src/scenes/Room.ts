@@ -93,7 +93,10 @@ export class RoomScene extends Phaser.Scene {
     else if (this.kind === 'forge') this.openForge(FORGE.attempts, () => this.leave());
     else if (this.kind === 'loot') this.loot();
     else if (this.kind === 'ending') this.ending();
-    else if (this.kind === 'result') this.show('승리!', this.resultText, null, [{ label: '지도로 돌아간다', run: () => this.leave() }]);
+    else if (this.kind === 'result') {
+      if (run.pendingChoice?.length) this.pickView('승리!', this.resultText);
+      else this.show('승리!', this.resultText, null, [{ label: '지도로 돌아간다', run: () => this.leave() }]);
+    }
     else this.floorClear();
   }
 
@@ -147,6 +150,7 @@ export class RoomScene extends Phaser.Scene {
       run.pendingRoom = null;
       applyRoomClearHeal(run.hero, deriveHero(run.hero, state.legacy));
     }
+    run.pendingChoice = undefined;
     state.save();
     // 이벤트로 얻었는데 같은 부위가 차 있던 장비: 교체할지 하나씩 묻는다 (오너 2026-12-13)
     const pend = run.pendingLoot?.shift();
@@ -293,7 +297,9 @@ export class RoomScene extends Phaser.Scene {
             this.show(ev.title, `${res.text}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`, ev.sprite, [{ label: '싸운다!', run: () => void fadeTo(this, 'Battle', { type: b.kind, event: b }) }]);
             return;
           }
-          return `${res.text}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`;
+          const text = `${res.text}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`;
+          if (run.pendingChoice?.length) return void this.pickView(ev.title, text);
+          return text;
         },
       })),
     );
@@ -801,6 +807,48 @@ export class RoomScene extends Phaser.Scene {
     };
     add(button(this, W / 2 + 90, y, 170, 24, '두고 간다 (2)', () => this.leave(), { size: 11, hotkey: 'TWO' }));
     add(txt(this, W / 2, y + 22, '교체하면 지금 장비는 버린다', 8, COLORS.dim).setOrigin(0.5));
+  }
+
+  /**
+   * 장비 고르기 (T072 무기·갑옷 거치대): 늘어놓은 장비 카드 중 하나를 고른다.
+   * 고른 것은 '장비 획득' 화면(pendingLoot)으로 넘어가 지금 장비와 비교·교체를 묻는다.
+   */
+  private pickView(title: string, text: string): void {
+    const run = state.run!;
+    const items = run.pendingChoice ?? [];
+    this.objs.forEach((o) => o.destroy());
+    this.objs = [];
+    this.input.keyboard?.removeAllListeners();
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (this.objs.push(o), o);
+    add(this.add.rectangle(W / 2, H / 2 + 18, W, H - 36, 0x0d0a12, 0.92));
+    add(txt(this, W / 2, 56, `${title} — 하나를 고른다`, 16, COLORS.gold).setOrigin(0.5));
+    const first = text.split('\n')[0];
+    add(txt(this, W / 2, 76, first, 9, COLORS.dim).setOrigin(0.5).setWordWrapWidth(580).setAlign('center'));
+    const finish = (picked: Item | null) => {
+      run.pendingChoice = undefined;
+      if (picked) (run.pendingLoot ??= []).push(picked);
+      state.save();
+      sfx(this, 'select', 0.7);
+      // 결과 문장 중 고르기 안내 줄은 빼고 나머지 보상(영혼 등)은 함께 보여 준다
+      const rest = text.split('\n').slice(1).filter((l) => l && !l.includes('중 하나를 고른다'));
+      const head = picked ? `[${RARITY_INFO[picked.rarity].name}] ${itemName(picked)}을(를) 챙겼다.` : '아무것도 가져가지 않았다.';
+      this.show(title, [head, ...rest].join('\n'), null, [{ label: '계속', run: () => this.leave() }], null);
+    };
+    const n = items.length;
+    const cw = Math.min(196, Math.floor((W - 40) / n) - 10);
+    items.forEach((it, i) => {
+      const cx = W / 2 + (i - (n - 1) / 2) * (cw + 10);
+      const rc = RARITY_INFO[it.rarity];
+      add(this.add.rectangle(cx, 178, cw, 176, 0x1c1626).setStrokeStyle(2, rc.hex));
+      const ic = add(itemIcon(this, cx, 116, it, 36));
+      this.tweens.add({ targets: ic, scale: { from: 0.2, to: 1 }, duration: 260, delay: i * 80, ease: 'Back.Out' });
+      add(txt(this, cx, 142, itemName(it), 10, `#${rc.hex.toString(16).padStart(6, '0')}`).setOrigin(0.5).setWordWrapWidth(cw - 8).setAlign('center'));
+      const cur = currentFor(run.hero.equipment, it);
+      const body = itemDesc(it).split('\n').slice(1);
+      add(txt(this, cx, 154, [`[${rc.name}] ${CATEGORY_NAME[categoryOf(it)]}`, itemStatText(it), ...body, cur ? `지금: ${itemName(cur)}` : '빈 칸 — 바로 장착'].filter(Boolean).join('\n'), 8).setOrigin(0.5, 0).setWordWrapWidth(cw - 12).setAlign('center'));
+      add(button(this, cx, 280, cw - 16, 24, `고른다 (${i + 1})`, () => finish(it), { size: 10, hotkey: HOTKEYS[i], color: COLORS.gold }));
+    });
+    add(button(this, W / 2, 312, 220, 22, `아무것도 가져가지 않는다 (${n + 1})`, () => finish(null), { size: 9, hotkey: HOTKEYS[n] }));
   }
 
   private floorClear(): void {
