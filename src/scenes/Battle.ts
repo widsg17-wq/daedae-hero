@@ -1654,7 +1654,9 @@ export class BattleScene extends Phaser.Scene {
         this.pendingLevels++;
       }
     } else if (p.kind === 'soul') {
-      this.run.soulsThisRun += p.value;
+      // 영혼 등불(T072 #90): 이번 판 영혼 +% — 소수점은 확률로
+      const v = p.value * (1 + (this.run.mods?.soulBonus ?? 0));
+      this.run.soulsThisRun += Math.floor(v) + (this.rng.next() < v % 1 ? 1 : 0);
       sfx(this, 'pickup', 0.3, 0.7);
     } else {
       this.run.gold += p.value;

@@ -676,7 +676,7 @@ try {
     window.__dd.run.seenEvents = [];
     room.rng.chance = () => true;
     const ids = ['hidden_demon'];
-    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost', 'chess_ghost', 'lost_fairy', 'nun', 'lucky_cat', 'dwarf_tavern'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost', 'chess_ghost', 'lost_fairy', 'nun', 'lucky_cat', 'dwarf_tavern', 'prisoner', 'hermit'];
     window.__dd.run.seenEvents = all.filter((x) => !ids.includes(x));
     room.playStory('encounter', 1);
   });
@@ -685,7 +685,7 @@ try {
   // T072 새 인카운터: 음유시인 (세대 비례 영혼 선택지)
   const bard = await page.evaluate(() => {
     const room = window.__game.scene.getScene('Room');
-    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'hidden_demon', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost', 'chess_ghost', 'lost_fairy', 'nun', 'lucky_cat', 'dwarf_tavern'];
+    const all = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'hidden_demon', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost', 'chess_ghost', 'lost_fairy', 'nun', 'lucky_cat', 'dwarf_tavern', 'prisoner', 'hermit'];
     window.__dd.run.seenEvents = all;
     room.playStory('encounter', 1);
     const out = [];
@@ -697,7 +697,7 @@ try {
   await sleep(300);
   await shot('29b-story-bard');
   // T072 새 이벤트: 뼈 무덤(확률 갈래)·별의 사당
-  for (const [id, title, name, kind] of [['bone_pile', '뼈 무덤', '29b2-event-bonepile'], ['shrine_int', '별의 사당', '29b3-event-shrine'], ['library', '금서 서고', '29b4-event-library'], ['cursed_mirror', '저주받은 거울', '29b5-event-mirror'], ['dwarf_peddler', '떠돌이 드워프 행상', '29b6-encounter-peddler', 'encounter'], ['anvil', '녹슨 모루', '29b7-event-anvil'], ['ghost_knight', '선대 용사의 망령', '29b8-encounter-ghost', 'encounter'], ['wishing_well', '소원 우물', '29b9-event-well'], ['mushroom', '빛나는 버섯', '29b10-event-mushroom'], ['chapel', '무너진 예배당', '29b11-event-chapel'], ['sleeping_ogre', '잠든 오거', '29b12-event-ogre'], ['herbalist', '약초꾼', '29b13-encounter-herbalist', 'encounter'], ['twin_witches', '쌍둥이 마녀', '29b14-encounter-twins', 'encounter'], ['spider_nest', '거미 둥지', '29b15-event-spider'], ['wandering_soul', '떠도는 영혼', '29b16-encounter-soul', 'encounter'], ['scale_merchant', '저울 상인', '29b17-encounter-scale', 'encounter'], ['cook', '마왕성 요리사', '29b18-encounter-cook', 'encounter'], ['tax_collector', '마왕의 세리', '29b19-encounter-tax', 'encounter'], ['thief', '소매치기', '29b20-encounter-thief', 'encounter'], ['knight_duel', '결투 신청', '29b21-encounter-duel', 'encounter'], ['blood_altar', '피의 제단', '29b22-event-altar'], ['blacksmith_ghost', '대장장이 유령', '29b23-encounter-smith', 'encounter'], ['rat_swarm', '쥐떼', '29b24-event-rats'], ['mimic_king', '미믹 왕', '29b25-event-mimic'], ['chess_ghost', '체스 두는 유령', '29b26-encounter-chess', 'encounter'], ['ancestor_statue', '선조의 석상', '29b27-event-statue'], ['lost_fairy', '길 잃은 요정', '29b28-encounter-fairy', 'encounter'], ['armor_rack', '갑옷 거치대', '29b29-event-armorrack'], ['nun', '떠도는 수녀', '29b30-encounter-nun', 'encounter'], ['lucky_cat', '행운의 고양이', '29b31-encounter-cat', 'encounter'], ['dwarf_tavern', '드워프 선술집', '29b32-encounter-tavern', 'encounter'], ['weapon_rack', '무기 거치대', '29b33-event-weaponrack']]) {
+  for (const [id, title, name, kind] of [['bone_pile', '뼈 무덤', '29b2-event-bonepile'], ['shrine_int', '별의 사당', '29b3-event-shrine'], ['library', '금서 서고', '29b4-event-library'], ['cursed_mirror', '저주받은 거울', '29b5-event-mirror'], ['dwarf_peddler', '떠돌이 드워프 행상', '29b6-encounter-peddler', 'encounter'], ['anvil', '녹슨 모루', '29b7-event-anvil'], ['ghost_knight', '선대 용사의 망령', '29b8-encounter-ghost', 'encounter'], ['wishing_well', '소원 우물', '29b9-event-well'], ['mushroom', '빛나는 버섯', '29b10-event-mushroom'], ['chapel', '무너진 예배당', '29b11-event-chapel'], ['sleeping_ogre', '잠든 오거', '29b12-event-ogre'], ['herbalist', '약초꾼', '29b13-encounter-herbalist', 'encounter'], ['twin_witches', '쌍둥이 마녀', '29b14-encounter-twins', 'encounter'], ['spider_nest', '거미 둥지', '29b15-event-spider'], ['wandering_soul', '떠도는 영혼', '29b16-encounter-soul', 'encounter'], ['scale_merchant', '저울 상인', '29b17-encounter-scale', 'encounter'], ['cook', '마왕성 요리사', '29b18-encounter-cook', 'encounter'], ['tax_collector', '마왕의 세리', '29b19-encounter-tax', 'encounter'], ['thief', '소매치기', '29b20-encounter-thief', 'encounter'], ['knight_duel', '결투 신청', '29b21-encounter-duel', 'encounter'], ['blood_altar', '피의 제단', '29b22-event-altar'], ['blacksmith_ghost', '대장장이 유령', '29b23-encounter-smith', 'encounter'], ['rat_swarm', '쥐떼', '29b24-event-rats'], ['mimic_king', '미믹 왕', '29b25-event-mimic'], ['chess_ghost', '체스 두는 유령', '29b26-encounter-chess', 'encounter'], ['ancestor_statue', '선조의 석상', '29b27-event-statue'], ['lost_fairy', '길 잃은 요정', '29b28-encounter-fairy', 'encounter'], ['armor_rack', '갑옷 거치대', '29b29-event-armorrack'], ['nun', '떠도는 수녀', '29b30-encounter-nun', 'encounter'], ['lucky_cat', '행운의 고양이', '29b31-encounter-cat', 'encounter'], ['dwarf_tavern', '드워프 선술집', '29b32-encounter-tavern', 'encounter'], ['prisoner', '갇힌 포로', '29b36-encounter-prisoner', 'encounter'], ['dwarf_cart', '멈춘 드워프 수레', '29b37-event-cart'], ['mana_crystal', '마력 수정', '29b38-event-crystal'], ['soul_lantern', '영혼 등불', '29b39-event-lantern'], ['collapsed_bridge', '무너진 다리', '29b40-event-bridge'], ['hermit', '은둔자', '29b41-encounter-hermit', 'encounter'], ['weapon_rack', '무기 거치대', '29b33-event-weaponrack']]) {
     const txts = await page.evaluate(([id, kind]) => {
       const room = window.__game.scene.getScene('Room');
       const L = window.__dd.legacy;
@@ -706,6 +706,8 @@ try {
       if ((id === 'cursed_mirror' || id === 'scale_merchant') && !L.traits.includes('dragon_blood')) L.traits.push('dragon_blood');
       if ((id === 'chapel' || id === 'nun') && !L.traits.includes('frail')) L.traits.push('frail');
       if (id === 'thief' && window.__dd.run.gold < 10) window.__dd.run.gold = 50;
+      const restoreHeir = window.__dd.run.hero.heirlooms;
+      if (id === 'dwarf_cart') window.__dd.run.hero.heirlooms = ['smoke_heir'];
       if (id === 'blacksmith_ghost') window.__dd.run.soulsThisRun = Math.max(window.__dd.run.soulsThisRun, 20);
       const restoreGraves = [...L.graves];
       if (id === 'ghost_knight' && !L.graves.some((g) => !g.victory)) L.graves.push({ name: '스모크', generation: 1, floor: 1, level: 1, cause: '해골병' });
@@ -717,6 +719,7 @@ try {
       L.traits = restore.traits;
       L.vault = restore.vault;
       L.graves = restoreGraves;
+      window.__dd.run.hero.heirlooms = restoreHeir;
       const out = [];
       const walk = (o) => { if (o.type === 'Text') out.push(o.text); (o.list ?? []).forEach(walk); };
       room.children.list.forEach(walk);
@@ -745,7 +748,7 @@ try {
   await page.evaluate(() => { window.__dd.run.pendingLoot = []; });
   await page.evaluate(() => {
     const room = window.__game.scene.getScene('Room');
-    window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost', 'chess_ghost', 'lost_fairy', 'nun', 'lucky_cat', 'dwarf_tavern'];
+    window.__dd.run.seenEvents = ['dying_comrade', 'captive_orc', 'wandering_knight', 'fallen_paladin', 'necro_apprentice', 'mercenaries', 'cursed_ancestor', 'imp_riddle', 'wounded_dwarf', 'arena_master', 'orphan_witch', 'demon_broker', 'lizard_scout', 'angel_prisoner', 'gambler_goblin', 'bard', 'dwarf_peddler', 'ghost_knight', 'herbalist', 'twin_witches', 'wandering_soul', 'scale_merchant', 'cook', 'tax_collector', 'thief', 'knight_duel', 'blacksmith_ghost', 'chess_ghost', 'lost_fairy', 'nun', 'lucky_cat', 'dwarf_tavern', 'prisoner', 'hermit'];
     room.playStory('encounter', 1);
   });
   await sleep(300);
@@ -764,6 +767,25 @@ try {
   await expectScene('Room');
   await sleep(400);
   await shot('32-event-reward');
+  // T072 이번 판 효과: 포로 할인 → 다음 상점 가격 할인(한 번), HUD 금색 칸
+  await page.evaluate(() => {
+    const r = window.__dd.run;
+    r.gold = Math.max(r.gold, 200);
+    r.mods = { shopDiscount: 0.3, soulBonus: 0.3, heirloomGuard: 0.2 };
+    r.hero.cdBonus = 0.1;
+    ((g, k, d) => { g.scene.getScenes(true).forEach((s) => g.scene.stop(s.scene.key)); g.scene.start(k, d); })(window.__game, 'Room', { type: 'shop' });
+  });
+  await expectScene('Room');
+  await sleep(500);
+  const disc = await page.evaluate(() => {
+    const out = [];
+    const walk = (o) => { if (o.type === 'Text') out.push(o.text); (o.list ?? []).forEach(walk); };
+    window.__game.scene.getScene('Room').children.list.forEach(walk);
+    return { txt: out.join('|'), left: window.__dd.run.mods?.shopDiscount ?? 0 };
+  });
+  if (!disc.txt.includes('30% 깎아') || disc.left !== 0) throw new Error('상점 할인이 적용되지 않음: ' + JSON.stringify(disc).slice(0, 200));
+  await shot('29b42-shop-discount');
+  await page.evaluate(() => { delete window.__dd.run.mods; delete window.__dd.run.hero.cdBonus; });
 
   // 정예 방 (T014): 지도의 정예 노드 클리어 → 희귀 이상 장비 확정
   await page.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Battle', { type: 'elite' }));

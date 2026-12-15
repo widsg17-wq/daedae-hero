@@ -4,6 +4,7 @@ import { BUFFS, legacySkillState, type Derived, type Run } from '../logic/lineag
 import { genKey } from '../data/genAssets';
 import { skillIcon } from './genArt';
 import { xpForNextLevel } from '../logic/stats';
+import { activeRunMods } from '../logic/events';
 import { state } from '../state';
 import { COLORS, txt, W } from './ui';
 import { drawTraitBar } from './traitBar';
@@ -54,7 +55,8 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
     xpTxt.setX(hpTxt.x + hpTxt.width + 10).setText(`경험치 ${Math.floor(h.xp)}/${need}${sh > 0 ? `   실드 ${Math.ceil(sh)}` : ''}`);
     // 이벤트 버프/약화 (남은 전투 수)
     const bl = (h.buffs ?? []).filter((b) => BUFFS[b.id]);
-    const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',') + (h.fairy ? ',fairy' : '');
+    const mods = activeRunMods(r);
+    const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',') + (h.fairy ? ',fairy' : '') + mods.map((m) => `,${m.key}:${m.value}`).join('');
     if (bkey !== lastBuffKey) {
       lastBuffKey = bkey;
       buffs.removeAll(true);
@@ -71,10 +73,13 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
         buffs.add(icon ? [bg, icon, label] : [bg, label]);
         x += w + 4;
       }
-      if (h.fairy) {
-        const label = txt(scene, x + 4, 0, '요정의 병', 8, '#fff59d').setOrigin(0, 0.5);
+      // 이번 판 효과 (요정의 병·영혼 등불·마력 공명·가보 보호·상점 할인) — 금색 칸
+      const perks = [...(h.fairy ? ['요정의 병'] : []), ...mods.map((m) => (m.key === 'shopDiscount' ? `상점 −${Math.round(m.value * 100)}%` : m.key === 'heirloomGuard' ? `${m.name} −${Math.round(m.value * 100)}%p` : `${m.name} ${m.key === 'cdBonus' ? '−' : '+'}${Math.round(m.value * 100)}%`))];
+      for (const p of perks) {
+        const label = txt(scene, x + 4, 0, p, 8, '#fff59d').setOrigin(0, 0.5);
         const bg = scene.add.rectangle(x, 0, label.width + 8, 13, 0x3a3410, 0.9).setOrigin(0, 0.5).setStrokeStyle(1, 0xd4c04a);
         buffs.add([bg, label]);
+        x += label.width + 12;
       }
       // 저주·축복 줄과 겹치지 않게 한 줄 아래 (가문 혈통이 없으면 그 자리)
       buffs.setY(state.legacy.traits.length ? 54 : 40);

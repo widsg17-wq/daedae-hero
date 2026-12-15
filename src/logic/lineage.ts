@@ -104,6 +104,8 @@ export interface Hero {
   bonusHp?: number;
   /** 병에 담은 요정: 다음 사망 1회 방지 (길 잃은 요정 이벤트, T072) */
   fairy?: boolean;
+  /** 이번 판 스킬 재사용 대기 감소 비율 (마력 수정 이벤트, T072) */
+  cdBonus?: number;
   /** (폐기) 외형 — 용사는 항상 인간 */
   look?: string;
 }
@@ -159,6 +161,8 @@ export interface Run {
   pendingLoot?: Item[];
   /** 고르기 화면에 늘어놓을 장비 (무기·갑옷 거치대 — 하나 고르면 pendingLoot로) */
   pendingChoice?: Item[];
+  /** 이번 판 효과 (이벤트 — events.ts RUN_MODS): 상점 할인·영혼 등불·가보 보호 */
+  mods?: { shopDiscount?: number; soulBonus?: number; heirloomGuard?: number };
   /** 들어갔지만 아직 끝내지 않은 방 (T016: 이어하기 시 그 방부터 다시) */
   pendingRoom?: RoomType | null;
 }
@@ -278,13 +282,14 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     sight: Math.max(1, sight),
     evasion: Math.min(0.75, 1 - (1 - evasionFor(stats)) * tot.evadeKeep),
     castSpeed: castSpeedFor(stats) / tot.castKeep,
-    cdSpeed: cooldownSpeedFor(stats) / tot.cdrKeep,
+    cdSpeed: cooldownSpeedFor(stats) / tot.cdrKeep / (1 - Math.min(0.3, hero.cdBonus ?? 0)),
     effects: tot.effects,
   };
 }
 
-export function heirloomLossChance(legacy: Legacy): number {
-  return Math.max(0.05, BASE_HEIRLOOM_LOSS - soulValue(legacy, 'heirloomSafe'));
+/** guard: 이번 판 가보 보호 (멈춘 드워프 수레 이벤트) */
+export function heirloomLossChance(legacy: Legacy, guard = 0): number {
+  return Math.max(0.05, BASE_HEIRLOOM_LOSS - soulValue(legacy, 'heirloomSafe') - guard);
 }
 
 export interface DeathOutcome {
@@ -317,7 +322,7 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
   // 물려받아 장착한 가보 (계승 화면에서 '장착' 선택)
   const worn = equippedItems(hero.equipment);
   const heir = worn.find((it) => it.uid === hero.heirloomEquipped);
-  if (!victory && heir && rng.chance(heirloomLossChance(legacy))) {
+  if (!victory && heir && rng.chance(heirloomLossChance(legacy, run.mods?.heirloomGuard ?? 0))) {
     heirloomLost = heir;
     heirloomsLost.push(heir);
     remove(heir);
@@ -327,7 +332,7 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
   for (const it of [...equippedItems(hero.equipment), ...(hero.bag ?? [])]) {
     if (!carried.has(it.uid)) continue;
     remove(it);
-    if (!victory && rng.chance(heirloomLossChance(legacy))) heirloomsLost.push(it);
+    if (!victory && rng.chance(heirloomLossChance(legacy, run.mods?.heirloomGuard ?? 0))) heirloomsLost.push(it);
     else {
       legacy.vault.push(it);
       heirloomsReturned.push(it);

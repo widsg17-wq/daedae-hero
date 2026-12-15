@@ -10,7 +10,7 @@ import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
 import { equippedItems, generateItem, rarityUpTarget, rerollItem, rollRarity, upgradeRarity, wornIds } from './equipment';
 import { applyPlus, FORGE_MAX } from './forge';
-import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Legacy, type Run } from './lineage';
+import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Hero, type Legacy, type Run } from './lineage';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
 import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
@@ -55,10 +55,94 @@ export type Reward =
   | { t: 'pickItem'; group: RackGroup; n?: number; minRarity?: Rarity }
   /** 특정 축복·저주를 새기거나(없으면) 한 단계 짙게 (최대 단계면 다른 같은 종류) */
   | { t: 'trait'; id: string }
+  /** 이번 판 동안 유지되는 효과 더하기 (상점 할인·영혼 획득·재사용 대기·가보 보호 — RUN_MODS 참고) */
+  | { t: 'runMod'; key: RunModKey; n: number }
+  /** 스탯 재분배 (은둔자): focus = 가장 낮은 스탯의 ratio만큼을 가장 높은 스탯으로, balance = 가장 높은 스탯의 ratio만큼을 나머지 둘로 */
+  | { t: 'respec'; mode: 'focus' | 'balance'; ratio: number }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
 export type RackGroup = 'weapon' | 'armor';
+
+/**
+ * 이번 판 효과 (T072 run 상태 묶음). 값은 비율(0.3 = 30%).
+ * shopDiscount: 다음 상점 한 번 모든 상품 할인 (갇힌 포로) — 겹치면 큰 쪽
+ * soulBonus: 전투에서 줍는 영혼 +% (영혼 등불) — 더해짐
+ * cdBonus: 스킬 재사용 대기 −% (마력 수정) — 더해짐
+ * heirloomGuard: 사망 시 가보 소실 확률 −%p (멈춘 드워프 수레) — 더해짐
+ */
+export type RunModKey = 'shopDiscount' | 'soulBonus' | 'cdBonus' | 'heirloomGuard';
+export const RUN_MODS: Record<RunModKey, { name: string; cap: number; desc: (n: number) => string; stack: boolean }> = {
+  shopDiscount: { name: '상점 할인', cap: 0.5, stack: false, desc: (n) => `다음 상점 ${pct(n)}% 할인` },
+  soulBonus: { name: '영혼 등불', cap: 1, stack: true, desc: (n) => `전투에서 얻는 영혼 +${pct(n)}% (이번 판)` },
+  cdBonus: { name: '마력 공명', cap: 0.3, stack: true, desc: (n) => `스킬 재사용 대기 −${pct(n)}% (이번 판)` },
+  heirloomGuard: { name: '가보 보호', cap: 0.3, stack: true, desc: (n) => `쓰러질 때 가보 소실 확률 −${pct(n)}%p (이번 판)` },
+};
+const pct = (n: number) => Math.round(n * 100);
+
+export function getRunMod(run: Run, key: RunModKey): number {
+  return key === 'cdBonus' ? (run.hero.cdBonus ?? 0) : (run.mods?.[key] ?? 0);
+}
+
+/** 이번 판 효과 더하기 → 적용된 값 */
+export function addRunMod(run: Run, key: RunModKey, n: number): number {
+  const def = RUN_MODS[key];
+  const cur = getRunMod(run, key);
+  const v = Math.min(def.cap, def.stack ? cur + n : Math.max(cur, n));
+  if (key === 'cdBonus') run.hero.cdBonus = v;
+  else (run.mods ??= {})[key] = v;
+  return v;
+}
+
+/** HUD에 보일 이번 판 효과 목록 */
+export function activeRunMods(run: Run): Array<{ key: RunModKey; name: string; value: number; desc: string }> {
+  return (Object.keys(RUN_MODS) as RunModKey[])
+    .map((key) => ({ key, value: getRunMod(run, key) }))
+    .filter((m) => m.value > 0)
+    .map((m) => ({ ...m, name: RUN_MODS[m.key].name, desc: RUN_MODS[m.key].desc(m.value) }));
+}
+
+/** 상점에 들어갈 때 할인을 꺼내 씀 (한 번만) */
+export function takeShopDiscount(run: Run): number {
+  const d = run.mods?.shopDiscount ?? 0;
+  if (run.mods) delete run.mods.shopDiscount;
+  return d;
+}
+
+export const discounted = (price: number, d: number) => (d > 0 ? Math.max(1, Math.round(price * (1 - d))) : price);
+
+/**
+ * 스탯 재분배 (은둔자 #106). startBase도 같이 옮겨 '가문의 기억'(레벨업으로 올린 양 계승)이 부풀지 않게 한다.
+ * 어떤 스탯도 1 아래로 내려가지 않는다. 옮긴 양 표시용 변화를 돌려줌.
+ */
+export function respecStats(hero: Hero, mode: 'focus' | 'balance', ratio: number): Partial<Record<StatKey, number>> {
+  const b = hero.base;
+  const keys = [...STAT_KEYS];
+  const top = keys.reduce((a, k) => (b[k] > b[a] ? k : a), keys[0]);
+  const low = keys.reduce((a, k) => (b[k] < b[a] ? k : a), keys[0]);
+  const delta: Partial<Record<StatKey, number>> = {};
+  const move = (from: StatKey, to: StatKey, n: number) => {
+    if (n <= 0) return;
+    b[from] -= n;
+    b[to] += n;
+    if (hero.startBase) {
+      hero.startBase[from] -= n;
+      hero.startBase[to] += n;
+    }
+    delta[from] = (delta[from] ?? 0) - n;
+    delta[to] = (delta[to] ?? 0) + n;
+  };
+  if (top === low) return delta;
+  if (mode === 'focus') move(low, top, Math.min(b[low] - 1, Math.max(1, Math.floor(b[low] * ratio))));
+  else {
+    const n = Math.min(b[top] - 1, Math.max(2, Math.floor(b[top] * ratio)));
+    const others = keys.filter((k) => k !== top).sort((x, y) => b[x] - b[y]);
+    const half = Math.ceil(n / 2);
+    move(top, others[0], half);
+    move(top, others[1], n - half);
+  }
+  return delta;
+}
 const RACK_CATEGORIES: Record<RackGroup, ItemCategory[]> = {
   weapon: ['weapon1h', 'weapon2h'],
   armor: ['helmet', 'chest', 'legs', 'gloves', 'boots'],
@@ -424,6 +508,17 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
           const g = gainTrait(legacy, rng, t.kind);
           if (g) out.push(g);
         }
+        break;
+      }
+      case 'runMod': {
+        const v = addRunMod(run, r.key, r.n);
+        out.push(`${RUN_MODS[r.key].name}: ${RUN_MODS[r.key].desc(v)}`);
+        break;
+      }
+      case 'respec': {
+        const delta = respecStats(h, r.mode, r.ratio);
+        const parts = (Object.entries(delta) as [StatKey, number][]).map(([k, v]) => `${STAT_NAME[k]} ${v > 0 ? '+' : ''}${v}`);
+        out.push(parts.length ? `스탯 재분배: ${parts.join(', ')}` : '옮길 스탯이 없었다');
         break;
       }
       case 'chance': {

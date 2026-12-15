@@ -13,6 +13,8 @@ import { TRAIT_BY_ID } from './traits';
 const hasCurse = (c: { legacy: { traits: string[] } }) => c.legacy.traits.some((t) => TRAIT_BY_ID[t]?.kind === 'curse');
 const hasBlessing = (c: { legacy: { traits: string[] } }) => c.legacy.traits.some((t) => TRAIT_BY_ID[t]?.kind === 'blessing');
 
+const hasHeirloom = (c: { run: { hero: { heirloomEquipped: string | null; heirlooms?: string[] } } }) => !!c.run.hero.heirloomEquipped || !!c.run.hero.heirlooms?.length;
+
 export const STORY_EVENTS: StoryEvent[] = [
   // ───────── 인카운터: 사람·존재와의 선택 ─────────
   {
@@ -880,6 +882,86 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '술 겨루기를 한다 (실패: 취기 2전투 · HP −10%)', check: { stat: 'str', sure: 24 }, success: { text: '마지막 드워프가 탁자 밑으로 미끄러졌다! 선술집이 환호했다.', rewards: [{ t: 'gold', n: 30 }, { t: 'buff', id: 'might', battles: 2 }] }, fail: { text: '세 잔째에 눈앞이 빙글 돌았다. 깨어나 보니 바닥이었다.', rewards: [{ t: 'buff', id: 'tipsy', battles: 2 }, { t: 'hp', ratio: -0.1 }] } },
       { label: '술값 대신 무용담을 들려준다', check: { stat: 'int', sure: 20 }, success: { text: '드워프들이 잔을 두드리며 들었다. "이 가문 이야기는 대대로 전하겠어!"', rewards: [{ t: 'hp', ratio: 0.3 }, { t: 'xp', levels: 0.25 }] }, fail: { text: '"하품 나는군." 드워프들이 등을 돌렸다.' } },
       { label: '그냥 지나간다', result: { text: '"다음엔 꼭 들르라고!"' } },
+    ],
+  },
+  // ───────── T072 (2026-12-15 오후): 이번 판 효과 묶음 + 다리·은둔자 ─────────
+  {
+    id: 'prisoner',
+    kind: 'encounter',
+    title: '갇힌 포로',
+    sprite: 'goblin_idle',
+    desc: '녹슨 쇠창살 안에 고블린 하나가 갇혀 있다. 상인 차림이다.\n"이봐, 꺼내 주면 우리 상단 가게에서 크게 깎아 주지! 킥킥, 진짜야!"',
+    options: [
+      { label: '간수의 열쇠를 사서 풀어 준다 (다음 상점 30% 할인)', gold: 12, result: { text: '철컥. 고블린이 튀어나와 꾸벅 절했다. "다음 가게에서 내 이름을 대!"', rewards: [{ t: 'runMod', key: 'shopDiscount', n: 0.3 }] } },
+      { label: '쇠창살을 휜다 (다음 상점 40% 할인 · 실패: 간수 고블린과 전투)', check: { stat: 'str', sure: 22 }, success: { text: '끼이익 — 창살이 엿가락처럼 휘었다. "세상에, 이런 손님은 반값을 줘야겠는걸!"', rewards: [{ t: 'runMod', key: 'shopDiscount', n: 0.4 }, { t: 'xp', levels: 0.15 }] }, fail: { text: '창살이 꿈쩍도 안 한다. 덜컹거리는 소리에 간수들이 달려왔다!', battle: { kind: 'battle', mobs: ['goblin'], reward: [{ t: 'runMod', key: 'shopDiscount', n: 0.3 }, { t: 'gold', n: 10 }], winText: '쓰러진 간수의 허리춤에서 열쇠를 찾았다. 포로가 연신 고개를 숙였다.' } } },
+      { label: '간수에게 탈옥 계획을 일러바친다 (금화 · 30% 저주)', result: { text: '간수가 낄낄대며 금화 몇 닢을 던져 주었다. 등 뒤에서 포로가 이를 갈았다.', rewards: [{ t: 'gold', n: 20 }, { t: 'chance', p: 0.3, yes: [{ t: 'curse' }], yesText: '"네 가문을 저주하마!" 그 말이 진짜가 되었다. (30%)' }] } },
+      { label: '못 본 척 지나간다', result: { text: '"야! 야아!" 외침이 복도 끝까지 따라왔다.' } },
+    ],
+  },
+  {
+    id: 'dwarf_cart',
+    kind: 'event',
+    title: '멈춘 드워프 수레',
+    sprite: 'dwarf_f_idle',
+    when: hasHeirloom,
+    desc: '바퀴가 빠진 수레 옆에서 드워프가 끙끙대고 있다. 가보함을 지키던 그 드워프 일족이다.\n"용사 양반, 좀 도와주게! 대신 자네 가보는 우리가 꼭 챙겨 주지."',
+    options: [
+      { label: '수레를 들어 바퀴를 끼운다 (이번 판 가보 소실 확률 −20%p · 실패: HP −15%)', check: { stat: 'str', sure: 20 }, success: { text: '"허허, 드워프 셋 몫을 하는구먼!" 드워프가 가보에 룬을 하나 새겨 주었다.', rewards: [{ t: 'runMod', key: 'heirloomGuard', n: 0.2 }] }, fail: { text: '수레가 미끄러지며 발등을 찍었다. 드워프가 미안해하며 고개를 숙였다.', rewards: [{ t: 'hp', ratio: -0.15 }] } },
+      { label: '수리비를 보탠다 (이번 판 가보 소실 확률 −15%p)', gold: 15, result: { text: '"고맙네. 자네 가보는 무슨 일이 있어도 우리가 찾아오겠네."', rewards: [{ t: 'runMod', key: 'heirloomGuard', n: 0.15 }] } },
+      { label: '바퀴 축을 고쳐 준다', check: { stat: 'int', sure: 22 }, success: { text: '축이 휘어 있던 걸 알아챘다. 드워프가 감탄하며 룬을 새겨 주었다.', rewards: [{ t: 'runMod', key: 'heirloomGuard', n: 0.2 }, { t: 'xp', levels: 0.15 }] }, fail: { text: '이리저리 만져 봤지만 영 모르겠다. "됐네, 됐어."' } },
+      { label: '갈 길이 바쁘다', result: { text: '"쯧, 요즘 용사들은…"' } },
+    ],
+  },
+  {
+    id: 'mana_crystal',
+    kind: 'event',
+    title: '마력 수정',
+    sprite: 'flask_big_blue',
+    desc: '바위틈에서 푸른 수정이 웅웅 울고 있다. 가까이 가자 손끝이 저릿하다.\n마력이 넘쳐흐른다. 잘 다루면 주문이 빨라지겠지만… 터질 것 같기도 하다.',
+    options: [
+      { label: '맨손으로 쥔다 (재사용 대기 −10% 이번 판 · 30% 폭주 HP −20%)', roll: [{ p: 0.3, text: '수정이 손안에서 터지듯 빛났다! 마력은 스며들었지만 손이 그을렸다. (30%)', rewards: [{ t: 'runMod', key: 'cdBonus', n: 0.1 }, { t: 'hp', ratio: -0.2 }] }], result: { text: '찌릿한 기운이 팔을 타고 올라왔다. 주문이 손끝에 맴돈다. (70%)', rewards: [{ t: 'runMod', key: 'cdBonus', n: 0.1 }] } },
+      { label: '마력에 공명한다 (재사용 대기 −15% · 실패: 폭주 HP −25%)', check: { stat: 'int', sure: 24 }, success: { text: '수정의 울림에 숨을 맞추자 마력이 조용히 흘러 들어왔다.', rewards: [{ t: 'runMod', key: 'cdBonus', n: 0.15 }] }, fail: { text: '박자를 놓쳤다! 수정이 폭주하며 파편이 튀었다.', rewards: [{ t: 'hp', ratio: -0.25 }] } },
+      { label: '캐내서 판다 (금화)', result: { text: '조심조심 수정을 떼어 냈다. 빛을 잃었지만 값은 나가겠다.', rewards: [{ t: 'gold', n: 25 }] } },
+      { label: '그냥 지나간다', result: { text: '수정의 울음이 등 뒤에서 잦아들었다.' } },
+    ],
+  },
+  {
+    id: 'soul_lantern',
+    kind: 'event',
+    title: '영혼 등불',
+    sprite: 'wall_fountain_mid_blue_anim_f0',
+    desc: '벽걸이에 푸른 불꽃의 등불이 걸려 있다. 불꽃 속에서 작은 얼굴들이 일렁인다.\n이 등불을 들고 다니면 흩어진 영혼들이 불빛을 따라 모여들 것 같다.',
+    options: [
+      { label: '등불을 든다 (이번 판 전투 영혼 +30% · 25% 깨짐: HP −15%)', roll: [{ p: 0.25, text: '고리를 빼는 순간 유리가 깨졌다! 차가운 불꽃이 팔을 핥고 사라졌다. (25%)', rewards: [{ t: 'hp', ratio: -0.15 }] }], result: { text: '등불이 손에 쥐어지자 불꽃이 한층 밝아졌다. (75%)', rewards: [{ t: 'runMod', key: 'soulBonus', n: 0.3 }] } },
+      { label: '불꽃을 달래며 조심히 든다 (이번 판 영혼 +30% · 실패: 깨짐 HP −15%)', check: { stat: 'dex', sure: 22 }, success: { text: '숨을 참고 천천히 고리를 뺐다. 등불이 얌전히 빛난다.', rewards: [{ t: 'runMod', key: 'soulBonus', n: 0.3 }] }, fail: { text: '손이 미끄러졌다. 쨍그랑 — 불꽃이 팔을 핥고 흩어졌다.', rewards: [{ t: 'hp', ratio: -0.15 }] } },
+      { label: '깨뜨려 갇힌 영혼을 꺼낸다 (영혼 · 30% 저주)', result: { text: '유리가 부서지며 갇혀 있던 영혼들이 쏟아졌다.', rewards: [{ t: 'souls', n: 5, perGen: 1 }, { t: 'chance', p: 0.3, yes: [{ t: 'curse' }], yesText: '그중 하나가 원한을 품고 피에 스며들었다. (30%)' }] } },
+      { label: '그냥 지나간다', result: { text: '불꽃 속 얼굴들이 아쉬운 듯 일렁였다.' } },
+    ],
+  },
+  {
+    id: 'collapsed_bridge',
+    kind: 'event',
+    title: '무너진 다리',
+    sprite: 'floor_spikes_anim_f3',
+    desc: '깊은 틈 위로 걸쳐 있던 돌다리가 가운데서 무너져 있다. 건너편 기둥에 누군가 남긴 보따리가 걸려 있다.\n아래는 까마득하다. 바람 소리만 올라온다.',
+    options: [
+      { label: '도움닫기로 뛰어넘는다 (보따리 · 실패: 추락 HP −25%)', check: { stat: 'dex', sure: 22 }, success: { text: '허공을 가르고 건너편에 굴러 떨어졌다. 보따리 안에 금화와 쪽지가 있었다.', rewards: [{ t: 'gold', n: 25 }, { t: 'xp', levels: 0.25 }] }, fail: { text: '발끝이 모서리에 닿지 않았다! 턱에 매달려 겨우 기어올랐다.', rewards: [{ t: 'hp', ratio: -0.25 }] } },
+      { label: '돌덩이를 밀어 넣어 디딤돌을 만든다 (보따리 · 실패: HP −10%)', check: { stat: 'str', sure: 24 }, success: { text: '쿵 — 돌덩이가 틈에 끼었다. 천천히 건너가 보따리를 챙겼다.', rewards: [{ t: 'gold', n: 25 }, { t: 'xp', levels: 0.2 }] }, fail: { text: '돌덩이를 미는 사이 발밑이 무너졌다. 겨우 물러섰다.', rewards: [{ t: 'hp', ratio: -0.1 }] } },
+      { label: '틈 아래를 내려다본다 (40% 반짝이는 것 / 60% 박쥐 떼 HP −8%)', roll: [{ p: 0.4, text: '절벽 중간 바위턱에 누군가 떨어뜨린 장비가 걸려 있었다. 손을 뻗어 건졌다. (40%)', rewards: [{ t: 'item' }] }], result: { text: '박쥐 떼가 한꺼번에 날아올랐다! 얼굴을 할퀴고 지나갔다. (60%)', rewards: [{ t: 'hp', ratio: -0.08 }] } },
+      { label: '돌아간다', result: { text: '목숨은 하나뿐이다. 다른 길을 찾기로 했다.' } },
+    ],
+  },
+  {
+    id: 'hermit',
+    kind: 'encounter',
+    title: '은둔자',
+    sprite: 'wizzard_m_idle',
+    desc: '동굴 깊은 곳, 머리가 하얗게 센 노인이 모닥불 앞에 앉아 있다.\n"몸에 쓸데없는 힘이 붙었구먼. 한쪽으로 몰아주든, 고르게 펴 주든 해 주지."',
+    options: [
+      { label: '한 길로 몰아 달라 (가장 낮은 스탯 40% → 가장 높은 스탯)', result: { text: '노인이 등뼈를 따라 엄지로 꾹꾹 눌렀다. 약한 곳의 힘이 강한 곳으로 흘러갔다.', rewards: [{ t: 'respec', mode: 'focus', ratio: 0.4 }] } },
+      { label: '고르게 펴 달라 (가장 높은 스탯 20% → 나머지 둘)', result: { text: '"한쪽만 굵으면 부러지는 법이지." 몸 구석구석이 고르게 단단해졌다.', rewards: [{ t: 'respec', mode: 'balance', ratio: 0.2 }] } },
+      { label: '비법을 묻는다 (가장 높은 스탯 +2 · 실패: 아무 일 없음)', check: { stat: 'int', sure: 24 }, success: { text: '"…제법이군. 이건 아무에게나 안 가르쳐 주는 건데."', rewards: [{ t: 'stat', stat: 'top', n: 2 }] }, fail: { text: '"아직 들을 귀가 없구먼." 노인이 눈을 감았다.' } },
+      { label: '모닥불만 쬐고 간다', result: { text: '노인은 끝내 말이 없었다. 불은 따뜻했다.' } },
     ],
   },
 ];

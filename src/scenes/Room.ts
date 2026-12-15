@@ -3,7 +3,7 @@ import { floorTile } from '../ui/genArt';
 import { anim, ATLAS, CAST } from '../data/sprites';
 import { genKey } from '../data/genAssets';
 import { STORY_EVENTS } from '../data/storyEvents';
-import { availableEvents, cleansePrice, fillDesc, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
+import { availableEvents, cleansePrice, discounted, takeShopDiscount, fillDesc, isNeutralOption, optionDisabled, optionLabel, resolveOption, type EventCtx } from '../logic/events';
 import { bossForFloor } from '../data/enemies';
 import { sfx } from '../audio';
 import { CATEGORY_NAME, FORGE, isPct, RARITIES, itemName, itemStatText, RARITY_INFO, ROOM_DROP_CHANCE, SUBSTAT_BY_ID, type EquipSlot, type Item } from '../data/equipment';
@@ -418,6 +418,12 @@ export class RoomScene extends Phaser.Scene {
     const r = this.rng;
     const stock = [0, 1, 2, 3, 4, 5].map(() => generateItem(r, run.floor, rollRarity(r), { exclude: wornIds(run.hero.equipment) }));
     const sold = new Set<string>();
+    // 갇힌 포로(T072 #46): 다음 상점 한 번 할인 — 들어오는 순간 꺼내 씀
+    const disc = takeShopDiscount(run);
+    if (disc > 0) {
+      state.save();
+      this.refreshHud();
+    }
     type Ware = { key: string; name: string; price: () => number; desc: () => string; icon: (x: number, y: number) => Phaser.GameObjects.GameObject; buy: () => string; soldOut?: () => boolean; confirm?: () => string | null; block?: () => string | null; color?: string };
     const flask = (x: number, y: number, gen: string, frame: string) =>
       this.textures.exists(genKey(gen)) ? this.add.image(x, y, genKey(gen)).setDisplaySize(30, 30) : this.add.image(x, y, 'dungeon', frame).setScale(1.8);
@@ -506,7 +512,7 @@ export class RoomScene extends Phaser.Scene {
       if (this.textures.exists(genKey('scene_shop'))) add(this.add.image(W / 2 - 190, 100, genKey('scene_shop')).setDisplaySize(96, 54));
       else add(this.add.sprite(W / 2 - 190, 104, ATLAS).play(anim(CAST.merchant)).setScale(2));
       add(txt(this, W / 2, 78, '고블린 상점', 16, COLORS.gold).setOrigin(0.5));
-      add(txt(this, W / 2, 98, '"킥킥, 금화만 있으면 뭐든 팔지."', 10, COLORS.dim).setOrigin(0.5));
+      add(txt(this, W / 2, 98, disc > 0 ? `"포로를 풀어 줬다며? 킥킥, 이번만 ${Math.round(disc * 100)}% 깎아 주지."` : '"킥킥, 금화만 있으면 뭐든 팔지."', 10, disc > 0 ? COLORS.green : COLORS.dim).setOrigin(0.5));
       add(txt(this, W / 2 + 230, 72, `보유 금화 ${run.gold}`, 11, COLORS.gold).setOrigin(1, 0.5));
       // 아이콘 격자 (한 줄 6칸)
       const cols = 6, cell = 62, top = 140;
@@ -516,7 +522,7 @@ export class RoomScene extends Phaser.Scene {
       wares.forEach((w, i) => {
         const x = W / 2 - ((Math.min(cols, wares.length) - 1) * cell) / 2 + (i % cols) * cell;
         const y = top + Math.floor(i / cols) * 64;
-        const price = w.price();
+        const price = discounted(w.price(), disc);
         const out = w.soldOut?.() ?? false;
         const poor = run.gold < price;
         const slot = add(this.add.rectangle(x, y, 44, 44, 0x1c1626).setStrokeStyle(1, out ? 0x3a3346 : 0x6b5a8a));

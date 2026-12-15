@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
-import { deriveHero, newLegacy, newRun } from '../src/logic/lineage';
+import { activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
 import { generateItem, rarityUpTarget, upgradeRarity } from '../src/logic/equipment';
@@ -611,6 +611,81 @@ describe('T072 이벤트 (12-15 새벽): 소매치기·결투·피의 제단·�
         c.run.soulsThisRun = 99;
         c.legacy.traits.push(Object.values(TRAIT_BY_ID).find((t) => t.kind === 'curse')!.id);
         expect(resolveOption(c, o).text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+  it('이번 판 효과: 할인은 큰 쪽·한 번 쓰면 사라짐, 나머지는 더해지고 상한', () => {
+    const c = ctx(90);
+    addRunMod(c.run, 'shopDiscount', 0.3);
+    addRunMod(c.run, 'shopDiscount', 0.2);
+    expect(c.run.mods?.shopDiscount).toBe(0.3);
+    expect(discounted(100, 0.3)).toBe(70);
+    expect(discounted(1, 0.5)).toBe(1);
+    expect(takeShopDiscount(c.run)).toBe(0.3);
+    expect(takeShopDiscount(c.run)).toBe(0);
+    for (let i = 0; i < 5; i++) addRunMod(c.run, 'cdBonus', 0.1);
+    expect(c.run.hero.cdBonus).toBeCloseTo(0.3);
+    addRunMod(c.run, 'soulBonus', 0.3);
+    expect(activeRunMods(c.run).map((m) => m.key).sort()).toEqual(['cdBonus', 'soulBonus']);
+  });
+  it('마력 수정: 재사용 대기 감소가 cdSpeed를 올림', () => {
+    const c = ctx(91);
+    const before = deriveHero(c.run.hero, c.legacy).cdSpeed;
+    addRunMod(c.run, 'cdBonus', 0.1);
+    expect(deriveHero(c.run.hero, c.legacy).cdSpeed).toBeCloseTo(before / 0.9);
+  });
+  it('드워프 수레: 가보 보호가 소실 확률을 낮추고, 가보가 있을 때만 나옴', () => {
+    const c = ctx(92);
+    expect(ev('dwarf_cart').when!(c)).toBe(false);
+    c.run.hero.heirlooms = ['x'];
+    expect(ev('dwarf_cart').when!(c)).toBe(true);
+    expect(heirloomLossChance(c.legacy, 0.2)).toBeCloseTo(heirloomLossChance(c.legacy) - 0.2);
+    expect(heirloomLossChance(c.legacy, 0.9)).toBe(0.05);
+    // 보호 최대면 소실 5% — 100번 중 대부분 살아남음
+    let lost = 0;
+    for (let i = 0; i < 100; i++) {
+      const L = newLegacy();
+      const run = newRun(L, 200 + i);
+      const it = generateItem(new Rng(i), 1, 'rare');
+      run.hero.equipment.chest = it;
+      run.hero.heirlooms = [it.uid];
+      run.mods = { heirloomGuard: 0.3 };
+      lost += resolveDeath(L, run, '고블린', new Rng(i)).heirloomsLost.length;
+    }
+    expect(lost).toBeLessThan(25);
+  });
+  it('은둔자: 재분배해도 합계 그대로, 1 아래로 안 내려가고 startBase도 같이 옮김', () => {
+    const c = ctx(93);
+    const h = c.run.hero;
+    h.base = { str: 20, dex: 10, int: 5 };
+    h.startBase = { ...h.base };
+    respecStats(h, 'focus', 0.4);
+    expect(h.base).toEqual({ str: 22, dex: 10, int: 3 });
+    expect(h.startBase).toEqual(h.base);
+    h.base = { str: 20, dex: 10, int: 5 };
+    respecStats(h, 'balance', 0.2);
+    expect(h.base.str + h.base.dex + h.base.int).toBe(35);
+    expect(h.base.str).toBe(16);
+    expect(h.base.int).toBe(7);
+    h.base = { str: 5, dex: 1, int: 1 };
+    respecStats(h, 'focus', 0.4);
+    expect(Math.min(h.base.str, h.base.dex, h.base.int)).toBeGreaterThanOrEqual(1);
+  });
+  it('새 이벤트 6종(포로·수레·수정·등불·다리·은둔자): 모든 선택지가 결과 문장을 내고 전투 몹이 있음', () => {
+    for (const id of ['prisoner', 'dwarf_cart', 'mana_crystal', 'soul_lantern', 'collapsed_bridge', 'hermit']) {
+      expect(ev(id).options.some(isNeutralOption)).toBe(true);
+      for (const o of ev(id).options) {
+        for (const b of [o.result?.battle, o.fail?.battle, ...(o.roll ?? []).map((r) => r.battle)]) {
+          if (b?.mobs) for (const m of b.mobs) expect(ENEMIES[m]).toBeTruthy();
+          if (b?.elite) expect(ENEMIES[b.elite]).toBeTruthy();
+        }
+        const c = ctx(81);
+        c.run.gold = 999;
+        c.run.soulsThisRun = 99;
+        c.run.hero.heirlooms = ['x'];
+        const r = resolveOption(c, o);
+        expect(r.text.length).toBeGreaterThan(0);
+        expect(applyRewards(c, []).length).toBe(0);
       }
     }
   });
