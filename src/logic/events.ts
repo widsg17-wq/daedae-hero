@@ -59,6 +59,12 @@ export type Reward =
   | { t: 'runMod'; key: RunModKey; n: number }
   /** 스탯 재분배 (은둔자): focus = 가장 낮은 스탯의 ratio만큼을 가장 높은 스탯으로, balance = 가장 높은 스탯의 ratio만큼을 나머지 둘로 */
   | { t: 'respec'; mode: 'focus' | 'balance'; ratio: number }
+  /** 이번 판 최대 HP를 지금 최대 HP의 비율만큼 깎음(−) 또는 늘림(+) (악마 상인) */
+  | { t: 'maxHpPct'; ratio: number }
+  /** 지도에서 지금 보이는 곳 너머 n열까지 방 종류 공개 — 이번 층만 (점괘 뼈) */
+  | { t: 'reveal'; cols: number }
+  /** 잃어버린 가보 하나를 되찾음 — 가장 최근 것, 장비 획득 화면으로 (움직이는 초상화) */
+  | { t: 'recoverLost' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -521,6 +527,31 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         out.push(parts.length ? `스탯 재분배: ${parts.join(', ')}` : '옮길 스탯이 없었다');
         break;
       }
+      case 'maxHpPct': {
+        const max = deriveHero(h, legacy).maxHp;
+        const n = Math.round(max * r.ratio);
+        if (!n) break;
+        h.bonusHp = (h.bonusHp ?? 0) + n;
+        const nmax = deriveHero(h, legacy).maxHp;
+        h.hp = Math.max(1, Math.min(nmax, h.hp + Math.max(0, n)));
+        out.push(`최대 HP ${n > 0 ? '+' : ''}${n} (이번 판)`);
+        break;
+      }
+      case 'reveal': {
+        const map = run.map;
+        const cur = run.currentNode ? (map.nodes[run.currentNode]?.col ?? -1) : -1;
+        const to = Math.min(map.cols - 1, Math.max(0, cur) + deriveHero(h, legacy).sight + r.cols);
+        map.revealTo = Math.max(map.revealTo ?? -1, to);
+        out.push(`지도: 앞으로 ${Math.max(0, to - cur)}칸까지 방 종류가 보인다 (이번 층)`);
+        break;
+      }
+      case 'recoverLost': {
+        const it = legacy.lostHeirlooms?.pop();
+        if (!it) break;
+        (run.pendingLoot ??= []).push(it);
+        out.push(`잃어버린 가보를 되찾았다: [${RARITY_INFO[it.rarity].name}] ${itemName(it)}${it.plus ? ` +${it.plus}` : ''}`);
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -548,6 +579,14 @@ export function vaultUpTarget(legacy: Legacy): Item | null {
     if (rb !== ra) return rb > ra ? b : a;
     return (b.plus ?? 0) < (a.plus ?? 0) ? b : a;
   });
+}
+
+/** 점괘 뼈가 새로 보여 줄 열이 남았는지 (마지막 열까지 이미 보이면 안 나옴) */
+export function canReveal(run: Run, sight: number): boolean {
+  const map = run.map;
+  if (map.final) return false;
+  const cur = run.currentNode ? (map.nodes[run.currentNode]?.col ?? -1) : -1;
+  return Math.max(cur + sight, map.revealTo ?? -1) < map.cols - 2;
 }
 
 /** 선대 용사의 망령(T072 #38)으로 나타날 선조: 토벌하지 못하고 쓰러진 가장 최근 선조 */

@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
-import { deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { canReveal, activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { LOST_HEIRLOOM_MAX, deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
+import { isRevealed } from '../src/logic/map';
 import { generateItem, rarityUpTarget, upgradeRarity } from '../src/logic/equipment';
 import { BASE_BY_ID } from '../src/data/equipment';
 import { TRAIT_BY_ID } from '../src/data/traits';
@@ -686,6 +687,88 @@ describe('T072 이벤트 (12-15 새벽): 소매치기·결투·피의 제단·�
         const r = resolveOption(c, o);
         expect(r.text.length).toBeGreaterThan(0);
         expect(applyRewards(c, []).length).toBe(0);
+      }
+    }
+  });
+
+  it('악마 상인: 이번 판 최대 HP −20% 대가로 전설 장비, HP는 새 최대치를 넘지 않음', () => {
+    const c = ctx(101);
+    const h = c.run.hero;
+    const max0 = deriveHero(h, c.legacy).maxHp;
+    h.hp = max0;
+    const lines = resolveOption(c, ev('demon_merchant').options[0]).lines;
+    const max1 = deriveHero(h, c.legacy).maxHp;
+    expect(max1).toBe(max0 - Math.round(max0 * 0.2));
+    expect(h.hp).toBeLessThanOrEqual(max1);
+    expect(c.run.pendingLoot?.[0].rarity).toBe('legendary');
+    expect(lines.join(' ')).toMatch(/최대 HP -\d+ \(이번 판\)/);
+  });
+  it('길 잃은 아이: 축복 확정 + 아이 호위(받는 피해 +30%)', () => {
+    const c = ctx(102);
+    const taken0 = deriveHero(c.run.hero, c.legacy).takenMult;
+    resolveOption(c, ev('lost_child').options[0]);
+    expect(c.legacy.traits.some((t) => TRAITS_KIND(t) === 'blessing')).toBe(true);
+    expect(deriveHero(c.run.hero, c.legacy).takenMult).toBeCloseTo(taken0 * 1.3);
+  });
+  it('점괘 뼈: 시야 너머 열까지 공개(보스 앞까지만), 다 보이면 안 나옴', () => {
+    const c = ctx(103);
+    const map = c.run.map;
+    const sight = deriveHero(c.run.hero, c.legacy).sight;
+    expect(canReveal(c.run, sight)).toBe(true);
+    applyRewards(c, [{ t: 'reveal', cols: 3 }]);
+    expect(map.revealTo).toBe(Math.min(map.cols - 1, sight + 3));
+    const far = Object.values(map.nodes).find((n) => n.col === map.revealTo && n.type !== 'boss')!;
+    expect(isRevealed(map, far, 0, sight)).toBe(true);
+    applyRewards(c, [{ t: 'reveal', cols: 99 }]);
+    expect(map.revealTo).toBe(map.cols - 1);
+    expect(canReveal(c.run, sight)).toBe(false);
+  });
+  it('마왕의 메아리: 표식 저주 + 영혼, 이미 있으면 단계가 짙어짐', () => {
+    const c = ctx(104);
+    c.run.floor = 2;
+    resolveOption(c, ev('throne_echo').options[0]);
+    expect(c.legacy.traits).toContain('demon_mark');
+    expect(c.run.soulsThisRun).toBeGreaterThan(14);
+    resolveOption(c, ev('throne_echo').options[0]);
+    expect(c.legacy.traitLv?.demon_mark).toBe(2);
+  });
+  it('움직이는 초상화: 쓰러질 때 잃은 가보를 기억하고 되찾으면 장비 획득 대기열로', () => {
+    const L = newLegacy();
+    let lostTotal = 0;
+    for (let i = 0; i < 40 && lostTotal < 7; i++) {
+      const run = newRun(L, 300 + i);
+      const it = generateItem(new Rng(i), 1, 'rare');
+      run.hero.equipment.chest = it;
+      run.hero.heirlooms = [it.uid];
+      lostTotal += resolveDeath(L, run, '고블린', new Rng(i)).heirloomsLost.length;
+    }
+    expect(lostTotal).toBeGreaterThan(0);
+    expect(L.lostHeirlooms!.length).toBe(Math.min(lostTotal, LOST_HEIRLOOM_MAX));
+    const run = newRun(L, 999);
+    const c: EventCtx = { run, legacy: L, rng: new Rng(5) };
+    expect(ev('painting').when!(c)).toBe(true);
+    const last = L.lostHeirlooms![L.lostHeirlooms!.length - 1];
+    const lines = applyRewards(c, [{ t: 'recoverLost' }]);
+    expect(run.pendingLoot?.[0].uid).toBe(last.uid);
+    expect(lines[0]).toMatch(/되찾았다/);
+    L.lostHeirlooms = [];
+    expect(ev('painting').when!(c)).toBe(false);
+    expect(applyRewards(c, [{ t: 'recoverLost' }]).length).toBe(0);
+  });
+  it('새 이벤트 5종(악마 상인·아이·점괘·메아리·초상화): 모든 선택지가 결과 문장을 내고 전투 몹이 있음', () => {
+    for (const id of ['demon_merchant', 'lost_child', 'oracle_bones', 'throne_echo', 'painting']) {
+      expect(ev(id).options.some(isNeutralOption)).toBe(true);
+      for (const o of ev(id).options) {
+        for (const b of [o.result?.battle, o.fail?.battle, ...(o.roll ?? []).map((r) => r.battle)]) {
+          if (b?.mobs) for (const m of b.mobs) expect(ENEMIES[m]).toBeTruthy();
+          if (b?.elite) expect(ENEMIES[b.elite]).toBeTruthy();
+        }
+        const c = ctx(82);
+        c.run.gold = 999;
+        c.run.soulsThisRun = 99;
+        c.legacy.lostHeirlooms = [generateItem(new Rng(1), 1, 'epic')];
+        const r = resolveOption(c, o);
+        expect(r.text.length).toBeGreaterThan(0);
       }
     }
   });

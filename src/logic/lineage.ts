@@ -50,6 +50,8 @@ export interface Legacy {
   carry?: Carry;
   /** 몬스터 도감 (T085): 가문 전체 몹별 처치 수 */
   kills?: Record<string, number>;
+  /** 쓰러질 때 잃어버린 가보 (최근 것 최대 5개) — 움직이는 초상화 이벤트로 되찾을 수 있음 (T072) */
+  lostHeirlooms?: Item[];
 }
 
 export interface Carry {
@@ -110,7 +112,7 @@ export interface Hero {
   look?: string;
 }
 
-export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail' | 'tipsy';
+export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail' | 'tipsy' | 'escort';
 export interface Buff {
   id: BuffId;
   battles: number;
@@ -123,6 +125,7 @@ export const BUFFS: Record<BuffId, { name: string; desc: string; good: boolean; 
   weak: { name: '쇠약', desc: '주는 피해 -20%', good: false, dmg: 0.8 },
   frail: { name: '상처', desc: '받는 피해 +25%', good: false, taken: 1.25 },
   tipsy: { name: '취기', desc: '이동 속도 -20%', good: false, speed: 0.8 },
+  escort: { name: '아이 호위', desc: '받는 피해 +30%', good: false, taken: 1.3 },
 };
 
 export function addBuff(hero: Hero, id: BuffId, battles: number): void {
@@ -287,6 +290,9 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
   };
 }
 
+/** 잃어버린 가보 기억 개수 (움직이는 초상화) */
+export const LOST_HEIRLOOM_MAX = 5;
+
 /** guard: 이번 판 가보 보호 (멈춘 드워프 수레 이벤트) */
 export function heirloomLossChance(legacy: Legacy, guard = 0): number {
   return Math.max(0.05, BASE_HEIRLOOM_LOSS - soulValue(legacy, 'heirloomSafe') - guard);
@@ -350,6 +356,7 @@ export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, 
     extra = rng.pick(rest);
     legacy.vault.push(extra);
   }
+  if (heirloomsLost.length) legacy.lostHeirlooms = [...(legacy.lostHeirlooms ?? []), ...heirloomsLost].slice(-LOST_HEIRLOOM_MAX);
   return { heirloomLost, heirloomsLost, heirloomsReturned, inherited: candidates[0] ?? null, candidates, extra };
 }
 

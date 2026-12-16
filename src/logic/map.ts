@@ -31,6 +31,8 @@ export interface FloorMap {
   cols: number;
   nodes: Record<string, MapNode>;
   columns: string[][];
+  /** 이 열까지 방 종류 공개 (점괘 뼈 이벤트, T072) — 층마다 새 지도라 그 층에서만 */
+  revealTo?: number;
 }
 
 const nid = (c: number, r: number) => `${c}-${r}`;
@@ -141,7 +143,7 @@ export function choicesFrom(map: FloorMap, currentId: string | null): MapNode[] 
   return map.nodes[currentId].next.map((id) => map.nodes[id]);
 }
 
-/** 방 종류가 공개되는지 (현재 열 + sight 칸까지). 보스는 항상 공개. */
+/** 방 종류가 공개되는지 (현재 열 + sight 칸까지, 또는 점괘로 공개된 열까지). 보스는 항상 공개. */
 export function isRevealed(map: FloorMap, node: MapNode, currentCol: number, sight: number): boolean {
-  return !!map.final || node.type === 'boss' || node.col <= currentCol + sight;
+  return !!map.final || node.type === 'boss' || node.col <= Math.max(currentCol + sight, map.revealTo ?? -1);
 }

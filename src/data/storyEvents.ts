@@ -6,7 +6,8 @@
  * 금화 수치도 1층 기준 — 층마다 커짐.
  */
 import { rarityUpTarget } from '../logic/equipment';
-import { ghostAncestor, vaultUpTarget, type StoryEvent } from '../logic/events';
+import { canReveal, ghostAncestor, vaultUpTarget, type StoryEvent } from '../logic/events';
+import { deriveHero } from '../logic/lineage';
 
 import { TRAIT_BY_ID } from './traits';
 
@@ -176,7 +177,7 @@ export const STORY_EVENTS: StoryEvent[] = [
     id: 'demon_broker',
     kind: 'encounter',
     title: '피의 중개인',
-    sprite: 'big_demon_idle',
+    sprite: 'wall_fountain_mid_red_anim_f0',
     minFloor: 2,
     desc: '거대한 악마가 장부를 펼쳤다.\n"피 한 잔이면 무엇이든 거래하지."',
     options: [
@@ -962,6 +963,74 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '고르게 펴 달라 (가장 높은 스탯 20% → 나머지 둘)', result: { text: '"한쪽만 굵으면 부러지는 법이지." 몸 구석구석이 고르게 단단해졌다.', rewards: [{ t: 'respec', mode: 'balance', ratio: 0.2 }] } },
       { label: '비법을 묻는다 (가장 높은 스탯 +2 · 실패: 아무 일 없음)', check: { stat: 'int', sure: 24 }, success: { text: '"…제법이군. 이건 아무에게나 안 가르쳐 주는 건데."', rewards: [{ t: 'stat', stat: 'top', n: 2 }] }, fail: { text: '"아직 들을 귀가 없구먼." 노인이 눈을 감았다.' } },
       { label: '모닥불만 쬐고 간다', result: { text: '노인은 끝내 말이 없었다. 불은 따뜻했다.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-16): 악마 상인·길 잃은 아이·점괘 뼈·마왕의 메아리·움직이는 초상화 ─────────
+  {
+    id: 'demon_merchant',
+    kind: 'encounter',
+    title: '악마 상인',
+    sprite: 'chort_idle',
+    desc: '붉은 천막 아래, 뿔 달린 상인이 손톱으로 진열대를 톡톡 두드린다. 물건마다 핏빛 광채가 돈다.\n"금화? 그런 건 필요 없어. 네 생명력을 조금만… 이번 판 동안만 빌려 주면 되지. 크크."',
+    options: [
+      { label: '전설 장비를 산다 (이번 판 최대 HP −20%)', result: { text: '"거래 성립." 가슴 한쪽이 서늘하게 비었다. 손에는 전설의 광채가 쥐어졌다.', rewards: [{ t: 'maxHpPct', ratio: -0.2 }, { t: 'item', rarity: 'legendary' }] } },
+      { label: '에픽 장비를 산다 (이번 판 최대 HP −10%)', result: { text: '"싸게 줬다고 소문내지 마." 숨이 조금 가빠졌다.', rewards: [{ t: 'maxHpPct', ratio: -0.1 }, { t: 'item', rarity: 'epic' }] } },
+      { label: '계약서의 빈틈을 찾는다 (대가 없이 에픽 이상 · 실패: 악마와 전투)', check: { stat: 'int', sure: 26 }, success: { text: '"…이 조항, 날짜가 안 적혀 있군." 악마가 이를 갈며 물건을 내줬다.', rewards: [{ t: 'item', minRarity: 'epic' }] }, fail: { text: '"감히 내 계약서에 토를 달아?" 악마가 진열대를 걷어찼다!', battle: { kind: 'elite', elite: 'chort', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'souls', n: 3 }], winText: '악마가 연기처럼 흩어졌다. 진열대에 물건 하나가 남았다.' } } },
+      { label: '거래하지 않는다', result: { text: '"아쉽군. 생각이 바뀌면 언제든… 크크."' } },
+    ],
+  },
+  {
+    id: 'lost_child',
+    kind: 'encounter',
+    title: '길 잃은 아이',
+    sprite: 'elf_m_idle',
+    desc: '무너진 기둥 뒤에서 작은 아이가 훌쩍이고 있다. 마왕성에 끌려왔다가 도망쳤다고 한다.\n"엄마가… 입구 쪽 마을에 있어요. 혼자서는 무서워요."',
+    options: [
+      { label: '입구까지 데려다준다 (축복 확정 · 다음 전투 아이 호위: 받는 피해 +30%)', result: { text: '아이의 손을 꼭 잡았다. 다음 싸움은 아이를 감싸며 치러야 한다. 아이가 작은 목소리로 기도해 주었다.', rewards: [{ t: 'blessing' }, { t: 'buff', id: 'escort', battles: 1 }] } },
+      { label: '지름길로 서둘러 데려다준다 (축복 확정 · 실패: 아이 호위 2전투)', check: { stat: 'dex', sure: 22 }, success: { text: '그림자 사이로 재빨리 빠져나가 아이를 마을 어귀에 내려 주었다. "고마워요, 용사님!"', rewards: [{ t: 'blessing' }] }, fail: { text: '지름길이 막혀 있었다. 한참을 돌아가야 한다…', rewards: [{ t: 'blessing' }, { t: 'buff', id: 'escort', battles: 2 }] } },
+      { label: '길만 알려 준다 (30% 축복)', result: { text: '아이가 손을 흔들며 떠났다.', rewards: [{ t: 'chance', p: 0.3, yes: [{ t: 'blessing' }], yesText: '멀리서 아이가 돌아보며 외쳤다. "용사님 가문에 복이 있기를!" (30%)', noText: '아이는 금세 어둠 속으로 사라졌다. (70%)' }] } },
+      { label: '못 본 척 지나간다', result: { text: '훌쩍이는 소리가 한동안 귀에 남았다.' } },
+    ],
+  },
+  {
+    id: 'oracle_bones',
+    kind: 'encounter',
+    title: '점괘 뼈',
+    sprite: 'orc_shaman_idle',
+    when: (c) => canReveal(c.run, deriveHero(c.run.hero, c.legacy).sight),
+    desc: '늙은 주술사가 뼈 조각 한 줌을 손에 쥐고 흔들고 있다. 바닥에 그려진 원 안에 이 층의 길이 어렴풋이 비친다.\n"던져 줄까? 앞길이 보일 게야. 공짜는 아니고."',
+    options: [
+      { label: '점을 봐 달라 (앞으로 3칸 더 방 종류 공개 · 이번 층)', gold: 8, result: { text: '뼈가 원 안에 흩어지며 갈림길 몇 개를 가리켰다.', rewards: [{ t: 'reveal', cols: 3 }] } },
+      { label: '뼈를 직접 읽는다 (5칸 공개 · 실패: 불길한 점괘 — 다음 전투 쇠약)', check: { stat: 'int', sure: 22 }, success: { text: '뼈의 금 하나하나가 길이 되어 머릿속에 펼쳐졌다. 주술사가 휘파람을 불었다.', rewards: [{ t: 'reveal', cols: 5 }, { t: 'xp', levels: 0.15 }] }, fail: { text: '뼈들이 모두 뒤집혀 떨어졌다. "…흉괘로군." 기운이 빠진다.', rewards: [{ t: 'buff', id: 'weak', battles: 1 }] } },
+      { label: '뼈 주머니를 낚아챈다 (영혼 · 30% 저주)', check: { stat: 'dex', sure: 22 }, success: { text: '주머니를 챙겨 달아났다. 뼈마다 희미한 영혼이 깃들어 있었다.', rewards: [{ t: 'souls', n: 4 }, { t: 'chance', p: 0.3, yes: [{ t: 'curse' }], yesText: '등 뒤에서 주술사의 저주가 날아와 꽂혔다. (30%)' }] }, fail: { text: '주술사의 지팡이가 손목을 내리쳤다. "고얀 놈!"', rewards: [{ t: 'hp', ratio: -0.12 }, { t: 'curse' }] } },
+      { label: '앞날은 모르는 게 낫다', result: { text: '"용감한 건지 어리석은 건지." 주술사가 킬킬 웃었다.' } },
+    ],
+  },
+  {
+    id: 'throne_echo',
+    kind: 'encounter',
+    title: '마왕의 메아리',
+    sprite: 'wall_fountain_mid_red_anim_f0',
+    minFloor: 2,
+    desc: '텅 빈 알현실. 옥좌는 비어 있는데 목소리가 벽을 타고 울린다.\n"{family} 가문의 아이여. 내 표식을 받아라. 그 대가로 영혼을 넉넉히 쥐여 주마."',
+    options: [
+      { label: '표식을 받아들인다 (저주 [마왕의 표식] 새김·짙어짐 · 영혼 대량)', result: { text: '목덜미가 불에 덴 듯 뜨거워졌다. 옥좌 아래에서 영혼들이 쏟아져 나왔다.', rewards: [{ t: 'trait', id: 'demon_mark' }, { t: 'souls', n: 14, perGen: 2 }] } },
+      { label: '메아리를 꾸짖어 쫓아낸다 (영혼 · 실패: 표식이 강제로 새겨짐)', check: { stat: 'str', sure: 24 }, success: { text: '"썩 물러가라!" 고함이 메아리를 찢었다. 흩어진 메아리에서 영혼 몇 개가 떨어졌다.', rewards: [{ t: 'souls', n: 5 }, { t: 'xp', levels: 0.2 }] }, fail: { text: '목소리가 웃음으로 바뀌었다. "그 오만함이 마음에 드는군." 목덜미가 타는 듯하다.', rewards: [{ t: 'trait', id: 'demon_mark' }, { t: 'hp', ratio: -0.1 }] } },
+      { label: '귀를 막고 지나간다', result: { text: '"언젠가 너희 가문 누군가는 받아들이겠지…"' } },
+    ],
+  },
+  {
+    id: 'painting',
+    kind: 'event',
+    title: '움직이는 초상화',
+    sprite: 'knight_m_idle',
+    when: (c) => !!c.legacy.lostHeirlooms?.length,
+    desc: '복도 끝에 낯익은 얼굴의 초상화가 걸려 있다. {family} 가문의 선조다.\n그림 속 선조가 눈을 깜빡이더니, 품에 안은 물건을 내려다본다. 쓰러질 때 잃어버렸던 바로 그 가보다.',
+    options: [
+      { label: '그림 속으로 손을 뻗는다 (50% 가보 회수 / 50% 액자에 물림 HP −15%)', roll: [{ p: 0.5, text: '차가운 물감 속에서 익숙한 감촉이 잡혔다. 선조가 고개를 끄덕였다. (50%)', rewards: [{ t: 'recoverLost' }] }], result: { text: '액자가 이빨처럼 닫혔다! 손을 겨우 빼냈다. (50%)', rewards: [{ t: 'hp', ratio: -0.15 }] } },
+      { label: '가문의 이름으로 부탁한다 (가보 회수 · 실패: 아무 일 없음)', check: { stat: 'int', sure: 24 }, success: { text: '"…그래, 네가 이어 가거라." 선조가 가보를 그림 밖으로 내밀었다.', rewards: [{ t: 'recoverLost' }] }, fail: { text: '선조는 아무 말 없이 먼 곳만 바라보았다.' } },
+      { label: '영혼을 바친다 (80% 가보 회수)', souls: 8, roll: [{ p: 0.8, text: '영혼이 그림에 스며들자 선조가 미소 지으며 가보를 건넸다. (80%)', rewards: [{ t: 'recoverLost' }] }], result: { text: '영혼만 그림 속으로 빨려 들어갔다… (20%)' } },
+      { label: '고개 숙여 인사하고 지나간다', result: { text: '그림 속 선조가 조용히 눈을 감았다.' } },
     ],
   },
 ];
