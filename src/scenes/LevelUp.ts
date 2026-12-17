@@ -137,6 +137,7 @@ export class LevelUpScene extends Phaser.Scene {
     const hero = state.run!.hero;
     const isNew = !hero.skills[s.id];
     hero.skills = learnSkill(hero.skills, s.id);
+    hero.lastSkill = s.id;
     awakenLegacySkill(hero); // 가문 비전 스킬이면 레벨·추가 효과 이어받음 (오너 2026-12-13)
     if (isNew && s.kind !== 'passive') {
       if (hasFreeSlot(hero.equipped, s)) hero.equipped = equipSkill(hero.equipped, s.id);

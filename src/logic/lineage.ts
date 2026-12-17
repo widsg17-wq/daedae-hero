@@ -108,6 +108,8 @@ export interface Hero {
   fairy?: boolean;
   /** 이번 판 스킬 재사용 대기 감소 비율 (마력 수정 이벤트, T072) */
   cdBonus?: number;
+  /** 레벨업에서 마지막으로 고른 스킬 (메아리 동굴 이벤트, T072) */
+  lastSkill?: string;
   /** (폐기) 외형 — 용사는 항상 인간 */
   look?: string;
 }

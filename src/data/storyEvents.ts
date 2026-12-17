@@ -6,7 +6,7 @@
  * 금화 수치도 1층 기준 — 층마다 커짐.
  */
 import { rarityUpTarget } from '../logic/equipment';
-import { canReveal, ghostAncestor, vaultUpTarget, type StoryEvent } from '../logic/events';
+import { canReveal, echoSkillTarget, ghostAncestor, vaultTradeTarget, vaultUpTarget, type StoryEvent } from '../logic/events';
 import { deriveHero } from '../logic/lineage';
 import { skipRoom } from '../logic/map';
 
@@ -1088,6 +1088,60 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '소용돌이를 다스린다 (방 3개 건너뜀 · 실패: 정예 방)', check: { stat: 'int', sure: 24 }, success: { text: '떨리던 가장자리가 잠잠해졌다. 원하는 곳을 그리며 걸어 들어갔다.', rewards: [{ t: 'skip', cols: 3 }, { t: 'xp', levels: 0.15 }] }, fail: { text: '소용돌이가 손을 뿌리치고 몸을 통째로 삼켰다!', battle: { kind: 'elite', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'gold', n: 20 }], winText: '정예 마물을 쓰러뜨렸다. 차원문은 이미 닫혀 있었다.' } } },
       { label: '팔만 넣어 뒤적인다 (40% 장비 / 60% 팔이 찢김 HP −15%)', roll: [{ p: 0.4, text: '손끝에 무언가 걸렸다. 다른 차원에서 흘러든 장비다. (40%)', rewards: [{ t: 'item' }] }], result: { text: '차원의 틈이 팔을 할퀴었다! (60%)', rewards: [{ t: 'hp', ratio: -0.15 }] } },
       { label: '닫히기를 기다렸다가 지나간다', result: { text: '소용돌이가 픽 하고 꺼졌다. 조용하다.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-17 아침): 사슬에 묶인 천사·메아리 동굴·도굴꾼·검은 마도서 ─────────
+  {
+    id: 'chained_angel',
+    kind: 'encounter',
+    title: '사슬에 묶인 천사',
+    sprite: 'angel_idle',
+    desc: '검게 그을린 사슬에 날개가 꿰뚫린 천사가 벽에 매달려 있다. 사슬마다 마왕의 문양이 붉게 달아올라 있다.\n"…용사여. 사슬을 끊어 준다면, 그대 가문의 피에 깃든 빛을 두 배로 밝혀 주겠어요."',
+    options: [
+      { label: '맨손으로 사슬을 뜯어낸다 (HP −25% · 축복 하나 2단계 짙게)', result: { text: '달아오른 사슬이 손바닥을 태웠다. 마지막 고리가 끊어지자 천사가 빛을 뿌리며 날아올랐다.', rewards: [{ t: 'hp', ratio: -0.25 }, { t: 'blessUp', n: 2 }] } },
+      { label: '사슬 고리를 내리쳐 끊는다 (축복 2단계 · 실패: HP −20% 축복 1단계)', check: { stat: 'str', sure: 26 }, success: { text: '쩡 — 단번에 고리가 갈라졌다. 천사가 이마에 입을 맞추자 피가 따뜻해졌다.', rewards: [{ t: 'blessUp', n: 2 }, { t: 'xp', levels: 0.15 }] }, fail: { text: '사슬이 튕기며 팔을 휘감았다. 한참을 씨름한 끝에야 겨우 풀어 주었다.', rewards: [{ t: 'hp', ratio: -0.2 }, { t: 'blessUp', n: 1 }] } },
+      { label: '떨어진 깃털만 줍는다 (금화 · 40% 저주)', result: { text: '눈부신 깃털 몇 개를 주워 담았다. 비싸게 팔리겠지. 천사가 슬픈 눈으로 바라보았다.', rewards: [{ t: 'gold', n: 22 }, { t: 'chance', p: 0.4, yes: [{ t: 'curse' }], yesText: '깃털이 손안에서 검게 물들었다. (40%)' }] } },
+      { label: '마왕의 덫일지 모른다 — 지나간다', result: { text: '"…그대 가문에도 언젠가 빛이 닿기를." 사슬 소리가 멀어졌다.' } },
+    ],
+  },
+  {
+    id: 'echo_cave',
+    kind: 'event',
+    title: '메아리 동굴',
+    sprite: 'wall_fountain_basin_blue_anim_f0',
+    when: (c) => !!echoSkillTarget(c.run.hero, 1),
+    desc: '작은 소리도 끝없이 되울리는 동굴. 벽의 글귀: "최근에 익힌 것을 외쳐라. 메아리가 키워 주리라. 다만 때로는 삼킨다."\n(가장 최근에 고른 스킬 — 없으면 장착 중 가장 높은 레벨 스킬)',
+    options: [
+      { label: '힘껏 외친다 (60% 스킬 레벨 +1 / 40% 레벨 −1)', roll: [{ p: 0.6, text: '메아리가 몇 겹으로 불어나 몸 안으로 되돌아왔다. 기술이 한층 깊어졌다. (60%)', rewards: [{ t: 'echoSkill', d: 1 }] }], result: { text: '메아리가 점점 작아지더니 — 기술의 감각 일부를 삼켜 버렸다. (40%)', rewards: [{ t: 'echoSkill', d: -1 }] } },
+      { label: '울림의 박자를 읽고 맞춰 외친다 (스킬 레벨 +1 · 실패: 40%로 레벨 −1)', check: { stat: 'int', sure: 24 }, success: { text: '메아리와 목소리가 정확히 겹쳤다. 동굴 전체가 노래하듯 울렸다.', rewards: [{ t: 'echoSkill', d: 1 }] }, fail: { text: '박자가 어긋났다. 메아리가 엉키며 귀를 때렸다.', rewards: [{ t: 'chance', p: 0.4, yes: [{ t: 'echoSkill', d: -1 }], yesText: '어긋난 메아리가 기술을 갉아먹었다. (40%)', noText: '다행히 잃은 것은 없다. (60%)' }] } },
+      { label: '조용히 지나간다', result: { text: '발소리마저 죽이고 동굴을 빠져나왔다.' } },
+    ],
+  },
+  {
+    id: 'grave_robber',
+    kind: 'encounter',
+    title: '도굴꾼',
+    sprite: 'dwarf_m_idle',
+    when: (c) => !!vaultTradeTarget(c.legacy),
+    desc: '삽을 멘 도굴꾼이 묘지 쪽에서 걸어 나온다. 자루에서 흙 묻은 장비가 삐죽 나와 있다.\n"오, {family} 가문! 가보함에서 제일 하찮은 거 하나만 넘기면 내 자루에서 더 좋은 걸 꺼내 주지. 운 좋으면 전설도 있어."',
+    options: [
+      { label: '가보 하나를 넘긴다 (가보함의 가장 값싼 가보 → 한 단계 높은 장비, 30% 전설)', result: { text: '도굴꾼이 가보를 이리저리 살피더니 자루 깊숙이 손을 넣었다. "자, 이거."', rewards: [{ t: 'vaultTrade', legendaryP: 0.3 }] } },
+      { label: '흥정한다 (가보를 넘기고 전설 60% · 실패: 그냥 거래 30%)', check: { stat: 'int', sure: 24 }, success: { text: '"…댁 같은 손님은 처음이네." 도굴꾼이 투덜대며 자루 맨 밑바닥을 뒤졌다.', rewards: [{ t: 'vaultTrade', legendaryP: 0.6 }] }, fail: { text: '"흥정은 무슨. 거래할 거야 말 거야?" 할 수 없이 처음 조건대로 거래했다.', rewards: [{ t: 'vaultTrade', legendaryP: 0.3 }] } },
+      { label: '무덤을 판 죄를 묻는다 (전투 → 금화·장비)', result: { text: '"쳇, 정의로운 척은!" 도굴꾼이 휘파람을 불자 파헤친 무덤에서 시체들이 일어났다!', battle: { kind: 'battle', mobs: ['tiny_zombie', 'skelet'], reward: [{ t: 'gold', n: 25 }, { t: 'item' }], winText: '시체들이 쓰러지자 도굴꾼은 자루를 버리고 달아났다.' } } },
+      { label: '거래하지 않는다', result: { text: '"가보는 조상 묘에 묻히는 게 아니라 쓰라고 있는 건데." 도굴꾼이 어깨를 으쓱했다.' } },
+    ],
+  },
+  {
+    id: 'dark_tome',
+    kind: 'event',
+    title: '검은 마도서',
+    sprite: 'chest_empty_open_anim_f0',
+    desc: '부서진 독서대 위에 검은 가죽 책이 펼쳐져 있다. 책장이 스스로 넘어간다.\n꿈틀거리는 글자들이 머릿속으로 기어든다. 무언가를 배우겠지만, 대가도 함께 새겨질 것 같다.',
+    options: [
+      { label: '끝까지 읽는다 (새 스킬 즉시 획득 · 저주 확정)', result: { text: '마지막 장을 넘기자 낯선 기술이 손끝에 맺혔다. 동시에 핏줄 속으로 검은 것이 스며들었다.', rewards: [{ t: 'newSkill' }, { t: 'curse' }] } },
+      { label: '봉인 문양을 그려 가며 읽는다 (새 스킬 · 실패: 저주만)', check: { stat: 'int', sure: 28 }, success: { text: '문양이 검은 기운을 붙잡아 두었다. 기술만 고스란히 머리에 남았다.', rewards: [{ t: 'newSkill' }] }, fail: { text: '문양이 번지며 무너졌다. 책이 탁 덮이고, 검은 기운만 손목을 타고 올라왔다.', rewards: [{ t: 'curse' }] } },
+      { label: '찢어서 불태운다 (영혼)', result: { text: '책이 비명을 지르며 타올랐다. 재 속에서 갇혀 있던 영혼들이 풀려났다.', rewards: [{ t: 'souls', n: 5 }] } },
+      { label: '책을 덮고 지나간다', result: { text: '등 뒤에서 책장이 다시 넘어가는 소리가 났다.' } },
     ],
   },
 ];

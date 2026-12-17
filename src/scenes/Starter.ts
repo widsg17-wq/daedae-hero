@@ -32,6 +32,7 @@ export class StarterScene extends Phaser.Scene {
         run.hero.skills = { ...run.hero.skills, [s.id]: Math.max(1, run.hero.skills[s.id] ?? 0) };
         awakenLegacySkill(run.hero); // 가문 비전 스킬이면 레벨·추가 효과 이어받음
         run.hero.equipped = [s.id];
+        run.hero.lastSkill = s.id;
         run.starterChosen = true;
         state.save();
         fadeTo(this, 'Map');

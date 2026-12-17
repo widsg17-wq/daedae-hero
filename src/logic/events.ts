@@ -68,6 +68,12 @@ export type Reward =
   | { t: 'recoverLost' }
   /** 지도에서 연결된 길을 따라 n열 앞으로 건너뜀 — 건너뛴 방의 보상은 없음. 'boss' = 보스 바로 앞 방을 고르는 자리까지 (차원문·문지기 해골) */
   | { t: 'skip'; cols: number | 'boss' }
+  /** 축복 하나를 n단계 짙게 — 덜 짙은 것부터, 짙게 할 축복이 없으면 새 축복을 받고 남은 단계만큼 짙게 (사슬에 묶인 천사) */
+  | { t: 'blessUp'; n: number }
+  /** 마지막으로 고른 스킬(없으면 장착 중 가장 높은 레벨) 레벨 ±1 — 1 아래로는 안 내려감 (메아리 동굴) */
+  | { t: 'echoSkill'; d: 1 | -1 }
+  /** 가보함에서 가장 값싼 가보를 내주고 한 단계 높은 희귀도 장비, legendaryP 확률로 전설 (도굴꾼) */
+  | { t: 'vaultTrade'; legendaryP: number }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -562,6 +568,51 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         out.push(r.cols === 'boss' ? `지도: 방 ${to.skipped}개를 건너뛰어 보스 앞에 다다랐다` : `지도: 방 ${to.skipped}개를 건너뛰었다`);
         break;
       }
+      case 'blessUp': {
+        let left = r.n;
+        const ups = legacy.traits.filter((id) => TRAIT_BY_ID[id]?.kind === 'blessing' && traitLevel(legacy, id) < MAX_TRAIT_LV);
+        let id: string | undefined;
+        if (ups.length) {
+          const low = Math.min(...ups.map((x) => traitLevel(legacy, x)));
+          id = rng.pick(ups.filter((x) => traitLevel(legacy, x) === low));
+        } else {
+          const fresh = TRAITS.filter((t) => t.kind === 'blessing' && !legacy.traits.includes(t.id));
+          if (!fresh.length) {
+            out.push('더 짙어질 축복이 없다 — 대신 상처가 아물었다');
+            out.push(...applyRewards(ctx, [{ t: 'hp', ratio: 0.5 }]));
+            break;
+          }
+          id = rng.pick(fresh).id;
+          addTrait(legacy, id);
+          left--;
+        }
+        const isNew = !ups.length;
+        const from = traitLevel(legacy, id);
+        while (left-- > 0 && upgradeTrait(legacy, id));
+        const to = traitLevel(legacy, id);
+        const name = TRAIT_BY_ID[id].name;
+        out.push(isNew ? `축복 [${name}]이(가) 가문의 피에 새겨졌다 (${to}단계)` : `축복 [${name}]이(가) 더 짙어졌다 (${from}→${to}단계)`);
+        break;
+      }
+      case 'echoSkill': {
+        const id = echoSkillTarget(h, r.d);
+        if (!id) break;
+        const lv = h.skills[id];
+        h.skills[id] = Math.max(1, Math.min(SKILL_BY_ID[id].maxLevel, lv + r.d));
+        if (r.d > 0) awakenLegacySkill(h);
+        out.push(`[${SKILL_BY_ID[id].name}] Lv.${lv}→${h.skills[id]}`);
+        break;
+      }
+      case 'vaultTrade': {
+        const it = vaultTradeTarget(legacy);
+        if (!it) break;
+        legacy.vault = legacy.vault.filter((x) => x !== it);
+        out.push(`가보함의 [${RARITY_INFO[it.rarity].name}] ${itemName(it)}${it.plus ? ` +${it.plus}` : ''}을(를) 내주었다`);
+        const order: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+        const up = order[Math.min(3, order.indexOf(it.rarity) + 1)];
+        out.push(...applyRewards(ctx, [{ t: 'item', rarity: rng.chance(r.legendaryP) ? 'legendary' : up }]));
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -577,6 +628,34 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
 /** 옵션 비교용 대략 합계 (퍼센트 옵션은 ×100) */
 function optTotal(it: Item): number {
   return (Object.entries(it.opts) as [SubStat, number][]).reduce((a, [k, v]) => a + (isPct(k) ? v * 100 : v), 0);
+}
+
+/**
+ * 메아리 동굴이 울릴 스킬: 마지막으로 고른 스킬(가지고 있으면), 아니면 장착 중 가장 높은 레벨 스킬.
+ * d=+1이면 최대 레벨 미만만, d=−1이면 레벨 2 이상만 (스킬을 잃지는 않음)
+ */
+export function echoSkillTarget(hero: Hero, d: 1 | -1 = 1): string | null {
+  const ok = (id: string) => {
+    const def = SKILL_BY_ID[id];
+    const lv = hero.skills[id] ?? 0;
+    return !!def && lv > 0 && (d > 0 ? lv < def.maxLevel : lv > 1);
+  };
+  if (hero.lastSkill && (hero.skills[hero.lastSkill] ?? 0) > 0) return ok(hero.lastSkill) ? hero.lastSkill : null;
+  const eq = hero.equipped.filter((id) => (hero.skills[id] ?? 0) > 0);
+  if (!eq.length) return null;
+  const top = eq.reduce((a, b) => (hero.skills[b] > hero.skills[a] ? b : a));
+  return ok(top) ? top : null;
+}
+
+/** 도굴꾼에게 내줄 가보: 희귀도 낮은 것 → 강화 단계 낮은 것 */
+export function vaultTradeTarget(legacy: Legacy): Item | null {
+  const order = ['common', 'rare', 'epic', 'legendary'];
+  if (!legacy.vault.length) return null;
+  return legacy.vault.reduce((a, b) => {
+    const ra = order.indexOf(a.rarity), rb = order.indexOf(b.rarity);
+    if (rb !== ra) return rb < ra ? b : a;
+    return (b.plus ?? 0) < (a.plus ?? 0) ? b : a;
+  });
 }
 
 /** 행상이 강화해 줄 가보: 최대 단계 미만 중 희귀도 높은 것 → 단계 낮은 것 */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { canReveal, activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { canReveal, echoSkillTarget, vaultTradeTarget, activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
 import { LOST_HEIRLOOM_MAX, deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
@@ -10,6 +10,7 @@ import { choicesFrom, FINAL_FLOOR, isRevealed, mapForFloor, skipRoom } from '../
 import { generateItem, rarityUpTarget, upgradeRarity } from '../src/logic/equipment';
 import { BASE_BY_ID } from '../src/data/equipment';
 import { TRAIT_BY_ID } from '../src/data/traits';
+import { SKILL_BY_ID } from '../src/data/skills';
 
 const TRAITS_KIND = (id: string) => TRAIT_BY_ID[id]?.kind;
 
@@ -844,5 +845,74 @@ describe('T072 이벤트 (12-15 새벽): 소매치기·결투·피의 제단·�
         expect(r.text.length).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('T072 이벤트 (12-17 아침): 사슬에 묶인 천사·메아리 동굴·도굴꾼·검은 마도서', () => {
+  const ev = (id: string) => STORY_EVENTS.find((e) => e.id === id)!;
+  it('네 이벤트가 있고 모두 떠나기 선택지가 있음', () => {
+    for (const id of ['chained_angel', 'echo_cave', 'grave_robber', 'dark_tome']) {
+      expect(ev(id)).toBeTruthy();
+      expect(ev(id).options.some(isNeutralOption)).toBe(true);
+    }
+  });
+  it('blessUp: 축복이 없으면 새 축복 2단계, 있으면 덜 짙은 것부터 짙게, 최대 단계에서 멈춤', () => {
+    const c = ctx(5);
+    c.legacy.traits = [];
+    const l1 = applyRewards(c, [{ t: 'blessUp', n: 2 }]);
+    const bl = c.legacy.traits.filter((id) => TRAITS_KIND(id) === 'blessing');
+    expect(bl.length).toBe(1);
+    expect(c.legacy.traitLv?.[bl[0]]).toBe(2);
+    expect(l1[0]).toMatch(/새겨졌다 \(2단계\)/);
+    const l2 = applyRewards(c, [{ t: 'blessUp', n: 2 }]);
+    expect(c.legacy.traitLv?.[bl[0]]).toBe(3);
+    expect(l2[0]).toMatch(/2→3단계/);
+    // 저주는 건드리지 않음
+    c.legacy.traits.push('demon_mark');
+    applyRewards(c, [{ t: 'blessUp', n: 1 }]);
+    expect(c.legacy.traitLv?.demon_mark ?? 1).toBe(1);
+  });
+  it('echoSkill: 마지막으로 고른 스킬을 ±1, 1 아래로는 안 내려감', () => {
+    const c = ctx(6);
+    const h = c.run.hero;
+    h.skills = { slash: 3, fireball: 1 };
+    h.equipped = ['slash', 'fireball'];
+    expect(echoSkillTarget(h, 1)).toBe('slash');
+    h.lastSkill = 'fireball';
+    expect(echoSkillTarget(h, 1)).toBe('fireball');
+    expect(echoSkillTarget(h, -1)).toBeNull();
+    expect(applyRewards(c, [{ t: 'echoSkill', d: -1 }]).length).toBe(0);
+    expect(h.skills.fireball).toBe(1);
+    applyRewards(c, [{ t: 'echoSkill', d: 1 }]);
+    expect(h.skills.fireball).toBe(2);
+    applyRewards(c, [{ t: 'echoSkill', d: -1 }]);
+    expect(h.skills.fireball).toBe(1);
+    h.skills.fireball = SKILL_BY_ID.fireball.maxLevel;
+    expect(echoSkillTarget(h, 1)).toBeNull();
+    expect(ev('echo_cave').when!(c)).toBe(false);
+  });
+  it('vaultTrade: 가장 값싼 가보를 내주고 한 단계 높은 장비(또는 전설)를 장비 획득 화면으로', () => {
+    const c = ctx(7);
+    expect(ev('grave_robber').when!(c)).toBe(false);
+    const rng = new Rng(3);
+    const cheap = generateItem(rng, 1, 'common');
+    const epic = generateItem(rng, 1, 'epic');
+    c.legacy.vault = [epic, cheap];
+    expect(vaultTradeTarget(c.legacy)).toBe(cheap);
+    expect(ev('grave_robber').when!(c)).toBe(true);
+    applyRewards(c, [{ t: 'vaultTrade', legendaryP: 0 }]);
+    expect(c.legacy.vault).toEqual([epic]);
+    expect(c.run.pendingLoot?.[0].rarity).toBe('rare');
+    applyRewards(c, [{ t: 'vaultTrade', legendaryP: 1 }]);
+    expect(c.legacy.vault.length).toBe(0);
+    expect(c.run.pendingLoot?.[1].rarity).toBe('legendary');
+  });
+  it('검은 마도서: 끝까지 읽으면 새 스킬과 저주', () => {
+    const c = ctx(8);
+    c.legacy.traits = [];
+    const before = Object.keys(c.run.hero.skills).length;
+    resolveOption(c, ev('dark_tome').options[0]);
+    expect(Object.keys(c.run.hero.skills).length).toBe(before + 1);
+    expect(c.legacy.traits.some((id) => TRAITS_KIND(id) === 'curse')).toBe(true);
   });
 });
