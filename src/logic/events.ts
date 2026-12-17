@@ -10,7 +10,7 @@ import { SKILL_BY_ID } from '../data/skills';
 import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
 import { equippedItems, generateItem, rarityUpTarget, rerollItem, rollRarity, upgradeRarity, wornIds } from './equipment';
 import { applyPlus, FORGE_MAX } from './forge';
-import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Hero, type Legacy, type Run } from './lineage';
+import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, PACT_DMG, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Hero, type Legacy, type Run } from './lineage';
 import { choicesFrom, narrowNext, skipAhead } from './map';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
@@ -78,6 +78,10 @@ export type Reward =
   | { t: 'narrow' }
   /** 가문 깃발: 다음 세대가 금화 n(층 배율)을 들고 출발 — 쓰러지든 이기든 (BANNER_MAX까지 쌓임) */
   | { t: 'banner'; n: number }
+  /** 들고 온 가보 하나 강화 단계 +n (실패·파괴 없음, 최대 단계까지) — 강화 단계 낮은 것부터 (가보의 울림) */
+  | { t: 'heirloomUp'; n: number }
+  /** 악마의 계약: 이번 판 주는 피해 +50%, 쓰러지면 이번 판 영혼 0 (악마의 계약서) */
+  | { t: 'pact' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -628,6 +632,23 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         out.push(add > 0 ? `다음 세대가 금화 +${add}을(를) 들고 출발한다 (모아 둔 금화 ${legacy.bannerGold})` : `깃발 아래 금화가 이미 가득하다 (최대 ${BANNER_MAX})`);
         break;
       }
+      case 'heirloomUp': {
+        const it = heirloomUpTarget(h);
+        if (!it) break;
+        const before = it.plus ?? 0;
+        applyPlus(it, Math.min(FORGE_MAX, before + r.n));
+        out.push(`가보 [${itemName(it)}]이(가) 울림에 답했다 (+${before} → +${it.plus})`);
+        break;
+      }
+      case 'pact': {
+        if (h.pact) {
+          out.push('이미 계약서에 이름이 있다 — 잉크가 한 번 더 번졌을 뿐');
+          break;
+        }
+        h.pact = true;
+        out.push(`악마의 계약: 주는 피해 +${Math.round((PACT_DMG - 1) * 100)}% · 쓰러지면 이번 판 영혼 0 (이번 판)`);
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -638,6 +659,24 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
     }
   }
   return out.filter(Boolean);
+}
+
+/** 이번 판에 들고 온 가보 (장착 가보 + 가보함에서 꺼낸 것) */
+export function carriedHeirlooms(hero: Hero): Item[] {
+  const ids = new Set([...(hero.heirloomEquipped ? [hero.heirloomEquipped] : []), ...(hero.heirlooms ?? [])]);
+  return [...equippedItems(hero.equipment), ...(hero.bag ?? [])].filter((it) => ids.has(it.uid));
+}
+
+/** 가보의 울림이 강화할 가보 — 아직 최대 단계가 아닌 것 중 강화 단계가 가장 낮은 것, 같으면 희귀도 높은 것 */
+export function heirloomUpTarget(hero: Hero): Item | null {
+  const order = ['common', 'rare', 'epic', 'legendary'];
+  const cands = carriedHeirlooms(hero).filter((it) => (it.plus ?? 0) < FORGE_MAX);
+  if (!cands.length) return null;
+  return cands.reduce((a, b) => {
+    const pa = a.plus ?? 0, pb = b.plus ?? 0;
+    if (pa !== pb) return pb < pa ? b : a;
+    return order.indexOf(b.rarity) > order.indexOf(a.rarity) ? b : a;
+  });
 }
 
 /** 가문 깃발로 다음 세대에 모아 둘 수 있는 금화 상한 */

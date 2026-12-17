@@ -110,13 +110,15 @@ export interface Hero {
   fairy?: boolean;
   /** 이번 판 스킬 재사용 대기 감소 비율 (마력 수정 이벤트, T072) */
   cdBonus?: number;
+  /** 악마의 계약서에 서명함: 이번 판 주는 피해 ×PACT_DMG, 쓰러지면 이번 판 영혼 0 (T072) */
+  pact?: boolean;
   /** 레벨업에서 마지막으로 고른 스킬 (메아리 동굴 이벤트, T072) */
   lastSkill?: string;
   /** (폐기) 외형 — 용사는 항상 인간 */
   look?: string;
 }
 
-export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail' | 'tipsy' | 'escort' | 'drum';
+export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail' | 'tipsy' | 'escort' | 'drum' | 'bloodmoon';
 export interface Buff {
   id: BuffId;
   battles: number;
@@ -132,7 +134,12 @@ export const BUFFS: Record<BuffId, { name: string; desc: string; good: boolean; 
   escort: { name: '아이 호위', desc: '받는 피해 +30%', good: false, taken: 1.3 },
   /** 전쟁 북(T072): 몰려오는 적 2배·경험치 2배 — 보스전은 적 수 그대로 */
   drum: { name: '전쟁 북', desc: '적 수 2배 · 경험치 2배', good: true, mobs: 2, xp: 2 },
+  /** 핏빛 달(T072): 전투 3번 동안 적 수 1.5배·경험치 1.5배 */
+  bloodmoon: { name: '핏빛 달', desc: '적 수 1.5배 · 경험치 1.5배', good: true, mobs: 1.5, xp: 1.5 },
 };
+
+/** 악마의 계약서(T072): 주는 피해 배율 */
+export const PACT_DMG = 1.5;
 
 export function addBuff(hero: Hero, id: BuffId, battles: number): void {
   const list = (hero.buffs ??= []);
@@ -295,7 +302,7 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     enemyCountMult: bMobs,
     xpMult: bXp,
     enemyHpMult,
-    damageMult: damageMult * tot.dmgMult * bDmg,
+    damageMult: damageMult * tot.dmgMult * bDmg * (hero.pact ? PACT_DMG : 1),
     sight: Math.max(1, sight),
     evasion: Math.min(0.75, 1 - (1 - evasionFor(stats)) * tot.evadeKeep),
     castSpeed: castSpeedFor(stats) / tot.castKeep,
@@ -330,6 +337,8 @@ export interface DeathOutcome {
 /** 사망 처리: 영혼 정산, 묘비 추가, 장착 가보 소실 판정, 계승 장비 랜덤 선택 */
 export function resolveDeath(legacy: Legacy, run: Run, cause: string, rng: Rng, victory = false): DeathOutcome {
   const hero = run.hero;
+  // 악마의 계약서: 쓰러지면 이번 판 영혼을 모두 빼앗김 (승리하면 그대로)
+  if (!victory && hero.pact) run.soulsThisRun = 0;
   legacy.souls += run.soulsThisRun;
   legacy.graves.push({ name: hero.name, generation: hero.generation, floor: run.floor, level: hero.level, cause, ...(victory ? { victory: true } : {}), gender: hero.gender });
   let heirloomLost: Item | null = null;

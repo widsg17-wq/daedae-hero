@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { SKILL_BY_ID } from '../data/skills';
-import { BUFFS, legacySkillState, type Derived, type Run } from '../logic/lineage';
+import { BUFFS, PACT_DMG, legacySkillState, type Derived, type Run } from '../logic/lineage';
 import { genKey } from '../data/genAssets';
 import { skillIcon } from './genArt';
 import { xpForNextLevel } from '../logic/stats';
@@ -56,7 +56,7 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
     // 이벤트 버프/약화 (남은 전투 수)
     const bl = (h.buffs ?? []).filter((b) => BUFFS[b.id]);
     const mods = activeRunMods(r);
-    const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',') + (h.fairy ? ',fairy' : '') + mods.map((m) => `,${m.key}:${m.value}`).join('') + `,banner:${state.legacy.bannerGold ?? 0}`;
+    const bkey = bl.map((b) => `${b.id}:${b.battles}`).join(',') + (h.fairy ? ',fairy' : '') + (h.pact ? ',pact' : '') + mods.map((m) => `,${m.key}:${m.value}`).join('') + `,banner:${state.legacy.bannerGold ?? 0}`;
     if (bkey !== lastBuffKey) {
       lastBuffKey = bkey;
       buffs.removeAll(true);
@@ -74,7 +74,7 @@ export function drawHud(scene: Phaser.Scene, run: Run, d: Derived): Hud {
         x += w + 4;
       }
       // 이번 판 효과 (요정의 병·영혼 등불·마력 공명·가보 보호·상점 할인) — 금색 칸
-      const perks = [...(h.fairy ? ['요정의 병'] : []), ...(state.legacy.bannerGold ? [`가문 깃발 금화 ${state.legacy.bannerGold}`] : []), ...mods.map((m) => (m.key === 'shopDiscount' ? `상점 −${Math.round(m.value * 100)}%` : m.key === 'heirloomGuard' ? `${m.name} −${Math.round(m.value * 100)}%p` : `${m.name} ${m.key === 'cdBonus' ? '−' : '+'}${Math.round(m.value * 100)}%`))];
+      const perks = [...(h.fairy ? ['요정의 병'] : []), ...(h.pact ? [`악마의 계약 피해 +${Math.round((PACT_DMG - 1) * 100)}%`] : []), ...(state.legacy.bannerGold ? [`가문 깃발 금화 ${state.legacy.bannerGold}`] : []), ...mods.map((m) => (m.key === 'shopDiscount' ? `상점 −${Math.round(m.value * 100)}%` : m.key === 'heirloomGuard' ? `${m.name} −${Math.round(m.value * 100)}%p` : `${m.name} ${m.key === 'cdBonus' ? '−' : '+'}${Math.round(m.value * 100)}%`))];
       for (const p of perks) {
         const label = txt(scene, x + 4, 0, p, 8, '#fff59d').setOrigin(0, 0.5);
         const bg = scene.add.rectangle(x, 0, label.width + 8, 13, 0x3a3410, 0.9).setOrigin(0, 0.5).setStrokeStyle(1, 0xd4c04a);

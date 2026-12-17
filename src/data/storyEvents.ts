@@ -6,7 +6,7 @@
  * 금화 수치도 1층 기준 — 층마다 커짐.
  */
 import { rarityUpTarget } from '../logic/equipment';
-import { canReveal, hasFork, echoSkillTarget, ghostAncestor, vaultTradeTarget, vaultUpTarget, type StoryEvent } from '../logic/events';
+import { canReveal, hasFork, echoSkillTarget, ghostAncestor, heirloomUpTarget, vaultTradeTarget, vaultUpTarget, type StoryEvent } from '../logic/events';
 import { deriveHero } from '../logic/lineage';
 import { skipRoom } from '../logic/map';
 
@@ -1211,6 +1211,60 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '바위를 깨서 꺼낸다 (50% 에픽 무기 / 50% 검이 부러짐 — 조각 금화)', roll: [{ p: 0.5, text: '바위가 쩍 갈라지며 검이 굴러 나왔다. 문장의 빛은 꺼졌지만 좋은 검이다. (50%)', rewards: [{ t: 'item', rarity: 'epic', category: 'weapon1h' }] }], result: { text: '망치질에 검이 바위째 두 동강 났다. 금박 조각이라도 챙겼다. (50%)', rewards: [{ t: 'gold', n: 15 }] } },
       { label: '장갑 더미를 뒤진다 (금화)', result: { text: '포기한 이들이 남긴 장갑 속에서 동전이 쏟아졌다.', rewards: [{ t: 'gold', n: 10 }] } },
       { label: '검은 주인을 기다리게 둔다', result: { text: '언젠가 가문의 누군가가 뽑으러 오리라.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-17 오후): 가보의 울림·핏빛 달·역병 의사·악마의 계약서 ─────────
+  {
+    id: 'heirloom_echo',
+    kind: 'event',
+    title: '가보의 울림',
+    sprite: 'wall_fountain_mid_blue_anim_f0',
+    when: (c) => !!heirloomUpTarget(c.run.hero),
+    desc: '고요한 방에 들어서자 들고 온 가보가 낮게 울리기 시작했다.\n벽에 새겨진 {family} 가문의 옛 문장이 가보의 울림에 맞춰 희미하게 빛난다.',
+    options: [
+      { label: '가보를 문장에 맞댄다 (가보 강화 +1)', result: { text: '가보와 문장이 같은 소리로 울렸다. 선대의 손때가 다시 살아난 듯하다.', rewards: [{ t: 'heirloomUp', n: 1 }] } },
+      { label: '울림에 귀 기울여 선대의 손길을 따라간다 (가보 강화 +2 · 실패: +1)', check: { stat: 'int', sure: 24 }, success: { text: '울림 속에서 선대 용사가 가보를 벼리던 소리가 들렸다. 그 박자대로 숨을 고르자 가보가 두 번 크게 울렸다.', rewards: [{ t: 'heirloomUp', n: 2 }] }, fail: { text: '울림이 너무 희미하다. 그래도 가보는 조금 단단해졌다.', rewards: [{ t: 'heirloomUp', n: 1 }] } },
+      { label: '영혼을 바쳐 울림을 키운다 (영혼 6 → 가보 강화 +2)', souls: 6, result: { text: '바친 영혼이 문장 속으로 스며들자 가보가 맑게 울렸다.', rewards: [{ t: 'heirloomUp', n: 2 }] } },
+      { label: '울림이 잦아들 때까지 기다린다', result: { text: '가보가 조용해졌다. 아직은 때가 아닌가 보다.' } },
+    ],
+  },
+  {
+    id: 'blood_moon',
+    kind: 'event',
+    title: '핏빛 달',
+    sprite: 'wall_fountain_mid_red_anim_f0',
+    desc: '무너진 천장 틈으로 붉은 달이 보인다. 달빛이 닿는 곳마다 마물들의 울음소리가 거세진다.\n달빛을 받으면 피가 끓어오른다 — 마물도, 나도.',
+    options: [
+      { label: '달빛 아래 선다 (전투 3번: 적 수 1.5배 · 경험치 1.5배)', result: { text: '붉은 달빛이 온몸을 적셨다. 멀리서 마물들이 깨어나는 소리가 들린다.', rewards: [{ t: 'buff', id: 'bloodmoon', battles: 3 }] } },
+      { label: '달빛을 조금만 받아들인다 (경험치 · 실패: 전투 3번 핏빛 달)', check: { stat: 'int', sure: 24 }, success: { text: '달빛을 손바닥에 모아 조금씩 들이켰다. 피가 데워지는 만큼만.', rewards: [{ t: 'xp', levels: 0.35 }] }, fail: { text: '달빛이 손가락 사이로 쏟아져 온몸을 덮쳤다!', rewards: [{ t: 'buff', id: 'bloodmoon', battles: 3 }] } },
+      { label: '달빛을 피해 그늘로 지나간다', result: { text: '벽에 붙어 그늘만 밟고 지나갔다. 등 뒤가 오래도록 붉었다.' } },
+    ],
+  },
+  {
+    id: 'plague_doctor',
+    kind: 'encounter',
+    title: '역병 의사',
+    sprite: 'doc_idle',
+    when: hasCurse,
+    desc: '새 부리 가면을 쓴 의사가 약초 연기 속에서 고개를 든다.\n"핏줄에 저주가 엉겨 있군. 도려낼 수 있소. 다만 칼끝이 늘 말을 듣는 건 아니라서."',
+    options: [
+      { label: '시술을 받는다 (65% 저주 하나 사라짐 / 35% 다른 저주로 번짐)', gold: 20, roll: [{ p: 0.35, text: '칼끝이 미끄러졌다. 저주는 뽑혀 나갔지만 상처 자리에 다른 저주가 들러붙었다. (35%)', rewards: [{ t: 'removeCurse' }, { t: 'curse' }] }], result: { text: '"자, 끝났소." 검은 피가 그릇에 떨어지고 몸이 가벼워졌다. (65%)', rewards: [{ t: 'removeCurse' }] } },
+      { label: '처방을 함께 따져 본다 (저주 한 단계 옅어짐 · 실패: HP −10%)', check: { stat: 'int', sure: 24 }, success: { text: '"오호, 약초를 아시는군." 둘이서 고른 고약이 저주를 한결 묽게 만들었다.', rewards: [{ t: 'easeCurse' }] }, fail: { text: '엉뚱한 약초를 골랐다. 고약이 살갗을 태웠다.', rewards: [{ t: 'hp', ratio: -0.1 }] } },
+      { label: '약초 연기만 쐬고 간다 (HP 회복 조금)', result: { text: '쓴 연기가 폐를 씻어 냈다. 숨이 한결 편하다.', rewards: [{ t: 'hp', ratio: 0.15 }] } },
+    ],
+  },
+  {
+    id: 'demon_contract',
+    kind: 'event',
+    title: '악마의 계약서',
+    sprite: 'chort_idle',
+    when: (c) => !c.run.hero.pact,
+    desc: '탁자 위에 핏빛 잉크로 쓴 계약서가 펼쳐져 있다. 깃펜이 저절로 서명란을 가리킨다.\n"서명하는 자에게 힘을. 쓰러지는 날, 그가 모은 영혼은 모두 우리 것."',
+    options: [
+      { label: '서명한다 (이번 판 주는 피해 +50% · 쓰러지면 이번 판 영혼 0)', result: { text: '이름을 쓰자 잉크가 핏줄을 타고 손등까지 번졌다. 칼끝이 무섭도록 가볍다.', rewards: [{ t: 'pact' }] } },
+      { label: '작은 글씨를 찾아 찢는다 (영혼 · 실패: 강제 서명)', check: { stat: 'int', sure: 26 }, success: { text: '맨 아래 깨알 같은 조항을 찾아 찢어 냈다. 계약서가 비명을 지르며 영혼을 토해 냈다.', rewards: [{ t: 'souls', n: 6 }] }, fail: { text: '조항을 찾는 사이 깃펜이 손을 낚아채 이름을 써 버렸다!', rewards: [{ t: 'pact' }] } },
+      { label: '계약서를 태운다 (영혼 · 30% 저주)', result: { text: '계약서가 푸른 불꽃을 내며 타올랐다. 재 속에서 영혼 몇이 빠져나왔다.', rewards: [{ t: 'souls', n: 3 }, { t: 'chance', p: 0.3, yes: [{ t: 'curse' }], yesText: '불꽃 속에서 누군가 웃었다. 저주가 손끝에 남았다. (30%)' }] } },
+      { label: '손대지 않고 지나간다', result: { text: '깃펜이 아쉽다는 듯 탁자를 두드렸다.' } },
     ],
   },
 ];

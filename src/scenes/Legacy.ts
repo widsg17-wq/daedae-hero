@@ -35,7 +35,8 @@ export class LegacyScene extends Phaser.Scene {
       return;
     }
     this.heroName = run.hero.name;
-    this.soulsGained = run.soulsThisRun;
+    // 악마의 계약서: 쓰러지면 이번 판 영혼 0 (resolveDeath에서 처리)
+    this.soulsGained = !data.victory && run.hero.pact ? 0 : run.soulsThisRun;
     this.deadRun = run;
     this.victory = !!data.victory;
     this.outcome = resolveDeath(state.legacy, run, data.cause ?? '알 수 없음', new Rng(newSeed()), !!data.victory);
@@ -67,7 +68,7 @@ export class LegacyScene extends Phaser.Scene {
     this.reset();
     const o = this.outcome;
     // 마왕 토벌: 죽은 게 아니라 무사히 귀환 (오너 2026-12-14)
-    let sub = this.victory ? `${this.heroName}은(는) 마왕을 쓰러뜨리고 집으로 무사히 돌아왔다. 모은 영혼 ${this.soulsGained}개도 함께.` : `${this.heroName}의 영혼 ${this.soulsGained}개가 가문에 돌아왔다.`;
+    let sub = this.victory ? `${this.heroName}은(는) 마왕을 쓰러뜨리고 집으로 무사히 돌아왔다. 모은 영혼 ${this.soulsGained}개도 함께.` : `${this.heroName}의 영혼 ${this.soulsGained}개가 가문에 돌아왔다.${this.deadRun?.hero.pact ? ' (악마의 계약 — 나머지는 악마가 거두어 갔다)' : ''}`;
     if (o.heirloomsLost.length) sub += `\n들고 나간 가보 ${o.heirloomsLost.map((x) => `[${itemName(x)}]`).join(', ')}은(는) 마왕성에서 잃어버렸다…`;
     if (o.heirloomsReturned.length) sub += `\n드워프들이 가보 ${o.heirloomsReturned.map((x) => `[${itemName(x)}]`).join(', ')}을(를) 가보함에 되돌려 놓았다.`;
     this.header(sub);

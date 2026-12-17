@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { BANNER_MAX, hasFork, canReveal, echoSkillTarget, vaultTradeTarget, activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
-import { LOST_HEIRLOOM_MAX, computeCarry, tickBuffs, deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { BANNER_MAX, carriedHeirlooms, heirloomUpTarget, hasFork, canReveal, echoSkillTarget, vaultTradeTarget, activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { LOST_HEIRLOOM_MAX, PACT_DMG, takeFromVault, computeCarry, tickBuffs, deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
+import { FORGE_MAX } from '../src/logic/forge';
 import { choicesFrom, FINAL_FLOOR, isRevealed, mapForFloor, skipRoom } from '../src/logic/map';
 import { generateItem, rarityUpTarget, upgradeRarity } from '../src/logic/equipment';
 import { BASE_BY_ID, NAMED_BY_ID } from '../src/data/equipment';
@@ -971,5 +972,85 @@ describe('T072 이벤트 (12-17 낮): 독 늪·수련 허수아비·가문 깃�
     const it = c.run.pendingLoot?.[0];
     expect(it?.rarity).toBe('legendary');
     expect((BASE_BY_ID[it!.base] ?? NAMED_BY_ID[it!.base])?.category).toBe('weapon1h');
+  });
+});
+
+describe('T072 이벤트 (12-17 오후): 가보의 울림·핏빛 달·역병 의사·악마의 계약서', () => {
+  const ev = (id: string) => STORY_EVENTS.find((e) => e.id === id)!;
+  const withHeirloom = (seed: number) => {
+    const c = ctx(seed);
+    const it = generateItem(new Rng(seed), 1, 'rare');
+    c.legacy.vault.push(it);
+    expect(takeFromVault(c.legacy, c.run.hero, it.uid)).toBe(true);
+    return { c, it };
+  };
+  it('네 이벤트 모두 떠나기 선택지가 있음(역병 의사는 자동 추가)', () => {
+    for (const id of ['heirloom_echo', 'blood_moon', 'demon_contract']) expect(ev(id).options.some(isNeutralOption)).toBe(true);
+    expect(ev('plague_doctor').noLeave).toBeFalsy();
+  });
+  it('가보의 울림: 들고 온 가보가 있을 때만, 강화 +n (최대 단계에서 멈춤)', () => {
+    const c0 = ctx(11);
+    expect(heirloomUpTarget(c0.run.hero)).toBeNull();
+    expect(ev('heirloom_echo').when!(c0)).toBe(false);
+    const { c, it } = withHeirloom(12);
+    expect(carriedHeirlooms(c.run.hero).map((x) => x.uid)).toEqual([it.uid]);
+    expect(ev('heirloom_echo').when!(c)).toBe(true);
+    const before = { ...it.opts };
+    const lines = applyRewards(c, [{ t: 'heirloomUp', n: 2 }]);
+    expect(it.plus).toBe(2);
+    expect(lines[0]).toMatch(/\+0 → \+2/);
+    for (const k of Object.keys(before) as (keyof typeof before)[]) expect(it.opts[k]!).toBeGreaterThanOrEqual(before[k]!);
+    for (let i = 0; i < 20; i++) applyRewards(c, [{ t: 'heirloomUp', n: 2 }]);
+    expect(it.plus).toBe(FORGE_MAX);
+    expect(ev('heirloom_echo').when!(c)).toBe(false);
+  });
+  it('핏빛 달: 전투 3번 동안 적 수·경험치 1.5배', () => {
+    const c = ctx(13);
+    resolveOption(c, ev('blood_moon').options[0]);
+    const d = deriveHero(c.run.hero, c.legacy);
+    expect(d.enemyCountMult).toBe(1.5);
+    expect(d.xpMult).toBe(1.5);
+    tickBuffs(c.run.hero);
+    tickBuffs(c.run.hero);
+    expect(deriveHero(c.run.hero, c.legacy).xpMult).toBe(1.5);
+    tickBuffs(c.run.hero);
+    expect(deriveHero(c.run.hero, c.legacy).xpMult).toBe(1);
+  });
+  it('역병 의사: 저주가 있을 때만, 시술은 저주를 없애거나(65%) 다른 저주로(35%)', () => {
+    const c = ctx(14);
+    c.legacy.traits = c.legacy.traits.filter((id) => TRAITS_KIND(id) !== 'curse');
+    expect(ev('plague_doctor').when!(c)).toBe(false);
+    const curse = Object.values(TRAIT_BY_ID).find((t) => t.kind === 'curse')!.id;
+    let removed = 0, swapped = 0;
+    for (let s = 0; s < 200; s++) {
+      const k = ctx(100 + s);
+      k.legacy.traits = [curse];
+      k.run.gold = 999;
+      expect(ev('plague_doctor').when!(k)).toBe(true);
+      resolveOption(k, ev('plague_doctor').options[0]);
+      const left = k.legacy.traits.filter((id) => TRAITS_KIND(id) === 'curse');
+      if (!left.length) removed++;
+      else swapped++;
+    }
+    expect(removed).toBeGreaterThan(100);
+    expect(swapped).toBeGreaterThan(40);
+  });
+  it('악마의 계약서: 피해 +50%, 쓰러지면 영혼 0 · 승리하면 그대로, 서명 후엔 안 나옴', () => {
+    const c = ctx(15);
+    const base = deriveHero(c.run.hero, c.legacy).damageMult;
+    resolveOption(c, ev('demon_contract').options[0]);
+    expect(c.run.hero.pact).toBe(true);
+    expect(deriveHero(c.run.hero, c.legacy).damageMult).toBeCloseTo(base * PACT_DMG);
+    expect(ev('demon_contract').when!(c)).toBe(false);
+    c.run.soulsThisRun = 30;
+    const souls = c.legacy.souls;
+    resolveDeath(c.legacy, c.run, '해골병', new Rng(1));
+    expect(c.legacy.souls).toBe(souls);
+    const v = ctx(16);
+    applyRewards(v, [{ t: 'pact' }]);
+    v.run.soulsThisRun = 30;
+    const s2 = v.legacy.souls;
+    resolveDeath(v.legacy, v.run, '마왕', new Rng(1), true);
+    expect(v.legacy.souls).toBe(s2 + 30);
   });
 });
