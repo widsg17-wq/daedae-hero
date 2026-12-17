@@ -6,7 +6,7 @@ import { canReveal, activeRunMods, addRunMod, discounted, takeShopDiscount, resp
 import { LOST_HEIRLOOM_MAX, deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
-import { isRevealed } from '../src/logic/map';
+import { choicesFrom, FINAL_FLOOR, isRevealed, mapForFloor, skipRoom } from '../src/logic/map';
 import { generateItem, rarityUpTarget, upgradeRarity } from '../src/logic/equipment';
 import { BASE_BY_ID } from '../src/data/equipment';
 import { TRAIT_BY_ID } from '../src/data/traits';
@@ -767,6 +767,79 @@ describe('T072 이벤트 (12-15 새벽): 소매치기·결투·피의 제단·�
         c.run.gold = 999;
         c.run.soulsThisRun = 99;
         c.legacy.lostHeirlooms = [generateItem(new Rng(1), 1, 'epic')];
+        const r = resolveOption(c, o);
+        expect(r.text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+  it('건너뛰기: 연결된 길로만 가고 보스 앞 방을 고르는 자리(cols−3)에서 멈춤, 보상 없음', () => {
+    const c = ctx(110);
+    const map = c.run.map;
+    const start = map.columns[2][0];
+    c.run.currentNode = start;
+    expect(skipRoom(map, start)).toBe(map.cols - 3 - 2);
+    const gold0 = c.run.gold;
+    const lines = applyRewards(c, [{ t: 'skip', cols: 3 }]);
+    expect(map.nodes[c.run.currentNode!].col).toBe(5);
+    expect(lines[0]).toMatch(/방 3개를 건너뛰었다/);
+    expect(c.run.gold).toBe(gold0);
+    // 길을 따라 이어졌는지: 5열 노드가 2열에서 닿을 수 있어야 함
+    const reach = new Set([start]);
+    for (let col = 2; col < 5; col++) for (const id of [...reach]) if (map.nodes[id].col === col) map.nodes[id].next.forEach((n) => reach.add(n));
+    expect(reach.has(c.run.currentNode!)).toBe(true);
+    applyRewards(c, [{ t: 'skip', cols: 'boss' }]);
+    const at = map.nodes[c.run.currentNode!];
+    expect(at.col).toBe(map.cols - 3);
+    expect(choicesFrom(map, at.id).every((n) => n.col === map.cols - 2 && n.type !== 'boss')).toBe(true);
+    expect(skipRoom(map, at.id)).toBe(0);
+    expect(applyRewards(c, [{ t: 'skip', cols: 3 }]).length).toBe(0);
+    c.run.map = mapForFloor(1, FINAL_FLOOR);
+    expect(skipRoom(c.run.map, null)).toBe(0);
+  });
+  it('문지기·차원문은 건너뛸 방이 충분할 때만, 낡은 지도는 더 볼 곳이 있을 때만 나옴', () => {
+    const c = ctx(111);
+    const map = c.run.map;
+    c.run.currentNode = map.columns[3][0];
+    expect(ev('gatekeeper').when!(c)).toBe(true);
+    expect(ev('portal').when!(c)).toBe(true);
+    expect(ev('old_map').when!(c)).toBe(true);
+    c.run.currentNode = map.columns[map.cols - 6][0];
+    expect(ev('gatekeeper').when!(c)).toBe(false);
+    expect(ev('portal').when!(c)).toBe(true);
+    c.run.currentNode = map.columns[map.cols - 5][0];
+    expect(ev('portal').when!(c)).toBe(false);
+    c.run.currentNode = map.columns[3][0];
+    resolveOption(c, ev('old_map').options[0]);
+    expect(map.revealTo).toBe(map.cols - 1);
+    expect(ev('old_map').when!(c)).toBe(false);
+  });
+  it('문지기 통행료: 금화를 내고 보스 바로 앞까지', () => {
+    const c = ctx(112);
+    c.run.currentNode = c.run.map.columns[1][0];
+    c.run.gold = 100;
+    const lines = resolveOption(c, ev('gatekeeper').options[1]).lines;
+    expect(c.run.gold).toBe(65);
+    expect(c.run.map.nodes[c.run.currentNode!].col).toBe(c.run.map.cols - 3);
+    expect(lines.join(' ')).toMatch(/보스 앞/);
+  });
+  it('라이벌 가문 협력: 투지를 받고 함께 전투, 이기면 금화·경험치', () => {
+    const c = ctx(113);
+    const r = resolveOption(c, ev('rival_family').options[0]);
+    expect(c.run.hero.buffs?.some((b) => b.id === 'might')).toBe(true);
+    expect(r.battle?.kind).toBe('battle');
+    expect(r.battle?.reward.some((x) => x.t === 'gold')).toBe(true);
+  });
+  it('새 이벤트 4종(낡은 지도·문지기·라이벌·차원문): 모든 선택지가 결과 문장을 내고 전투 몹이 있음', () => {
+    for (const id of ['old_map', 'gatekeeper', 'rival_family', 'portal']) {
+      expect(ev(id).options.some(isNeutralOption)).toBe(true);
+      for (const o of ev(id).options) {
+        for (const b of [o.result?.battle, o.fail?.battle, ...(o.roll ?? []).map((r) => r.battle)]) {
+          if (b?.mobs) for (const m of b.mobs) expect(ENEMIES[m]).toBeTruthy();
+          if (b?.elite) expect(ENEMIES[b.elite]).toBeTruthy();
+        }
+        const c = ctx(83);
+        c.run.gold = 999;
+        c.run.currentNode = c.run.map.columns[2][0];
         const r = resolveOption(c, o);
         expect(r.text.length).toBeGreaterThan(0);
       }

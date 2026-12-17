@@ -11,6 +11,7 @@ import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
 import { equippedItems, generateItem, rarityUpTarget, rerollItem, rollRarity, upgradeRarity, wornIds } from './equipment';
 import { applyPlus, FORGE_MAX } from './forge';
 import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Hero, type Legacy, type Run } from './lineage';
+import { skipAhead } from './map';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
 import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
@@ -65,6 +66,8 @@ export type Reward =
   | { t: 'reveal'; cols: number }
   /** 잃어버린 가보 하나를 되찾음 — 가장 최근 것, 장비 획득 화면으로 (움직이는 초상화) */
   | { t: 'recoverLost' }
+  /** 지도에서 연결된 길을 따라 n열 앞으로 건너뜀 — 건너뛴 방의 보상은 없음. 'boss' = 보스 바로 앞 방을 고르는 자리까지 (차원문·문지기 해골) */
+  | { t: 'skip'; cols: number | 'boss' }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -550,6 +553,13 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         if (!it) break;
         (run.pendingLoot ??= []).push(it);
         out.push(`잃어버린 가보를 되찾았다: [${RARITY_INFO[it.rarity].name}] ${itemName(it)}${it.plus ? ` +${it.plus}` : ''}`);
+        break;
+      }
+      case 'skip': {
+        const to = skipAhead(run.map, run.currentNode, r.cols === 'boss' ? Infinity : r.cols, rng);
+        if (!to) break;
+        run.currentNode = to.id;
+        out.push(r.cols === 'boss' ? `지도: 방 ${to.skipped}개를 건너뛰어 보스 앞에 다다랐다` : `지도: 방 ${to.skipped}개를 건너뛰었다`);
         break;
       }
       case 'chance': {

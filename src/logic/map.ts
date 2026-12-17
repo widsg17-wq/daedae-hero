@@ -147,3 +147,28 @@ export function choicesFrom(map: FloorMap, currentId: string | null): MapNode[] 
 export function isRevealed(map: FloorMap, node: MapNode, currentCol: number, sight: number): boolean {
   return !!map.final || node.type === 'boss' || node.col <= Math.max(currentCol + sight, map.revealTo ?? -1);
 }
+
+/**
+ * 앞으로 건너뛸 수 있는 마지막 열: 보스 바로 앞 열(상점·이벤트)을 고르는 자리 = cols − 3.
+ * 건너뛴 뒤에도 보스 앞 방 하나는 직접 고르게 한다 (차원문·문지기 해골, T072).
+ */
+export const skipLimitCol = (map: FloorMap) => map.cols - 3;
+
+/** 지금 자리에서 앞으로 건너뛸 수 있는 열 수 (0이면 못 건너뜀) */
+export function skipRoom(map: FloorMap, currentId: string | null): number {
+  if (map.final) return 0;
+  const cur = currentId ? map.nodes[currentId].col : -1;
+  return Math.max(0, skipLimitCol(map) - cur);
+}
+
+/**
+ * 연결된 길을 따라 n열 앞으로 건너뜀 (n = Infinity면 보스 앞 방을 고르는 자리까지). 새 자리 id, 못 건너뛰면 null.
+ * 길은 무작위로 고르되 항상 이어진 노드로만 간다.
+ */
+export function skipAhead(map: FloorMap, currentId: string | null, n: number, rng: Rng): { id: string; skipped: number } | null {
+  const steps = Math.min(n, skipRoom(map, currentId));
+  if (steps <= 0) return null;
+  let id = currentId;
+  for (let i = 0; i < steps; i++) id = rng.pick(choicesFrom(map, id)).id;
+  return id ? { id, skipped: steps } : null;
+}

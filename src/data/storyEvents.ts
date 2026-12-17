@@ -8,6 +8,7 @@
 import { rarityUpTarget } from '../logic/equipment';
 import { canReveal, ghostAncestor, vaultUpTarget, type StoryEvent } from '../logic/events';
 import { deriveHero } from '../logic/lineage';
+import { skipRoom } from '../logic/map';
 
 import { TRAIT_BY_ID } from './traits';
 
@@ -1031,6 +1032,62 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '가문의 이름으로 부탁한다 (가보 회수 · 실패: 아무 일 없음)', check: { stat: 'int', sure: 24 }, success: { text: '"…그래, 네가 이어 가거라." 선조가 가보를 그림 밖으로 내밀었다.', rewards: [{ t: 'recoverLost' }] }, fail: { text: '선조는 아무 말 없이 먼 곳만 바라보았다.' } },
       { label: '영혼을 바친다 (80% 가보 회수)', souls: 8, roll: [{ p: 0.8, text: '영혼이 그림에 스며들자 선조가 미소 지으며 가보를 건넸다. (80%)', rewards: [{ t: 'recoverLost' }] }], result: { text: '영혼만 그림 속으로 빨려 들어갔다… (20%)' } },
       { label: '고개 숙여 인사하고 지나간다', result: { text: '그림 속 선조가 조용히 눈을 감았다.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-17): 낡은 지도·문지기 해골·라이벌 가문·불안정한 차원문 ─────────
+  {
+    id: 'old_map',
+    kind: 'event',
+    title: '낡은 지도',
+    sprite: 'chest_full_open_anim_f0',
+    when: (c) => canReveal(c.run, deriveHero(c.run.hero, c.legacy).sight),
+    desc: '쓰러진 정찰병의 품에서 둘둘 말린 양피지가 삐져나와 있다. 펼쳐 보니 이 층의 길이 빼곡히 그려져 있다.\n가장자리에는 알아보기 힘든 표시가 몇 개 휘갈겨져 있다.',
+    options: [
+      { label: '지도를 펼쳐 본다 (이번 층 지도 전체 공개)', result: { text: '갈림길마다 무엇이 기다리는지 적혀 있었다. 보스 방까지 훤히 보인다.', rewards: [{ t: 'reveal', cols: 99 }] } },
+      { label: '여백의 표시까지 해독한다 (전체 공개 + 숨긴 금화 · 실패: 일부만 공개)', check: { stat: 'int', sure: 22 }, success: { text: '표시는 정찰병이 숨겨 둔 금화 자리였다. 지도도 끝까지 읽어 냈다.', rewards: [{ t: 'reveal', cols: 99 }, { t: 'gold', n: 25 }] }, fail: { text: '표시를 들여다보다 양피지 귀퉁이가 바스러졌다. 앞쪽 길만 겨우 남았다.', rewards: [{ t: 'reveal', cols: 3 }] } },
+      { label: '팔 거리로 챙긴다 (금화 — 지도는 보지 않음)', result: { text: '이런 건 상인이 좋아하지. 펼쳐 보지도 않고 배낭에 넣었다. 마침 정찰병의 주머니에도 동전이 있었다.', rewards: [{ t: 'gold', n: 18 }] } },
+      { label: '정찰병의 명복을 빌고 지나간다', result: { text: '지도는 그의 품에 그대로 두었다.' } },
+    ],
+  },
+  {
+    id: 'gatekeeper',
+    kind: 'encounter',
+    title: '문지기 해골',
+    sprite: 'skelet_idle',
+    when: (c) => skipRoom(c.run.map, c.run.currentNode) >= 6,
+    desc: '녹슨 철문 앞에 해골 하나가 창을 짚고 서 있다. 문 너머로 이 층 주인의 기척이 느껴진다.\n"이 문은 지름길이다. 수수께끼를 풀거나 통행료를 내라. 아니면… 나를 넘어가 보든가." (건너뛴 방의 경험치·보상은 없다)',
+    options: [
+      { label: '수수께끼를 푼다 (보스 바로 앞으로 · 실패: 해골 떼와 전투)', check: { stat: 'int', sure: 24 }, success: { text: '"…맞다. 아침엔 네 발, 저녁엔 세 발이 아니라 — 뼈다귀였지." 철문이 삐걱 열렸다.', rewards: [{ t: 'skip', cols: 'boss' }, { t: 'xp', levels: 0.2 }] }, fail: { text: '"틀렸다." 해골이 창을 바닥에 내리치자 벽 틈에서 해골들이 기어 나왔다!', battle: { kind: 'battle', mobs: ['skelet', 'skelet_archer'], reward: [{ t: 'gold', n: 15 }], winText: '해골들이 무너져 내렸다. 문지기는 어느새 사라졌고 문은 굳게 닫혀 있다.' } } },
+      { label: '통행료를 낸다 (보스 바로 앞으로 — 건너뛴 방 보상 없음)', gold: 35, result: { text: '해골이 금화를 세더니 턱뼈를 딱딱 부딪쳤다. "지나가라."', rewards: [{ t: 'skip', cols: 'boss' }] } },
+      { label: '문지기를 쓰러뜨린다 (정예전 → 희귀 이상 장비 · 지름길은 닫힘)', result: { text: '해골이 창을 고쳐 잡았다. "좋다. 오랜만에 몸 좀 풀어 볼까."', battle: { kind: 'elite', elite: 'skelet', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'souls', n: 4 }], winText: '문지기가 뼈 무더기가 되었다. 열쇠는 함께 부서졌지만 그가 지키던 장비가 남았다.' } } },
+      { label: '돌아서서 제 길로 간다', result: { text: '"현명하군. 아니면 겁쟁이거나." 등 뒤에서 뼈가 달그락거렸다.' } },
+    ],
+  },
+  {
+    id: 'rival_family',
+    kind: 'encounter',
+    title: '라이벌 가문 용사',
+    sprite: 'elf_f_idle',
+    desc: '모퉁이를 돌자 낯익은 문장의 용사와 마주쳤다. 대대로 {family} 가문과 마왕 토벌을 다퉈 온 칼씨 가문이다.\n"흥, {hero}로군. 앞 방에 마물이 득실거려. 같이 치우고 나눌 텐가, 아니면 여기서 결판을 낼 텐가?"',
+    options: [
+      { label: '힘을 합친다 (함께 전투 · 투지 1전투 → 금화·경험치 나눔)', result: { text: '두 가문의 칼끝이 같은 방향을 향했다. 오늘만큼은.', rewards: [{ t: 'buff', id: 'might', battles: 1 }], battle: { kind: 'battle', reward: [{ t: 'gold', n: 20 }, { t: 'xp', levels: 0.3 }, { t: 'chance', p: 0.3, yes: [{ t: 'blessing' }], yesText: '"…다음엔 안 봐준다." 그가 가문의 부적 하나를 던져 주었다. (30%)' }], winText: '마물을 다 쓰러뜨리고 전리품을 반씩 나눴다.' } } },
+      { label: '결투로 결판을 낸다 (정예전 → 희귀 이상 장비·영혼)', result: { text: '"좋아. 우리 가문이 더 강하다는 걸 보여 주지!"', battle: { kind: 'elite', elite: 'dwarf_merc', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'souls', n: 5 }], winText: '라이벌이 무릎을 꿇었다. "…이번엔 네 가문이 이겼다." 그가 자기 장비를 내려놓았다.' } } },
+      { label: '정보를 맞바꾸자고 한다 (앞길 3칸 공개 + 경험치 · 실패: 아무 일 없음)', when: (c) => canReveal(c.run, deriveHero(c.run.hero, c.legacy).sight), check: { stat: 'int', sure: 22 }, success: { text: '서로 지나온 길을 털어놓았다. 그가 앞쪽 갈림길 몇 개를 짚어 주었다.', rewards: [{ t: 'reveal', cols: 3 }, { t: 'xp', levels: 0.15 }] }, fail: { text: '"내가 왜 너한테?" 그가 코웃음 치며 가 버렸다.' } },
+      { label: '무시하고 지나간다', result: { text: '"쳇, 겁먹었나." 그의 목소리가 등 뒤에서 멀어졌다.' } },
+    ],
+  },
+  {
+    id: 'portal',
+    kind: 'event',
+    title: '불안정한 차원문',
+    sprite: 'wall_fountain_mid_blue_anim_f0',
+    when: (c) => skipRoom(c.run.map, c.run.currentNode) >= 3,
+    desc: '허공이 찢어져 보랏빛 소용돌이가 일렁인다. 저 너머로 이 층의 더 깊은 곳이 언뜻언뜻 비친다.\n가장자리가 불안하게 떨린다. 어디로 떨어질지는 알 수 없다. (건너뛴 방의 경험치·보상은 없다)',
+    options: [
+      { label: '뛰어든다 (50% 방 3개 건너뜀 / 50% 정예 방에 떨어짐)', roll: [{ p: 0.5, text: '눈앞이 하얘졌다가 — 한참 앞의 복도에 굴러떨어졌다. (50%)', rewards: [{ t: 'skip', cols: 3 }] }], result: { text: '소용돌이가 몸을 뱉어 낸 곳은 정예 마물의 둥지 한가운데였다! (50%)', battle: { kind: 'elite', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'gold', n: 20 }], winText: '둥지의 주인을 쓰러뜨렸다. 차원문에 빨려 왔던 물건들이 널려 있다.' } } },
+      { label: '소용돌이를 다스린다 (방 3개 건너뜀 · 실패: 정예 방)', check: { stat: 'int', sure: 24 }, success: { text: '떨리던 가장자리가 잠잠해졌다. 원하는 곳을 그리며 걸어 들어갔다.', rewards: [{ t: 'skip', cols: 3 }, { t: 'xp', levels: 0.15 }] }, fail: { text: '소용돌이가 손을 뿌리치고 몸을 통째로 삼켰다!', battle: { kind: 'elite', reward: [{ t: 'item', minRarity: 'rare' }, { t: 'gold', n: 20 }], winText: '정예 마물을 쓰러뜨렸다. 차원문은 이미 닫혀 있었다.' } } },
+      { label: '팔만 넣어 뒤적인다 (40% 장비 / 60% 팔이 찢김 HP −15%)', roll: [{ p: 0.4, text: '손끝에 무언가 걸렸다. 다른 차원에서 흘러든 장비다. (40%)', rewards: [{ t: 'item' }] }], result: { text: '차원의 틈이 팔을 할퀴었다! (60%)', rewards: [{ t: 'hp', ratio: -0.15 }] } },
+      { label: '닫히기를 기다렸다가 지나간다', result: { text: '소용돌이가 픽 하고 꺼졌다. 조용하다.' } },
     ],
   },
 ];
