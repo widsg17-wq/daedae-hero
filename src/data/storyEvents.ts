@@ -6,7 +6,7 @@
  * 금화 수치도 1층 기준 — 층마다 커짐.
  */
 import { rarityUpTarget } from '../logic/equipment';
-import { canReveal, echoSkillTarget, ghostAncestor, vaultTradeTarget, vaultUpTarget, type StoryEvent } from '../logic/events';
+import { canReveal, hasFork, echoSkillTarget, ghostAncestor, vaultTradeTarget, vaultUpTarget, type StoryEvent } from '../logic/events';
 import { deriveHero } from '../logic/lineage';
 import { skipRoom } from '../logic/map';
 
@@ -1142,6 +1142,75 @@ export const STORY_EVENTS: StoryEvent[] = [
       { label: '봉인 문양을 그려 가며 읽는다 (새 스킬 · 실패: 저주만)', check: { stat: 'int', sure: 28 }, success: { text: '문양이 검은 기운을 붙잡아 두었다. 기술만 고스란히 머리에 남았다.', rewards: [{ t: 'newSkill' }] }, fail: { text: '문양이 번지며 무너졌다. 책이 탁 덮이고, 검은 기운만 손목을 타고 올라왔다.', rewards: [{ t: 'curse' }] } },
       { label: '찢어서 불태운다 (영혼)', result: { text: '책이 비명을 지르며 타올랐다. 재 속에서 갇혀 있던 영혼들이 풀려났다.', rewards: [{ t: 'souls', n: 5 }] } },
       { label: '책을 덮고 지나간다', result: { text: '등 뒤에서 책장이 다시 넘어가는 소리가 났다.' } },
+    ],
+  },
+  // ───────── T072 (2026-12-17 낮): 독 늪·수련 허수아비·가문 깃발·전쟁 북·바위에 꽂힌 검 ─────────
+  {
+    id: 'swamp',
+    kind: 'event',
+    title: '독 늪',
+    sprite: 'wall_goo',
+    when: (c) => hasFork(c.run),
+    // 돌아가기(앞길 좁아짐)가 비용 없이 항상 고를 수 있는 떠나기 역할 — '그냥 지나간다'를 붙이면 늪이 의미 없어짐
+    noLeave: true,
+    desc: '길이 초록빛 늪에 잠겨 있다. 거품이 터질 때마다 매캐한 독 냄새가 올라온다.\n건너면 몸이 상하고, 돌아가면 갈 수 있는 길이 줄어든다.',
+    options: [
+      { label: '그대로 헤치고 건넌다 (HP −15%)', result: { text: '허리까지 차오르는 늪을 이를 악물고 건넜다. 살갗이 따끔거린다.', rewards: [{ t: 'hp', ratio: -0.15 }] } },
+      { label: '마른 풀섶만 디뎌 건넌다 (피해 없음 · 실패: HP −20%)', check: { stat: 'dex', sure: 24 }, success: { text: '풀섶에서 풀섶으로 가볍게 뛰어 건넜다. 신발 하나 젖지 않았다.', rewards: [{ t: 'xp', levels: 0.1 }] }, fail: { text: '풀섶이 꺼지며 늪 한가운데로 빠졌다! 한참을 허우적댔다.', rewards: [{ t: 'hp', ratio: -0.2 }] } },
+      { label: '늪을 빙 돌아간다 (다음 방을 고를 수 없음 — 이어진 방 중 하나로)', result: { text: '늪가를 따라 한참을 돌았다. 갈림길 몇 개를 그냥 지나쳐 버렸다.', rewards: [{ t: 'narrow' }] } },
+    ],
+  },
+  {
+    id: 'training_dummy',
+    kind: 'event',
+    title: '수련 허수아비',
+    sprite: 'column',
+    when: (c) => hasFork(c.run),
+    desc: '칼자국투성이 허수아비가 서 있다. 선대 용사들이 이곳에서 검을 갈고닦았다고 한다.\n시간을 들이면 많이 배우겠지만, 그동안 앞길의 갈림길은 지나가 버릴 것이다.',
+    options: [
+      { label: '해가 지도록 수련한다 (경험치 크게 + · 다음 방을 고를 수 없음)', result: { text: '팔이 떨어져 나갈 때까지 휘둘렀다. 몸이 기억하는 것이 늘었다.', rewards: [{ t: 'xp', levels: 0.7 }, { t: 'narrow' }] } },
+      { label: '몇 번만 휘둘러 본다 (경험치 조금)', result: { text: '가볍게 몸을 풀었다. 칼끝이 한결 가볍다.', rewards: [{ t: 'xp', levels: 0.2 }] } },
+      { label: '선대의 칼자국을 읽는다 (스킬 +1 · 다음 방 못 고름 · 실패: 경험치 조금)', check: { stat: 'int', sure: 24 }, success: { text: '칼자국이 하나의 초식으로 이어졌다. 밤새 따라 하다 보니 손에 익었다.', rewards: [{ t: 'skillUp' }, { t: 'narrow' }] }, fail: { text: '어지러운 칼자국뿐이다. 따라 휘둘러 보다 그만두었다.', rewards: [{ t: 'xp', levels: 0.15 }] } },
+      { label: '지나간다', result: { text: '허수아비가 바람에 삐걱거렸다.' } },
+    ],
+  },
+  {
+    id: 'banner',
+    kind: 'event',
+    title: '가문 깃발',
+    sprite: 'wall_banner_red',
+    desc: '무너진 홀 벽에 마왕에게 맞선 가문들의 깃대 꽂이가 줄지어 있다.\n{family} 가문 깃발을 꽂아 두면 다음 세대가 깃발 아래 모인 공물을 들고 출발한다.',
+    options: [
+      { label: '가문 깃발을 꽂는다 (다음 세대 시작 금화 +)', result: { text: '{family} 가문의 깃발이 펄럭였다. 지나가던 순례자들이 깃발 아래 동전을 놓고 갔다.', rewards: [{ t: 'banner', n: 25 }] } },
+      { label: '금실로 문장을 수놓아 꽂는다 (다음 세대 시작 금화 크게 +)', gold: 15, result: { text: '금빛 문장이 어둠 속에서도 반짝였다. 이 깃발 아래라면 누구든 공물을 아끼지 않으리라.', rewards: [{ t: 'banner', n: 60 }] } },
+      { label: '남의 가문 깃발을 걷어 판다 (금화 · 30% 저주)', result: { text: '낡은 깃발들을 걷어 둘둘 말았다. 비단값은 꽤 나가겠지.', rewards: [{ t: 'gold', n: 18 }, { t: 'chance', p: 0.3, yes: [{ t: 'curse' }], yesText: '깃발 주인들의 원망이 핏줄에 스며들었다. (30%)' }] } },
+      { label: '지나간다', result: { text: '빈 깃대 꽂이가 바람에 덜컹거렸다.' } },
+    ],
+  },
+  {
+    id: 'war_drum',
+    kind: 'event',
+    title: '전쟁 북',
+    sprite: 'crate',
+    desc: '마왕군이 버리고 간 커다란 전쟁 북이 놓여 있다. 북가죽에 마물을 부르는 문양이 그려져 있다.\n울리면 이 층의 마물이 몰려들 것이다 — 그만큼 배우는 것도 많겠지만.',
+    options: [
+      { label: '북을 울린다 (다음 전투: 적 수 2배 · 경험치 2배)', result: { text: '둥 — 둥 — 북소리가 복도를 타고 퍼졌다. 멀리서 마물들의 울부짖음이 대답했다.', rewards: [{ t: 'buff', id: 'drum', battles: 1 }] } },
+      { label: '문양을 거꾸로 두드린다 (금화·경험치 · 실패: 북이 울림)', check: { stat: 'int', sure: 24 }, success: { text: '엇박으로 두드리자 마물들이 겁에 질려 달아났다. 녀석들이 떨어뜨린 것들을 주웠다.', rewards: [{ t: 'gold', n: 15 }, { t: 'xp', levels: 0.25 }] }, fail: { text: '박자를 놓쳤다. 북이 제멋대로 크게 울려 버렸다!', rewards: [{ t: 'buff', id: 'drum', battles: 1 }] } },
+      { label: '북을 찢어 버린다 (영혼)', result: { text: '북가죽을 찢자 갇혀 있던 영혼들이 흩어졌다.', rewards: [{ t: 'souls', n: 4 }] } },
+      { label: '건드리지 않고 지나간다', result: { text: '북 위에 쌓인 먼지가 그대로다.' } },
+    ],
+  },
+  {
+    id: 'ancestral_sword',
+    kind: 'event',
+    title: '바위에 꽂힌 검',
+    sprite: 'weapon_lavish_sword',
+    desc: '방 한가운데 바위에 검 한 자루가 깊이 박혀 있다. 칼자루의 문장이 희미하게 빛난다.\n바위 둘레에는 뽑으려다 포기한 이들의 장갑이 수북하다.',
+    options: [
+      { label: '검을 뽑는다 (전설 무기 · 실패: HP −20%)', check: { stat: 'str', sure: 30 }, success: { text: '스르릉 — 바위가 검을 놓아주었다. 칼날이 손에 꼭 맞는다.', rewards: [{ t: 'item', rarity: 'legendary', category: 'weapon1h' }] }, fail: { text: '검은 꿈쩍도 하지 않았다. 대신 손아귀가 찢어지고 허리가 비틀렸다.', rewards: [{ t: 'hp', ratio: -0.2 }] } },
+      { label: '바위를 깨서 꺼낸다 (50% 에픽 무기 / 50% 검이 부러짐 — 조각 금화)', roll: [{ p: 0.5, text: '바위가 쩍 갈라지며 검이 굴러 나왔다. 문장의 빛은 꺼졌지만 좋은 검이다. (50%)', rewards: [{ t: 'item', rarity: 'epic', category: 'weapon1h' }] }], result: { text: '망치질에 검이 바위째 두 동강 났다. 금박 조각이라도 챙겼다. (50%)', rewards: [{ t: 'gold', n: 15 }] } },
+      { label: '장갑 더미를 뒤진다 (금화)', result: { text: '포기한 이들이 남긴 장갑 속에서 동전이 쏟아졌다.', rewards: [{ t: 'gold', n: 10 }] } },
+      { label: '검은 주인을 기다리게 둔다', result: { text: '언젠가 가문의 누군가가 뽑으러 오리라.' } },
     ],
   },
 ];

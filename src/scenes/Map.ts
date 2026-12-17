@@ -140,7 +140,7 @@ export class MapScene extends Phaser.Scene {
     drawHud(this, run, d);
     const where = map.final ? '마왕의 탑 (최종 구간)' : `${run.floor}층 · 보스 ${run.floor - 1}/3 처치`;
     this.add.rectangle(W / 2, H - 22, W, 44, 0x000000, 0.6).setScrollFactor(0);
-    txt(this, W / 2, H - 12, `${where}  |  방 ${Math.max(0, curCol + 1)}/${map.cols - 1}  |  입장: 클릭 또는 숫자키 1~${choices.length}  |  지도 이동: 휠·드래그·←→  |  시야 ${d.sight}칸`, 9, COLORS.dim)
+    txt(this, W / 2, H - 12, `${where}  |  방 ${Math.max(0, curCol + 1)}/${map.cols - 1}  |  입장: 클릭 또는 숫자키 1~${choices.length}  |  지도 이동: 휠·드래그·←→  |  시야 ${d.sight}칸${map.forced && map.forced.from === run.currentNode ? '  |  앞길이 하나로 좁혀짐' : ''}`, 9, COLORS.dim)
       .setOrigin(0.5)
       .setScrollFactor(0);
     const keysList = Object.keys(ROOM_INFO) as (keyof typeof ROOM_INFO)[];

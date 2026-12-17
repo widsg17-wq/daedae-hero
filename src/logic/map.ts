@@ -33,6 +33,8 @@ export interface FloorMap {
   columns: string[][];
   /** 이 열까지 방 종류 공개 (점괘 뼈 이벤트, T072) — 층마다 새 지도라 그 층에서만 */
   revealTo?: number;
+  /** 이 방(from)에서는 다음 방이 to 하나뿐 (독 늪·수련 허수아비, T072) */
+  forced?: { from: string | null; to: string };
 }
 
 const nid = (c: number, r: number) => `${c}-${r}`;
@@ -139,8 +141,17 @@ export function generateMap(seed: number, floor = 1, cols = ROOMS_PER_FLOOR + 1)
 
 /** 지금 고를 수 있는 방들 */
 export function choicesFrom(map: FloorMap, currentId: string | null): MapNode[] {
+  if (map.forced && map.forced.from === currentId && map.nodes[map.forced.to]) return [map.nodes[map.forced.to]];
   if (currentId === null) return map.columns[0].map((id) => map.nodes[id]);
   return map.nodes[currentId].next.map((id) => map.nodes[id]);
+}
+
+/** 다음 방 선택지를 무작위 하나로 좁힘 (갈림길이 없으면 아무 일 없음 → false) */
+export function narrowNext(map: FloorMap, currentId: string | null, rng: Rng): boolean {
+  const next = choicesFrom(map, currentId);
+  if (next.length < 2) return false;
+  map.forced = { from: currentId, to: rng.pick(next).id };
+  return true;
 }
 
 /** 방 종류가 공개되는지 (현재 열 + sight 칸까지, 또는 점괘로 공개된 열까지). 보스는 항상 공개. */

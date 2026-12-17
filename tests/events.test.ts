@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import tileList from '../assets-src/tile_list_v1.7?raw';
 import { STORY_EVENTS } from '../src/data/storyEvents';
 import { ENEMIES } from '../src/data/enemies';
-import { canReveal, echoSkillTarget, vaultTradeTarget, activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
-import { LOST_HEIRLOOM_MAX, deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
+import { BANNER_MAX, hasFork, canReveal, echoSkillTarget, vaultTradeTarget, activeRunMods, addRunMod, discounted, takeShopDiscount, respecStats, ancestorBlessing, applyRewards, rackItems, checkChance, optionDisabled, scaledSouls, fillDesc, ghostAncestor, cleansePrice, isNeutralOption, optionLabel, resolveOption, sureValue, type EventCtx } from '../src/logic/events';
+import { LOST_HEIRLOOM_MAX, computeCarry, tickBuffs, deriveHero, heirloomLossChance, newLegacy, newRun, resolveDeath } from '../src/logic/lineage';
 import { difficultyAt, waveSize } from '../src/logic/leveling';
 import { Rng } from '../src/logic/rng';
 import { choicesFrom, FINAL_FLOOR, isRevealed, mapForFloor, skipRoom } from '../src/logic/map';
 import { generateItem, rarityUpTarget, upgradeRarity } from '../src/logic/equipment';
-import { BASE_BY_ID } from '../src/data/equipment';
+import { BASE_BY_ID, NAMED_BY_ID } from '../src/data/equipment';
 import { TRAIT_BY_ID } from '../src/data/traits';
 import { SKILL_BY_ID } from '../src/data/skills';
 
@@ -914,5 +914,62 @@ describe('T072 이벤트 (12-17 아침): 사슬에 묶인 천사·메아리 동�
     resolveOption(c, ev('dark_tome').options[0]);
     expect(Object.keys(c.run.hero.skills).length).toBe(before + 1);
     expect(c.legacy.traits.some((id) => TRAITS_KIND(id) === 'curse')).toBe(true);
+  });
+});
+
+describe('T072 이벤트 (12-17 낮): 독 늪·수련 허수아비·가문 깃발·전쟁 북·바위에 꽂힌 검', () => {
+  const ev = (id: string) => STORY_EVENTS.find((e) => e.id === id)!;
+  it('다섯 이벤트가 있고 떠나기(또는 비용 없는 돌아가기)가 있음', () => {
+    for (const id of ['training_dummy', 'banner', 'war_drum', 'ancestral_sword']) expect(ev(id).options.some(isNeutralOption)).toBe(true);
+    // 독 늪: '돌아간다'가 비용·판정 없이 항상 고를 수 있는 떠나기 역할
+    expect(ev('swamp').noLeave).toBe(true);
+    expect(ev('swamp').options.some((o) => !o.gold && !o.souls && !o.check && !o.roll && !o.result?.battle && o.result?.rewards?.every((r) => r.t === 'narrow'))).toBe(true);
+  });
+  it('narrow: 다음 방 선택지가 하나로, 그 하나는 원래 이어진 방', () => {
+    const c = ctx(4);
+    c.run.currentNode = null;
+    const before = choicesFrom(c.run.map, null).map((n) => n.id);
+    expect(before.length).toBeGreaterThanOrEqual(2);
+    expect(hasFork(c.run)).toBe(true);
+    const lines = applyRewards(c, [{ t: 'narrow' }]);
+    expect(lines[0]).toMatch(/좁혀졌다/);
+    const after = choicesFrom(c.run.map, null);
+    expect(after.length).toBe(1);
+    expect(before).toContain(after[0].id);
+    expect(hasFork(c.run)).toBe(false);
+    // 다음 방으로 가면 다시 원래대로 고름
+    c.run.currentNode = after[0].id;
+    expect(choicesFrom(c.run.map, after[0].id).map((n) => n.id)).toEqual(c.run.map.nodes[after[0].id].next);
+  });
+  it('banner: 다음 세대 금화로 모이고(상한), 계승 때 carry.gold에 더해진 뒤 비워짐', () => {
+    const c = ctx(5);
+    applyRewards(c, [{ t: 'banner', n: 25 }]);
+    expect(c.legacy.bannerGold).toBe(25);
+    for (let i = 0; i < 10; i++) applyRewards(c, [{ t: 'banner', n: 60 }]);
+    expect(c.legacy.bannerGold).toBe(BANNER_MAX);
+    const carry = computeCarry(c.legacy, c.run, new Rng(1));
+    expect(carry.gold).toBe(BANNER_MAX);
+    expect(c.legacy.bannerGold).toBeUndefined();
+    c.legacy.carry = carry;
+    const next = newRun(c.legacy, 9);
+    expect(next.gold).toBe(BANNER_MAX);
+  });
+  it('전쟁 북: 다음 전투 적 수·경험치 2배, 한 전투 뒤 사라짐', () => {
+    const c = ctx(6);
+    expect(deriveHero(c.run.hero, c.legacy).enemyCountMult).toBe(1);
+    resolveOption(c, ev('war_drum').options[0]);
+    const d = deriveHero(c.run.hero, c.legacy);
+    expect(d.enemyCountMult).toBe(2);
+    expect(d.xpMult).toBe(2);
+    tickBuffs(c.run.hero);
+    expect(deriveHero(c.run.hero, c.legacy).xpMult).toBe(1);
+  });
+  it('바위에 꽂힌 검: 힘이 충분하면 전설 한손 무기', () => {
+    const c = ctx(7);
+    c.run.hero.base.str = 99;
+    resolveOption(c, ev('ancestral_sword').options[0]);
+    const it = c.run.pendingLoot?.[0];
+    expect(it?.rarity).toBe('legendary');
+    expect((BASE_BY_ID[it!.base] ?? NAMED_BY_ID[it!.base])?.category).toBe('weapon1h');
   });
 });

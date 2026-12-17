@@ -11,7 +11,7 @@ import { MAX_TRAIT_LV, TRAIT_BY_ID, TRAITS } from '../data/traits';
 import { equippedItems, generateItem, rarityUpTarget, rerollItem, rollRarity, upgradeRarity, wornIds } from './equipment';
 import { applyPlus, FORGE_MAX } from './forge';
 import { addBuff, awakenLegacySkill, addTrait, BUFFS, deriveHero, removeTrait, traitLevel, upgradeTrait, type BuffId, type Grave, type Hero, type Legacy, type Run } from './lineage';
-import { skipAhead } from './map';
+import { choicesFrom, narrowNext, skipAhead } from './map';
 import type { Rng } from './rng';
 import { equipSkill, hasFreeSlot, offerSkills } from './skills';
 import { STAT_KEYS, xpForNextLevel, type StatKey } from './stats';
@@ -74,6 +74,10 @@ export type Reward =
   | { t: 'echoSkill'; d: 1 | -1 }
   /** 가보함에서 가장 값싼 가보를 내주고 한 단계 높은 희귀도 장비, legendaryP 확률로 전설 (도굴꾼) */
   | { t: 'vaultTrade'; legendaryP: number }
+  /** 다음 방 선택지가 하나로 좁혀짐 — 이어진 방 중 무작위 하나만 (독 늪·수련 허수아비) */
+  | { t: 'narrow' }
+  /** 가문 깃발: 다음 세대가 금화 n(층 배율)을 들고 출발 — 쓰러지든 이기든 (BANNER_MAX까지 쌓임) */
+  | { t: 'banner'; n: number }
   /** 일정 확률로만 주는 보상 (확률은 선택지에 표시) */
   | { t: 'chance'; p: number; yes: Reward[]; no?: Reward[]; yesText?: string; noText?: string };
 
@@ -613,6 +617,17 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
         out.push(...applyRewards(ctx, [{ t: 'item', rarity: rng.chance(r.legendaryP) ? 'legendary' : up }]));
         break;
       }
+      case 'narrow': {
+        if (narrowNext(run.map, run.currentNode, rng)) out.push('앞길이 하나로 좁혀졌다 (다음 방은 고를 수 없음)');
+        break;
+      }
+      case 'banner': {
+        const before = legacy.bannerGold ?? 0;
+        legacy.bannerGold = Math.min(BANNER_MAX, before + scaledGold(r.n, run.floor));
+        const add = legacy.bannerGold - before;
+        out.push(add > 0 ? `다음 세대가 금화 +${add}을(를) 들고 출발한다 (모아 둔 금화 ${legacy.bannerGold})` : `깃발 아래 금화가 이미 가득하다 (최대 ${BANNER_MAX})`);
+        break;
+      }
       case 'chance': {
         const ok = rng.chance(r.p);
         if (ok && r.yesText) out.push(r.yesText);
@@ -624,6 +639,12 @@ export function applyRewards(ctx: EventCtx, rewards: Reward[]): string[] {
   }
   return out.filter(Boolean);
 }
+
+/** 가문 깃발로 다음 세대에 모아 둘 수 있는 금화 상한 */
+export const BANNER_MAX = 150;
+
+/** 다음 방을 고를 수 있는지 (좁혀질 갈림길이 있는지) — 독 늪·수련 허수아비 등장 조건 */
+export const hasFork = (run: Run) => !run.map.final && choicesFrom(run.map, run.currentNode).length >= 2;
 
 /** 옵션 비교용 대략 합계 (퍼센트 옵션은 ×100) */
 function optTotal(it: Item): number {

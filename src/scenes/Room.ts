@@ -294,10 +294,10 @@ export class RoomScene extends Phaser.Scene {
           state.save();
           if (res.battle) {
             const b = res.battle;
-            this.show(ev.title, `${res.text}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`, ev.sprite, [{ label: '싸운다!', run: () => void fadeTo(this, 'Battle', { type: b.kind, event: b }) }]);
+            this.show(ev.title, `${fillDesc(res.text, ctx)}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`, ev.sprite, [{ label: '싸운다!', run: () => void fadeTo(this, 'Battle', { type: b.kind, event: b }) }]);
             return;
           }
-          const text = `${res.text}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`;
+          const text = `${fillDesc(res.text, ctx)}${res.lines.length ? `\n\n${res.lines.join('\n')}` : ''}`;
           if (run.pendingChoice?.length) return void this.pickView(ev.title, text);
           return text;
         },

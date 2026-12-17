@@ -241,13 +241,13 @@ export class BattleScene extends Phaser.Scene {
     this.hunt = this.kind === 'elite' || !!this.eventBattle;
     this.huntPending = 0;
     if (this.kind === 'elite') {
-      const n = this.col >= 12 || this.run.map.final ? 2 : 1;
+      const n = Math.round((this.col >= 12 || this.run.map.final ? 2 : 1) * this.d.enemyCountMult);
       this.huntPending = n;
       for (let i = 0; i < n; i++) this.time.delayedCall(600 + i * 900, () => (this.spawnElite(), this.huntPending--));
     } else if (this.eventBattle) {
       const mobs = (this.eventBattle.mobs ?? []).filter((id) => ENEMIES[id]);
       const pool = mobs.length ? mobs : spawnTable(this.run.map.final ? 4 : this.run.floor).map(([id]) => id);
-      const n = this.eventBattle.count ?? 6 + Math.floor(this.col / 4) + (this.run.floor - 1) * 2;
+      const n = Math.round((this.eventBattle.count ?? 6 + Math.floor(this.col / 4) + (this.run.floor - 1) * 2) * this.d.enemyCountMult);
       this.huntPending = n;
       // 두세 무리로 나눠 등장 (한꺼번에 쏟아지지 않게)
       for (let i = 0; i < n; i++)
@@ -525,7 +525,7 @@ export class BattleScene extends Phaser.Scene {
   private nextWave(): void {
     this.waveSpawning = true;
     this.wave++;
-    const n = clearWaveSize(this.wave, this.col, this.run.floor);
+    const n = Math.round(clearWaveSize(this.wave, this.col, this.run.floor) * this.d.enemyCountMult);
     const table = spawnTable(this.run.floor);
     this.events.emit('wave', this.wave + 1);
     let left = n;
@@ -546,7 +546,7 @@ export class BattleScene extends Phaser.Scene {
     const kind = this.kind === 'boss' || this.kind === 'elite' ? this.kind : 'battle';
     const intensity = intensityAt(kind, this.elapsed);
     this.spawnTimer = waveInterval(kind, intensity);
-    const n = waveSize(kind, this.col, intensity, this.run.floor);
+    const n = Math.round(waveSize(kind, this.col, intensity, this.run.floor) * (this.kind === 'boss' ? 1 : this.d.enemyCountMult));
     const table = spawnTable(this.run.floor);
     for (let i = 0; i < n; i++) if (this.spawn(ENEMIES[this.rng.weighted(table, (t) => t[1])[0]], 1)) this.spawned++;
   }
@@ -1647,7 +1647,7 @@ export class BattleScene extends Phaser.Scene {
   private collect(p: Pickup): void {
     const h = this.run.hero;
     if (p.kind === 'xp') {
-      h.xp += p.value;
+      h.xp += Math.round(p.value * this.d.xpMult);
       while (h.xp >= xpForNextLevel(h.level)) {
         h.xp -= xpForNextLevel(h.level);
         h.level++;

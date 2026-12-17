@@ -52,6 +52,8 @@ export interface Legacy {
   kills?: Record<string, number>;
   /** 쓰러질 때 잃어버린 가보 (최근 것 최대 5개) — 움직이는 초상화 이벤트로 되찾을 수 있음 (T072) */
   lostHeirlooms?: Item[];
+  /** 가문 깃발(T072): 다음 세대가 들고 출발할 금화 — 계승 때 carry.gold에 더해지고 비워짐 */
+  bannerGold?: number;
 }
 
 export interface Carry {
@@ -114,13 +116,13 @@ export interface Hero {
   look?: string;
 }
 
-export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail' | 'tipsy' | 'escort';
+export type BuffId = 'might' | 'swift' | 'ward' | 'weak' | 'frail' | 'tipsy' | 'escort' | 'drum';
 export interface Buff {
   id: BuffId;
   battles: number;
 }
 /** 이벤트 버프 표 (전투 방 N번 동안) */
-export const BUFFS: Record<BuffId, { name: string; desc: string; good: boolean; dmg?: number; speed?: number; taken?: number }> = {
+export const BUFFS: Record<BuffId, { name: string; desc: string; good: boolean; dmg?: number; speed?: number; taken?: number; mobs?: number; xp?: number }> = {
   might: { name: '투지', desc: '주는 피해 +25%', good: true, dmg: 1.25 },
   swift: { name: '신속', desc: '이동 속도 +20%', good: true, speed: 1.2 },
   ward: { name: '가호', desc: '받는 피해 -25%', good: true, taken: 0.75 },
@@ -128,6 +130,8 @@ export const BUFFS: Record<BuffId, { name: string; desc: string; good: boolean; 
   frail: { name: '상처', desc: '받는 피해 +25%', good: false, taken: 1.25 },
   tipsy: { name: '취기', desc: '이동 속도 -20%', good: false, speed: 0.8 },
   escort: { name: '아이 호위', desc: '받는 피해 +30%', good: false, taken: 1.3 },
+  /** 전쟁 북(T072): 몰려오는 적 2배·경험치 2배 — 보스전은 적 수 그대로 */
+  drum: { name: '전쟁 북', desc: '적 수 2배 · 경험치 2배', good: true, mobs: 2, xp: 2 },
 };
 
 export function addBuff(hero: Hero, id: BuffId, battles: number): void {
@@ -236,6 +240,10 @@ export interface Derived {
   atk: number;
   goldMult: number;
   soulMult: number;
+  /** 몰려오는 적 수 배율 (전쟁 북 버프) */
+  enemyCountMult: number;
+  /** 얻는 경험치 배율 (전쟁 북 버프) */
+  xpMult: number;
   enemyHpMult: number;
   damageMult: number;
   sight: number;
@@ -265,13 +273,15 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     damageMult *= traitMult(t, 'damageMult', lv);
     sight += (t.sightDelta ?? 0) * lv;
   }
-  let bDmg = 1, bSpeed = 1, bTaken = 1;
+  let bDmg = 1, bSpeed = 1, bTaken = 1, bMobs = 1, bXp = 1;
   for (const b of hero.buffs ?? []) {
     const d = BUFFS[b.id];
     if (!d) continue;
     bDmg *= d.dmg ?? 1;
     bSpeed *= d.speed ?? 1;
     bTaken *= d.taken ?? 1;
+    bMobs *= d.mobs ?? 1;
+    bXp *= d.xp ?? 1;
   }
   return {
     stats,
@@ -282,6 +292,8 @@ export function deriveHero(hero: Hero, legacy: Legacy): Derived {
     atk: tot.atk,
     goldMult,
     soulMult,
+    enemyCountMult: bMobs,
+    xpMult: bXp,
     enemyHpMult,
     damageMult: damageMult * tot.dmgMult * bDmg,
     sight: Math.max(1, sight),
@@ -380,6 +392,11 @@ export function computeCarry(legacy: Legacy, run: Run, rng: Rng): Carry {
   }
   const gk = soulValue(legacy, 'goldKeep');
   if (gk > 0) carry.gold = Math.floor(run.gold * gk);
+  // 가문 깃발: 이 세대가 꽂아 둔 금화
+  if (legacy.bannerGold) {
+    carry.gold = (carry.gold ?? 0) + legacy.bannerGold;
+    delete legacy.bannerGold;
+  }
   const xk = soulValue(legacy, 'xpKeep');
   if (xk > 0) {
     let total = hero.xp;
