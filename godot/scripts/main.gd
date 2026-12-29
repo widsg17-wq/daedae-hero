@@ -112,9 +112,9 @@ func flash(c: Color) -> void:
 
 func toast(txt: String, tex: Texture2D = null, col := U.GOLD) -> void:
 	var c := Control.new()
-	c.position = Vector2(860, 640)
+	c.position = Vector2(20, 640)
 	tips.add_child(c)
-	U.panel(c, Rect2(0, 0, 400, 72), U.PANEL, col, 3)
+	U.panel(c, Rect2(0, 0, 300, 72), U.PANEL, col, 3)
 	if tex != null:
 		U.icon(c, tex, Rect2(14, 10, 52, 52))
 	U.label(c, txt, Rect2(76, 0, 310, 72), 22, col)
@@ -185,6 +185,21 @@ func loot(items: Array) -> void:
 		l.it = it
 		await _open(l)
 	G.save()
+
+
+## 강화 창을 열고 남은 횟수를 돌려준다. paid면 한 번마다 금화
+func forge(n: int, paid := false) -> int:
+	if G.worn_ids().is_empty():
+		return n
+	var f = load("res://scripts/ui/forge.gd").new()
+	f.left = n
+	f.paid = paid
+	f.main = self
+	var got := [n]
+	f.done.connect(func(): got[0] = f.left)
+	await _open(f)
+	G.save()
+	return got[0]
 
 
 # ---------- 방 ----------
@@ -269,6 +284,8 @@ func _battle_done(won: bool) -> void:
 		_:
 			if randf() < DB.balance.drop_chance or (fl == 1 and int(G.run.cleared) == 0):
 				await loot([G.roll_item("common" if int(G.run.cleared) == 0 else "", "weapon" if int(G.run.cleared) == 0 else "")])
+	if room == "boss" and fl <= int(DB.balance.floors):
+		await forge(int(DB.items.forge.boss))
 	if room == "boss":
 		if fl > int(DB.balance.floors):
 			var out2 := G.finish(true)

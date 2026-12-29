@@ -66,6 +66,13 @@ func items() -> void:
 	it2.plus = 5
 	var b := Calc.item_opts(it2)
 	ok(a.keys().all(func(k): return b[k] > a[k]), "강화하면 능력치가 오른다")
+	for i in 200:
+		var it3 := Calc.gen_item(1)
+		var p0 := Calc.item_opts(it3)
+		it3.plus = 1
+		var p1 := Calc.item_opts(it3)
+		ok(p0.keys().all(func(k): return p1[k] > p0[k]), "강화 한 번에 모든 수치가 오른다")
+		ok(Calc.item_power(it3) == 1.0, "고유 효과는 강화로 오르지 않는다")
 	var w1 := Calc.gen_item(1, "common", "weapon")
 	var w2 := Calc.gen_item(1, "common", "weapon")
 	G.equip(w1)
@@ -89,10 +96,17 @@ func growth() -> void:
 	G.add_xp(Calc.xp_need(1))
 	ok(G.run.hero.level == 2 and G.run.hero.str == s0 + 1 and G.run.hero.pts == 2, "레벨업: 힘 +1, 포인트 2")
 	ok(Calc.xp_need(10) - Calc.xp_need(9) > Calc.xp_need(5) - Calc.xp_need(4), "필요 경험치는 갈수록 더 늘어난다")
-	ok(not Calc.available("warrior_2b0nj", G.run), "선행 레벨 전에는 잠김")
+	ok(Calc.available("warrior_2b0nj", G.run), "소모 나무의 첫 스킬은 처음부터 배울 수 있다")
+	ok(not Calc.available("w_charge", G.run), "선행 레벨 전에는 잠김")
+	for s in DB.skill_list:
+		for r in s.req:
+			ok(DB.skills[r].tree == s.tree, "선행은 같은 나무 안에서만 " + s.name)
+	for i in 100:
+		var cs := Calc.skill_cards(G.run, G.legacy)
+		ok(cs.any(func(k): return DB.skills[k].tree == "gen") and cs.any(func(k): return DB.skills[k].tree == "spend"), "카드에 회복·소모가 모두 있다")
 	for i in 4:
 		G.learn("warrior_0c12s")
-	ok(Calc.available("warrior_2b0nj", G.run), "휘두르기 5레벨이면 강화가 열림")
+	ok(Calc.available("w_charge", G.run), "휘두르기 레벨을 올리면 열림")
 	ok(not Calc.branch_choices("warrior_0c12s", G.run).has("aug_63o76"), "하위 가지는 부모가 먼저")
 	G.add_branch("warrior_0c12s", "aug_vk2bw")
 	ok(Calc.branch_choices("warrior_0c12s", G.run).has("aug_63o76"), "부모를 얻으면 열림")

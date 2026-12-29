@@ -210,7 +210,6 @@ func shop() -> void:
 			sub.stock.append({"k": "item", "it": it, "price": Calc.item_price(it), "n": 1})
 		sub.stock.append({"k": "potion", "price": 12 + 6 * fl, "n": 2})
 		sub.stock.append({"k": "branch", "price": 45 + 25 * fl, "n": 1})
-		sub.stock.append({"k": "plus", "price": 40 + 20 * fl, "n": 1})
 		if not G.legacy.traits.keys().all(func(t): return DB.TRAITS[t].good):
 			sub.stock.append({"k": "cleanse", "price": 40, "n": 1})
 	U.panel(body, Rect2(240, 150, 800, 400), Color(0.13, 0.12, 0.19, 0.95))
@@ -224,10 +223,9 @@ func shop() -> void:
 				"item": return U.item_tip(s.it)
 				"potion": return U.c("회복약", U.GREEN) + "\nHP 40% 회복"
 				"branch": return U.c("비전서", U.GOLD) + "\n배운 스킬 하나에 새 가지"
-				"plus": return U.c("숫돌", U.GOLD) + "\n장비 하나를 실패 없이 +1"
 			return U.c("정화수", U.GREEN) + "\n저주 하나 제거"
 		n = U.panel(body, r, U.PANEL2, DB.RARITY_COLOR[s.it.rarity] if s.k == "item" else U.LINE, 3)
-		var tx: Texture2D = DB.item_icon(s.it) if s.k == "item" else {"potion": DB.tex("items/icon_potion"), "branch": DB.tex("icons/icon_augment"), "plus": DB.tex("items/item_warhammer"), "cleanse": DB.tex("items/icon_cleanse")}[s.k]
+		var tx: Texture2D = DB.item_icon(s.it) if s.k == "item" else {"potion": DB.tex("items/icon_potion"), "branch": DB.tex("icons/icon_augment"), "cleanse": DB.tex("items/icon_cleanse")}[s.k]
 		U.icon(n, tx, Rect2(12, 12, 86, 86), Color.WHITE if ok else Color(0.4, 0.38, 0.48))
 		if s.n > 1:
 			U.label(n, "×%d" % s.n, Rect2(66, 80, 40, 26), 16)
@@ -237,14 +235,24 @@ func shop() -> void:
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 				if ok: _buy(s)
 				else: Snd.play("hurt", 1.5, 0.3))
-	U.button(body, "나간다", Rect2(540, 590, 200, 56), func(): main.leave(), Color("8a5a2a"), 22)
+	# 강화: 금화를 내고 한 번씩
+	if not sub.has("forge"):
+		sub.forge = int(DB.items.forge.shop.attempts)
+	var fb := U.button(body, "", Rect2(400, 580, 230, 72), func():
+		sub.forge = await main.forge(sub.forge, true)
+		G.save()
+		redraw(), Color("8a5a2a"), 22)
+	fb.disabled = sub.forge <= 0 or G.worn_ids().is_empty()
+	U.icon(fb, DB.tex("items/item_warhammer"), Rect2(14, 11, 50, 50), Color(0.45, 0.42, 0.52) if fb.disabled else Color.WHITE)
+	U.label(fb, "강화", Rect2(72, 0, 80, 72), 24, U.DIM if fb.disabled else U.TXT)
+	for i in int(DB.items.forge.shop.attempts):
+		U.panel(fb, Rect2(150 + i * 22, 29, 14, 14), U.GOLD if i < sub.forge else U.INK, U.GOLD if i < sub.forge else U.LINE, 1, 7)
+	U.button(body, "나간다", Rect2(650, 580, 230, 72), func(): main.leave(), U.PANEL2, 24)
 
 
 func _buy(s: Dictionary) -> void:
 	var h: Dictionary = G.run.hero
 	if s.k == "branch" and main.branch_pool().is_empty():
-		return
-	if s.k == "plus" and G.worn_ids().is_empty():
 		return
 	h.gold = int(h.gold) - int(s.price)
 	s.n -= 1
@@ -253,7 +261,6 @@ func _buy(s: Dictionary) -> void:
 		"potion": heal_fx(0.4)
 		"item": await main.loot([s.it])
 		"branch": await main.gift_branch()
-		"plus": plus_random()
 		"cleanse": uncurse()
 	G.save()
 	redraw()
@@ -290,75 +297,10 @@ func uncurse() -> void:
 func forge() -> void:
 	U.bg(body, "scenes/event_training_hall", 0.78)
 	_bar_top()
-	if not sub.has("left"):
-		sub.left = int(DB.items.forge.attempts)
-		sub.slot = ""
-	var self_ref := self
-	load("res://scripts/ui/sheet.gd").gear_doll(body, Vector2(60, 90), func(s): self_ref._forge_sel(s))
-	U.panel(body, Rect2(700, 90, 520, 480), U.PANEL)
-	for i in int(DB.items.forge.attempts):
-		U.icon(body, DB.tex("items/item_warhammer"), Rect2(872 + i * 60, 104, 52, 52), Color.WHITE if i < sub.left else Color(0.22, 0.2, 0.28))
-	var it = G.run.hero.equip.get(sub.slot) if sub.slot != "" else null
-	if it != null:
-		var st := Calc.forge_step(it)
-		U.item_cell(body, it, Rect2(730, 180, 100, 100))
-		U.label(body, Calc.item_name(it), Rect2(850, 180, 350, 40), 22, DB.RARITY_COLOR[it.rarity])
-		if st.is_empty():
-			U.label(body, "최고 단계", Rect2(850, 220, 350, 40), 20, U.GOLD)
-		else:
-			var up: Dictionary = it.duplicate(true)
-			up.plus = int(it.plus) + 1
-			var a := Calc.item_opts(it)
-			var b := Calc.item_opts(up)
-			var y := 230.0
-			for k in a:
-				U.label(body, Calc.opt_text(k, b[k]) + ("  ▲" if b[k] > a[k] else ""), Rect2(850, y, 350, 26), 17, U.GREEN if b[k] > a[k] else U.TXT)
-				y += 27
-			if not Calc.item_fx(it).is_empty():
-				U.label(body, "◆ 고유 효과 +%d%%" % int(DB.items.forge.effectPer * 100), Rect2(850, y, 350, 26), 17, U.GOLD)
-			# 성공·실패·파괴를 한 줄 막대로
-			var w := 460.0
-			var s1: float = st.success * w
-			var s3: float = st.destroy * w
-			U.panel(body, Rect2(730, 400, w, 30), Color("4a4366"), U.LINE, 0, 4)
-			U.panel(body, Rect2(730, 400, s1, 30), Color("4fae62"), U.LINE, 0, 4)
-			if s3 > 0:
-				U.panel(body, Rect2(730 + w - s3, 400, s3, 30), Color("c03a3a"), U.LINE, 0, 4)
-				U.label(body, "파괴 %d%%" % int(st.destroy * 100), Rect2(730, 432, w, 26), 16, U.RED, HORIZONTAL_ALIGNMENT_RIGHT)
-			U.label(body, "성공 %d%%" % int(st.success * 100), Rect2(730, 432, w, 26), 16, U.GREEN)
-			var bt := U.button(body, "강화", Rect2(860, 490, 200, 60), _forge_go, Color("8a5a2a"), 24)
-			bt.disabled = sub.left <= 0
-	if sub.has("msg"):
-		U.label(body, sub.msg[0], Rect2(700, 320, 520, 60), 32, sub.msg[1], HORIZONTAL_ALIGNMENT_CENTER)
-	U.button(body, "나간다", Rect2(860, 600, 200, 56), func(): main.leave(), U.PANEL2, 22)
-
-
-func _forge_sel(s: String) -> void:
-	sub.slot = s
-	sub.erase("msg")
-	redraw()
-
-
-func _forge_go() -> void:
-	var it: Dictionary = G.run.hero.equip[sub.slot]
-	sub.left -= 1
-	match Calc.forge_try(it):
-		"ok":
-			sub.msg = ["성공", U.GREEN]
-			Snd.play("levelup")
-			main.flash(Color(1, 0.8, 0.3, 0.3))
-		"fail":
-			sub.msg = ["실패", U.DIM]
-			Snd.play("hit", 0.6)
-		"broken":
-			sub.msg = ["파괴…", U.RED]
-			Snd.play("hurt", 0.6)
-			main.flash(Color(1, 0.2, 0.2, 0.35))
-			G.run.hero.equip[sub.slot] = null
-			sub.slot = ""
-	G.refresh()
-	G.save()
-	redraw()
+	if not sub.has("open"):
+		sub.open = true
+		await main.forge(int(DB.items.forge.attempts))
+		main.leave()
 
 
 # ---------- 이벤트 ----------
@@ -370,6 +312,9 @@ func event() -> void:
 		if c.is_empty():
 			G.run.seen = []
 			c = DB.events
+		# 장비가 없으면 대장장이는 나타나지 않는다
+		if G.worn_ids().is_empty():
+			c = c.filter(func(e): return e.id != "smith")
 		sub.ev = args.get("ev", c.pick_random())
 		G.run.seen.append(sub.ev.id)
 	var ev: Dictionary = sub.ev
@@ -386,6 +331,8 @@ func event() -> void:
 	var y2 := 200.0
 	for o in ev.opts:
 		var ok := true
+		if o.do.any(func(x): return x[0] == "forge") and G.worn_ids().is_empty():
+			ok = false
 		if o.has("need_gold") and G.run.hero.gold < o.need_gold:
 			ok = false
 		if o.get("need_curse", false) and G.legacy.traits.keys().all(func(t): return DB.TRAITS[t].good):
@@ -481,6 +428,12 @@ func _act(a: Array) -> bool:
 			await main.loot([G.roll_item("", a[1], a[2])])
 			sub.res.append(["장비 획득", U.GOLD])
 		"plus": plus_random()
+		"forge":
+			if G.worn_ids().is_empty():
+				sub.res.append(["맡길 장비가 없다", U.DIM])
+			else:
+				await main.forge(int(a[1]))
+				sub.res.append(["장비를 돌려받았다", U.GOLD])
 		"chance":
 			return await _act(a[2] if randf() < a[1] else a[3])
 		"fight":

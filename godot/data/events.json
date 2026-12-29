@@ -1,42 +1,441 @@
 [
- {"id":"fountain","art":"event_fountain","title":"마르지 않는 분수","opts":[
-  {"t":"마신다","hint":"HP +35%","do":[["heal",0.35]]},
-  {"t":"금화를 던진다","hint":"금화 −15 · 축복 50%","need_gold":15,"do":[["gold",-15],["chance",0.5,["trait","good"],["none"]]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"war_shrine","art":"event_war_shrine","title":"전쟁의 제단","opts":[
-  {"t":"피를 바친다","hint":"HP −25% · 이번 판 피해 +12%","do":[["hp",-0.25],["dmg",0.12]]},
-  {"t":"무기를 뽑는다","hint":"힘 14 · 희귀 이상 무기","stat":["str",14],"do":[["item","weapon","rare"]],"fail":[["hp",-0.15]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"training_hall","art":"event_training_hall","title":"버려진 훈련장","opts":[
-  {"t":"밤새 휘두른다","hint":"경험치 1레벨","do":[["xp",1.0]]},
-  {"t":"자세를 다듬는다","hint":"배운 스킬 하나 +1","do":[["skill",1]]},
-  {"t":"쉰다","hint":"HP +20%","do":[["heal",0.2]]}]},
- {"id":"blood_grail","art":"event_blood_grail","title":"핏빛 성배","opts":[
-  {"t":"들이켠다","hint":"새 가지 1개 · 저주 1개","do":[["branch"],["trait","bad"]]},
-  {"t":"쏟아버린다","hint":"영혼 +8","do":[["soul",8]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"chest","art":"event_chest","title":"낡은 상자","opts":[
-  {"t":"연다","hint":"장비 65% · 함정 35%","do":[["chance",0.65,["item","","common"],["hp",-0.2]]]},
-  {"t":"부순다","hint":"금화 +18","do":[["gold",18]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"witch","art":"event_witch","title":"마녀의 거래","opts":[
-  {"t":"거래한다","hint":"축복 1개 · 저주 1개","do":[["trait","good"],["trait","bad"]]},
-  {"t":"저주를 판다","hint":"저주 1개 제거 · 금화 −20","need_gold":20,"need_curse":true,"do":[["gold",-20],["uncurse"]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"wandering_knight","art":"event_wandering_knight","title":"떠도는 기사","opts":[
-  {"t":"결투한다","hint":"정예 전투 · 에픽 이상","do":[["fight","duel"]]},
-  {"t":"검술을 배운다","hint":"민첩 +3","do":[["stat","dex",3]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"dragon_whelp","art":"event_dragon_whelp","title":"잠든 새끼 용","opts":[
-  {"t":"보물을 훔친다","hint":"금화 +40 · 들킬 확률 40%","do":[["gold",40],["chance",0.4,["hp",-0.3],["none"]]]},
-  {"t":"비늘을 줍는다","hint":"최대 HP +20","do":[["maxhp",20]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"wounded_dwarf","art":"event_wounded_dwarf","title":"다친 드워프","opts":[
-  {"t":"치료해 준다","hint":"금화 −10 · 장비 하나 +1 강화","need_gold":10,"do":[["gold",-10],["plus",1]]},
-  {"t":"수레를 뒤진다","hint":"장비 · 저주 40%","do":[["item","","rare"],["chance",0.4,["trait","bad"],["none"]]]},
-  {"t":"지나간다","do":[]}]},
- {"id":"forbidden_library","art":"event_forbidden_library","title":"금지된 서고","opts":[
-  {"t":"읽는다","hint":"지능 8 · 새 가지 1개","stat":["int",8],"do":[["branch"]],"fail":[["trait","bad"]]},
-  {"t":"훑어본다","hint":"지능 +3","do":[["stat","int",3]]},
-  {"t":"지나간다","do":[]}]}
+ {
+  "id": "fountain",
+  "art": "event_fountain",
+  "title": "마르지 않는 분수",
+  "opts": [
+   {
+    "t": "마신다",
+    "hint": "HP +35%",
+    "do": [
+     [
+      "heal",
+      0.35
+     ]
+    ]
+   },
+   {
+    "t": "금화를 던진다",
+    "hint": "금화 −15 · 축복 50%",
+    "need_gold": 15,
+    "do": [
+     [
+      "gold",
+      -15
+     ],
+     [
+      "chance",
+      0.5,
+      [
+       "trait",
+       "good"
+      ],
+      [
+       "none"
+      ]
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "war_shrine",
+  "art": "event_war_shrine",
+  "title": "전쟁의 제단",
+  "opts": [
+   {
+    "t": "피를 바친다",
+    "hint": "HP −25% · 이번 판 피해 +12%",
+    "do": [
+     [
+      "hp",
+      -0.25
+     ],
+     [
+      "dmg",
+      0.12
+     ]
+    ]
+   },
+   {
+    "t": "무기를 뽑는다",
+    "hint": "힘 14 · 희귀 이상 무기",
+    "stat": [
+     "str",
+     14
+    ],
+    "do": [
+     [
+      "item",
+      "weapon",
+      "rare"
+     ]
+    ],
+    "fail": [
+     [
+      "hp",
+      -0.15
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "training_hall",
+  "art": "event_training_hall",
+  "title": "버려진 훈련장",
+  "opts": [
+   {
+    "t": "밤새 휘두른다",
+    "hint": "경험치 1레벨",
+    "do": [
+     [
+      "xp",
+      1.0
+     ]
+    ]
+   },
+   {
+    "t": "자세를 다듬는다",
+    "hint": "배운 스킬 하나 +1",
+    "do": [
+     [
+      "skill",
+      1
+     ]
+    ]
+   },
+   {
+    "t": "쉰다",
+    "hint": "HP +20%",
+    "do": [
+     [
+      "heal",
+      0.2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "blood_grail",
+  "art": "event_blood_grail",
+  "title": "핏빛 성배",
+  "opts": [
+   {
+    "t": "들이켠다",
+    "hint": "새 가지 1개 · 저주 1개",
+    "do": [
+     [
+      "branch"
+     ],
+     [
+      "trait",
+      "bad"
+     ]
+    ]
+   },
+   {
+    "t": "쏟아버린다",
+    "hint": "영혼 +8",
+    "do": [
+     [
+      "soul",
+      8
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "chest",
+  "art": "event_chest",
+  "title": "낡은 상자",
+  "opts": [
+   {
+    "t": "연다",
+    "hint": "장비 65% · 함정 35%",
+    "do": [
+     [
+      "chance",
+      0.65,
+      [
+       "item",
+       "",
+       "common"
+      ],
+      [
+       "hp",
+       -0.2
+      ]
+     ]
+    ]
+   },
+   {
+    "t": "부순다",
+    "hint": "금화 +18",
+    "do": [
+     [
+      "gold",
+      18
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "witch",
+  "art": "event_witch",
+  "title": "마녀의 거래",
+  "opts": [
+   {
+    "t": "거래한다",
+    "hint": "축복 1개 · 저주 1개",
+    "do": [
+     [
+      "trait",
+      "good"
+     ],
+     [
+      "trait",
+      "bad"
+     ]
+    ]
+   },
+   {
+    "t": "저주를 판다",
+    "hint": "저주 1개 제거 · 금화 −20",
+    "need_gold": 20,
+    "need_curse": true,
+    "do": [
+     [
+      "gold",
+      -20
+     ],
+     [
+      "uncurse"
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "wandering_knight",
+  "art": "event_wandering_knight",
+  "title": "떠도는 기사",
+  "opts": [
+   {
+    "t": "결투한다",
+    "hint": "정예 전투 · 에픽 이상",
+    "do": [
+     [
+      "fight",
+      "duel"
+     ]
+    ]
+   },
+   {
+    "t": "검술을 배운다",
+    "hint": "민첩 +3",
+    "do": [
+     [
+      "stat",
+      "dex",
+      3
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "dragon_whelp",
+  "art": "event_dragon_whelp",
+  "title": "잠든 새끼 용",
+  "opts": [
+   {
+    "t": "보물을 훔친다",
+    "hint": "금화 +40 · 들킬 확률 40%",
+    "do": [
+     [
+      "gold",
+      40
+     ],
+     [
+      "chance",
+      0.4,
+      [
+       "hp",
+       -0.3
+      ],
+      [
+       "none"
+      ]
+     ]
+    ]
+   },
+   {
+    "t": "비늘을 줍는다",
+    "hint": "최대 HP +20",
+    "do": [
+     [
+      "maxhp",
+      20
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "wounded_dwarf",
+  "art": "event_wounded_dwarf",
+  "title": "다친 드워프",
+  "opts": [
+   {
+    "t": "치료해 준다",
+    "hint": "금화 −10 · 장비 하나 +1 강화",
+    "need_gold": 10,
+    "do": [
+     [
+      "gold",
+      -10
+     ],
+     [
+      "plus",
+      1
+     ]
+    ]
+   },
+   {
+    "t": "수레를 뒤진다",
+    "hint": "장비 · 저주 40%",
+    "do": [
+     [
+      "item",
+      "",
+      "rare"
+     ],
+     [
+      "chance",
+      0.4,
+      [
+       "trait",
+       "bad"
+      ],
+      [
+       "none"
+      ]
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "forbidden_library",
+  "art": "event_forbidden_library",
+  "title": "금지된 서고",
+  "opts": [
+   {
+    "t": "읽는다",
+    "hint": "지능 8 · 새 가지 1개",
+    "stat": [
+     "int",
+     8
+    ],
+    "do": [
+     [
+      "branch"
+     ]
+    ],
+    "fail": [
+     [
+      "trait",
+      "bad"
+     ]
+    ]
+   },
+   {
+    "t": "훑어본다",
+    "hint": "지능 +3",
+    "do": [
+     [
+      "stat",
+      "int",
+      3
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ },
+ {
+  "id": "smith",
+  "art": "event_mercenaries",
+  "title": "떠돌이 대장장이들",
+  "opts": [
+   {
+    "t": "장비를 맡긴다",
+    "hint": "무료 강화 1번",
+    "do": [
+     [
+      "forge",
+      1
+     ]
+    ]
+   },
+   {
+    "t": "술값을 낸다",
+    "hint": "금화 −25 · 강화 3번",
+    "need_gold": 25,
+    "do": [
+     [
+      "gold",
+      -25
+     ],
+     [
+      "forge",
+      3
+     ]
+    ]
+   },
+   {
+    "t": "지나간다",
+    "do": []
+   }
+  ]
+ }
 ]

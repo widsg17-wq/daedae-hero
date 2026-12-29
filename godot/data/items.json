@@ -127,9 +127,7 @@
  "forge": {
   "attempts": 3,
   "optPer": 0.15,
-  "effectPer": 0.2,
-  "shopChance": 0.3,
-  "shopPrice": 60,
+  "effectPer": 0,
   "steps": [
    {
     "to": 1,
@@ -181,7 +179,14 @@
     "success": 0.25,
     "destroy": 0.25
    }
-  ]
+  ],
+  "shop": {
+   "attempts": 3,
+   "base": 15,
+   "floor": 10,
+   "plus": 8
+  },
+  "boss": 3
  },
  "slots": {
   "weapon": {

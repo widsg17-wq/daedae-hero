@@ -88,6 +88,16 @@ func _overlay(o: Node) -> void:
 				var c := Calc.branch_choices(o.branch_for, G.run)
 				G.add_branch(o.branch_for, c.pick_random())
 				o._next()
+	elif p == "forge.gd":
+		await shot("forge_paid" if o.paid else "forge")
+		if not is_instance_valid(o) or not o.is_inside_tree():
+			return
+		var c2: Array = DB.SLOTS.filter(func(q): return G.run.hero.equip[q] != null and int(G.run.hero.equip[q].plus) < 5)
+		if o.left <= 0 or c2.is_empty() or (o.paid and G.run.hero.gold < 60):
+			o.done.emit()
+		else:
+			o.sel(c2.pick_random())
+			o.go()
 	elif p == "loot.gd":
 		await shot("loot_" + o.it.rarity)
 		if not is_instance_valid(o) or not o.is_inside_tree():
@@ -157,19 +167,16 @@ func _screen(s: Screens) -> void:
 					pick = r
 			main.enter(c, pick)
 		"shop":
+			if s.sub.get("forge", 0) == 3 and G.run.hero.gold > 60 and not G.worn_ids().is_empty():
+				s.sub.forge = await main.forge(3, true)
+				s.sub.forge = mini(2, s.sub.forge)
 			for i in 3:
 				for x in s.sub.stock:
 					if x.n > 0 and G.run.hero.gold >= x.price and (x.k != "potion" or G.run.hero.hp < G.st.hpmax * 0.7) and x.k in ["potion", "item", "branch"]:
 						await s._buy(x)
 						return
 			main.leave()
-		"forge":
-			for sl in G.run.hero.equip:
-				if G.run.hero.equip[sl] != null and s.sub.left > 0:
-					s._forge_sel(sl)
-					await shot("forge_sel")
-					s._forge_go()
-			main.leave()
+		"forge": pass
 		"event":
 			if s.sub.has("res"):
 				main.leave()

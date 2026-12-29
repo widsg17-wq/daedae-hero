@@ -54,11 +54,17 @@ func _show() -> void:
 # ---------- 스킬 트리 ----------
 func _pos(id: String) -> Vector2:
 	var d: Dictionary = DB.skills[id]
-	return Vector2(62 + d.x * 0.505, 440 + d.y * 0.78)
+	# 회복 나무는 왼쪽(3칸), 소모 나무는 오른쪽(4칸)
+	if d.tree == "gen":
+		return Vector2(80 + d.x / 310.0 * 104, 178 + d.y / 120.0 * 108)
+	return Vector2(414 + (d.x - 1040) / 310.0 * 142, 178 + d.y / 120.0 * 108)
 
 
 func _skills() -> void:
-	U.panel(body, Rect2(30, 72, 860, 632), U.PANEL)
+	for t in [["분노 회복", U.GREEN, Rect2(30, 72, 314, 632), "+"], ["분노 소모", U.RAGE, Rect2(356, 72, 538, 632), "−"]]:
+		U.panel(body, t[2], U.PANEL, t[1].darkened(0.3), 3)
+		U.panel(body, Rect2(t[2].position, Vector2(t[2].size.x, 40)), Color(t[1], 0.2), t[1].darkened(0.3), 3)
+		U.label(body, "%s  %s" % [t[3], t[0]], Rect2(t[2].position, Vector2(t[2].size.x, 40)), 20, t[1], HORIZONTAL_ALIGNMENT_CENTER)
 	var h: Dictionary = G.run.hero
 	for s in DB.skill_list:
 		for r in s.req:

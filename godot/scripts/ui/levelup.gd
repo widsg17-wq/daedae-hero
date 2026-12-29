@@ -111,6 +111,9 @@ func _skill() -> void:
 		var lv := int(G.run.hero.skills[id].lv) if own else 0
 		var ii: String = id
 		var b := U.button(body, "", Rect2(x, 130, 300, 420), func(): _take(ii), U.PANEL)
+		var tc: Color = U.GREEN if d.tree == "gen" else U.RAGE
+		b.add_theme_stylebox_override("normal", U.box(U.PANEL, tc.darkened(0.2), 3))
+		U.label(b, "+ 회복" if d.tree == "gen" else "− 소모", Rect2(12, 8, 90, 26), 16, tc)
 		U.icon(b, DB.skill_icon(id), Rect2(100, 22, 100, 100))
 		U.label(b, d.name, Rect2(0, 126, 300, 40), 25, U.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 		if own:
@@ -123,9 +126,9 @@ func _skill() -> void:
 		rt.bbcode_enabled = true
 		rt.fit_content = true
 		rt.mouse_filter = MOUSE_FILTER_IGNORE
-		rt.position = Vector2(20, 200)
-		rt.size = Vector2(260, 160)
-		rt.add_theme_font_size_override("normal_font_size", 17)
+		rt.position = Vector2(8, 200)
+		rt.size = Vector2(284, 160)
+		rt.add_theme_font_size_override("normal_font_size", 16)
 		rt.text = "[center]%s\n\n%s[/center]" % [U.skill_line(id), d.levelUp if own else d.desc]
 		b.add_child(rt)
 		if own and (lv + 1) % int(DB.balance.branch_every) == 0 and not Calc.branch_choices(id, G.run).is_empty():

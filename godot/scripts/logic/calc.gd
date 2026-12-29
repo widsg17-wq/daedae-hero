@@ -88,7 +88,8 @@ static func item_opts(it: Dictionary) -> Dictionary:
 	var k: float = 1.0 + DB.items.forge.optPer * it.plus
 	for o in it.opts:
 		var v: float = it.opts[o] * k
-		out[o] = v if SPEC_PCT.has(o) else roundf(v)
+		# 작은 정수 수치도 강화 한 번에 최소 1은 오른다
+		out[o] = v if SPEC_PCT.has(o) else maxf(roundf(v), it.opts[o] + it.plus)
 	return out
 
 
@@ -146,6 +147,12 @@ static func fx_text(f: Dictionary, k := 1.0) -> String:
 static func josa(w: String, a: String, b: String) -> String:
 	var c := w.unicode_at(w.length() - 1)
 	return w + (a if c >= 0xAC00 and (c - 0xAC00) % 28 > 0 else b)
+
+
+## 상점에서 강화 한 번 값
+static func forge_price(it: Dictionary, floor_n: int) -> int:
+	var p: Dictionary = DB.items.forge.shop
+	return int(p.base + p.floor * floor_n + p.plus * it.plus)
 
 
 static func forge_step(it: Dictionary) -> Dictionary:
@@ -323,6 +330,18 @@ static func branch_choices(id: String, run: Dictionary) -> Array:
 	return out
 
 
+static func _pick_w(w: Dictionary) -> String:
+	var tot := 0.0
+	for k in w:
+		tot += w[k]
+	var x := randf() * tot
+	for k in w:
+		x -= w[k]
+		if x <= 0.0:
+			return k
+	return w.keys().back()
+
+
 ## 레벨업 카드 3장: 장착한 스킬과 새 스킬 위주
 static func skill_cards(run: Dictionary, legacy: Dictionary, n := 3) -> Array:
 	var h: Dictionary = run.hero
@@ -333,23 +352,20 @@ static func skill_cards(run: Dictionary, legacy: Dictionary, n := 3) -> Array:
 		elif available(s.id, run):
 			w[s.id] = 4.0 if not legacy.skill_keep.has(s.id) else 8.0
 	var out: Array = []
-	# 분노를 쓸 스킬이 아직 없으면, 그 길을 여는 휘두르기를 항상 보여 준다
-	if not h.skills.keys().any(func(k): return DB.skills[k].kind == "active" and DB.skills[k].role == "spend"):
-		var key := "warrior_2b0nj" if w.has("warrior_2b0nj") else "warrior_0c12s"
-		if w.has(key):
-			out.append(key)
-			w.erase(key)
+	# 회복 나무와 소모 나무에서 적어도 한 장씩
+	for tree in ["spend", "gen"]:
+		var sub := {}
+		for k in w:
+			if DB.skills[k].tree == tree:
+				sub[k] = w[k]
+		if not sub.is_empty() and out.size() < n:
+			var k2 := _pick_w(sub)
+			out.append(k2)
+			w.erase(k2)
 	while out.size() < n and not w.is_empty():
-		var tot := 0.0
-		for k in w:
-			tot += w[k]
-		var x := randf() * tot
-		for k in w:
-			x -= w[k]
-			if x <= 0.0:
-				out.append(k)
-				w.erase(k)
-				break
+		var k3 := _pick_w(w)
+		out.append(k3)
+		w.erase(k3)
 	out.shuffle()
 	return out
 
