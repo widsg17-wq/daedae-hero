@@ -219,6 +219,7 @@ func finish(won: bool) -> Dictionary:
 	legacy.won_last = won
 	if won:
 		legacy.wins = int(legacy.wins) + 1
+		legacy.king = {"name": h.name, "gen": legacy.gen, "gender": h.gender}
 	else:
 		legacy.graves.append({"name": h.name, "gen": legacy.gen, "level": h.level, "floor": run.map.floor, "gender": h.gender})
 	var k := Calc.soul_value(legacy, "statKeep")

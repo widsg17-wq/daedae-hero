@@ -75,7 +75,7 @@ func _draw() -> void:
 		_bar(Rect2(540, 52, 200, 8), tl / DB.balance.battle_time, Color("cfd3e6") if tl > 10 else U.RED)
 		_t(Vector2(748, 62), str(ceili(tl)), 18, U.TXT)
 	elif b.room == "boss" and b.boss != null and is_instance_valid(b.boss):
-		_t(Vector2(340, 34), b.boss.def.name.replace(" (임시)", ""), 20, U.TXT, HORIZONTAL_ALIGNMENT_CENTER, 600)
+		_t(Vector2(340, 34), Story.boss_name(b.boss.def.id, b.boss.def.name.replace(" (임시)", "")), 20, U.TXT, HORIZONTAL_ALIGNMENT_CENTER, 600)
 		_bar(Rect2(340, 44, 600, 16), b.boss.hp / b.boss.hpmax, Color("d8344a"))
 		draw_line(Vector2(640, 42), Vector2(640, 62), Color(1, 1, 1, 0.6), 2)
 		var x2 := 340.0

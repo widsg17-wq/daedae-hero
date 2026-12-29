@@ -456,7 +456,7 @@ static func gen_map(floor_n: int) -> Dictionary:
 	var cols := int(DB.balance.cols)
 	var m := {"floor": floor_n, "cols": [], "col": -1, "row": 0}
 	if floor_n > int(DB.balance.floors):
-		for t in ["elite", "shop", "elite", "forge", "boss"]:
+		for t in ["elite", "shop", "elite", "forge", "event", "boss"]:
 			m.cols.append([{"type": t, "next": [0]}])
 		return m
 	for c in cols:

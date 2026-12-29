@@ -20,6 +20,7 @@ func _ready() -> void:
 	items()
 	growth()
 	maps()
+	story()
 	await skills()
 	await mechanics()
 	print("%d개 확인, 실패 %d" % [n, fails])
@@ -274,3 +275,62 @@ func mechanics() -> void:
 	c = b._pay(G.compiled.w_slam)
 	ok(G.run.hero.rage == 5.0 and c.dmg == G.compiled.w_slam.dmg, "모자라면 보통 위력")
 	b.queue_free()
+
+
+const NOT_REWARD := ["flag", "rflag", "unflag", "mercy", "wrath", "ending", "none"]
+
+func story() -> void:
+	var ids := {}
+	for e in DB.story.events:
+		ok(not ids.has(e.id), "이야기 id 중복 " + e.id)
+		ids[e.id] = true
+		ok(DB.tex("scenes/" + e.art) != null, "이야기 그림 " + e.id)
+		ok(e.opts.size() >= 2 and e.opts.size() <= 3 and e.text != "", "이야기 선택지 " + e.id)
+		for o in e.opts:
+			ok(o.do.any(func(a): return not NOT_REWARD.has(a[0])), "보상·페널티 없는 선택지 " + e.id + "/" + o.t)
+			ok(o.hint != "", "선택지에 결과 표시 " + e.id)
+		ok(e.opts.any(func(o): return not o.has("need_gold") and not o.has("need_soul")), "금화 없이도 고를 수 있다 " + e.id)
+	var pick := func(at: String) -> String: return Story.pick(at).get("id", "")
+	fresh()
+	for i in 40:
+		ok(not DB.story.events.any(func(e): return Story.ok(e) and (e.when.has("flags") or e.when.has("run") or e.when.get("loss", 0) > 0 or e.when.get("win", 0) > 0)), "처음에는 조건 이야기가 없다")
+	ok(pick.call("after_boss_1") == "king1_first", "해골 왕 첫 만남")
+	ok(pick.call("after_boss_2") == "moran_first0", "실패가 없으면 빈 병")
+	ok(pick.call("gate") == "gate_song", "기본 문")
+	ok(pick.call("after_final") == "final_first", "첫 승리")
+	# 실패 횟수
+	G.legacy.graves = [{"name": "바우", "gen": 1}]
+	ok(Story.fill("{last}의") == "바우 1세의", "이름 채우기")
+	ok(pick.call("after_boss_2") == "moran_first", "실패하면 이름표가 붙은 병")
+	# 선택 분기: 같은 드워프, 다른 뒷이야기
+	Story.state().f.dwarf_kind = true
+	ok(Story.ok(_ev("dwarf_ledger")) and not Story.ok(_ev("dwarf_grudge")), "도우면 장부")
+	Story.state().f = {"dwarf_robbed": true}
+	ok(not Story.ok(_ev("dwarf_ledger")) and Story.ok(_ev("dwarf_grudge")), "털면 빈 수레")
+	Story.rstate().f.witch_sold = true
+	ok(pick.call("room") == "witch_haunt", "같은 판 뒷이야기가 먼저")
+	Story.rstate().seen.witch_haunt = true
+	# 문과 결말
+	Story.state().f = {"piece1": true, "piece2": true, "piece3": true, "know_shadow": true}
+	ok(pick.call("gate") == "gate_truth", "계약서를 모으면 진실의 문")
+	Story.rstate().f.route_break = true
+	ok(pick.call("after_final") == "end_break", "태우면 파기 결말")
+	ok(Story.boss_hp("boss_final") < 0.7, "선택이 보스를 바꾼다")
+	Story.state().seen.collector = true
+	Story.state().f = {}
+	G.legacy.graves = [{"name": "바우", "gen": 1}]
+	ok(Story.ok(_ev("collector")), "열쇠 이야기는 얻을 때까지 다시 나온다")
+	Story.state().f.piece2 = true
+	ok(not Story.ok(_ev("collector")), "얻으면 다시 나오지 않는다")
+	Story.ending("break")
+	ok(Story.state().f.is_empty() and Story.state().ends == ["break"], "결말 뒤 이야기 다시 시작")
+	Story.rstate().f = {}
+	G.legacy.wins = 2
+	G.legacy.king = {"name": "솔", "gen": 3, "gender": "f"}
+	ok(Story.boss_name("boss_final", "마왕") == "마왕 · 솔 3세", "다음 마왕은 지난 승자")
+	ok(Story.ok(_ev("homecoming")), "승리 두 번 이야기")
+	fresh()
+
+
+func _ev(id: String) -> Dictionary:
+	return DB.story.events.filter(func(e): return e.id == id)[0]

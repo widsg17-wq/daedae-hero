@@ -314,54 +314,6 @@
   ]
  },
  {
-  "id": "wounded_dwarf",
-  "art": "event_wounded_dwarf",
-  "title": "다친 드워프",
-  "opts": [
-   {
-    "t": "치료해 준다",
-    "hint": "금화 −10 · 장비 하나 +1 강화",
-    "need_gold": 10,
-    "do": [
-     [
-      "gold",
-      -10
-     ],
-     [
-      "plus",
-      1
-     ]
-    ]
-   },
-   {
-    "t": "수레를 뒤진다",
-    "hint": "장비 · 저주 40%",
-    "do": [
-     [
-      "item",
-      "",
-      "rare"
-     ],
-     [
-      "chance",
-      0.4,
-      [
-       "trait",
-       "bad"
-      ],
-      [
-       "none"
-      ]
-     ]
-    ]
-   },
-   {
-    "t": "지나간다",
-    "do": []
-   }
-  ]
- },
- {
   "id": "forbidden_library",
   "art": "event_forbidden_library",
   "title": "금지된 서고",

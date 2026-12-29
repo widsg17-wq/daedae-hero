@@ -50,7 +50,7 @@ func setup(battle, d: Dictionary, sc: Dictionary, is_elite := false, is_boss := 
 	boss = is_boss
 	hpmax = d.hp * sc.hp * (DB.diff.eliteHp if elite else 1.0) * (DB.diff.bossHp if boss else 1.0)
 	if boss:
-		hpmax = d.hp * sc.hp / DB.balance.mob.hp * DB.balance.boss_hp
+		hpmax = d.hp * sc.hp / DB.balance.mob.hp * DB.balance.boss_hp * Story.boss_hp(d.id)
 	hp = hpmax
 	dmg = d.damage * sc.dmg * (DB.diff.eliteDmg if elite else 1.0)
 	spd = d.speed * DB.balance.mob.speed * randf_range(0.92, 1.08)

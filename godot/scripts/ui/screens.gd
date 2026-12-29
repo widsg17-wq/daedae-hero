@@ -308,32 +308,56 @@ func event() -> void:
 	U.bg(body, "scenes/title_bg", 0.86)
 	_bar_top()
 	if not sub.has("ev"):
-		var c: Array = DB.events.filter(func(e): return not G.run.seen.has(e.id))
-		if c.is_empty():
-			G.run.seen = []
-			c = DB.events
-		# 장비가 없으면 대장장이는 나타나지 않는다
-		if G.worn_ids().is_empty():
-			c = c.filter(func(e): return e.id != "smith")
-		sub.ev = args.get("ev", c.pick_random())
-		G.run.seen.append(sub.ev.id)
+		sub.ev = args.get("ev", {})
+		if sub.ev.is_empty():
+			var m: Dictionary = G.run.map
+			# 마왕의 문 앞에서는 문 이야기, 그 밖에는 이어지는 이야기를 우선
+			var gate: bool = int(m.floor) > int(DB.balance.floors) and int(m.col) == m.cols.size() - 2
+			var st := Story.pick("gate" if gate else "room")
+			if not st.is_empty() and (gate or st.prio >= 5 or randf() < 0.7):
+				sub.ev = st
+			else:
+				var c: Array = DB.events.filter(func(e): return not G.run.seen.has(e.id))
+				if c.is_empty():
+					G.run.seen = []
+					c = DB.events
+				# 장비가 없으면 대장장이는 나타나지 않는다
+				if G.worn_ids().is_empty():
+					c = c.filter(func(e): return e.id != "smith")
+				sub.ev = c.pick_random()
+				G.run.seen.append(sub.ev.id)
+		if sub.ev.has("at"):
+			Story.mark_seen(sub.ev)
 	var ev: Dictionary = sub.ev
 	U.panel(body, Rect2(120, 100, 460, 460), U.INK)
 	U.icon(body, DB.tex("scenes/" + ev.art), Rect2(140, 120, 420, 420))
-	U.label(body, ev.title, Rect2(620, 110, 540, 60), 34, U.GOLD)
+	U.label(body, ev.title, Rect2(620, 96, 540, 56), 32, U.GOLD)
+	var told: String = Story.fill(sub.get("say", "") if sub.has("res") else ev.get("text", ""))
+	if told != "":
+		var rt := RichTextLabel.new()
+		rt.position = Vector2(620, 156)
+		rt.size = Vector2(540, 120)
+		rt.add_theme_font_size_override("normal_font_size", 18)
+		rt.add_theme_color_override("default_color", U.TXT)
+		rt.add_theme_constant_override("line_separation", 5)
+		rt.text = told
+		rt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.add_child(rt)
 	if sub.has("res"):
-		var y := 200.0
+		var y := 200.0 if told == "" else 290.0
 		for l in sub.res:
-			U.label(body, l[0], Rect2(620, y, 540, 40), 24, l[1])
-			y += 46
-		U.button(body, "계속", Rect2(620, 480, 240, 60), func(): main.leave(), Color("8a5a2a"), 24)
+			U.label(body, l[0], Rect2(620, y, 540, 36), 21, l[1])
+			y += 38
+		U.button(body, "계속", Rect2(620, 560, 240, 60), func(): main.leave(), Color("8a5a2a"), 24)
 		return
-	var y2 := 200.0
+	var y2 := 200.0 if told == "" else 290.0
 	for o in ev.opts:
 		var ok := true
 		if o.do.any(func(x): return x[0] == "forge") and G.worn_ids().is_empty():
 			ok = false
 		if o.has("need_gold") and G.run.hero.gold < o.need_gold:
+			ok = false
+		if o.has("need_soul") and G.run.souls < o.need_soul:
 			ok = false
 		if o.get("need_curse", false) and G.legacy.traits.keys().all(func(t): return DB.TRAITS[t].good):
 			ok = false
@@ -355,12 +379,14 @@ static func stat_chance(s: Array) -> float:
 func _choose(o: Dictionary) -> void:
 	var acts: Array = o.do
 	sub.res = []
+	sub.say = o.get("say", "")
 	if o.has("stat"):
 		if randf() < stat_chance(o.stat):
 			sub.res.append(["성공", U.GREEN])
 		else:
 			sub.res.append(["실패", U.RED])
 			acts = o.fail
+			sub.say = o.get("fsay", "")
 	for a in acts:
 		if await _act(a):
 			return
@@ -368,6 +394,7 @@ func _choose(o: Dictionary) -> void:
 		main.leave()
 		return
 	G.refresh()
+	G.save()
 	redraw()
 
 
@@ -387,8 +414,8 @@ func _act(a: Array) -> bool:
 			Snd.play("coins")
 			sub.res.append(["금화 %+d" % n, U.GOLD])
 		"soul":
-			G.run.souls = int(G.run.souls) + int(a[1])
-			sub.res.append(["영혼 +%d" % int(a[1]), Color("cbb4ff")])
+			G.run.souls = maxi(0, int(G.run.souls) + int(a[1]))
+			sub.res.append(["영혼 %+d" % int(a[1]), Color("cbb4ff")])
 		"dmg":
 			G.run.dmg += a[1]
 			sub.res.append(["이번 판 피해 +%d%%" % int(a[1] * 100), U.GOLD])
@@ -427,6 +454,21 @@ func _act(a: Array) -> bool:
 		"item":
 			await main.loot([G.roll_item("", a[1], a[2])])
 			sub.res.append(["장비 획득", U.GOLD])
+		"flag": Story.state().f[a[1]] = true
+		"unflag": Story.state().f.erase(a[1])
+		"rflag": Story.rstate().f[a[1]] = true
+		"mercy": Story.state().mercy += a[1]
+		"wrath": Story.state().wrath += a[1]
+		"ending": Story.ending(a[1])
+		"allcurse":
+			for t2 in G.legacy.traits.keys():
+				if not DB.TRAITS[t2].good:
+					G.legacy.traits.erase(t2)
+			sub.res.append(["모든 저주 해제", U.GREEN])
+		"vault":
+			var v := Calc.gen_item(4, a[1])
+			G.legacy.vault.append(v)
+			sub.res.append(["가보함 · " + Calc.item_name(v), DB.RARITY_COLOR[v.rarity]])
 		"plus": plus_random()
 		"forge":
 			if G.worn_ids().is_empty():

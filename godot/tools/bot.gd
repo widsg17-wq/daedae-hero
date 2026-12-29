@@ -146,6 +146,19 @@ func _screen(s: Screens) -> void:
 		"classes":
 			G.new_family("warrior")
 			G.legacy.souls = int(arg("--souls", "0"))
+			if arg("--story") != "":
+				G.new_run()
+				G.run.hero.gold = 99
+				G.legacy.graves = [{"name": "바우", "gen": 1, "gender": "m"}, {"name": "은하", "gen": 2, "gender": "f"}]
+				for sid in arg("--story").split(","):
+					main.go("event", {"ev": DB.story.events.filter(func(q): return q.id == sid)[0]})
+					await get_tree().create_timer(0.2, true).timeout
+					await shot("story_" + sid)
+					main.screen._choose(main.screen.sub.ev.opts[0])
+					await get_tree().create_timer(0.3, true).timeout
+					await shot("story_" + sid + "_res")
+				get_tree().quit()
+				return
 			if arg("--give") != "":
 				_showcase()
 				return
@@ -188,8 +201,11 @@ func _screen(s: Screens) -> void:
 			if s.sub.has("res"):
 				main.leave()
 			else:
-				var op: Array = s.sub.ev.opts.filter(func(q): return q.get("need_gold", 0) <= G.run.hero.gold and not q.has("need_curse"))
-				s._choose(op.pick_random())
+				var op: Array = s.sub.ev.opts.filter(func(q): return q.get("need_gold", 0) <= G.run.hero.gold and q.get("need_soul", 0) <= G.run.souls and not q.has("need_curse"))
+				var ch2: Dictionary = op.pick_random()
+				if s.sub.ev.has("at"):
+					log_battles.append("  이야기 %s → %s" % [s.sub.ev.id, ch2.t])
+				s._choose(ch2)
 		"death": main.go("heir", s.args)
 		"heir":
 			var o: Dictionary = s.args.out

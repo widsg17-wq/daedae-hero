@@ -16,6 +16,7 @@ var bases := {}
 var souls: Array = []
 var soul := {}
 var events: Array = []
+var story := {}
 var balance := {}
 
 const STATUS := {
@@ -75,6 +76,7 @@ func _enter_tree() -> void:
 	for n in souls:
 		soul[n.id] = n
 	events = load_json("events")
+	story = load_json("story")
 	balance = load_json("balance")
 
 

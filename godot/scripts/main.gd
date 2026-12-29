@@ -8,7 +8,7 @@ var over: CanvasLayer        # 덮는 창
 var tips: CanvasLayer
 var node := {}               # 지금 들어간 방
 var room := ""
-var after_event := false
+var after: Callable       # 이벤트가 끝나면 지도 대신 할 일
 signal closed
 
 
@@ -74,6 +74,8 @@ func _unhandled_input(e: InputEvent) -> void:
 func go(k: String, args := {}) -> void:
 	U.hide_tip()
 	_drop()
+	if k == "title":
+		after = Callable()
 	var s := Screens.new()
 	s.main = self
 	s.kind = k
@@ -287,6 +289,12 @@ func _battle_done(won: bool) -> void:
 	await levelups()
 	toast("+%d" % g, DB.tex("items/icon_gold"))
 	Snd.play("coins")
+	if room == "boss" and fl <= int(DB.balance.floors):
+		# 여기서 저장돼도 막히지 않게 다음 층 지도부터 만든다
+		G.run.map = Calc.gen_map(fl + 1)
+		G.run.hero.hp = minf(G.st.hpmax, G.run.hero.hp + G.st.hpmax * 0.3)
+	if room == "boss" and fl > int(DB.balance.floors):
+		G.run.map.col = int(G.run.map.col) - 1
 	match room:
 		"boss": await loot([Calc.gen_item(mini(4, fl), Calc.roll_rarity("bossWeight"), "", G.worn_ids())])
 		"elite": await loot([Calc.gen_item(mini(4, fl), Calc.roll_rarity("eliteWeight"), "", G.worn_ids())])
@@ -299,15 +307,27 @@ func _battle_done(won: bool) -> void:
 		await forge(int(DB.items.forge.boss))
 	if room == "boss":
 		if fl > int(DB.balance.floors):
-			var out2 := G.finish(true)
-			go("heir", {"out": out2})
+			var win := func(): go("heir", {"out": G.finish(true)})
+			var e2 := Story.pick("after_final")
+			if e2.is_empty():
+				win.call()
+			else:
+				after = win
+				go("event", {"ev": e2})
 			return
-		G.run.map = Calc.gen_map(fl + 1)
-		G.run.hero.hp = minf(G.st.hpmax, G.run.hero.hp + G.st.hpmax * 0.3)
+		var e := Story.pick("after_boss_%d" % fl)
+		if not e.is_empty():
+			go("event", {"ev": e})
+			return
 	leave()
 
 
 func leave() -> void:
+	if after.is_valid():
+		var f := after
+		after = Callable()
+		f.call()
+		return
 	G.run.cleared = int(G.run.cleared) + 1
 	G.save()
 	go("map")
