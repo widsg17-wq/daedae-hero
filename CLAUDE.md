@@ -12,6 +12,7 @@
 - 검증 (커밋 전 모두): `godot --headless --path godot --import` → `godot --headless --path godot -- --test`(실패 0) → 봇 한 판 `-- --bot --fast --god --runs 1`(SCRIPT ERROR 없음) → 화면을 바꿨으면 `xvfb-run godot --path godot --rendering-driver opengl3 -- --bot --god --shots <폴더>`로 찍어 직접 본다. 스킬 구경은 `--give 스킬id,스킬id`.
 - 고돗 설치: GitHub 릴리스 4.5.1-stable (웹 내보내기는 `web_nothreads` 템플릿). push하면 Actions가 테스트·내보내기·배포까지 한다.
 - 전사만 개발한다(도적·마법사는 잠금).
+- 생성 그림이 새로 올라오면 `python3 godot/tools/sync_art.py`로 `godot/assets`에 가져온다. `src/`·`npm run gen-usage`·`sync-design` 관련 아래 규칙은 옛 버전 이야기다.
 
 ## 저장소 두 개
 - **코드 (공개)**: `widsg17-wq/daedae-hero` — 이 저장소. 게임 코드·에셋·빌드.
