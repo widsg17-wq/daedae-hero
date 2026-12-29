@@ -73,6 +73,9 @@ func _card(i: Dictionary, r: Rect2, cmp: Dictionary, col: Color) -> void:
 				t += "  ▲" if df > 0 else "  ▼"
 		U.label(body, t, Rect2(r.position.x + 30, y, r.size.x - 60, 26), 18, cc)
 		y += 27
+	U.icon(body, DB.tex("items/item_warhammer"), Rect2(r.position.x + 28, y + 2, 22, 22))
+	U.label(body, "+%d%%" % roundi(Calc.forge_rate(i) * 100), Rect2(r.position.x + 54, y, 200, 26), 16, U.DIM)
+	y += 27
 	var d := Calc.item_def(i)
 	if d.has("wtype"):
 		U.label(body, "[%s] %s" % [DB.items.weapons[d.wtype].name, DB.items.weapons[d.wtype].desc], Rect2(r.position.x + 30, y, r.size.x - 60, 44), 15, Color("bfe0ff"), HORIZONTAL_ALIGNMENT_LEFT, true)

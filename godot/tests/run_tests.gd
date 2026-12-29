@@ -73,6 +73,26 @@ func items() -> void:
 		var p1 := Calc.item_opts(it3)
 		ok(p0.keys().all(func(k): return p1[k] > p0[k]), "강화 한 번에 모든 수치가 오른다")
 		ok(Calc.item_power(it3) == 1.0, "고유 효과는 강화로 오르지 않는다")
+	for r in ["common", "rare", "epic", "legendary"]:
+		for i in 80:
+			var x := Calc.gen_item(1 + i % 4, r)
+			x.plus = i % 11
+			ok(x.opts.size() == (2 if r == "common" else 3), "능력치 줄 수 " + r)
+			var up := Calc.rank_up(x, G.run)
+			var im := Calc.imbue(x, G.run)
+			ok(up.is_empty() == (r == "legendary") and im.is_empty() == (r in ["epic", "legendary"]), "특수 강화 대상 " + r)
+			if not up.is_empty():
+				var o0 := Calc.item_opts(x)
+				var o1 := Calc.item_opts(up)
+				ok(o0.keys().all(func(k): return o1[k] > o0[k]) and up.opts.size() == 3, "등급 상승: 모든 능력치 증가 %s +%d %s %s" % [r, x.plus, o0, o1])
+				ok((Calc.item_fx(up).size() > 0) == (up.rarity in ["epic", "legendary"]), "등급 상승: 효과")
+			if not im.is_empty():
+				ok(im.rarity == "legendary" and im.opts == x.opts and Calc.item_fx(im).size() > 0 and Calc.forge_rate(im) == Calc.forge_rate(x), "전설 각인")
+				ok(Calc.item_fx(x).is_empty(), "원본은 그대로")
+	var gain := {}
+	for r in ["common", "rare", "epic", "legendary"]:
+		gain[r] = DB.items.rarity[r].forge
+	ok(gain.common > gain.rare and gain.rare > gain.epic and gain.epic >= gain.legendary, "낮은 등급일수록 강화 성장이 크다")
 	var w1 := Calc.gen_item(1, "common", "weapon")
 	var w2 := Calc.gen_item(1, "common", "weapon")
 	G.equip(w1)

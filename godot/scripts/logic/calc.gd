@@ -18,7 +18,7 @@ static func item_def(it: Dictionary) -> Dictionary:
 
 
 static func item_name(it: Dictionary) -> String:
-	return ("+%d " % int(it.plus) if int(it.plus) > 0 else "") + str(item_def(it).name)
+	return ("+%d " % int(it.plus) if int(it.plus) > 0 else "") + ("각인된 " if it.has("mark") else "") + str(item_def(it).name)
 
 
 static func roll_rarity(kind := "weight", floor_n := 1) -> String:
@@ -65,27 +65,97 @@ static func gen_item(floor_n: int, rarity := "", slot := "", exclude: Array = []
 		cand = by[by.keys().pick_random()]
 	var def: Dictionary = cand.pick_random()
 	var rd: Dictionary = DB.items.rarity[rarity]
-	var lines: Array = []
-	if def.has("opts"):
-		lines = def.opts.duplicate(true)
-	else:
-		lines = DB.items.slots[def.slot].base.duplicate(true)
-		var pool: Array = DB.items.slots[def.slot].random.duplicate(true)
-		pool.shuffle()
-		for i in mini(int(rd.randomOpts), pool.size()):
-			lines.append(pool[i])
+	# 능력치 줄 수: 일반 2, 희귀·에픽·전설 3
+	var lines: Array = def.opts.duplicate(true) if def.has("opts") else DB.items.slots[def.slot].base.duplicate(true)
+	_fill_lines(lines, def.slot, int(rd.lines))
 	var opts := {}
 	for l in lines:
 		for s in DB.items.substats:
 			if s.id == l.id:
-				var v: float = s.base * l.w * rd.mult * (1.0 + s.growth * (floor_n - 1)) * randf_range(0.9, 1.1)
-				opts[l.id] = opts.get(l.id, 0.0) + (snappedf(v, 0.001) if SPEC_PCT.has(l.id) else maxf(1.0, roundf(v)))
+				opts[l.id] = roll_line(l, rarity, floor_n)
 	return {"base": def.id, "slot": def.slot, "rarity": rarity, "opts": opts, "plus": 0, "floor": floor_n, "uid": randi()}
+
+
+static func _fill_lines(lines: Array, slot: String, n: int) -> void:
+	var pool: Array = DB.items.slots[slot].random.duplicate(true)
+	pool.shuffle()
+	for l in pool:
+		if lines.size() >= n:
+			return
+		if not lines.any(func(x): return x.id == l.id):
+			lines.append(l)
+
+
+static func roll_line(l: Dictionary, rarity: String, floor_n: int) -> float:
+	for s in DB.items.substats:
+		if s.id == l.id:
+			var v: float = s.base * l.w * DB.items.rarity[rarity].mult * (1.0 + s.growth * (floor_n - 1)) * randf_range(0.9, 1.1)
+			return snappedf(v, 0.001) if SPEC_PCT.has(l.id) else maxf(1.0, roundf(v))
+	return 0.0
+
+
+## 강화 한 단계당 능력치 증가 비율. 낮은 등급일수록 크다. 각인한 장비는 원래 등급의 비율을 간직한다
+static func forge_rate(it: Dictionary) -> float:
+	return it.get("grow", DB.items.rarity[it.rarity].forge)
+
+
+# ---------- 보스 특수 강화 ----------
+## 등급 상승: 모든 능력치가 다음 등급 배율로 오르고, 줄이 모자라면 채운다. 에픽·전설이 되면 그 등급의 효과가 붙는다
+static func rank_up(it: Dictionary, run: Dictionary) -> Dictionary:
+	var i := rarity_rank(it.rarity)
+	if i >= 3:
+		return {}
+	var to: String = ["common", "rare", "epic", "legendary"][i + 1]
+	var o: Dictionary = it.duplicate(true)
+	var k: float = DB.items.rarity[to].mult / DB.items.rarity[it.rarity].mult
+	for id in o.opts:
+		o.opts[id] = snappedf(o.opts[id] * k, 0.001) if SPEC_PCT.has(id) else maxf(o.opts[id] + 1.0, roundf(o.opts[id] * k))
+	o.rarity = to
+	o.erase("grow")
+	# 많이 강화한 장비도 등급이 오르면 반드시 더 세지도록(최소 +15%) 성장률을 맞춘다
+	if int(it.plus) > 0:
+		var need: float = ((1.0 + forge_rate(it) * it.plus) * 1.15 / k - 1.0) / it.plus
+		if need > forge_rate(o):
+			o.grow = need
+		var was := item_opts(it)
+		for id in was:
+			while item_opts(o)[id] <= was[id]:
+				o.opts[id] += 0.005 if SPEC_PCT.has(id) else 1.0
+	var lines: Array = o.opts.keys().map(func(x): return {"id": x, "w": 1.0})
+	var had := lines.size()
+	_fill_lines(lines, it.slot, int(DB.items.rarity[to].lines))
+	for l in lines.slice(had):
+		o.opts[l.id] = roll_line(l, to, int(it.floor))
+	if to in ["epic", "legendary"]:
+		o.fx = item_fx(it).duplicate(true) + pick_fx(it.slot, to, run)
+	return o
+
+
+## 전설 각인: 일반·희귀 장비에 전설 효과를 붙여 전설로. 능력치는 그대로지만 강화 성장률을 간직한다
+static func imbue(it: Dictionary, run: Dictionary) -> Dictionary:
+	if rarity_rank(it.rarity) > 1:
+		return {}
+	var o: Dictionary = it.duplicate(true)
+	o.grow = forge_rate(it)
+	o.rarity = "legendary"
+	o.mark = true
+	o.fx = pick_fx(it.slot, "legendary", run)
+	return o
+
+
+## 같은 부위의 이름 있는 장비에서 효과를 가져온다. 배운 스킬에 맞는 것을 우선
+static func pick_fx(slot: String, rarity: String, run: Dictionary) -> Array:
+	var all: Array = DB.items.named.filter(func(n): return n.rarity == rarity and n.slot == slot)
+	var own: Dictionary = run.hero.skills
+	var fit: Array = all.filter(func(n): return n.fx.all(func(f):
+		var sk: String = f.get("skill", DB.branch_skill.get(f.get("id", ""), "*"))
+		return sk == "*" or own.has(sk)))
+	return (all if fit.is_empty() else fit).pick_random().fx.duplicate(true)
 
 
 static func item_opts(it: Dictionary) -> Dictionary:
 	var out := {}
-	var k: float = 1.0 + DB.items.forge.optPer * it.plus
+	var k: float = 1.0 + forge_rate(it) * it.plus
 	for o in it.opts:
 		var v: float = it.opts[o] * k
 		# 작은 정수 수치도 강화 한 번에 최소 1은 오른다
@@ -98,7 +168,7 @@ static func item_power(it: Dictionary) -> float:
 
 
 static func item_fx(it: Dictionary) -> Array:
-	return item_def(it).get("fx", [])
+	return it.get("fx", item_def(it).get("fx", []))
 
 
 static func item_price(it: Dictionary) -> int:

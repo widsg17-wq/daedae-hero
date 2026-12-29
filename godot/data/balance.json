@@ -30,11 +30,12 @@
   "kill": 1.0
  },
  "mob": {
-  "hp": 2.0,
-  "dmg": 0.55,
+  "hp": 2.2,
+  "dmg": 0.75,
   "col": 2.0,
   "speed": 1.1,
-  "max_alive": 90
+  "max_alive": 90,
+  "pierce": 0.35
  },
  "drop_chance": 0.2,
  "gold": {
@@ -42,6 +43,6 @@
   "clear": 10
  },
  "soul_kill": 0.035,
- "boss_hp": 1.7,
+ "boss_hp": 2.2,
  "boss_minions": 12
 }

@@ -98,6 +98,13 @@ func _overlay(o: Node) -> void:
 		else:
 			o.sel(c2.pick_random())
 			o.go()
+	elif p == "ascend.gd":
+		await shot("ascend")
+		if not is_instance_valid(o) or not o.is_inside_tree():
+			return
+		var ks: Array = o.plans.keys().filter(func(k): return not o.plans[k][1].is_empty())
+		o.slot = ks.pick_random()
+		o.take(0 if not o.plans[o.slot][0].is_empty() and randf() < 0.5 else 1)
 	elif p == "loot.gd":
 		await shot("loot_" + o.it.rarity)
 		if not is_instance_valid(o) or not o.is_inside_tree():

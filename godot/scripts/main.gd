@@ -187,6 +187,16 @@ func loot(items: Array) -> void:
 	G.save()
 
 
+## 보스 특수 강화. 올릴 장비가 없으면 건너뛴다
+func ascend() -> void:
+	if not G.run.hero.equip.values().any(func(i): return i != null and i.rarity != "legendary"):
+		return
+	var a = load("res://scripts/ui/ascend.gd").new()
+	a.main = self
+	await _open(a)
+	G.save()
+
+
 ## 강화 창을 열고 남은 횟수를 돌려준다. paid면 한 번마다 금화
 func forge(n: int, paid := false) -> int:
 	if G.worn_ids().is_empty():
@@ -285,6 +295,7 @@ func _battle_done(won: bool) -> void:
 			if randf() < DB.balance.drop_chance or (fl == 1 and int(G.run.cleared) == 0):
 				await loot([G.roll_item("common" if int(G.run.cleared) == 0 else "", "weapon" if int(G.run.cleared) == 0 else "")])
 	if room == "boss" and fl <= int(DB.balance.floors):
+		await ascend()
 		await forge(int(DB.items.forge.boss))
 	if room == "boss":
 		if fl > int(DB.balance.floors):

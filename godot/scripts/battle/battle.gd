@@ -1104,7 +1104,8 @@ func hero_hit(v: float, src: Enemy = null, dodge := true) -> bool:
 		fx.num(hero_pos + Vector2(0, -26), "회피", Color("bfe8ff"), 8)
 		return false
 	iframe = 0.28
-	v = maxf(1.0, (v - G.st.def) * G.st.taken)
+	# 방어력으로 다 막지는 못한다: 맞은 피해의 일부는 항상 들어온다
+	v = maxf(1.0, maxf(v * DB.balance.mob.pierce, v - G.st.def) * G.st.taken)
 	stats.taken += v
 	# 전사: 맞으면 분노가 차오른다
 	if rage_gap <= 0.0:

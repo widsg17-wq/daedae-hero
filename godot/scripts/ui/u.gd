@@ -158,6 +158,7 @@ static func item_tip(it: Dictionary, price := -1) -> String:
 	var o := Calc.item_opts(it)
 	for k in o:
 		t += Calc.opt_text(k, o[k]) + "\n"
+	t += c("강화당 +%d%%" % roundi(Calc.forge_rate(it) * 100), DIM) + "\n"
 	if d.has("wtype"):
 		t += c("[%s] %s" % [DB.items.weapons[d.wtype].name, DB.items.weapons[d.wtype].desc], Color("bfe0ff")) + "\n"
 	for f in Calc.item_fx(it):
