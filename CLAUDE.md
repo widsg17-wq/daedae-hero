@@ -3,6 +3,16 @@
 이 저장소는 **Claude가 혼자 개발하는** 게임이다. 오너(준호)는 가끔 플레이해 보고 기획만 고친다.
 매 회차는 기억 없이 새로 시작하므로, 아래 절차와 문서가 유일한 연속성이다.
 
+## 🎮 고돗으로 이전 (오너 2026-12-29) — 아래 규칙보다 먼저 읽을 것
+- 게임은 이제 **`godot/`(Godot 4.5.1, GDScript)**에서 개발한다. `src/`의 Phaser 버전은 옛 기획 보관용 — 고치지 않는다.
+- 주소: 새 버전 `https://widsg17-wq.github.io/daedae-hero/godot/`, 옛 버전은 `/daedae-hero/`.
+- 구조: `godot/data/*.json`(스킬·아이템·적·이벤트·밸런스 표) / `scripts/logic`(순수 계산) / `scripts/auto`(DB·상태 G·소리) / `scripts/battle`(전투·이펙트) / `scripts/ui`(화면) / `tests`·`tools/bot.gd`.
+- **스킬·가지·장비 효과는 데이터의 `fx` 목록(op)으로 표현**하고 `Calc.compile`이 합쳐 `Battle`이 실행한다. 새 효과는 op를 추가하고 테스트가 그 효과를 실제로 써 보게 한다.
+- 스킬 원본은 오너의 스킬 트리 편집기(기획 저장소 `docs/SKILLTREE.md` 주소). 오너가 "스킬 트리 반영해"라고 하면 편집기 → `godot/data/skills.json`. `npm run sync-design`은 옛 버전에만 쓰인다.
+- 검증 (커밋 전 모두): `godot --headless --path godot --import` → `godot --headless --path godot -- --test`(실패 0) → 봇 한 판 `-- --bot --fast --god --runs 1`(SCRIPT ERROR 없음) → 화면을 바꿨으면 `xvfb-run godot --path godot --rendering-driver opengl3 -- --bot --god --shots <폴더>`로 찍어 직접 본다. 스킬 구경은 `--give 스킬id,스킬id`.
+- 고돗 설치: GitHub 릴리스 4.5.1-stable (웹 내보내기는 `web_nothreads` 템플릿). push하면 Actions가 테스트·내보내기·배포까지 한다.
+- 전사만 개발한다(도적·마법사는 잠금).
+
 ## 저장소 두 개
 - **코드 (공개)**: `widsg17-wq/daedae-hero` — 이 저장소. 게임 코드·에셋·빌드.
 - **기획 (비공개)**: `widsg17-wq/daedae-hero-design` — `GDD.md`(목차·판 구조·지도·적), 분야별 기획 `docs/STORY.md`(스토리·연출) `docs/SKILLTREE.md`(스킬 트리) `docs/HERITAGE.md`(헤리티지·계승) `docs/ITEMS.md`(아이템 라이브러리) `docs/CORE.md`(스탯·계산식 코어) `docs/EVENTS.md`(이벤트·인카운터) `docs/ENEMIES.md`(적·보스), `TASKS.md`(작업 목록), `PROGRESS.md`(회차 기록), `ASSETS.md`(에셋 규칙).

@@ -26,6 +26,31 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Godot (캐시)
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.5.1-web
+      - if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/4.5.1-stable
+          D=~/.local/share/godot/export_templates/4.5.1.stable
+          mkdir -p ~/godot $D
+          curl -fsSL -o /tmp/g.zip $B/Godot_v4.5.1-stable_linux.x86_64.zip && unzip -qo /tmp/g.zip -d ~/godot
+          mv ~/godot/Godot_v4.5.1-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/t.tpz $B/Godot_v4.5.1-stable_export_templates.tpz
+          unzip -qoj /tmp/t.tpz templates/web_nothreads_release.zip templates/web_nothreads_debug.zip templates/version.txt -d $D
+      - name: Godot 테스트·웹 내보내기
+        run: |
+          ~/godot/godot --headless --path godot --import
+          timeout 300 ~/godot/godot --headless --path godot -- --test
+          mkdir -p godot/build/web dist/godot
+          ~/godot/godot --headless --path godot --export-release Web
+          test -s godot/build/web/index.pck
+          cp godot/build/web/* dist/godot/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

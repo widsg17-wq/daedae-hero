@@ -1,0 +1,1965 @@
+[
+ {
+  "id": "warrior_0c12s",
+  "name": "휘두르기",
+  "kind": "active",
+  "role": "gen",
+  "form": "arc",
+  "icon": "slash",
+  "tags": [
+   "근접",
+   "범위"
+  ],
+  "cast": 1.0,
+  "cd": 0,
+  "cost": 0,
+  "gain": 3,
+  "base": 10,
+  "perLv": 5,
+  "scale": 2,
+  "range": 46,
+  "req": {},
+  "x": 0,
+  "y": 0,
+  "desc": "무기를 휘둘러 피해를 입힘",
+  "levelUp": "피해 +5, 범위 증가",
+  "p": {
+   "angle": 130
+  },
+  "branches": [
+   {
+    "id": "aug_vk2bw",
+    "name": "검기",
+    "parent": "",
+    "tags": [
+     "투사체"
+    ],
+    "desc": "휘두른 방향으로 범위만큼의 검기가 날아간다",
+    "fx": [
+     {
+      "op": "wave",
+      "n": 1,
+      "dmg": 0.6
+     }
+    ]
+   },
+   {
+    "id": "aug_o7w4w",
+    "name": "분노회복",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "적중한 적 하나당 분노 1 회복",
+    "fx": [
+     {
+      "op": "gain_hit",
+      "v": 1
+     }
+    ]
+   },
+   {
+    "id": "aug_63o76",
+    "name": "퍼져나가는 검기",
+    "parent": "aug_vk2bw",
+    "tags": [
+     "투사체"
+    ],
+    "desc": "검기가 세 방향으로 나간다",
+    "fx": [
+     {
+      "op": "wave",
+      "n": 2,
+      "dmg": 0
+     }
+    ]
+   },
+   {
+    "id": "aug_m6051",
+    "name": "화염 휘두르기",
+    "parent": "",
+    "tags": [
+     "화상",
+     "지속피해"
+    ],
+    "desc": "적중한 적에게 화상",
+    "fx": [
+     {
+      "op": "status",
+      "s": "burn",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "sw_bleed",
+    "name": "벌어진 상처",
+    "parent": "",
+    "tags": [
+     "출혈",
+     "지속피해"
+    ],
+    "desc": "50% 확률로 출혈",
+    "fx": [
+     {
+      "op": "status",
+      "s": "bleed",
+      "chance": 0.5,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "sw_third",
+    "name": "세 박자",
+    "parent": "",
+    "tags": [
+     "연계"
+    ],
+    "desc": "세 번째 휘두르기마다 사방을 베는 회오리가 터진다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "nova",
+      "every": 3,
+      "dmg": 1.4,
+      "r": 62
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_charge",
+  "name": "돌진 베기",
+  "kind": "active",
+  "role": "gen",
+  "form": "dash",
+  "icon": "bladeWhirl",
+  "tags": [
+   "근접",
+   "이동"
+  ],
+  "cast": 0.25,
+  "cd": 2.6,
+  "cost": 0,
+  "gain": 10,
+  "base": 16,
+  "perLv": 7,
+  "scale": 2.2,
+  "range": 120,
+  "req": {
+   "warrior_0c12s": 2
+  },
+  "x": 310,
+  "y": -120,
+  "desc": "앞으로 돌진하며 지나간 적을 모두 벤다",
+  "levelUp": "피해 +7, 거리 증가",
+  "p": {
+   "w": 26
+  },
+  "branches": [
+   {
+    "id": "ch_para",
+    "name": "감전 돌진",
+    "parent": "",
+    "tags": [
+     "마비"
+    ],
+    "desc": "벤 적을 마비시킨다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "para",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "ch_gain",
+    "name": "사냥의 흥분",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "벤 적 하나당 분노 2 회복",
+    "fx": [
+     {
+      "op": "gain_hit",
+      "v": 2
+     }
+    ]
+   },
+   {
+    "id": "ch_blast",
+    "name": "종착점",
+    "parent": "",
+    "tags": [
+     "범위",
+     "기절"
+    ],
+    "desc": "돌진이 끝난 자리에 충격이 터져 기절시킨다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "quake",
+      "dmg": 0.9,
+      "r": 44,
+      "at": "hero",
+      "status": [
+       "stun",
+       1.0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ch_blast2",
+    "name": "초토화",
+    "parent": "ch_blast",
+    "tags": [
+     "화상"
+    ],
+    "desc": "충격 자리에 불길이 남는다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "fire",
+      "dmg": 0.25,
+      "r": 40,
+      "at": "hero",
+      "t": 3
+     }
+    ]
+   },
+   {
+    "id": "ch_twice",
+    "name": "되돌아 베기",
+    "parent": "",
+    "tags": [
+     "연계"
+    ],
+    "desc": "35% 확률로 재사용 대기시간이 바로 돌아온다",
+    "fx": [
+     {
+      "op": "reset",
+      "chance": 0.35
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_axe",
+  "name": "도끼 투척",
+  "kind": "active",
+  "role": "gen",
+  "form": "throw",
+  "icon": "dagger",
+  "tags": [
+   "투사체"
+  ],
+  "cast": 0.4,
+  "cd": 0.9,
+  "cost": 0,
+  "gain": 5,
+  "base": 13,
+  "perLv": 6,
+  "scale": 1.8,
+  "range": 190,
+  "req": {
+   "warrior_0c12s": 2
+  },
+  "x": 310,
+  "y": 120,
+  "desc": "도끼를 던진다. 끝까지 날아간 도끼는 되돌아오며 한 번 더 벤다",
+  "levelUp": "피해 +6",
+  "p": {},
+  "branches": [
+   {
+    "id": "ax_multi",
+    "name": "쌍도끼",
+    "parent": "",
+    "tags": [
+     "투사체"
+    ],
+    "desc": "도끼를 두 자루 더 던진다 (추가 도끼 피해 60%)",
+    "fx": [
+     {
+      "op": "proj",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": "ax_frost",
+    "name": "서리 도끼",
+    "parent": "",
+    "tags": [
+     "동상"
+    ],
+    "desc": "맞은 적에게 동상을 쌓는다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "frost",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "ax_bleed",
+    "name": "톱니날",
+    "parent": "",
+    "tags": [
+     "출혈",
+     "지속피해"
+    ],
+    "desc": "맞은 적이 출혈을 일으킨다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "bleed",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "ax_shard",
+    "name": "파편 폭발",
+    "parent": "ax_bleed",
+    "tags": [
+     "투사체"
+    ],
+    "desc": "도끼가 되돌아오기 직전 사방으로 파편을 뿌린다",
+    "fx": [
+     {
+      "op": "apex",
+      "form": "shards",
+      "n": 8,
+      "dmg": 0.45
+     }
+    ]
+   },
+   {
+    "id": "ax_catch",
+    "name": "받아 던지기",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "돌아온 도끼를 받으면 분노 4 회복",
+    "fx": [
+     {
+      "op": "catch",
+      "v": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_cry",
+  "name": "전투 함성",
+  "kind": "auto",
+  "role": "gen",
+  "form": "cry",
+  "icon": "lastPrayer",
+  "tags": [
+   "함성",
+   "범위"
+  ],
+  "cast": 0,
+  "cd": 9,
+  "cost": 0,
+  "gain": 22,
+  "base": 6,
+  "perLv": 3,
+  "scale": 0.8,
+  "range": 90,
+  "req": {
+   "warrior_0c12s": 4
+  },
+  "x": 620,
+  "y": -330,
+  "desc": "주변을 밀쳐내고 분노를 채운다. 6초간 주는 피해 +15%",
+  "levelUp": "분노 회복 +1, 피해 증가",
+  "p": {},
+  "branches": [
+   {
+    "id": "cr_vuln",
+    "name": "위협의 함성",
+    "parent": "",
+    "tags": [
+     "취약"
+    ],
+    "desc": "함성에 닿은 적은 취약해져 받는 피해가 늘어난다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "vuln",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "cr_frost",
+    "name": "얼어붙은 포효",
+    "parent": "",
+    "tags": [
+     "동상"
+    ],
+    "desc": "함성에 닿은 적에게 동상 3단계",
+    "fx": [
+     {
+      "op": "status",
+      "s": "frost",
+      "chance": 1,
+      "n": 3
+     }
+    ]
+   },
+   {
+    "id": "cr_quake",
+    "name": "대지의 메아리",
+    "parent": "",
+    "tags": [
+     "범위",
+     "연계"
+    ],
+    "desc": "함성이 끝나면 세 겹의 지진파가 퍼진다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "rings",
+      "dmg": 1.6,
+      "r": 110,
+      "n": 3,
+      "at": "hero"
+     }
+    ]
+   },
+   {
+    "id": "cr_heal",
+    "name": "승리의 함성",
+    "parent": "",
+    "tags": [
+     "회복"
+    ],
+    "desc": "함성에 닿은 적 하나당 HP 0.5% 회복 (최대 6%)",
+    "fx": [
+     {
+      "op": "heal_hit",
+      "v": 0.005,
+      "cap": 0.06
+     }
+    ]
+   },
+   {
+    "id": "cr_speed",
+    "name": "전장의 열기",
+    "parent": "cr_vuln",
+    "tags": [
+     "강화"
+    ],
+    "desc": "함성 뒤 6초간 시전 속도 +25%",
+    "fx": [
+     {
+      "op": "buff",
+      "key": "speed",
+      "v": 0.25,
+      "t": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "warrior_2b0nj",
+  "name": "휘두르기 강화",
+  "kind": "active",
+  "role": "spend",
+  "form": "arc",
+  "icon": "flameSlash",
+  "tags": [
+   "근접",
+   "범위"
+  ],
+  "cast": 0.4,
+  "cd": 2,
+  "cost": 10,
+  "gain": 0,
+  "base": 30,
+  "perLv": 12,
+  "scale": 4.2,
+  "range": 78,
+  "req": {
+   "warrior_0c12s": 5
+  },
+  "x": 310,
+  "y": 0,
+  "desc": "분노를 실어 넓고 무겁게 휘두른다",
+  "levelUp": "피해 +12, 범위 증가",
+  "p": {
+   "angle": 210
+  },
+  "branches": [
+   {
+    "id": "pw_over",
+    "name": "분노 폭주",
+    "parent": "",
+    "tags": [
+     "과충전"
+    ],
+    "desc": "분노 20을 더 태워 피해 +90%, 범위 +25% (모자라면 보통으로)",
+    "fx": [
+     {
+      "op": "over",
+      "cost": 20,
+      "dmg": 0.9,
+      "area": 0.25
+     }
+    ]
+   },
+   {
+    "id": "pw_exec",
+    "name": "처형",
+    "parent": "",
+    "tags": [
+     "처형"
+    ],
+    "desc": "HP 35% 이하인 적에게 피해 2배",
+    "fx": [
+     {
+      "op": "exec",
+      "hp": 0.35,
+      "v": 1
+     }
+    ]
+   },
+   {
+    "id": "pw_echo",
+    "name": "여파",
+    "parent": "",
+    "tags": [
+     "연계"
+    ],
+    "desc": "0.35초 뒤 같은 자리를 60% 피해로 한 번 더 벤다",
+    "fx": [
+     {
+      "op": "echo",
+      "dmg": 0.6,
+      "delay": 0.35
+     }
+    ]
+   },
+   {
+    "id": "pw_wave",
+    "name": "거대한 검기",
+    "parent": "",
+    "tags": [
+     "투사체"
+    ],
+    "desc": "넓은 검기가 적을 꿰뚫고 나아간다",
+    "fx": [
+     {
+      "op": "wave",
+      "n": 1,
+      "dmg": 0.7
+     }
+    ]
+   },
+   {
+    "id": "pw_bleed",
+    "name": "깊은 상처",
+    "parent": "",
+    "tags": [
+     "출혈",
+     "지속피해"
+    ],
+    "desc": "출혈을 2번 겹쳐 입힌다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "bleed",
+      "chance": 1,
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": "pw_refund",
+    "name": "끝없는 분노",
+    "parent": "pw_exec",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "이 스킬로 처치하면 분노 4 회복",
+    "fx": [
+     {
+      "op": "gain_kill",
+      "v": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_slam",
+  "name": "대지 강타",
+  "kind": "active",
+  "role": "spend",
+  "form": "slam",
+  "icon": "earthSplit",
+  "tags": [
+   "범위",
+   "강타"
+  ],
+  "cast": 0.6,
+  "cd": 1.2,
+  "cost": 25,
+  "gain": 0,
+  "base": 48,
+  "perLv": 18,
+  "scale": 5.5,
+  "range": 64,
+  "req": {
+   "warrior_2b0nj": 3
+  },
+  "x": 620,
+  "y": 0,
+  "desc": "땅을 내리쳐 앞쪽 넓은 원에 큰 피해",
+  "levelUp": "피해 +18, 범위 증가",
+  "p": {},
+  "branches": [
+   {
+    "id": "sl_after",
+    "name": "여진",
+    "parent": "",
+    "tags": [
+     "둔화",
+     "연계"
+    ],
+    "desc": "갈라진 땅이 적을 둔화시키다가 1.2초 뒤 더 넓게 터진다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "aftershock",
+      "dmg": 0.8,
+      "r": 88,
+      "delay": 1.2,
+      "status": [
+       "slow",
+       1.0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sl_stun",
+    "name": "뇌진탕",
+    "parent": "",
+    "tags": [
+     "기절"
+    ],
+    "desc": "60% 확률로 기절",
+    "fx": [
+     {
+      "op": "status",
+      "s": "stun",
+      "chance": 0.6,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "sl_shard",
+    "name": "솟구치는 바위",
+    "parent": "",
+    "tags": [
+     "투사체"
+    ],
+    "desc": "바위 파편 10개가 사방으로 튄다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "shards",
+      "n": 10,
+      "dmg": 0.4
+     }
+    ]
+   },
+   {
+    "id": "sl_lava",
+    "name": "용암 강타",
+    "parent": "",
+    "tags": [
+     "화상",
+     "지속피해"
+    ],
+    "desc": "내리친 자리에 용암이 3초간 끓는다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "fire",
+      "dmg": 0.3,
+      "r": 56,
+      "t": 3
+     }
+    ]
+   },
+   {
+    "id": "sl_over",
+    "name": "산 무너뜨리기",
+    "parent": "sl_stun",
+    "tags": [
+     "과충전"
+    ],
+    "desc": "분노 25를 더 태워 피해 +100%, 범위 +35%",
+    "fx": [
+     {
+      "op": "over",
+      "cost": 25,
+      "dmg": 1.0,
+      "area": 0.35
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_whirl",
+  "name": "소용돌이",
+  "kind": "active",
+  "role": "spend",
+  "form": "spin",
+  "icon": "spin",
+  "tags": [
+   "근접",
+   "범위",
+   "지속시전"
+  ],
+  "cast": 0,
+  "cd": 0,
+  "cost": 4,
+  "gain": 0,
+  "base": 13,
+  "perLv": 5,
+  "scale": 1.55,
+  "range": 58,
+  "req": {
+   "warrior_2b0nj": 3
+  },
+  "x": 620,
+  "y": -120,
+  "desc": "누르고 있는 동안 돌면서 이동한다. 0.25초마다 분노를 쓴다",
+  "levelUp": "피해 +5, 범위 증가",
+  "p": {},
+  "branches": [
+   {
+    "id": "wh_blades",
+    "name": "칼바람",
+    "parent": "",
+    "tags": [
+     "투사체"
+    ],
+    "desc": "돌 때마다 칼날 두 개가 날아간다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "shards",
+      "n": 2,
+      "dmg": 0.7,
+      "at": "hero",
+      "spin": 1
+     }
+    ]
+   },
+   {
+    "id": "wh_pull",
+    "name": "빨아들이기",
+    "parent": "",
+    "tags": [
+     "제어"
+    ],
+    "desc": "주변 적을 끌어당기고 둔화시킨다",
+    "fx": [
+     {
+      "op": "pull",
+      "v": 60
+     },
+     {
+      "op": "status",
+      "s": "slow",
+      "chance": 0.5,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "wh_bleed",
+    "name": "피의 폭풍",
+    "parent": "",
+    "tags": [
+     "출혈",
+     "지속피해"
+    ],
+    "desc": "40% 확률로 출혈",
+    "fx": [
+     {
+      "op": "status",
+      "s": "bleed",
+      "chance": 0.4,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "wh_frost",
+    "name": "눈보라",
+    "parent": "wh_pull",
+    "tags": [
+     "동상"
+    ],
+    "desc": "25% 확률로 동상을 쌓는다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "frost",
+      "chance": 0.25,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "wh_kill",
+    "name": "멈추지 않는 칼",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "처치할 때마다 분노 3 회복",
+    "fx": [
+     {
+      "op": "gain_kill",
+      "v": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_leap",
+  "name": "도약 강타",
+  "kind": "active",
+  "role": "spend",
+  "form": "leap",
+  "icon": "shadowBlade",
+  "tags": [
+   "이동",
+   "범위",
+   "강타"
+  ],
+  "cast": 0.5,
+  "cd": 5,
+  "cost": 18,
+  "gain": 0,
+  "base": 40,
+  "perLv": 15,
+  "scale": 4.6,
+  "range": 60,
+  "req": {
+   "w_charge": 4
+  },
+  "x": 620,
+  "y": -225,
+  "desc": "커서 위치로 뛰어올라 내려찍는다. 공중에서는 맞지 않는다",
+  "levelUp": "피해 +15, 범위 증가",
+  "p": {},
+  "branches": [
+   {
+    "id": "lp_para",
+    "name": "벼락 착지",
+    "parent": "",
+    "tags": [
+     "마비",
+     "연쇄"
+    ],
+    "desc": "착지 지점에서 번개가 6명에게 튀며 마비시킨다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "chain",
+      "n": 6,
+      "dmg": 0.5,
+      "status": [
+       "para",
+       1.0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lp_meteor",
+    "name": "운석 낙하",
+    "parent": "",
+    "tags": [
+     "화상"
+    ],
+    "desc": "불타며 떨어져 화상을 입히고 불길을 남긴다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "burn",
+      "chance": 1.0,
+      "n": 1
+     },
+     {
+      "op": "trigger",
+      "form": "fire",
+      "dmg": 0.25,
+      "r": 48,
+      "t": 3
+     }
+    ]
+   },
+   {
+    "id": "lp_twice",
+    "name": "연속 도약",
+    "parent": "",
+    "tags": [
+     "이동"
+    ],
+    "desc": "처치에 성공하면 재사용 대기시간이 바로 돌아온다",
+    "fx": [
+     {
+      "op": "reset_kill"
+     }
+    ]
+   },
+   {
+    "id": "lp_stun",
+    "name": "짓누르기",
+    "parent": "",
+    "tags": [
+     "기절"
+    ],
+    "desc": "맞은 적 모두 기절",
+    "fx": [
+     {
+      "op": "status",
+      "s": "stun",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "lp_over",
+    "name": "유성우",
+    "parent": "lp_meteor",
+    "tags": [
+     "과충전",
+     "연계"
+    ],
+    "desc": "분노 20을 더 태워 불타는 바위 5개가 뒤따라 떨어진다",
+    "fx": [
+     {
+      "op": "over",
+      "cost": 20,
+      "dmg": 0.3,
+      "area": 0,
+      "trig": {
+       "form": "meteors",
+       "n": 5,
+       "dmg": 0.8,
+       "r": 40
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_fissure",
+  "name": "대지 가르기",
+  "kind": "active",
+  "role": "spend",
+  "form": "fissure",
+  "icon": "meteor",
+  "tags": [
+   "범위",
+   "강타"
+  ],
+  "cast": 0.6,
+  "cd": 2.5,
+  "cost": 30,
+  "gain": 0,
+  "base": 55,
+  "perLv": 20,
+  "scale": 6,
+  "range": 210,
+  "req": {
+   "w_slam": 3
+  },
+  "x": 930,
+  "y": 0,
+  "desc": "앞으로 길게 땅이 갈라지며 순서대로 터진다",
+  "levelUp": "피해 +20, 길이 증가",
+  "p": {
+   "w": 30
+  },
+  "branches": [
+   {
+    "id": "fi_three",
+    "name": "세 갈래 균열",
+    "parent": "",
+    "tags": [
+     "범위"
+    ],
+    "desc": "균열이 세 갈래로 뻗는다 (추가 갈래 피해 60%)",
+    "fx": [
+     {
+      "op": "lines",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": "fi_lava",
+    "name": "화산 균열",
+    "parent": "",
+    "tags": [
+     "화상",
+     "지속피해"
+    ],
+    "desc": "갈라진 틈에서 용암이 솟는다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "burn",
+      "chance": 1.0,
+      "n": 1
+     },
+     {
+      "op": "trigger",
+      "form": "fireline",
+      "dmg": 0.2,
+      "t": 2.5
+     }
+    ]
+   },
+   {
+    "id": "fi_ice",
+    "name": "빙하 균열",
+    "parent": "",
+    "tags": [
+     "동상"
+    ],
+    "desc": "얼음 균열이 동상을 2단계 쌓는다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "frost",
+      "chance": 1,
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": "fi_return",
+    "name": "되감기는 균열",
+    "parent": "",
+    "tags": [
+     "연계"
+    ],
+    "desc": "균열이 끝에서 되돌아오며 70% 피해로 다시 터진다",
+    "fx": [
+     {
+      "op": "back",
+      "dmg": 0.7
+     }
+    ]
+   },
+   {
+    "id": "fi_over",
+    "name": "대륙 분할",
+    "parent": "fi_three",
+    "tags": [
+     "과충전"
+    ],
+    "desc": "분노 30을 더 태워 피해 +80%, 폭 +50%",
+    "fx": [
+     {
+      "op": "over",
+      "cost": 30,
+      "dmg": 0.8,
+      "area": 0.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_rupture",
+  "name": "파열",
+  "kind": "active",
+  "role": "spend",
+  "form": "rupture",
+  "icon": "bloodOath",
+  "tags": [
+   "출혈",
+   "범위"
+  ],
+  "cast": 0.35,
+  "cd": 3,
+  "cost": 20,
+  "gain": 0,
+  "base": 20,
+  "perLv": 9,
+  "scale": 2.6,
+  "range": 120,
+  "req": {
+   "w_axe": 4
+  },
+  "x": 620,
+  "y": 120,
+  "desc": "주변 적의 출혈을 한꺼번에 터뜨린다. 남은 출혈 피해의 2배를 즉시 입힌다",
+  "levelUp": "피해 +9, 범위 증가",
+  "p": {},
+  "branches": [
+   {
+    "id": "ru_boom",
+    "name": "피의 폭발",
+    "parent": "",
+    "tags": [
+     "범위"
+    ],
+    "desc": "출혈 중이던 적이 터지며 옆의 적에게도 피해",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "burst",
+      "dmg": 0.8,
+      "r": 40,
+      "need": "bleed"
+     }
+    ]
+   },
+   {
+    "id": "ru_heal",
+    "name": "흡혈",
+    "parent": "",
+    "tags": [
+     "회복"
+    ],
+    "desc": "출혈을 터뜨린 적 하나당 HP 0.8% 회복 (최대 8%)",
+    "fx": [
+     {
+      "op": "heal_hit",
+      "v": 0.008,
+      "cap": 0.08,
+      "need": "bleed"
+     }
+    ]
+   },
+   {
+    "id": "ru_spread",
+    "name": "번지는 상처",
+    "parent": "",
+    "tags": [
+     "출혈",
+     "지속피해"
+    ],
+    "desc": "터뜨린 뒤 다시 출혈을 2번 겹친다",
+    "fx": [
+     {
+      "op": "post",
+      "s": "bleed",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": "ru_rage",
+    "name": "피 냄새",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "출혈을 터뜨린 적 하나당 분노 2 회복 (최대 20)",
+    "fx": [
+     {
+      "op": "gain_hit",
+      "v": 2,
+      "need": "bleed",
+      "cap": 20
+     }
+    ]
+   },
+   {
+    "id": "ru_over",
+    "name": "대학살",
+    "parent": "ru_boom",
+    "tags": [
+     "과충전"
+    ],
+    "desc": "분노 25를 더 태워 피해 +80%, 범위 +40%",
+    "fx": [
+     {
+      "op": "over",
+      "cost": 25,
+      "dmg": 0.8,
+      "area": 0.4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_hammer",
+  "name": "선조의 망치",
+  "kind": "auto",
+  "role": "spend",
+  "form": "hammer",
+  "icon": "stat_atk",
+  "tags": [
+   "강타",
+   "범위",
+   "소환"
+  ],
+  "cast": 0,
+  "cd": 4,
+  "cost": 12,
+  "gain": 0,
+  "base": 34,
+  "perLv": 13,
+  "scale": 3.6,
+  "range": 42,
+  "req": {
+   "w_cry": 3
+  },
+  "x": 930,
+  "y": -330,
+  "desc": "가장 붐비는 곳에 선조의 망치가 떨어진다",
+  "levelUp": "피해 +13",
+  "p": {},
+  "branches": [
+   {
+    "id": "hm_twin",
+    "name": "쌍둥이 망치",
+    "parent": "",
+    "tags": [
+     "연계"
+    ],
+    "desc": "다른 무리에 망치가 하나 더 떨어진다 (피해 70%)",
+    "fx": [
+     {
+      "op": "count",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "hm_bolt",
+    "name": "벼락 망치",
+    "parent": "",
+    "tags": [
+     "마비",
+     "연쇄"
+    ],
+    "desc": "번개가 5명에게 튀며 마비시킨다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "chain",
+      "n": 5,
+      "dmg": 0.4,
+      "status": [
+       "para",
+       1.0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "hm_stun",
+    "name": "종 울리기",
+    "parent": "",
+    "tags": [
+     "기절"
+    ],
+    "desc": "맞은 적 50% 기절",
+    "fx": [
+     {
+      "op": "status",
+      "s": "stun",
+      "chance": 0.5,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "hm_fire",
+    "name": "달군 모루",
+    "parent": "",
+    "tags": [
+     "화상"
+    ],
+    "desc": "맞은 적에게 화상",
+    "fx": [
+     {
+      "op": "status",
+      "s": "burn",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "hm_rage",
+    "name": "선조의 격려",
+    "parent": "hm_stun",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "4명 이상 맞히면 분노 12 회복",
+    "fx": [
+     {
+      "op": "gain_multi",
+      "n": 4,
+      "v": 12
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_skin",
+  "name": "강철 피부",
+  "kind": "auto",
+  "role": "util",
+  "form": "skin",
+  "icon": "stat_def",
+  "tags": [
+   "방어"
+  ],
+  "cast": 0,
+  "cd": 14,
+  "cost": 0,
+  "gain": 0,
+  "base": 0,
+  "perLv": 0,
+  "scale": 0,
+  "range": 60,
+  "req": {
+   "w_cry": 3
+  },
+  "x": 930,
+  "y": -430,
+  "desc": "HP가 70% 아래면 최대 HP 20%의 보호막을 두른다 (6초)",
+  "levelUp": "보호막 +1%",
+  "p": {},
+  "branches": [
+   {
+    "id": "is_thorn",
+    "name": "가시 갑옷",
+    "parent": "",
+    "tags": [
+     "반격"
+    ],
+    "desc": "보호막이 있는 동안 때린 적에게 피해를 되돌려준다",
+    "fx": [
+     {
+      "op": "thorns",
+      "dmg": 2.5
+     }
+    ]
+   },
+   {
+    "id": "is_boom",
+    "name": "파편 방출",
+    "parent": "",
+    "tags": [
+     "범위"
+    ],
+    "desc": "보호막이 끝나거나 깨질 때 폭발한다",
+    "fx": [
+     {
+      "op": "shield_end",
+      "dmg": 5,
+      "r": 80,
+      "status": [
+       "stun",
+       1.0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "is_rage",
+    "name": "고통 삼키기",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "보호막이 막은 타격마다 분노 6 추가 회복",
+    "fx": [
+     {
+      "op": "shield_rage",
+      "v": 6
+     }
+    ]
+   },
+   {
+    "id": "is_frost",
+    "name": "얼음 갑옷",
+    "parent": "is_thorn",
+    "tags": [
+     "동상"
+    ],
+    "desc": "때린 적에게 동상 2단계",
+    "fx": [
+     {
+      "op": "thorn_status",
+      "s": "frost",
+      "n": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_totem",
+  "name": "지진 토템",
+  "kind": "auto",
+  "role": "spend",
+  "form": "totem",
+  "icon": "kind_action",
+  "tags": [
+   "소환",
+   "범위",
+   "강타"
+  ],
+  "cast": 0,
+  "cd": 8,
+  "cost": 20,
+  "gain": 0,
+  "base": 16,
+  "perLv": 7,
+  "scale": 2,
+  "range": 72,
+  "req": {
+   "w_hammer": 2,
+   "w_slam": 3
+  },
+  "x": 1240,
+  "y": -225,
+  "desc": "토템을 세운다. 5초 동안 0.8초마다 주변을 내리찍는다",
+  "levelUp": "피해 +7",
+  "p": {},
+  "branches": [
+   {
+    "id": "to_slow",
+    "name": "진흙 땅",
+    "parent": "",
+    "tags": [
+     "둔화"
+    ],
+    "desc": "맞은 적을 둔화시킨다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "slow",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "to_para",
+    "name": "번개 토템",
+    "parent": "",
+    "tags": [
+     "마비"
+    ],
+    "desc": "35% 확률로 마비",
+    "fx": [
+     {
+      "op": "status",
+      "s": "para",
+      "chance": 0.35,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "to_two",
+    "name": "형제 토템",
+    "parent": "",
+    "tags": [
+     "소환"
+    ],
+    "desc": "토템을 두 개 세운다",
+    "fx": [
+     {
+      "op": "count",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "to_rage",
+    "name": "분노의 북소리",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "토템이 찍을 때마다 분노 3 회복",
+    "fx": [
+     {
+      "op": "pulse_rage",
+      "v": 3
+     }
+    ]
+   },
+   {
+    "id": "to_end",
+    "name": "토템 붕괴",
+    "parent": "to_slow",
+    "tags": [
+     "연계"
+    ],
+    "desc": "사라질 때 크게 무너지며 3배 피해",
+    "fx": [
+     {
+      "op": "final",
+      "dmg": 3,
+      "r": 110
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_pain",
+  "name": "고통의 분노",
+  "kind": "passive",
+  "role": "gen",
+  "form": "passive",
+  "icon": "stat_hp",
+  "tags": [
+   "자원회복",
+   "반격"
+  ],
+  "cast": 0,
+  "cd": 0,
+  "cost": 0,
+  "gain": 0,
+  "base": 0,
+  "perLv": 0,
+  "scale": 0,
+  "range": 0,
+  "req": {
+   "warrior_0c12s": 1
+  },
+  "x": 310,
+  "y": 240,
+  "desc": "맞았을 때 회복하는 분노 +3",
+  "levelUp": "피격 분노 +1",
+  "p": {},
+  "branches": [
+   {
+    "id": "pn_counter",
+    "name": "되갚기",
+    "parent": "",
+    "tags": [
+     "반격",
+     "범위"
+    ],
+    "desc": "맞으면 주변에 반격파 (0.6초에 한 번)",
+    "fx": [
+     {
+      "op": "counter",
+      "dmg": 2.2,
+      "r": 58
+     }
+    ]
+   },
+   {
+    "id": "pn_mad",
+    "name": "광기",
+    "parent": "",
+    "tags": [
+     "강화"
+    ],
+    "desc": "분노 70 이상이면 시전 속도 +20%, 이동 속도 +15%",
+    "fx": [
+     {
+      "op": "highrage",
+      "at": 70,
+      "speed": 0.2,
+      "move": 0.15
+     }
+    ]
+   },
+   {
+    "id": "pn_blood",
+    "name": "피의 갈증",
+    "parent": "",
+    "tags": [
+     "회복"
+    ],
+    "desc": "분노를 쓰는 스킬이 적중하면 HP 0.3% 회복 (최대 3%)",
+    "fx": [
+     {
+      "op": "spend_heal",
+      "v": 0.003,
+      "cap": 0.03
+     }
+    ]
+   },
+   {
+    "id": "pn_last",
+    "name": "벼랑 끝",
+    "parent": "pn_mad",
+    "tags": [
+     "강화"
+    ],
+    "desc": "HP 40% 이하일 때 주는 피해 +40%, 피격 분노 2배",
+    "fx": [
+     {
+      "op": "lowhp",
+      "at": 0.4,
+      "dmg": 0.4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_wound",
+  "name": "상처 후비기",
+  "kind": "passive",
+  "role": "util",
+  "form": "passive",
+  "icon": "stat_dmgPct",
+  "tags": [
+   "지속피해"
+  ],
+  "cast": 0,
+  "cd": 0,
+  "cost": 0,
+  "gain": 0,
+  "base": 0,
+  "perLv": 0,
+  "scale": 0,
+  "range": 0,
+  "req": {
+   "w_rupture": 2
+  },
+  "x": 930,
+  "y": 120,
+  "desc": "상태이상에 걸린 적에게 주는 피해 +12%",
+  "levelUp": "피해 +2%",
+  "p": {},
+  "branches": [
+   {
+    "id": "wo_long",
+    "name": "곪은 상처",
+    "parent": "",
+    "tags": [
+     "지속피해"
+    ],
+    "desc": "출혈·화상 피해 +40%",
+    "fx": [
+     {
+      "op": "status_power",
+      "s": "bleed",
+      "v": 0.4
+     },
+     {
+      "op": "status_power",
+      "s": "burn",
+      "v": 0.4
+     }
+    ]
+   },
+   {
+    "id": "wo_spread",
+    "name": "전염",
+    "parent": "",
+    "tags": [
+     "출혈",
+     "화상"
+    ],
+    "desc": "출혈·화상에 걸린 적이 죽으면 주변으로 옮는다",
+    "fx": [
+     {
+      "op": "contagion",
+      "r": 60
+     }
+    ]
+   },
+   {
+    "id": "wo_ice",
+    "name": "얼음 깨기",
+    "parent": "",
+    "tags": [
+     "동상"
+    ],
+    "desc": "얼어붙은 적이 죽으면 얼음 파편이 터진다",
+    "fx": [
+     {
+      "op": "shatter",
+      "dmg": 0.25,
+      "r": 60
+     }
+    ]
+   },
+   {
+    "id": "wo_shock",
+    "name": "정전기",
+    "parent": "",
+    "tags": [
+     "마비",
+     "연쇄"
+    ],
+    "desc": "마비된 적을 때리면 20% 확률로 번개가 옆으로 튄다",
+    "fx": [
+     {
+      "op": "static",
+      "chance": 0.2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_berserk",
+  "name": "광전사의 격노",
+  "kind": "active",
+  "role": "spend",
+  "form": "berserk",
+  "icon": "stat_str",
+  "tags": [
+   "강화"
+  ],
+  "cast": 0.3,
+  "cd": 30,
+  "cost": 50,
+  "gain": 0,
+  "base": 0,
+  "perLv": 0,
+  "scale": 0,
+  "range": 0,
+  "req": {
+   "w_whirl": 4,
+   "w_pain": 3
+  },
+  "x": 930,
+  "y": -120,
+  "desc": "8초간 주는 피해 +50%, 시전 속도 +30%, 맞아도 밀리지 않는다",
+  "levelUp": "피해 증가 +5%",
+  "p": {},
+  "branches": [
+   {
+    "id": "be_free",
+    "name": "끓는 피",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "격노 동안 초당 분노 8 회복",
+    "fx": [
+     {
+      "op": "b_regen",
+      "v": 8
+     }
+    ]
+   },
+   {
+    "id": "be_long",
+    "name": "꺼지지 않는 불",
+    "parent": "",
+    "tags": [
+     "강화"
+    ],
+    "desc": "처치할 때마다 격노 0.3초 연장 (최대 +8초)",
+    "fx": [
+     {
+      "op": "b_extend",
+      "v": 0.3,
+      "cap": 8
+     }
+    ]
+   },
+   {
+    "id": "be_nova",
+    "name": "폭발하는 격노",
+    "parent": "",
+    "tags": [
+     "범위",
+     "화상"
+    ],
+    "desc": "시작할 때 주변을 불태우는 폭발",
+    "fx": [
+     {
+      "op": "b_nova",
+      "dmg": 9,
+      "r": 110,
+      "status": [
+       "burn",
+       1.0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "be_life",
+    "name": "불사의 의지",
+    "parent": "be_long",
+    "tags": [
+     "회복"
+    ],
+    "desc": "격노 동안 HP가 1 아래로 내려가지 않는다",
+    "fx": [
+     {
+      "op": "b_undying"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_god",
+  "name": "천벌의 망치",
+  "kind": "active",
+  "role": "spend",
+  "form": "god",
+  "icon": "stat_dmgRed",
+  "tags": [
+   "강타",
+   "범위"
+  ],
+  "cast": 0.9,
+  "cd": 9,
+  "cost": 60,
+  "gain": 0,
+  "base": 170,
+  "perLv": 60,
+  "scale": 17,
+  "range": 110,
+  "req": {
+   "w_fissure": 3,
+   "w_hammer": 3
+  },
+  "x": 1550,
+  "y": -120,
+  "desc": "하늘에서 거대한 망치가 떨어진다. 가운데일수록 아프다",
+  "levelUp": "피해 +60, 범위 증가",
+  "p": {},
+  "branches": [
+   {
+    "id": "go_stun",
+    "name": "신의 심판",
+    "parent": "",
+    "tags": [
+     "기절",
+     "취약"
+    ],
+    "desc": "맞은 적을 기절시키고 취약하게 만든다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "stun",
+      "chance": 1.0,
+      "n": 1
+     },
+     {
+      "op": "status",
+      "s": "vuln",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "go_bolt",
+    "name": "번개 세례",
+    "parent": "",
+    "tags": [
+     "마비",
+     "연쇄"
+    ],
+    "desc": "번개가 12명에게 튀며 마비시킨다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "chain",
+      "n": 12,
+      "dmg": 0.35,
+      "status": [
+       "para",
+       1.0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "go_ring",
+    "name": "세상 울리기",
+    "parent": "",
+    "tags": [
+     "범위",
+     "연계"
+    ],
+    "desc": "망치 뒤로 지진파 세 겹이 퍼진다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "rings",
+      "dmg": 0.35,
+      "r": 200,
+      "n": 3
+     }
+    ]
+   },
+   {
+    "id": "go_refund",
+    "name": "신의 총애",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "처치할 때마다 분노 5 회복",
+    "fx": [
+     {
+      "op": "gain_kill",
+      "v": 5
+     }
+    ]
+   },
+   {
+    "id": "go_over",
+    "name": "종말",
+    "parent": "go_stun",
+    "tags": [
+     "과충전"
+    ],
+    "desc": "남은 분노를 전부 태워 1당 피해 +2%",
+    "fx": [
+     {
+      "op": "overall",
+      "v": 0.02
+     }
+    ]
+   }
+  ]
+ }
+]

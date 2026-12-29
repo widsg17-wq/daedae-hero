@@ -1,0 +1,1732 @@
+{
+ "substats": [
+  {
+   "id": "hp",
+   "name": "최대 체력",
+   "unit": "수치",
+   "base": 12,
+   "growth": 0.8,
+   "calc": "add",
+   "desc": "최대 HP +"
+  },
+  {
+   "id": "def",
+   "name": "방어력",
+   "unit": "수치",
+   "base": 1,
+   "growth": 0.8,
+   "calc": "add",
+   "desc": "받는 피해를 한 대당 절대치로 감소 (최소 1은 받음)"
+  },
+  {
+   "id": "evade",
+   "name": "회피율",
+   "unit": "%",
+   "base": 0.02,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "민첩 회피와 곱연산: 1 − (1−민첩 회피)×Π(1−장비 회피), 최대 75%"
+  },
+  {
+   "id": "cdr",
+   "name": "재사용 대기시간 감소",
+   "unit": "%",
+   "base": 0.03,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "쿨다운 × Π(1−값)"
+  },
+  {
+   "id": "castRed",
+   "name": "시전 시간 감소",
+   "unit": "%",
+   "base": 0.03,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "액션 동작·자동 시전 캐스팅 시간 × Π(1−값)"
+  },
+  {
+   "id": "dmgPct",
+   "name": "피해량",
+   "unit": "%",
+   "base": 0.04,
+   "growth": 0.4,
+   "calc": "mul",
+   "desc": "주는 피해 × Π(1+값)"
+  },
+  {
+   "id": "dmgRed",
+   "name": "피해 감소",
+   "unit": "%",
+   "base": 0.03,
+   "growth": 0.3,
+   "calc": "mul",
+   "desc": "받는 피해 × Π(1−값), 최대 80%"
+  },
+  {
+   "id": "atk",
+   "name": "공격력",
+   "unit": "수치",
+   "base": 2,
+   "growth": 1,
+   "calc": "add",
+   "desc": "스킬 피해 계산에서 주스탯(힘·민첩·지능)에 더해지는 수치 — 모든 스킬에 들어가므로 비싸다"
+  },
+  {
+   "id": "moveSpd",
+   "name": "이동 속도",
+   "unit": "%",
+   "base": 0.04,
+   "growth": 0.2,
+   "calc": "add",
+   "desc": "이동 속도 +"
+  }
+ ],
+ "rarity": {
+  "common": {
+   "name": "일반",
+   "weight": 50,
+   "bossWeight": 0,
+   "eliteWeight": 0,
+   "mult": 1,
+   "randomOpts": 0,
+   "effectMult": 0,
+   "priceMult": 1
+  },
+  "rare": {
+   "name": "희귀",
+   "weight": 30,
+   "bossWeight": 0,
+   "eliteWeight": 60,
+   "mult": 1.6,
+   "randomOpts": 1,
+   "effectMult": 0,
+   "priceMult": 2
+  },
+  "epic": {
+   "name": "에픽",
+   "weight": 15,
+   "bossWeight": 75,
+   "eliteWeight": 32,
+   "mult": 2.4,
+   "randomOpts": 0,
+   "effectMult": 1,
+   "priceMult": 4
+  },
+  "legendary": {
+   "name": "전설",
+   "weight": 5,
+   "bossWeight": 25,
+   "eliteWeight": 8,
+   "mult": 3.5,
+   "randomOpts": 0,
+   "effectMult": 1.3,
+   "priceMult": 8
+  }
+ },
+ "forge": {
+  "attempts": 3,
+  "optPer": 0.15,
+  "effectPer": 0.2,
+  "shopChance": 0.3,
+  "shopPrice": 60,
+  "steps": [
+   {
+    "to": 1,
+    "success": 1,
+    "destroy": 0
+   },
+   {
+    "to": 2,
+    "success": 0.9,
+    "destroy": 0
+   },
+   {
+    "to": 3,
+    "success": 0.8,
+    "destroy": 0
+   },
+   {
+    "to": 4,
+    "success": 0.7,
+    "destroy": 0
+   },
+   {
+    "to": 5,
+    "success": 0.6,
+    "destroy": 0
+   },
+   {
+    "to": 6,
+    "success": 0.5,
+    "destroy": 0.05
+   },
+   {
+    "to": 7,
+    "success": 0.4,
+    "destroy": 0.1
+   },
+   {
+    "to": 8,
+    "success": 0.35,
+    "destroy": 0.15
+   },
+   {
+    "to": 9,
+    "success": 0.3,
+    "destroy": 0.2
+   },
+   {
+    "to": 10,
+    "success": 0.25,
+    "destroy": 0.25
+   }
+  ]
+ },
+ "slots": {
+  "weapon": {
+   "name": "무기",
+   "base": [
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ]
+  },
+  "helmet": {
+   "name": "투구",
+   "base": [
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ]
+  },
+  "chest": {
+   "name": "상의",
+   "base": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "dmgRed",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ]
+  },
+  "legs": {
+   "name": "하의",
+   "base": [
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ]
+  },
+  "gloves": {
+   "name": "장갑",
+   "base": [
+    {
+     "id": "def",
+     "w": 0.5
+    }
+   ],
+   "random": [
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ]
+  },
+  "boots": {
+   "name": "장화",
+   "base": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "evade",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ]
+  },
+  "ring": {
+   "name": "반지",
+   "base": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ]
+  },
+  "amulet": {
+   "name": "목걸이",
+   "base": [
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "random": [
+    {
+     "id": "dmgRed",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ]
+  }
+ },
+ "weapons": {
+  "sword": {
+   "name": "검",
+   "desc": "시전 속도 +15%",
+   "mods": {
+    "speed": 0.15
+   }
+  },
+  "axe": {
+   "name": "도끼",
+   "desc": "직접 타격이 25% 확률로 출혈",
+   "mods": {
+    "status": [
+     "bleed",
+     0.25
+    ]
+   }
+  },
+  "hammer": {
+   "name": "망치",
+   "desc": "피해 +20%, 범위 +15%, 시전 속도 −10%, 8% 확률로 기절",
+   "mods": {
+    "dmg": 0.2,
+    "area": 0.15,
+    "speed": -0.1,
+    "status": [
+     "stun",
+     0.08
+    ]
+   }
+  }
+ },
+ "bases": [
+  {
+   "id": "rusty_sword",
+   "name": "녹슨 검",
+   "slot": "weapon",
+   "wtype": "sword"
+  },
+  {
+   "id": "longsword",
+   "name": "장검",
+   "slot": "weapon",
+   "wtype": "sword"
+  },
+  {
+   "id": "greatsword",
+   "name": "대검",
+   "slot": "weapon",
+   "wtype": "sword"
+  },
+  {
+   "id": "hatchet",
+   "name": "손도끼",
+   "slot": "weapon",
+   "wtype": "axe"
+  },
+  {
+   "id": "warhammer",
+   "name": "전쟁 망치",
+   "slot": "weapon",
+   "wtype": "hammer"
+  },
+  {
+   "id": "leather_cap",
+   "name": "가죽 모자",
+   "slot": "helmet"
+  },
+  {
+   "id": "iron_helm",
+   "name": "철투구",
+   "slot": "helmet"
+  },
+  {
+   "id": "leather_vest",
+   "name": "가죽 조끼",
+   "slot": "chest"
+  },
+  {
+   "id": "chainmail",
+   "name": "사슬 갑옷",
+   "slot": "chest"
+  },
+  {
+   "id": "leather_pants",
+   "name": "가죽 바지",
+   "slot": "legs"
+  },
+  {
+   "id": "greaves",
+   "name": "철 각반",
+   "slot": "legs"
+  },
+  {
+   "id": "leather_gloves",
+   "name": "가죽 장갑",
+   "slot": "gloves"
+  },
+  {
+   "id": "gauntlets",
+   "name": "건틀릿",
+   "slot": "gloves"
+  },
+  {
+   "id": "leather_boots",
+   "name": "가죽 장화",
+   "slot": "boots"
+  },
+  {
+   "id": "iron_boots",
+   "name": "철 장화",
+   "slot": "boots"
+  },
+  {
+   "id": "plain_ring",
+   "name": "반지",
+   "slot": "ring"
+  },
+  {
+   "id": "gem_ring",
+   "name": "보석 반지",
+   "slot": "ring"
+  },
+  {
+   "id": "pendant",
+   "name": "펜던트",
+   "slot": "amulet"
+  },
+  {
+   "id": "bone_necklace",
+   "name": "뼈 목걸이",
+   "slot": "amulet"
+  }
+ ],
+ "named": [
+  {
+   "id": "order_sword",
+   "name": "기사단의 장검",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "근접",
+     "stat": "speed",
+     "v": 0.18
+    }
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "giant_blade",
+   "name": "거인의 대검",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "근접",
+     "stat": "area",
+     "v": 0.2
+    }
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "bloody_hatchet",
+   "name": "피에 젖은 손도끼",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.3
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "출혈",
+     "stat": "dmg",
+     "v": 0.3
+    }
+   ],
+   "wtype": "axe"
+  },
+  {
+   "id": "earth_hammer",
+   "name": "대지의 망치",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.6
+    },
+    {
+     "id": "def",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "강타",
+     "stat": "dmg",
+     "v": 0.28
+    }
+   ],
+   "wtype": "hammer"
+  },
+  {
+   "id": "knight_helm",
+   "name": "기사의 투구",
+   "rarity": "epic",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.5
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "함성",
+     "stat": "area",
+     "v": 0.35
+    }
+   ]
+  },
+  {
+   "id": "berserker_helm",
+   "name": "광전사의 투구",
+   "rarity": "epic",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "근접",
+     "stat": "dmg",
+     "v": 0.2
+    }
+   ]
+  },
+  {
+   "id": "guard_mail",
+   "name": "근위병의 사슬 갑옷",
+   "rarity": "epic",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "def",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "범위",
+     "stat": "area",
+     "v": 0.12
+    }
+   ]
+  },
+  {
+   "id": "thorn_armor",
+   "name": "가시 갑옷",
+   "rarity": "epic",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.4
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "반격",
+     "stat": "dmg",
+     "v": 0.5
+    }
+   ]
+  },
+  {
+   "id": "plate_greaves",
+   "name": "판금 각반",
+   "rarity": "epic",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.6
+    },
+    {
+     "id": "hp",
+     "w": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "강타",
+     "stat": "area",
+     "v": 0.2
+    }
+   ]
+  },
+  {
+   "id": "gladiator_greaves",
+   "name": "투사의 각반",
+   "rarity": "epic",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "이동",
+     "stat": "dmg",
+     "v": 0.35
+    }
+   ]
+  },
+  {
+   "id": "smith_gauntlets",
+   "name": "대장장이 건틀릿",
+   "rarity": "epic",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "화상",
+     "stat": "dmg",
+     "v": 0.3
+    }
+   ]
+  },
+  {
+   "id": "brawler_gloves",
+   "name": "격투가의 장갑",
+   "rarity": "epic",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 0.8
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "근접",
+     "stat": "speed",
+     "v": 0.15
+    }
+   ]
+  },
+  {
+   "id": "ironclad_boots",
+   "name": "무쇠 장화",
+   "rarity": "epic",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 0.8
+    },
+    {
+     "id": "def",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "강타",
+     "stat": "speed",
+     "v": 0.18
+    }
+   ]
+  },
+  {
+   "id": "charger_boots",
+   "name": "돌격병의 장화",
+   "rarity": "epic",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "이동",
+     "stat": "area",
+     "v": 0.3
+    }
+   ]
+  },
+  {
+   "id": "might_ring",
+   "name": "힘의 반지",
+   "rarity": "epic",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "범위",
+     "stat": "dmg",
+     "v": 0.15
+    }
+   ]
+  },
+  {
+   "id": "wrath_ring",
+   "name": "분노의 반지",
+   "rarity": "epic",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "투사체",
+     "stat": "dmg",
+     "v": 0.3
+    }
+   ]
+  },
+  {
+   "id": "guardian_amulet",
+   "name": "수호 목걸이",
+   "rarity": "epic",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.4
+    },
+    {
+     "id": "dmgRed",
+     "w": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "소환",
+     "stat": "dmg",
+     "v": 0.35
+    }
+   ]
+  },
+  {
+   "id": "skull_amulet",
+   "name": "해골 목걸이",
+   "rarity": "epic",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 0.8
+    },
+    {
+     "id": "atk",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "투사체",
+     "stat": "area",
+     "v": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dragonslayer",
+   "name": "용살자의 검",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.6
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "warrior_0c12s",
+     "desc": "휘두르기가 검기를 하나 더 날린다",
+     "fx": [
+      {
+       "op": "wave",
+       "n": 1,
+       "dmg": 0.6
+      }
+     ]
+    },
+    {
+     "op": "branch",
+     "id": "aug_vk2bw",
+     "v": 0.6
+    }
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "first_hero_sword",
+   "name": "첫 용사의 검",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "warrior_2b0nj",
+     "desc": "휘두르기 강화가 한 번 더 벤다 (피해 70%)",
+     "fx": [
+      {
+       "op": "echo",
+       "dmg": 0.7,
+       "delay": 0.2
+      }
+     ]
+    }
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "mountain_cleaver",
+   "name": "산을 가르는 대검",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_fissure",
+     "desc": "대지 가르기가 두 갈래 더 뻗는다",
+     "fx": [
+      {
+       "op": "lines",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_fissure",
+     "v": 0.35
+    }
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "executioner_axe",
+   "name": "마왕성 처형도끼",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.8
+    },
+    {
+     "id": "dmgPct",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "vs",
+     "s": "bleed",
+     "v": 0.35
+    },
+    {
+     "op": "status_power",
+     "s": "bleed",
+     "v": 0.5
+    }
+   ],
+   "wtype": "axe"
+  },
+  {
+   "id": "thunder_hammer",
+   "name": "천둥 망치",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 2
+    },
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "on_status",
+     "s": "stun",
+     "form": "chain",
+     "n": 4,
+     "dmg": 1.5,
+     "status": [
+      "para",
+      1.0
+     ]
+    },
+    {
+     "op": "vs",
+     "s": "para",
+     "v": 0.25
+    }
+   ],
+   "wtype": "hammer"
+  },
+  {
+   "id": "crownless_helm",
+   "name": "왕관 없는 왕의 투구",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 2
+    },
+    {
+     "id": "hp",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_cry",
+     "desc": "전투 함성이 적을 기절시킨다",
+     "fx": [
+      {
+       "op": "status",
+       "s": "stun",
+       "chance": 1.0,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_cry",
+     "v": 0.5
+    }
+   ]
+  },
+  {
+   "id": "blood_crown",
+   "name": "피의 왕관",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.5
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "vs",
+     "s": "any",
+     "v": 0.2
+    },
+    {
+     "op": "rage_hit",
+     "v": 4
+    }
+   ]
+  },
+  {
+   "id": "ancestor_helm",
+   "name": "선조의 투구",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_hammer",
+     "desc": "선조의 망치가 하나 더 떨어진다",
+     "fx": [
+      {
+       "op": "count",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "skill",
+     "skill": "w_totem",
+     "desc": "토템이 하나 더 선다",
+     "fx": [
+      {
+       "op": "count",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dragonscale",
+   "name": "용비늘 갑옷",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 2
+    },
+    {
+     "id": "def",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "status_power",
+     "s": "burn",
+     "v": 0.6
+    },
+    {
+     "op": "on_status",
+     "s": "burn",
+     "form": "burst",
+     "n": 0,
+     "dmg": 0.8,
+     "r": 36,
+     "chance": 0.25
+    }
+   ]
+  },
+  {
+   "id": "martyr_armor",
+   "name": "순교자의 갑옷",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 2.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "rage_hit",
+     "v": 6
+    },
+    {
+     "op": "skill",
+     "skill": "w_pain",
+     "desc": "되갚기가 없어도 맞으면 반격파가 나간다",
+     "fx": [
+      {
+       "op": "counter",
+       "dmg": 1.6,
+       "r": 64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first_hero_plate",
+   "name": "첫 용사의 갑주",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.6
+    },
+    {
+     "id": "def",
+     "w": 1.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "all_branch",
+     "skill": "*",
+     "v": 0.2
+    }
+   ]
+  },
+  {
+   "id": "giant_greaves",
+   "name": "거인의 각반",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 2
+    },
+    {
+     "id": "hp",
+     "w": 1.5
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_slam",
+     "desc": "대지 강타 뒤 여진이 한 번 더 터진다",
+     "fx": [
+      {
+       "op": "trigger",
+       "form": "aftershock",
+       "dmg": 0.7,
+       "r": 96,
+       "delay": 0.7,
+       "status": [
+        "slow",
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "op": "branch",
+     "id": "sl_after",
+     "v": 0.6
+    }
+   ]
+  },
+  {
+   "id": "warfield_greaves",
+   "name": "피의 전장 각반",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.4
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_whirl",
+     "desc": "소용돌이가 30% 확률로 출혈을 일으킨다",
+     "fx": [
+      {
+       "op": "status",
+       "s": "bleed",
+       "chance": 0.3,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_whirl",
+     "v": 0.4
+    }
+   ]
+  },
+  {
+   "id": "giant_fist",
+   "name": "거인의 주먹",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "def",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "vs",
+     "s": "stun",
+     "v": 0.5
+    },
+    {
+     "op": "status_power",
+     "s": "stun",
+     "v": 0.5
+    }
+   ]
+  },
+  {
+   "id": "slaughter_gauntlets",
+   "name": "학살자의 건틀릿",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_rupture",
+     "desc": "파열이 적을 취약하게 만든다",
+     "fx": [
+      {
+       "op": "status",
+       "s": "vuln",
+       "chance": 1.0,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_rupture",
+     "v": 0.4
+    }
+   ]
+  },
+  {
+   "id": "earthstride",
+   "name": "대지를 딛는 장화",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1
+    },
+    {
+     "id": "def",
+     "w": 1.6
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_leap",
+     "desc": "도약 강타가 착지 지점에 여진을 남긴다",
+     "fx": [
+      {
+       "op": "trigger",
+       "form": "aftershock",
+       "dmg": 0.8,
+       "r": 80,
+       "delay": 0.8,
+       "status": [
+        "slow",
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "op": "branch",
+     "id": "lp_meteor",
+     "v": 0.5
+    }
+   ]
+  },
+  {
+   "id": "war_hooves",
+   "name": "전쟁의 발굽",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_charge",
+     "desc": "돌진 베기가 적을 얼린다 (동상 3단계)",
+     "fx": [
+      {
+       "op": "status",
+       "s": "frost",
+       "chance": 1.0,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "op": "vs",
+     "s": "frost",
+     "v": 0.3
+    }
+   ]
+  },
+  {
+   "id": "king_seal",
+   "name": "왕의 인장",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.4
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "status_power",
+     "s": "vuln",
+     "v": 0.6
+    },
+    {
+     "op": "cost",
+     "v": -0.15
+    }
+   ]
+  },
+  {
+   "id": "ruin_ring",
+   "name": "파멸의 반지",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.8
+    },
+    {
+     "id": "atk",
+     "w": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "op": "over",
+     "v": 0.35
+    }
+   ]
+  },
+  {
+   "id": "bloodpact_ring",
+   "name": "혈맹의 반지",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "vs",
+     "s": "slow",
+     "v": 0.25
+    },
+    {
+     "op": "vs",
+     "s": "frost",
+     "v": 0.25
+    },
+    {
+     "op": "status_power",
+     "s": "frost",
+     "v": 0.5
+    }
+   ]
+  },
+  {
+   "id": "demon_heart",
+   "name": "마왕의 심장",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_berserk",
+     "desc": "광전사의 격노가 시작될 때 주변이 폭발한다",
+     "fx": [
+      {
+       "op": "b_nova",
+       "dmg": 10,
+       "r": 130,
+       "status": [
+        "burn",
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_berserk",
+     "v": 0.4
+    }
+   ]
+  },
+  {
+   "id": "ancestors_charm",
+   "name": "선조들의 부적",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.8
+    },
+    {
+     "id": "dmgRed",
+     "w": 1.4
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_axe",
+     "desc": "도끼를 한 자루 더 던진다",
+     "fx": [
+      {
+       "op": "proj",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_axe",
+     "v": 0.4
+    }
+   ]
+  },
+  {
+   "id": "first_oath",
+   "name": "첫 번째 맹세",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.4
+    },
+    {
+     "id": "atk",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_god",
+     "desc": "천벌의 망치가 불타는 땅을 남긴다",
+     "fx": [
+      {
+       "op": "trigger",
+       "form": "fire",
+       "dmg": 0.12,
+       "r": 100,
+       "t": 4
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_god",
+     "v": 0.4
+    }
+   ]
+  }
+ ]
+}

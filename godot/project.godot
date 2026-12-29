@@ -1,0 +1,32 @@
+config_version=5
+
+[application]
+config/name="대대손손 용사"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://assets/icons/icon_skill_slash.png"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.08, 0.07, 0.12, 1)
+
+[autoload]
+DB="*res://scripts/auto/db.gd"
+G="*res://scripts/auto/game.gd"
+Snd="*res://scripts/auto/snd.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[gui]
+theme/custom_font="res://assets/fonts/Galmuri11.ttf"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=3
+textures/vram_compression/import_etc2_astc=false
+environment/defaults/default_clear_color=Color(0.08, 0.07, 0.12, 1)
