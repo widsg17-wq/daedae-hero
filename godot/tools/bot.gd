@@ -76,6 +76,8 @@ func _overlay(o: Node) -> void:
 				for i in o.left():
 					o.picks[["str", "str", "str", "dex", "int"].pick_random()] += 1
 				o._stat_ok()
+			"move":
+				o._take(arg("--move", o.cards.pick_random()))
 			"skill":
 				# 새 스킬과 분노를 쓰는 스킬을 우선
 				var best: String = o.cards.pick_random()
@@ -87,7 +89,7 @@ func _overlay(o: Node) -> void:
 			"branch":
 				var c := Calc.branch_choices(o.branch_for, G.run)
 				G.add_branch(o.branch_for, c.pick_random())
-				o._next()
+				o._to_move()
 	elif p == "forge.gd":
 		await shot("forge_paid" if o.paid else "forge")
 		if not is_instance_valid(o) or not o.is_inside_tree():
@@ -243,6 +245,8 @@ func _showcase() -> void:
 		h.skills[id] = {"lv": 4, "br": DB.skills[id].branches.map(func(x): return x.id)}
 		if DB.skills[id].kind == "auto":
 			h.auto.append(id)
+		elif DB.skills[id].kind == "move":
+			h.move = id
 		elif DB.skills[id].kind == "active":
 			h.act[0 if DB.skills[id].role == "gen" else 1] = id
 	G.run.map = Calc.gen_map(int(arg("--floor", "2")))
@@ -279,6 +283,11 @@ func _play(b: Battle, dt: float) -> void:
 		G.run.hero.hp = G.st.hpmax
 	if arg("--give") != "":
 		b.add_rage(40 * dt)
+		if arg("--dodge") != "":
+			b.in_l = false
+			b.in_r = false
+			b.in_space = fmod(bt, 1.0) < 0.3
+			b.stock.clear()
 		if bt > 2.0:
 			shot("show%03d" % int(bt * 5.0))
 		if bt > 14.0:
@@ -325,5 +334,9 @@ func _think(b: Battle) -> void:
 		mv += c.normalized() * 0.5
 	b.in_move = mv.normalized() if mv.length() > 0.1 else Vector2.ZERO
 	var r: String = G.run.hero.act[1]
+	b.in_space = not b.space_was and push.length() > (0.9 if G.run.hero.hp < G.st.hpmax * 0.45 else 1.5)
+	for w2 in b.ground.list:
+		if w2.k == "warn" and w2.pos.distance_to(b.hero_pos) < w2.r and w2.t > w2.dur * 0.6:
+			b.in_space = not b.space_was
 	b.in_l = nd < reach + 25
 	b.in_r = r != "" and nd < 90 and G.run.hero.rage >= G.compiled[r].cost + (12 if DB.skills[r].form == "spin" and not b.spinning else 0) and b.cds.get(r, 0.0) <= 0

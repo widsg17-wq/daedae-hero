@@ -176,6 +176,7 @@ func arena(ids: Array, br := true, setup := Callable()) -> Battle:
 		match DB.skills[id].kind:
 			"active": h.act[1] = id
 			"auto": h.auto.append(id)
+			"move": h.move = id
 	if setup.is_valid():
 		setup.call(h)
 	G.refresh()
@@ -204,6 +205,7 @@ func sim(b: Battle, sec: float) -> void:
 			b.in_aim = b.enemies[0].position
 		b.in_r = true
 		b.in_l = true
+		b.in_space = i % 12 == 0
 		if i % 20 == 0:
 			b.add_rage(60)
 		b.step(1.0 / 30.0)
@@ -217,7 +219,7 @@ func skills() -> void:
 				if s.role == "gen" and s.kind == "active":
 					h.act = [id, ""])
 			sim(b, 7.0)
-			ok(b.stats.hits > 0, "%s 적중 (%s)" % [s.name, "가지 전부" if br else "가지 없음"])
+			ok(b.stats.hits > 0 or id == "w_roll", "%s 적중 (%s)" % [s.name, "가지 전부" if br else "가지 없음"])
 			b.queue_free()
 			await get_tree().process_frame
 	# 전설·에픽 장비를 하나씩 끼고 관련 스킬을 써 본다
@@ -264,6 +266,28 @@ func mechanics() -> void:
 	e.s.clear()
 	e.add_status("slow", 1)
 	ok(e.slow_mult() < 0.7, "둔화")
+	b.queue_free()
+	await get_tree().process_frame
+	# 기동기
+	fresh()
+	ok(G.run.hero.move == "" and not Calc.skill_cards(G.run, G.legacy, 9).any(func(k): return DB.skills[k].tree == "move"), "처음에는 기동기가 없다")
+	G.learn("w_roll")
+	ok(G.run.hero.move == "w_roll", "배우면 Space에 장착")
+	b = arena(["w_roll"], true)
+	b.enemies.map(func(q): q.position = b.hero_pos + Vector2(300, 0))
+	G.run.hero.rage = 0.0
+	var p0 := b.hero_pos
+	b.in_move = Vector2.LEFT
+	b.in_space = true
+	b.step(0.03)
+	ok(not b.glide.is_empty() and b.stock.w_roll.n == 1, "구르기 시작, 한 번 남음")
+	var hp0: float = G.run.hero.hp
+	b.hero_hit(30.0)
+	ok(G.run.hero.hp == hp0 and G.run.hero.rage == 12.0, "구르는 동안 무적, 피하면 분노")
+	for i in 14:
+		b.in_space = false
+		b.step(0.03)
+	ok(b.glide.is_empty() and p0.x - b.hero_pos.x > 70, "이동 방향으로 구른다")
 	b.queue_free()
 	await get_tree().process_frame
 	# 과충전

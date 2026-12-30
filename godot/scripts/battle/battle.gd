@@ -32,6 +32,9 @@ var xp_mult := 1.0
 var cds := {}                # 스킬 id -> 남은 재사용 대기
 var casting := {}
 var dash := {}
+var glide := {}              # 구르기·방패 돌파 중
+var stock := {}              # 기동기 남은 횟수
+var blink_from := {}         # 되돌아갈 자리
 var leap := {}
 var iframe := 0.0
 var rage_gap := 0.0
@@ -74,6 +77,8 @@ var in_move := Vector2.ZERO
 var in_aim := Vector2.ZERO
 var in_l := false
 var in_r := false
+var in_space := false
+var space_was := false
 var bot := false
 
 
@@ -307,6 +312,7 @@ func _read_input() -> void:
 	in_aim = get_global_mouse_position()
 	in_l = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	in_r = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	in_space = Input.is_physical_key_pressed(KEY_SPACE)
 
 
 func later(t: float, fn: Callable) -> void:
@@ -363,8 +369,9 @@ func speed_mult() -> float:
 
 func dmg_mult() -> float:
 	var m: float = G.st.dmg
-	if bufs.has("dmg"):
-		m *= 1.0 + bufs.dmg.v
+	for bk in ["dmg", "dmg2"]:
+		if bufs.has(bk):
+			m *= 1.0 + bufs[bk].v
 	if berserk > 0.0:
 		m *= 1.5 + 0.05 * (berserk_c.lv - 1)
 	var lh := passive("lowhp")
@@ -411,8 +418,11 @@ func _hero(dt: float) -> void:
 	var dir := (in_aim - hero_pos).normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT
+	_move_key(dir, dt)
 	# 돌진·도약 중에는 다른 행동을 하지 않는다
-	if not dash.is_empty():
+	if not glide.is_empty():
+		_glide(dt)
+	elif not dash.is_empty():
 		_dash(dt)
 	elif not leap.is_empty():
 		_leap(dt)
@@ -480,6 +490,132 @@ func use(id: String, dir: Vector2) -> bool:
 	cds[id] = c.cd
 	casting = {"c": c, "t": 0.0, "dur": maxf(0.08, c.cast / c.speed), "aim": in_aim, "dir": dir, "fired": false}
 	return true
+
+
+# ---------- 기동기 (Space) ----------
+func _move_key(dir: Vector2, dt: float) -> void:
+	for id in stock.keys():
+		var c0: Dictionary = G.compiled.get(id, {})
+		if c0.is_empty():
+			continue
+		var cap := 1 + int(c0.fx.get("charges", {"n": 0}).n)
+		if stock[id].n < cap:
+			stock[id].t -= dt * G.st.cdspeed
+			if stock[id].t <= 0.0:
+				stock[id].n += 1
+				stock[id].t = c0.cd
+	if not blink_from.is_empty():
+		blink_from.t -= dt
+		if blink_from.t <= 0.0:
+			blink_from = {}
+	var press := in_space and not space_was
+	space_was = in_space
+	var id: String = G.run.hero.get("move", "")
+	if not press or id == "" or not G.compiled.has(id) or not dash.is_empty() or not leap.is_empty() or not glide.is_empty():
+		return
+	var c: Dictionary = G.compiled[id]
+	# 돌진 베기·도약 강타도 Space에 둘 수 있다
+	if c.kind != "move":
+		if casting.is_empty():
+			use(id, dir)
+		return
+	if c.form == "blink" and not blink_from.is_empty():
+		var back: Vector2 = blink_from.pos
+		blink_from = {}
+		_blink_to(c, back)
+		heal(G.st.hpmax * c.fx.m_return.v)
+		return
+	if not stock.has(id):
+		stock[id] = {"n": 1 + int(c.fx.get("charges", {"n": 0}).n), "t": c.cd}
+	if stock[id].n <= 0:
+		return
+	if stock[id].n == 1 + int(c.fx.get("charges", {"n": 0}).n):
+		stock[id].t = c.cd
+	stock[id].n -= 1
+	# 아직 휘두르기 전이면 공격을 거두고(자원도 돌려받고) 피한다
+	if not casting.is_empty() and not casting.fired:
+		add_rage(casting.c.cost)
+		cds[casting.c.id] = 0.0
+	casting = {}
+	spinning = false
+	var go := in_move if in_move != Vector2.ZERO and c.form == "roll" else dir
+	Snd.play("slash", 1.6, 0.6)
+	if c.fx.has("m_cloud"):
+		_cloud(c, hero_pos)
+	if c.fx.has("m_buff"):
+		bufs[c.fx.m_buff.key] = {"v": c.fx.m_buff.v, "t": c.fx.m_buff.t}
+	if c.form == "blink":
+		var from := hero_pos
+		_blink_to(c, hero_pos + (in_aim - hero_pos).limit_length(c.range * minf(1.5, c.area)))
+		if c.fx.has("m_decoy"):
+			var f: Dictionary = c.fx.m_decoy
+			fx.add("ghost", from, 0.8, {"tex": hero_spr.texture, "col": Color(0.45, 0.35, 0.8)})
+			for i in 7:
+				later(0.1 * i, func():
+					for e in in_circle(from, f.r * 1.7):
+						if not e.boss:
+							e.position = e.position.move_toward(from, 9.0))
+			later(0.8, func():
+				_area_hit(from, f.r, c.dmg * f.dmg, [], Color("8a6ad8"))
+				fx.burst(from, Color("8a6ad8"), 16, 160, 3.0)
+				Snd.play("hit", 0.7, 0.8))
+		if c.fx.has("m_return"):
+			blink_from = {"pos": from, "t": c.fx.m_return.t}
+	else:
+		var len: float = c.range * minf(1.5, c.area)
+		glide = {"c": c, "dir": go, "left": len, "sp": 330.0 if c.form == "roll" else 400.0, "len": len, "hit": []}
+		iframe = maxf(iframe, len / glide.sp + 0.08)
+		fx.burst(hero_pos, Color("cbb8a0"), 6, 70)
+
+
+func _cloud(c: Dictionary, p: Vector2) -> void:
+	var f: Dictionary = c.fx.m_cloud
+	fx.add("ring", p, 0.35, {"r": f.r, "col": DB.STATUS[f.s].color, "w": 5.0})
+	for e in in_circle(p, f.r):
+		inflict(e, f.s, c.dmg, int(f.n))
+
+
+func _blink_to(c: Dictionary, to: Vector2) -> void:
+	var from := hero_pos
+	hero_pos = to
+	_push_hero()
+	iframe = maxf(iframe, 0.3)
+	fx.add("bolt", from, 0.25, {"pts": PackedVector2Array([from + Vector2(0, -8), hero_pos + Vector2(0, -8)]), "col": Color("8a6ad8")})
+	fx.burst(from, Color("8a6ad8"), 10, 120, 3.0)
+	fx.burst(hero_pos, Color("cbb4ff"), 10, 120, 3.0)
+	if c.fx.has("m_cut"):
+		for e in enemies.duplicate():
+			if Geometry2D.get_closest_point_to_segment(e.position, from, hero_pos).distance_to(e.position) < e.r + 14:
+				strike(e, c.dmg * c.fx.m_cut.dmg, c, {"src": from, "kb": 20.0, "status": ["bleed", 1.0]})
+	if c.fx.has("m_cloud") and c.fx.m_cloud.get("both", false):
+		_cloud(c, hero_pos)
+
+
+func _glide(dt: float) -> void:
+	var c: Dictionary = glide.c
+	var stp := minf(glide.left, glide.sp * dt)
+	hero_pos += glide.dir * stp
+	glide.left -= stp
+	if randf() < 0.6:
+		fx.add("disc", hero_pos + Vector2(0, -7), 0.2, {"r": 8.0, "col": Color(0.85, 0.8, 0.7, 0.35)})
+	if c.form == "rush":
+		for e in in_circle(hero_pos + glide.dir * 10, c.p.w):
+			if not glide.hit.has(e):
+				glide.hit.append(e)
+				strike(e, c.dmg, c, {"src": hero_pos - glide.dir * 14, "kb": 300.0})
+				shake(1.6)
+	if glide.left <= 0.0:
+		var g := glide
+		glide = {}
+		if c.form == "rush":
+			_after(c, g.hit, hero_pos, g.dir)
+			if g.hit.is_empty():
+				for t in c.trig:
+					_trigger(t, c, hero_pos, g.dir, [])
+			if c.fx.has("m_shield") and shield < G.st.hpmax * c.fx.m_shield.v:
+				shield = G.st.hpmax * c.fx.m_shield.v
+				shield_t = c.fx.m_shield.t
+				shield_c = {"fx": {}}
 
 
 func _no_rage() -> void:
@@ -1096,6 +1232,10 @@ func _kill(e: Enemy, c: Dictionary) -> void:
 
 # ---------- 맞기 ----------
 func hero_hit(v: float, src: Enemy = null, dodge := true) -> bool:
+	if not glide.is_empty() and not over and glide.c.fx.has("dodge_rage") and not glide.has("paid"):
+		glide.paid = true
+		add_rage(glide.c.fx.dodge_rage.v)
+		fx.num(hero_pos + Vector2(0, -34), "분노 +%d" % roundi(glide.c.fx.dodge_rage.v), Color("ff9a4a"), 9)
 	if iframe > 0.0 or over:
 		return false
 	var h: Dictionary = G.run.hero
@@ -1427,6 +1567,13 @@ class _HeroNode extends Node2D:
 			sc.x *= cos(b.spin_a * 1.6)
 			if absf(sc.x) < 0.1:
 				sc.x = 0.1
+		if not b.glide.is_empty():
+			var p3: float = 1.0 - b.glide.left / b.glide.len
+			if b.glide.c.form == "roll":
+				s.rotation = p3 * TAU * (1.0 if b.glide.dir.x >= 0 else -1.0)
+				s.position.y -= sin(p3 * PI) * 7.0 + 8.0 * sin(p3 * PI)
+			else:
+				s.rotation = 0.35 * (1.0 if b.glide.dir.x >= 0 else -1.0)
 		if not b.leap.is_empty():
 			var p2: float = b.leap.t / b.leap.dur
 			s.position.y -= sin(p2 * PI) * 46.0

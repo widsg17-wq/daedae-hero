@@ -1974,5 +1974,288 @@
    }
   ],
   "tree": "spend"
+ },
+ {
+  "id": "w_roll",
+  "name": "구르기",
+  "kind": "move",
+  "role": "move",
+  "form": "roll",
+  "icon": "buff_swift",
+  "tags": [
+   "이동",
+   "회피"
+  ],
+  "cast": 0,
+  "cd": 2.4,
+  "cost": 0,
+  "gain": 0,
+  "base": 0,
+  "perLv": 0,
+  "scale": 0,
+  "range": 84,
+  "req": {},
+  "x": 0,
+  "y": 600,
+  "desc": "이동 방향으로 구른다. 구르는 동안 맞지 않는다",
+  "levelUp": "재사용 대기시간 −4%, 거리 증가",
+  "p": {},
+  "tree": "move",
+  "branches": [
+   {
+    "id": "ro_two",
+    "name": "이어 구르기",
+    "parent": "",
+    "tags": [
+     "연계"
+    ],
+    "desc": "두 번까지 연달아 구를 수 있다",
+    "fx": [
+     {
+      "op": "charges",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "ro_rage",
+    "name": "종이 한 장 차이",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "구르면서 공격을 피하면 분노 12 회복 (구르기마다 한 번)",
+    "fx": [
+     {
+      "op": "dodge_rage",
+      "v": 12
+     }
+    ]
+   },
+   {
+    "id": "ro_hit",
+    "name": "반격의 틈",
+    "parent": "",
+    "tags": [
+     "강화"
+    ],
+    "desc": "구른 뒤 2초간 주는 피해 +30%",
+    "fx": [
+     {
+      "op": "m_buff",
+      "key": "dmg2",
+      "v": 0.3,
+      "t": 2.0
+     }
+    ]
+   },
+   {
+    "id": "ro_dust",
+    "name": "흙먼지",
+    "parent": "ro_hit",
+    "tags": [
+     "둔화"
+    ],
+    "desc": "구르기 시작한 자리의 적을 둔화시킨다",
+    "fx": [
+     {
+      "op": "m_cloud",
+      "s": "slow",
+      "n": 1,
+      "r": 62
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_rush",
+  "name": "방패 돌파",
+  "kind": "move",
+  "role": "move",
+  "form": "rush",
+  "icon": "effect_barrier",
+  "tags": [
+   "이동",
+   "제어"
+  ],
+  "cast": 0,
+  "cd": 4.8,
+  "cost": 0,
+  "gain": 0,
+  "base": 16,
+  "perLv": 8,
+  "scale": 1.8,
+  "range": 118,
+  "req": {},
+  "x": 0,
+  "y": 720,
+  "desc": "방패를 앞세워 밀고 나간다. 부딪힌 적을 밀쳐 내고, 돌파 중에는 맞지 않는다",
+  "levelUp": "피해 +8, 재사용 대기시간 −4%",
+  "p": {
+   "w": 24
+  },
+  "tree": "move",
+  "branches": [
+   {
+    "id": "ru2_stun",
+    "name": "뇌진탕 돌파",
+    "parent": "",
+    "tags": [
+     "기절"
+    ],
+    "desc": "부딪힌 적을 기절시킨다",
+    "fx": [
+     {
+      "op": "status",
+      "s": "stun",
+      "chance": 1.0,
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "ru2_rage",
+    "name": "성난 황소",
+    "parent": "",
+    "tags": [
+     "자원회복"
+    ],
+    "desc": "부딪힌 적 하나당 분노 3 회복",
+    "fx": [
+     {
+      "op": "gain_hit",
+      "v": 3
+     }
+    ]
+   },
+   {
+    "id": "ru2_wall",
+    "name": "철벽",
+    "parent": "",
+    "tags": [
+     "방어"
+    ],
+    "desc": "돌파 뒤 최대 HP 8%의 보호막 (3초)",
+    "fx": [
+     {
+      "op": "m_shield",
+      "v": 0.08,
+      "t": 3.0
+     }
+    ]
+   },
+   {
+    "id": "ru2_quake",
+    "name": "착지 충격",
+    "parent": "ru2_stun",
+    "tags": [
+     "범위"
+    ],
+    "desc": "멈춘 자리에 충격파가 터진다",
+    "fx": [
+     {
+      "op": "trigger",
+      "form": "quake",
+      "dmg": 1.5,
+      "r": 58,
+      "at": "hero"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w_blink",
+  "name": "그림자 걸음",
+  "kind": "move",
+  "role": "move",
+  "form": "blink",
+  "icon": "skill_daggerStorm",
+  "tags": [
+   "이동"
+  ],
+  "cast": 0,
+  "cd": 5.5,
+  "cost": 0,
+  "gain": 0,
+  "base": 14,
+  "perLv": 7,
+  "scale": 1.6,
+  "range": 140,
+  "req": {},
+  "x": 0,
+  "y": 840,
+  "desc": "커서 쪽으로 순식간에 옮겨 간다. 적과 구멍을 뛰어넘는다",
+  "levelUp": "피해 +7, 재사용 대기시간 −4%",
+  "p": {},
+  "tree": "move",
+  "branches": [
+   {
+    "id": "bl_decoy",
+    "name": "남겨 둔 그림자",
+    "parent": "",
+    "tags": [
+     "범위"
+    ],
+    "desc": "떠난 자리에 그림자가 남아 적을 끌어모으고 0.8초 뒤 터진다",
+    "fx": [
+     {
+      "op": "m_decoy",
+      "dmg": 2.2,
+      "r": 64
+     }
+    ]
+   },
+   {
+    "id": "bl_frost",
+    "name": "서늘한 발자국",
+    "parent": "",
+    "tags": [
+     "동상"
+    ],
+    "desc": "떠난 자리와 도착한 자리의 적에게 동상 2단계",
+    "fx": [
+     {
+      "op": "m_cloud",
+      "s": "frost",
+      "n": 2,
+      "r": 58,
+      "both": true
+     }
+    ]
+   },
+   {
+    "id": "bl_cut",
+    "name": "스쳐 베기",
+    "parent": "",
+    "tags": [
+     "출혈"
+    ],
+    "desc": "지나간 길 위의 적을 베어 출혈을 입힌다",
+    "fx": [
+     {
+      "op": "m_cut",
+      "dmg": 1.2
+     }
+    ]
+   },
+   {
+    "id": "bl_back",
+    "name": "되돌아가기",
+    "parent": "bl_decoy",
+    "tags": [
+     "회복"
+    ],
+    "desc": "3초 안에 다시 쓰면 떠난 자리로 돌아가며 HP 4% 회복",
+    "fx": [
+     {
+      "op": "m_return",
+      "v": 0.04,
+      "t": 3.0
+     }
+    ]
+   }
+  ]
  }
 ]

@@ -12,6 +12,8 @@ const GOLD := Color("ffc94a")
 const RED := Color("ff6a5a")
 const GREEN := Color("7dea8f")
 const RAGE := Color("ff7a2a")
+const MOVE := Color("6fc4ff")
+const TREE := {"gen": ["+ 회복", GREEN], "spend": ["− 소모", RAGE], "move": ["» 기동", MOVE]}
 
 static var tooltip: PanelContainer
 
@@ -205,7 +207,7 @@ static func skill_line(id: String) -> String:
 	if d.gain > 0:
 		parts.append(c("분노 +%s" % num(d.gain), GREEN))
 	if d.cd > 0:
-		parts.append("쿨 %s초" % num(d.cd / G.st.cdspeed))
+		parts.append("쿨 %s초" % num(c0.get("cd", d.cd) / G.st.cdspeed))
 	if d.cast > 0:
 		parts.append("시전 %s초" % ("%.2f" % (d.cast / c0.get("speed", G.st.speed))))
 	return "  ".join(parts)
@@ -214,7 +216,7 @@ static func skill_line(id: String) -> String:
 static func skill_tip(id: String) -> String:
 	var d: Dictionary = DB.skills[id]
 	var own: bool = G.run.hero.skills.has(id)
-	var t := "[font_size=20]%s[/font_size]  %s\n%s\n" % [c(d.name, GOLD), c({"active": "직접 사용", "auto": "자동 시전", "passive": "패시브"}[d.kind], DIM), skill_line(id)]
+	var t := "[font_size=20]%s[/font_size]  %s\n%s\n" % [c(d.name, GOLD), c({"active": "직접 사용", "auto": "자동 시전", "passive": "패시브", "move": "기동기 · Space"}[d.kind], DIM), skill_line(id)]
 	t += d.desc + "\n"
 	if own and d.base > 0:
 		t += "피해 %s\n" % c(str(roundi(G.compiled[id].dmg * G.st.dmg)), GOLD)

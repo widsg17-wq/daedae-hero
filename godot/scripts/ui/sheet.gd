@@ -56,12 +56,14 @@ func _pos(id: String) -> Vector2:
 	var d: Dictionary = DB.skills[id]
 	# 회복 나무는 왼쪽(3칸), 소모 나무는 오른쪽(4칸)
 	if d.tree == "gen":
-		return Vector2(80 + d.x / 310.0 * 104, 178 + d.y / 120.0 * 108)
+		return Vector2(80 + d.x / 310.0 * 104, 146 + d.y / 120.0 * 92)
+	if d.tree == "move":
+		return Vector2(83 + (d.y - 600) / 120.0 * 104, 608)
 	return Vector2(414 + (d.x - 1040) / 310.0 * 142, 178 + d.y / 120.0 * 108)
 
 
 func _skills() -> void:
-	for t in [["분노 회복", U.GREEN, Rect2(30, 72, 314, 632), "+"], ["분노 소모", U.RAGE, Rect2(356, 72, 538, 632), "−"]]:
+	for t in [["분노 회복", U.GREEN, Rect2(30, 72, 314, 434), "+"], ["기동 · Space", U.MOVE, Rect2(30, 516, 314, 188), "»"], ["분노 소모", U.RAGE, Rect2(356, 72, 538, 632), "−"]]:
 		U.panel(body, t[2], U.PANEL, t[1].darkened(0.3), 3)
 		U.panel(body, Rect2(t[2].position, Vector2(t[2].size.x, 40)), Color(t[1], 0.2), t[1].darkened(0.3), 3)
 		U.label(body, "%s  %s" % [t[3], t[0]], Rect2(t[2].position, Vector2(t[2].size.x, 40)), 20, t[1], HORIZONTAL_ALIGNMENT_CENTER)
@@ -82,7 +84,7 @@ func _skills() -> void:
 		var own: bool = h.skills.has(id)
 		var can := Calc.available(id, G.run)
 		var p := _pos(id)
-		var on: bool = h.act.has(id) or h.auto.has(id)
+		var on: bool = h.act.has(id) or h.auto.has(id) or h.get("move", "") == id
 		var col := U.GOLD if sel == id else U.RAGE if on else Color("cbb98a") if own else U.LINE
 		var n := U.panel(body, Rect2(p - Vector2(26, 26), Vector2(52, 52)), U.PANEL2, col, 4 if sel == id else 3, 26 if s.kind == "passive" else 8)
 		U.icon(n, DB.skill_icon(id), Rect2(5, 5, 42, 42), Color.WHITE if own else Color(0.55, 0.5, 0.65) if can else Color(0.2, 0.18, 0.26))
@@ -141,6 +143,12 @@ func _detail() -> void:
 		y += 46
 	if not own:
 		return
+	# 기동기, 그리고 이동 태그가 있는 공격 스킬은 Space에 둘 수 있다
+	var mob: bool = d.kind == "move" or (d.kind == "active" and d.tags.has("이동"))
+	if mob:
+		U.button(body, "Space", Rect2(922, 588 if d.kind == "active" else 640, 310, 48), func():
+			h.move = sel
+			_show(), Color("2a5a8a") if h.get("move", "") == sel else U.PANEL2, 18)
 	if d.kind == "active":
 		for i in 2:
 			var ii := i

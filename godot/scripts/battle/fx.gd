@@ -88,6 +88,10 @@ func _draw() -> void:
 				var q: Vector2 = e.to
 				draw_line(e.pos, q, Color(0.95, 0.2, 0.15, 0.22), e.w)
 				draw_line(e.pos, e.pos.lerp(q, p), Color(1, 0.3, 0.2, 0.35), e.w)
+			"ghost":
+				var gt: Texture2D = e.tex
+				var gs := gt.get_size() * 0.56
+				draw_texture_rect(gt, Rect2(e.pos - Vector2(gs.x / 2, gs.y * 0.9), gs), false, Color(c, 0.75 - 0.4 * p + 0.2 * sin(p * 40.0)))
 			"fall":
 				var tx: Texture2D = e.tex
 				var q2 := minf(1.0, p / 0.72)

@@ -34,7 +34,7 @@ func _show() -> void:
 	U.clear(body)
 	match phase:
 		"stat": _stat()
-		"skill": _skill()
+		"skill", "move": _skill()
 		"branch": _branch()
 
 
@@ -101,7 +101,9 @@ func _stat_ok() -> void:
 
 func _skill() -> void:
 	if cards.is_empty():
-		cards = Calc.skill_cards(G.run, G.legacy)
+		cards = Calc.skill_cards(G.run, G.legacy) if phase == "skill" else DB.skill_list.filter(func(q): return q.kind == "move").map(func(q): return q.id)
+	if phase == "move":
+		U.label(body, "Space", Rect2(540, 64, 200, 46), 26, U.MOVE, HORIZONTAL_ALIGNMENT_CENTER)
 	var n := cards.size()
 	var x := 640.0 - (n * 320 - 20) / 2.0
 	for id in cards:
@@ -111,9 +113,9 @@ func _skill() -> void:
 		var lv := int(G.run.hero.skills[id].lv) if own else 0
 		var ii: String = id
 		var b := U.button(body, "", Rect2(x, 130, 300, 420), func(): _take(ii), U.PANEL)
-		var tc: Color = U.GREEN if d.tree == "gen" else U.RAGE
+		var tc: Color = U.TREE[d.tree][1]
 		b.add_theme_stylebox_override("normal", U.box(U.PANEL, tc.darkened(0.2), 3))
-		U.label(b, "+ 회복" if d.tree == "gen" else "− 소모", Rect2(12, 8, 90, 26), 16, tc)
+		U.label(b, U.TREE[d.tree][0], Rect2(12, 8, 90, 26), 16, tc)
 		U.icon(b, DB.skill_icon(id), Rect2(100, 22, 100, 100))
 		U.label(b, d.name, Rect2(0, 126, 300, 40), 25, U.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 		if own:
@@ -139,9 +141,23 @@ func _skill() -> void:
 
 
 func _take(id: String) -> void:
+	var was_move := phase == "move"
 	if G.learn(id):
 		branch_for = id
 		phase = "branch"
+		_show()
+	elif was_move:
+		_next()
+	else:
+		_to_move()
+
+
+## 첫 공격 스킬을 고른 다음에는 기동기를 하나 고른다
+func _to_move() -> void:
+	if not only_branch and G.run.hero.get("move", "") == "":
+		phase = "move"
+		cards = []
+		Snd.play("levelup", 1.2)
 		_show()
 	else:
 		_next()
@@ -152,7 +168,7 @@ func _branch() -> void:
 	c.shuffle()
 	c = c.slice(0, 3)
 	if c.is_empty():
-		_next()
+		_to_move()
 		return
 	U.icon(body, DB.skill_icon(branch_for), Rect2(590, 60, 100, 100))
 	U.label(body, DB.skills[branch_for].name, Rect2(0, 160, 1280, 40), 26, U.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
@@ -170,7 +186,7 @@ func _branch() -> void:
 		var b := U.button(body, "", Rect2(x, 250, 300, 260), func():
 			G.add_branch(branch_for, ii)
 			Snd.play("levelup", 1.3, 0.6)
-			_next(), U.PANEL)
+			_to_move(), U.PANEL)
 		b.add_theme_stylebox_override("normal", U.box(U.PANEL, col, 3))
 		U.label(b, d.name, Rect2(0, 18, 300, 40), 24, col.lerp(Color.WHITE, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
 		U.label(b, d.desc, Rect2(22, 66, 256, 130), 18, U.TXT, HORIZONTAL_ALIGNMENT_CENTER, true)

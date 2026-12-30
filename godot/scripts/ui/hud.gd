@@ -60,14 +60,15 @@ func _draw() -> void:
 		_bar(Rect2(890, 696, 350, 6), b.berserk / 8.0, Color("ff4a2a"))
 	# 스킬 칸
 	var slots: Array = [[h.act[0], "좌"], [h.act[1], "우"]]
+	slots.append([h.get("move", ""), "Space"])
 	for i in int(DB.balance.auto_slots):
 		slots.append([h.auto[i] if i < h.auto.size() else "", ""])
-	var px := 424.0
+	var px := 412.0
 	for i in slots.size():
 		var big := i < 2
-		var s := 66.0 if big else 52.0
+		var s := 66.0 if big else 56.0 if i == 2 else 50.0
 		_slot(Rect2(px, 696 - s, s, s), slots[i][0], slots[i][1])
-		px += s + (10 if i != 1 else 26)
+		px += s + (18 if i in [1, 2] else 8)
 	# 위쪽
 	if b.room == "battle":
 		var tl := maxf(0, b.time_left)
@@ -100,6 +101,15 @@ func _slot(r: Rect2, id: String, key: String) -> void:
 		var poor: bool = G.run.hero.rage < c.cost
 		draw_texture_rect(DB.skill_icon(id), r, false, Color(0.5, 0.45, 0.55) if poor else Color.WHITE)
 		var cd: float = b.cds.get(id, 0.0)
+		if c.kind == "move":
+			var sk: Dictionary = b.stock.get(id, {"n": 1, "t": 0.0})
+			cd = sk.t if sk.n <= 0 else 0.0
+			var cap := 1 + int(c.fx.get("charges", {"n": 0}).n)
+			if cap > 1:
+				for q in cap:
+					draw_circle(r.position + Vector2(r.size.x - 9 - q * 11, 9), 4, U.GOLD if q < (sk.n if b.stock.has(id) else cap) else Color("3a3450"))
+			if not b.blink_from.is_empty():
+				draw_rect(r, Color("cbb4ff"), false, 3)
 		if cd > 0 and c.cd > 0:
 			var k := clampf(cd / c.cd, 0, 1)
 			draw_rect(Rect2(r.position + Vector2(0, r.size.y * (1 - k)), Vector2(r.size.x, r.size.y * k)), Color(0.05, 0.03, 0.1, 0.72))

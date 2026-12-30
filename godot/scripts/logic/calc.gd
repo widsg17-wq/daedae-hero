@@ -334,6 +334,8 @@ static func compile(id: String, run: Dictionary, s: Dictionary) -> Dictionary:
 		"cast": d.cast, "cd": d.cd, "cost": d.cost * costmul, "gain": d.gain, "area": 1.0 + minf(0.6, 0.03 * (lv - 1)),
 		"dmg": d.base + d.perLv * (lv - 1) + (s.str + s.atk) * d.scale, "speed": s.speed, "range": d.range,
 		"status": [], "trig": [], "wave": 0, "wave_dmg": 0.0, "proj": 0, "count": 1, "lines": 0, "fx": {}}
+	if d.kind == "move":
+		c.cd *= pow(0.96, lv - 1)
 	var dm := 1.0
 	for e in s.fx:
 		if e[0].op == "tag" and tags.has(e[0].tag):
@@ -417,10 +419,13 @@ static func skill_cards(run: Dictionary, legacy: Dictionary, n := 3) -> Array:
 	var h: Dictionary = run.hero
 	var w := {}
 	for s in DB.skill_list:
+		# 기동기는 첫 기동기를 고른 뒤부터 카드에 섞인다
+		if s.tree == "move" and h.get("move", "") == "":
+			continue
 		if h.skills.has(s.id):
-			w[s.id] = 3.0 if (h.act.has(s.id) or h.auto.has(s.id) or s.kind == "passive") else 0.8
+			w[s.id] = 3.0 if (h.act.has(s.id) or h.auto.has(s.id) or s.kind == "passive" or h.get("move", "") == s.id) else 0.8
 		elif available(s.id, run):
-			w[s.id] = 4.0 if not legacy.skill_keep.has(s.id) else 8.0
+			w[s.id] = 1.0 if s.tree == "move" else 4.0 if not legacy.skill_keep.has(s.id) else 8.0
 	var out: Array = []
 	# 회복 나무와 소모 나무에서 적어도 한 장씩
 	for tree in ["spend", "gen"]:

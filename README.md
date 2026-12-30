@@ -18,4 +18,4 @@ Phaser 3 + TypeScript + Vite. 에셋 출처는 [CREDITS.md](CREDITS.md).
 ## Godot 버전 (개발 중)
 - 플레이: https://widsg17-wq.github.io/daedae-hero/godot/
 - 열기: Godot 4.5.1에서 `godot/project.godot`
-- 조작: WASD 이동 · 마우스 조준 · 좌/우클릭 스킬 · Q 무기 교체 · K 스킬 · I 장비 · ESC 설정
+- 조작: WASD 이동 · 마우스 조준 · 좌/우클릭 스킬 · Space 기동기 · Q 무기 교체 · K 스킬 · I 장비 · ESC 설정

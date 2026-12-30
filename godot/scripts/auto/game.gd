@@ -67,7 +67,7 @@ func new_run(carry: Array = []) -> void:
 	legacy.child = ["m", "f"].pick_random()
 	var h := {"name": NAMES[g].pick_random(), "gender": g, "level": 1, "xp": 0.0, "pts": 0,
 		"str": b.str + add + legacy.stat_keep.str, "dex": b.dex + add + legacy.stat_keep.dex, "int": b.int + add + legacy.stat_keep.int,
-		"skills": {}, "act": ["", ""], "auto": [], "equip": {}, "hand": "weapon", "hp": 1.0, "rage": b.rage, "gold": 15 + int(legacy.gold_keep)}
+		"skills": {}, "act": ["", ""], "auto": [], "move": "", "equip": {}, "hand": "weapon", "hp": 1.0, "rage": b.rage, "gold": 15 + int(legacy.gold_keep)}
 	h.base = {"str": h.str, "dex": h.dex, "int": h.int}
 	for s in DB.SLOTS:
 		h.equip[s] = null
@@ -133,6 +133,9 @@ func auto_slot(id: String) -> void:
 				h.act[0] = id
 			elif h.act[1] == "":
 				h.act[1] = id
+		"move":
+			if h.get("move", "") == "":
+				h.move = id
 		"auto":
 			if h.auto.size() < int(DB.balance.auto_slots):
 				h.auto.append(id)
