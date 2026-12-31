@@ -24,6 +24,7 @@ func _ready() -> void:
 	await skills()
 	await mechanics()
 	await classes()
+	await foes()
 	print("%d개 확인, 실패 %d" % [n, fails])
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -256,6 +257,84 @@ func skills() -> void:
 
 
 
+## 보스·엘리트: 모든 기술을 시전해 보고, 예고 없이 맞는 일이 없는지 본다
+func foes() -> void:
+	for f in [1, 2, 3, 4]:
+		ok(DB.foes.bosses.filter(func(x): return int(x.floor) == f).size() == 3, "%d층 보스 셋" % f)
+		ok(DB.foes.elites.filter(func(x): return int(x.floor) == f).size() >= 3, "%d층 엘리트" % f)
+	ok(DB.elites.size() >= 10 and DB.elites.size() <= 20, "엘리트 10~20종")
+	fresh()
+	var seen := {}
+	for i in 3:
+		var bid := Calc.pick_boss(1)
+		ok(not seen.has(bid), "안 만난 보스가 먼저")
+		seen[bid] = true
+		if not G.legacy.has("bosses"):
+			G.legacy.bosses = {}
+		G.legacy.bosses[bid] = 1
+	for d in DB.foes.bosses + DB.foes.elites:
+		var is_b := DB.bosses.has(d.id)
+		ok(DB.tex(d.art) != null, "그림 " + d.name)
+		ok(d.moves.size() >= (6 if is_b else 3) and d.moves.any(func(m): return m.get("basic", false)), "기술 수 " + d.name)
+		for m in d.moves:
+			var b := arena(["warrior_0c12s"], false)
+			for e in b.enemies.duplicate():
+				b.remove_enemy(e)
+			b.scale_now = {"hp": 40.0, "dmg": 0.2}
+			var e := b._make(d, b.hero_pos + Vector2(60, 10), not is_b, is_b)
+			e.spawn_t = 0.0
+			G.run.hero.hp = G.st.hpmax
+			var len := b.moves.cast(e, m)
+			e.casting = len
+			e.act_cd = 99.0
+			var warned := false
+			var early := false
+			var acted := false
+			var hp0: float = G.run.hero.hp
+			for i in int((len + 1.5) * 30):
+				b.step(1.0 / 30.0)
+				if not b.moves.tele.is_empty():
+					warned = true
+				if not b.moves.tele.is_empty() or not b.eshots.is_empty() or b.enemies.size() > 1 or not e.ult.is_empty() or not b.sucks.is_empty():
+					acted = true
+				if G.run.hero.hp < hp0 and i < 12:
+					early = true
+				G.run.hero.hp = maxf(G.run.hero.hp, G.st.hpmax * 0.6)
+			ok(acted, "%s / %s 동작" % [d.name, m.name])
+			ok(not early, "%s / %s 예고 없이 맞지 않는다" % [d.name, m.name])
+			ok(warned or m.steps.all(func(q): return q.op in ["shots", "summon", "suck", "rage", "ult"]), "%s / %s 땅에 예고" % [d.name, m.name])
+			ok(b.moves.tele.is_empty() or m.name == "", "%s / %s 예고가 남지 않는다" % [d.name, m.name])
+			b.queue_free()
+			await get_tree().process_frame
+	# 대기술: 막을 깨면 무너지고, 못 깨면 크게 맞는다
+	for brk in [true, false]:
+		var b := arena(["warrior_0c12s"], false)
+		b.enemies.duplicate().map(func(q): b.remove_enemy(q))
+		b.scale_now = {"hp": 40.0, "dmg": 0.2}
+		var e := b._make(DB.bosses.boss_3, b.hero_pos + Vector2(200, 0), false, true)
+		e.spawn_t = 0.0
+		b.moves.cast(e, DB.bosses.boss_3.moves[5])
+		e.casting = 6.0
+		b.step(0.03)
+		b.step(0.03)
+		ok(e.guard > 0.0, "대기술 막")
+		if brk:
+			var h0 := e.hp
+			b.damage(e, e.guard + 1.0, {})
+			ok(e.hp == h0, "막이 있는 동안 체력은 그대로")
+			b.step(0.03)
+			ok(e.s.has("stun") and e.stopped(), "막을 깨면 무너진다")
+		else:
+			var h1: float = G.run.hero.hp
+			for i in 200:
+				b.step(1.0 / 30.0)
+				if G.run.hero.hp < h1:
+					break
+			ok(G.run.hero.hp < h1, "못 깨면 크게 맞는다")
+		b.queue_free()
+		await get_tree().process_frame
+
+
 ## 도적·마법사의 규칙
 func classes() -> void:
 	for id in DB.classes:
@@ -434,10 +513,13 @@ func story() -> void:
 			ok(o.do.any(func(a): return not NOT_REWARD.has(a[0])), "보상·페널티 없는 선택지 " + e.id + "/" + o.t)
 			ok(o.hint != "", "선택지에 결과 표시 " + e.id)
 		ok(e.opts.any(func(o): return not o.has("need_gold") and not o.has("need_soul")), "금화 없이도 고를 수 있다 " + e.id)
-	var pick := func(at: String) -> String: return Story.pick(at).get("id", "")
+	var pick := func(at: String) -> String:
+		G.run.map.boss = {"after_boss_1": "boss_1", "after_boss_2": "boss_2", "after_boss_3": "boss_3"}.get(at, "boss_final")
+		return Story.pick(at).get("id", "")
 	fresh()
 	for i in 40:
 		ok(not DB.story.events.any(func(e): return Story.ok(e) and (e.when.has("flags") or e.when.has("run") or e.when.get("loss", 0) > 0 or e.when.get("win", 0) > 0)), "처음에는 조건 이야기가 없다")
+	G.run.map.boss = "boss_1"
 	ok(pick.call("after_boss_1") == "king1_first", "해골 왕 첫 만남")
 	ok(pick.call("after_boss_2") == "moran_first0", "실패가 없으면 빈 병")
 	ok(pick.call("gate") == "gate_song", "기본 문")
@@ -461,6 +543,7 @@ func story() -> void:
 	ok(pick.call("after_final") == "end_break", "태우면 파기 결말")
 	ok(Story.boss_hp("boss_final") < 0.7, "선택이 보스를 바꾼다")
 	Story.state().seen.collector = true
+	G.run.map.boss = "boss_3"
 	Story.state().f = {}
 	G.legacy.graves = [{"name": "바우", "gen": 1}]
 	ok(Story.ok(_ev("collector")), "열쇠 이야기는 얻을 때까지 다시 나온다")

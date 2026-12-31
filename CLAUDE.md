@@ -11,6 +11,7 @@
 - 스킬 원본은 오너의 스킬 트리 편집기(기획 저장소 `docs/SKILLTREE.md` 주소). 오너가 "스킬 트리 반영해"라고 하면 편집기 → `godot/data/skills.json`. `npm run sync-design`은 옛 버전에만 쓰인다.
 - 검증 (커밋 전 모두): `godot --headless --path godot --import` → `godot --headless --path godot -- --test`(실패 0) → 봇 한 판 `-- --bot --fast --god --runs 1`(SCRIPT ERROR 없음) → 화면을 바꿨으면 `xvfb-run godot --path godot --rendering-driver opengl3 -- --bot --god --shots <폴더>`로 찍어 직접 본다. 스킬 구경은 `--give 스킬id,스킬id`.
 - 고돗 설치: GitHub 릴리스 4.5.1-stable (웹 내보내기는 `web_nothreads` 템플릿). push하면 Actions가 테스트·내보내기·배포까지 한다.
+- 보스 12종·엘리트 17종의 기술은 `godot/data/foes.json`의 조각(steps)이고 `scripts/battle/moves.gd`가 예고와 실행을 맡는다. 구경: `--room boss --boss <id> --floor N`, `--elite <id>`. 임시 그림은 `tools/temp_foe_art.py`.
 - 직업 셋 모두 개발한다(오너 2026-12-31). 직업 정보는 `godot/data/classes.json`, 도적·마법사 스킬 형태는 `scripts/battle/arts.gd`, 임시 그림은 `tools/temp_class_art.py`. 봇·구경은 `--cls rogue|mage`.
 - 생성 그림이 새로 올라오면 `python3 godot/tools/sync_art.py`로 `godot/assets`에 가져온다. `src/`·`npm run gen-usage`·`sync-design` 관련 아래 규칙은 옛 버전 이야기다.
 

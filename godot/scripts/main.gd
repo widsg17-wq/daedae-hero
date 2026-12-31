@@ -232,6 +232,7 @@ func fight(kind: String) -> void:
 	room = kind
 	battle = Battle.new()
 	battle.room = kind
+	battle.want_elite = get_meta("elite", "")
 	battle.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(battle)
 	var h := Hud.new()

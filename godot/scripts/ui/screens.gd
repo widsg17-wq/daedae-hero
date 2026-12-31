@@ -185,12 +185,12 @@ func map() -> void:
 			else:
 				b.add_theme_stylebox_override("disabled", U.box(U.PANEL if c > int(m.col) else U.INK, U.GOLD if here else U.LINE, 2, 14))
 			if seen:
-				U.icon(b, room_icon(nd.type), Rect2(10, 10, s - 20, s - 20), Color.WHITE if c > int(m.col) else Color(0.4, 0.38, 0.5))
+				U.icon(b, DB.tex(DB.bosses[Calc.map_boss(m)].art) if nd.type == "boss" else room_icon(nd.type), Rect2(10, 10, s - 20, s - 20), Color.WHITE if c > int(m.col) else Color(0.4, 0.38, 0.5))
 			else:
 				U.label(b, "?", Rect2(0, 0, s, s), 30, U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 			if here:
 				U.icon(body, DB.hero_tex(G.run.hero.gender), Rect2(p + Vector2(6, -34), Vector2(60, 60)))
-			var nm: String = ROOM[nd.type] if seen else "?"
+			var nm: String = "?" if not seen else Story.boss_name(m.boss, DB.bosses[m.boss].name) if nd.type == "boss" else ROOM[nd.type]
 			b.mouse_entered.connect(func(): U.show_tip(nm))
 			b.mouse_exited.connect(U.hide_tip)
 

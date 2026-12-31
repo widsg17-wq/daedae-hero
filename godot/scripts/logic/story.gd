@@ -31,6 +31,8 @@ static func ok(e: Dictionary) -> bool:
 		return false
 	if s.mercy < w.get("mercy", -999) or s.wrath < w.get("wrath", -999):
 		return false
+	if w.has("boss") and G.run.map.get("boss", "") != w.boss:
+		return false
 	if w.has("floor") and (fl < w.floor[0] or fl > w.floor[1]):
 		return false
 	if not w.get("flags", []).all(func(x): return s.f.has(x)) or not w.get("run", []).all(func(x): return r.f.has(x)):
@@ -76,7 +78,7 @@ static func ending(id: String) -> void:
 static func boss_hp(boss: String) -> float:
 	var m := 1.0
 	for b in DB.story.boss_mods:
-		if b.boss == boss and (state().f.has(b.get("flag", "")) or rstate().f.has(b.get("run", ""))):
+		if (b.boss == boss or (b.boss == "boss_final" and int(DB.bosses[boss].floor) == 4)) and (state().f.has(b.get("flag", "")) or rstate().f.has(b.get("run", ""))):
 			m *= b.hp
 	return m
 
@@ -85,6 +87,6 @@ static func boss_name(boss: String, base: String) -> String:
 	for b in DB.story.boss_names:
 		if b.boss == boss and state().f.has(b.flag):
 			return b.name
-	if boss == "boss_final" and G.legacy.get("king") != null:
-		return "마왕 · " + fill("{king}")
+	if DB.bosses.has(boss) and int(DB.bosses[boss].floor) == 4 and G.legacy.get("king") != null:
+		return base + " · " + fill("{king}")
 	return base

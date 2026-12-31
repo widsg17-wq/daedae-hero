@@ -250,11 +250,17 @@ func _showcase() -> void:
 		elif DB.skills[id].kind == "active":
 			h.act[0 if DB.skills[id].role == "gen" else 1] = id
 	G.run.map = Calc.gen_map(int(arg("--floor", "2")))
+	if arg("--boss") != "":
+		G.run.map.boss = arg("--boss")
 	G.refresh()
 	h.hp = G.st.hpmax
 	var last_c: int = G.run.map.cols.size() - 1
 	if arg("--room") == "boss":
 		main.enter(last_c, 0)
+	elif arg("--elite") != "":
+		main.set_meta("elite", arg("--elite"))
+		main.enter(3, 0)
+		main.fight("elite")
 	else:
 		main.enter(3, 0)
 		main.fight("battle")
@@ -327,17 +333,29 @@ func _think(b: Battle) -> void:
 	for s in b.eshots:
 		if s.pos.distance_to(b.hero_pos) < 45:
 			mv += s.vel.normalized().orthogonal() * 0.8
-	for w in b.ground.list:
-		if w.k == "warn" and w.pos.distance_to(b.hero_pos) < w.r + 10:
-			mv += (b.hero_pos - w.pos).normalized() * 2.5 + Vector2(0.1, 0)
+	# 예고 범위를 밟고 있으면 가장 가까운 안전한 쪽으로
+	var th: float = b.moves.threat(b.hero_pos)
+	if th > 0.0:
+		var best := Vector2.ZERO
+		var bv := 1e9
+		for rad in [22.0, 44.0, 70.0, 100.0, 140.0]:
+			for i in 16:
+				var d2 := Vector2.from_angle(TAU * i / 16)
+				var p2: Vector2 = b.hero_pos + d2 * rad
+				if not Rect2(16, 16, Battle.W - 32, Battle.H - 32).has_point(p2):
+					continue
+				var v2: float = b.moves.threat(p2) * 100.0 + rad
+				if v2 < bv:
+					bv = v2
+					best = d2
+		mv = best * 6.0
 	var c := Vector2(Battle.W / 2, Battle.H / 2) - b.hero_pos
 	if c.length() > 200:
 		mv += c.normalized() * 0.5
 	b.in_move = mv.normalized() if mv.length() > 0.1 else Vector2.ZERO
 	var r: String = G.run.hero.act[1]
 	b.in_space = not b.space_was and push.length() > (0.9 if G.run.hero.hp < G.st.hpmax * 0.45 else 1.5)
-	for w2 in b.ground.list:
-		if w2.k == "warn" and w2.pos.distance_to(b.hero_pos) < w2.r and w2.t > w2.dur * 0.6:
-			b.in_space = not b.space_was
+	if th > 1.8:
+		b.in_space = not b.space_was
 	b.in_l = nd < reach + 25
 	b.in_r = r != "" and nd < (maxf(90.0, minf(200.0, G.compiled[r].range)) if r != "" and far else 90.0) and G.run.hero.rage >= G.compiled[r].cost + (12 if DB.skills[r].form == "spin" and not b.spinning else 0) and b.cds.get(r, 0.0) <= 0

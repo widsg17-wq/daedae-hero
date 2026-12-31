@@ -532,9 +532,23 @@ static func mob_scale(floor_n: int, col: int, hero_lv: int) -> Dictionary:
 
 
 # ---------- 지도 ----------
+## 층마다 보스 셋 중 하나. 아직 만나지 않은 보스가 먼저 나온다
+static func pick_boss(floor_n: int) -> String:
+	var all: Array = DB.foes.bosses.filter(func(x): return int(x.floor) == mini(4, floor_n)).map(func(x): return x.id)
+	var met: Dictionary = G.legacy.get("bosses", {})
+	var least: int = all.map(func(x): return int(met.get(x, 0))).min()
+	return all.filter(func(x): return int(met.get(x, 0)) == least).pick_random()
+
+
+static func map_boss(m: Dictionary) -> String:
+	if not m.has("boss"):
+		m.boss = "boss_final" if int(m.floor) > 3 else "boss_%d" % int(m.floor)
+	return m.boss
+
+
 static func gen_map(floor_n: int) -> Dictionary:
 	var cols := int(DB.balance.cols)
-	var m := {"floor": floor_n, "cols": [], "col": -1, "row": 0}
+	var m := {"floor": floor_n, "cols": [], "col": -1, "row": 0, "boss": pick_boss(floor_n)}
 	if floor_n > int(DB.balance.floors):
 		for t in ["elite", "shop", "elite", "forge", "event", "boss"]:
 			m.cols.append([{"type": t, "next": [0]}])

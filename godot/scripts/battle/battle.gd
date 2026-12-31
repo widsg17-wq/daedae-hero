@@ -14,6 +14,10 @@ var hero_spr: Sprite2D
 var hero_pos := Vector2(W / 2, H / 2)
 var lure := Vector2(W / 2, H / 2)     # 몬스터가 쫓는 자리 (은신 중에는 사라진 자리)
 var arts: Arts
+var moves: Moves                        # 보스·엘리트의 기술과 땅의 예고
+var shove := Vector2.ZERO              # 밀리거나 끌려가는 속도
+var h_slow := 0.0
+var sucks: Array[Dictionary] = []
 var fx: Fx
 var ground: Fx
 var ents: Node2D
@@ -28,6 +32,7 @@ var queue: Array = []
 var spawn_cd := 0.0
 var scale_now := {}
 var boss: Enemy
+var want_elite := ""        # 시험용: 이 엘리트를 부른다
 var earned_gold := 0
 var xp_mult := 1.0
 
@@ -101,6 +106,9 @@ func _ready() -> void:
 	add_child(f2)
 	ground = Fx.new()
 	add_child(ground)
+	moves = Moves.new()
+	moves.b = self
+	add_child(moves)
 	ents = Node2D.new()
 	ents.y_sort_enabled = true
 	add_child(ents)
@@ -140,14 +148,23 @@ func _ready() -> void:
 			time_left = DB.balance.battle_time
 			_next_wave()
 		"elite", "duel":
-			var pool: Array = DB.spawns[str(mini(4, int(G.run.map.floor)))]
-			for i in 1 if room == "duel" else 2:
-				var id: String = "orc_warrior" if room == "duel" else ["ogre", pool[0][0], pool[1][0]].pick_random()
-				queue.append([id, true])
+			var fl := int(G.run.map.floor)
+			var pool: Array = DB.foes.elites.filter(func(x): return int(x.floor) == mini(4, fl)).map(func(x): return x.id)
+			if fl > 3:
+				pool += DB.foes.elites.filter(func(x): return int(x.floor) == 3).map(func(x): return x.id)
+			pool.shuffle()
+			if want_elite != "":
+				pool.push_front(want_elite)
+			# 이름 있는 엘리트: 1·2층은 하나, 그 위로는 둘
+			for i in 1 if room == "duel" or fl < 3 else 2:
+				queue.append([pool[i], true])
 			for i in 0 if room == "duel" else 16 + 3 * int(G.run.map.floor):
 				queue.append([_pick_mob(), false])
 		"boss":
-			var bid := "boss_final" if int(G.run.map.floor) > 3 else "boss_%d" % int(G.run.map.floor)
+			var bid := Calc.map_boss(G.run.map)
+			if not G.legacy.has("bosses"):
+				G.legacy.bosses = {}
+			G.legacy.bosses[bid] = int(G.legacy.bosses.get(bid, 0)) + 1
 			boss = _make(DB.bosses[bid], Vector2(W / 2, H * 0.24), false, true)
 	if not bot:
 		for id in G.compiled:
@@ -223,7 +240,7 @@ func _spawn_tick(dt: float) -> void:
 
 
 func spawn(id: String, p: Vector2, elite := false) -> Enemy:
-	return _make(DB.monsters[id], p, elite, false)
+	return _make(DB.elites[id] if DB.elites.has(id) else DB.monsters[id], p, elite, false)
 
 
 func _make(d: Dictionary, p: Vector2, elite: bool, is_boss: bool) -> Enemy:
@@ -280,6 +297,9 @@ func step(dt: float) -> void:
 	for e in enemies.duplicate():
 		if not e.dead:
 			e.tick(dt)
+	moves.tick(dt)
+	if over:
+		return
 	_projectiles(dt)
 	_zones(dt)
 	_spikes(dt)
@@ -436,6 +456,22 @@ func _hero(dt: float) -> void:
 	for id in cds:
 		cds[id] = maxf(0.0, cds[id] - dt * G.st.cdspeed)
 	iframe = maxf(0.0, iframe - dt)
+	h_slow = maxf(0.0, h_slow - dt)
+	for i in range(sucks.size() - 1, -1, -1):
+		var sk := sucks[i]
+		sk.t -= dt
+		if sk.t <= 0.0 or not is_instance_valid(sk.e) or sk.e.dead:
+			sucks.remove_at(i)
+		elif hero_pos.distance_to(sk.e.position) > 14:
+			hero_pos = hero_pos.move_toward(sk.e.position, sk.f * dt)
+			if randf() < 0.5:
+				fx.add("lance", hero_pos + Vector2.from_angle(randf() * TAU) * 60, 0.2, {"to": sk.e.position, "w": 1.5, "col": Color(sk.e.col, 0.5)})
+	if shove != Vector2.ZERO:
+		hero_pos += shove * dt
+		shove *= maxf(0.0, 1.0 - 6.0 * dt)
+		if shove.length() < 12.0:
+			shove = Vector2.ZERO
+		_push_hero()
 	rage_gap -= dt
 	crit_gate -= dt
 	dodge_gate -= dt
@@ -489,6 +525,8 @@ func _hero(dt: float) -> void:
 		var hr := passive("highrage")
 		if not hr.is_empty() and rage() >= hr.at:
 			mv *= 1.0 + hr.move
+		if h_slow > 0.0:
+			mv *= 0.6
 		if arts.stealth > 0.0:
 			mv *= 1.15 + arts.stealth_c.p.get("move", 0.0)
 		if arts.phase > 0.0:
@@ -1328,7 +1366,12 @@ func dot(e: Enemy, v: float, n: String) -> void:
 
 
 func damage(e: Enemy, v: float, c: Dictionary) -> void:
-	stats.dmg += minf(v, e.hp)
+	stats.dmg += minf(v, e.hp) if e.air <= 0.0 else 0.0
+	if e.air > 0.0:
+		return
+	if e.guard > 0.0:
+		e.guard -= v
+		return
 	e.hp -= v
 	e.bar = true
 	if e.hp <= 0.0:
@@ -1518,25 +1561,6 @@ func enemy_shot(p: Vector2, v: Vector2, dmg: float, art: String) -> void:
 	eshots.append({"pos": p, "vel": v, "dmg": dmg, "t": 4.0, "tex": DB.tex("projectile/" + art)})
 
 
-func enemy_blast(p: Vector2, r: float, delay: float, dmg: float) -> void:
-	ground.add("warn", p, delay, {"r": r})
-	later(delay, func():
-		fx.add("ring", p, 0.3, {"r": r, "col": Color("ff5a3a"), "w": 8.0})
-		fx.burst(p, Color("ff7a4a"), 10, 140, 3.0)
-		Snd.play("hit", 0.6, 0.6)
-		if hero_pos.distance_to(p) < r + 4:
-			hero_hit(dmg, null, false))
-
-
-func enemy_beam(a: Vector2, to: Vector2, w: float, delay: float, dmg: float) -> void:
-	ground.add("warnline", a, delay, {"to": to, "w": w})
-	later(delay, func():
-		fx.add("bolt", a, 0.3, {"pts": PackedVector2Array([a, to]), "col": Color("ff5a3a")})
-		fx.add("bolt", a, 0.25, {"pts": Fx.jag(a, to, 5.0), "col": Color("ffb05a")})
-		if Geometry2D.get_closest_point_to_segment(hero_pos, a, to).distance_to(hero_pos) < w * 0.5 + 5:
-			hero_hit(dmg, null, false))
-
-
 # ---------- 투사체·장판·지형 ----------
 func _projectiles(dt: float) -> void:
 	for i in range(projs.size() - 1, -1, -1):
@@ -1576,6 +1600,8 @@ func _projectiles(dt: float) -> void:
 		var s := eshots[i]
 		if arts.halt > 0.0:
 			continue
+		if s.has("home"):
+			s.vel = Vector2.from_angle(rotate_toward(s.vel.angle(), (hero_pos + Vector2(0, -7) - s.pos).angle(), s.home * dt)) * s.vel.length()
 		s.pos += s.vel * dt
 		s.t -= dt
 		var gone: bool = s.t <= 0 or not Rect2(-10, -10, W + 20, H + 20).has_point(s.pos)

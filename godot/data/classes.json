@@ -43,8 +43,8 @@
    "int": 3
   },
   "first": "r_stab",
-  "hp": 20,
-  "hpLv": 5,
+  "hp": 35,
+  "hpLv": 6,
   "dodge": 9,
   "crit": 4,
   "crit_gap": 0.09,
@@ -62,7 +62,8 @@
    "r_flask",
    "r_barrage"
   ],
-  "dmg": 0.88
+  "dmg": 1.0,
+  "taken": 0.82
  },
  "mage": {
   "name": "마법사",

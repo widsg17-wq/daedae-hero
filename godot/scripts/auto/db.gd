@@ -8,8 +8,9 @@ var branches := {}      # 가지 id -> 가지
 var branch_skill := {}  # 가지 id -> 스킬 id
 var monsters := {}
 var bosses := {}
+var elites := {}
+var foes := {}
 var spawns := {}
-var patterns := {}
 var diff := {}
 var items := {}
 var named := {}
@@ -68,10 +69,12 @@ func _enter_tree() -> void:
 	var e: Dictionary = load_json("enemies")
 	for m in e.monsters:
 		monsters[m.id] = m
-	for b in e.bosses:
+	foes = load_json("foes")
+	for b in foes.bosses:
 		bosses[b.id] = b
+	for b in foes.elites:
+		elites[b.id] = b
 	spawns = e.spawns
-	patterns = e.bossPatterns
 	diff = e.difficulty
 	items = load_json("items")
 	for n in items.named:

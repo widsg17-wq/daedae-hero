@@ -77,9 +77,16 @@ func _draw() -> void:
 		_bar(Rect2(540, 52, 200, 8), tl / DB.balance.battle_time, Color("cfd3e6") if tl > 10 else U.RED)
 		_t(Vector2(748, 62), str(ceili(tl)), 18, U.TXT)
 	elif b.room == "boss" and b.boss != null and is_instance_valid(b.boss):
-		_t(Vector2(340, 34), Story.boss_name(b.boss.def.id, b.boss.def.name.replace(" (임시)", "")), 20, U.TXT, HORIZONTAL_ALIGNMENT_CENTER, 600)
+		_t(Vector2(340, 34), Story.boss_name(b.boss.def.id, b.boss.def.name), 20, U.TXT, HORIZONTAL_ALIGNMENT_CENTER, 600)
 		_bar(Rect2(340, 44, 600, 16), b.boss.hp / b.boss.hpmax, Color("d8344a"))
 		draw_line(Vector2(640, 42), Vector2(640, 62), Color(1, 1, 1, 0.6), 2)
+		if b.boss.guard > 0.0 and not b.boss.ult.is_empty():
+			# 대기술: 시간 안에 파란 막을 깬다
+			_bar(Rect2(340, 62, 600, 12), b.boss.guard / b.boss.guard_max, Color("6fc8ff"))
+			_t(Vector2(340, 100), "%s  %.1f" % [b.boss.cast_name, b.boss.ult.t], 22, Color("8adfff"), HORIZONTAL_ALIGNMENT_CENTER, 600)
+		elif b.boss.casting > 0.0 and b.boss.cast_name != "":
+			_bar(Rect2(520, 68, 240, 6), 1.0 - b.boss.casting / b.boss.cast_dur, Color("ffb04a"))
+			_t(Vector2(440, 98), b.boss.cast_name, 19, Color("ffcf9a"), HORIZONTAL_ALIGNMENT_CENTER, 400)
 		var x2 := 340.0
 		for k in b.boss.s:
 			draw_rect(Rect2(x2, 66, 12, 12), DB.STATUS[k].color)
