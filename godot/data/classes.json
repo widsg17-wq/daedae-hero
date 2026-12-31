@@ -1,0 +1,99 @@
+{
+ "warrior": {
+  "name": "전사",
+  "main": "str",
+  "res": "분노",
+  "color": "ff7a2a",
+  "start_res": 30,
+  "start": {
+   "str": 8,
+   "dex": 4,
+   "int": 3
+  },
+  "first": "warrior_0c12s",
+  "hp": 25,
+  "hpLv": 2,
+  "on_hit": 5,
+  "art": "hero_knight",
+  "weapons": [
+   "sword",
+   "axe",
+   "hammer"
+  ],
+  "trait": "맞으면 분노가 찬다",
+  "how": "맞으면 찬다",
+  "show": [
+   "warrior_0c12s",
+   "w_whirl",
+   "w_slam",
+   "w_fissure"
+  ],
+  "dmg": 1.2,
+  "taken": 0.78
+ },
+ "rogue": {
+  "name": "도적",
+  "main": "dex",
+  "res": "기력",
+  "color": "5fd47a",
+  "start_res": 60,
+  "start": {
+   "str": 4,
+   "dex": 8,
+   "int": 3
+  },
+  "first": "r_stab",
+  "hp": 20,
+  "hpLv": 5,
+  "dodge": 9,
+  "crit": 4,
+  "crit_gap": 0.09,
+  "art": "hero_rogue",
+  "weapons": [
+   "dagger",
+   "bow",
+   "rapier"
+  ],
+  "trait": "피하거나 치명타를 내면 기력이 찬다",
+  "how": "피하거나 치명타면 찬다",
+  "show": [
+   "r_stab",
+   "r_assas",
+   "r_flask",
+   "r_barrage"
+  ],
+  "dmg": 0.88
+ },
+ "mage": {
+  "name": "마법사",
+  "main": "int",
+  "res": "마나",
+  "color": "5aa9ff",
+  "start_res": 80,
+  "start": {
+   "str": 3,
+   "dex": 4,
+   "int": 8
+  },
+  "first": "m_bolt",
+  "hp": 15,
+  "hpLv": 4,
+  "regen": 3.0,
+  "regen_int": 0.24,
+  "art": "hero_mage",
+  "weapons": [
+   "wand",
+   "staff",
+   "rod"
+  ],
+  "trait": "지능이 높을수록 마나가 빨리 찬다",
+  "how": "저절로 찬다 · 지능이 높을수록 빨리",
+  "show": [
+   "m_bolt",
+   "m_fire",
+   "m_beam",
+   "m_meteor"
+  ],
+  "dmg": 0.94
+ }
+}

@@ -200,12 +200,16 @@ static func skill_line(id: String) -> String:
 	var parts: Array = []
 	if d.kind == "passive":
 		return c("패시브", DIM)
-	if d.form == "spin":
-		parts.append(c("분노 −%s / 0.25초" % num(c0.get("cost", d.cost)), RAGE))
+	if Arts.CHANNEL.has(d.form) and d.cost > 0:
+		parts.append(c((DB.res() + " −%s / %s초 · 누르는 동안") % [num(c0.get("cost", d.cost)), str(d.p.tick)], RAGE))
+	elif Arts.CHANNEL.has(d.form):
+		parts.append("누르는 동안")
+	elif d.form == "spin":
+		parts.append(c((DB.res() + " −%s / 0.25초") % num(c0.get("cost", d.cost)), RAGE))
 	elif d.cost > 0:
-		parts.append(c("분노 −%s" % num(c0.get("cost", d.cost)), RAGE))
+		parts.append(c((DB.res() + " −%s") % num(c0.get("cost", d.cost)), RAGE))
 	if d.gain > 0:
-		parts.append(c("분노 +%s" % num(d.gain), GREEN))
+		parts.append(c((DB.res() + " +%s") % num(d.gain), GREEN))
 	if d.cd > 0:
 		parts.append("쿨 %s초" % num(c0.get("cd", d.cd) / G.st.cdspeed))
 	if d.cast > 0:

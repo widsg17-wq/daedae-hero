@@ -2,7 +2,8 @@ class_name Calc
 extends RefCounted
 ## 게임 규칙·수치 계산. 화면과 무관한 순수 함수만 둔다.
 
-const SPEC_PCT := ["evade", "cdr", "castRed", "dmgPct", "dmgRed", "moveSpd"]
+const STAT_NAME := {"str": "힘", "dex": "민첩", "int": "지능"}
+const SPEC_PCT := ["evade", "cdr", "castRed", "dmgPct", "dmgRed", "moveSpd", "crit", "critDmg", "offstat"]
 
 
 # ---------- 경험치 ----------
@@ -42,6 +43,11 @@ static func rarity_rank(r: String) -> int:
 	return ["common", "rare", "epic", "legendary"].find(r)
 
 
+## 이 직업이 쓸 수 있는 장비인지 (cls가 없으면 공용)
+static func fits(d: Dictionary) -> bool:
+	return not d.has("cls") or d.cls.has(G.legacy.get("cls", "warrior"))
+
+
 static func gen_item(floor_n: int, rarity := "", slot := "", exclude: Array = []) -> Dictionary:
 	if rarity == "":
 		rarity = roll_rarity("weight", floor_n)
@@ -51,7 +57,7 @@ static func gen_item(floor_n: int, rarity := "", slot := "", exclude: Array = []
 	var src: Array = DB.items.named if rarity in ["epic", "legendary"] else DB.items.bases
 	for pass_n in 2:
 		for d in src:
-			if d.get("rarity", rarity) == rarity and (slot == "" or d.slot == slot) and (pass_n == 1 or not exclude.has(d.id)):
+			if fits(d) and d.get("rarity", rarity) == rarity and (slot == "" or d.slot == slot) and (pass_n == 1 or not exclude.has(d.id)):
 				cand.append(d)
 		if not cand.is_empty():
 			break
@@ -145,7 +151,7 @@ static func imbue(it: Dictionary, run: Dictionary) -> Dictionary:
 
 ## 같은 부위의 이름 있는 장비에서 효과를 가져온다. 배운 스킬에 맞는 것을 우선
 static func pick_fx(slot: String, rarity: String, run: Dictionary) -> Array:
-	var all: Array = DB.items.named.filter(func(n): return n.rarity == rarity and n.slot == slot)
+	var all: Array = DB.items.named.filter(func(n): return fits(n) and n.rarity == rarity and n.slot == slot)
 	var own: Dictionary = run.hero.skills
 	var fit: Array = all.filter(func(n): return n.fx.all(func(f):
 		var sk: String = f.get("skill", DB.branch_skill.get(f.get("id", ""), "*"))
@@ -206,11 +212,25 @@ static func fx_text(f: Dictionary, k := 1.0) -> String:
 			var what: String = {"chain": "번개가 %d명에게 튀며 마비" % int(f.n), "burst": "%d%% 확률로 폭발" % int(f.get("chance", 1.0) * 100)}[f.form]
 			return "%s 걸면 %s" % [josa(st_name.call(f.s), "을", "를"), what]
 		"rage_hit":
-			return "맞을 때 분노 +%d" % roundi(f.v * k)
+			return "맞을 때 %s +%d" % [DB.res(), roundi(f.v * k)]
 		"cost":
-			return "분노 소모 %s" % pct(f.v)
+			return "%s 소모 %s" % [DB.res(), pct(f.v)]
 		"over":
-			return "분노를 더 태우는 가지의 효과 %s" % pct(f.v * k)
+			return "%s 더 태우는 가지의 효과 %s" % [josa(DB.res(), "을", "를"), pct(f.v * k)]
+		"stat_all":
+			return "%s %d%%만큼 %s처럼 모든 피해가 오른다" % [STAT_NAME[f.stat] + "의", roundi(f.v * k * 100), STAT_NAME[DB.cls().main]]
+		"crit":
+			return "치명타 확률 %s" % pct(f.v * k)
+		"critdmg":
+			return "치명타 피해 %s" % pct(f.v * k)
+		"dodge_gain":
+			return "피할 때 %s +%d" % [DB.res(), roundi(f.v * k)]
+		"regen":
+			return "%s 회복 속도 %s" % [DB.res(), pct(f.v * k)]
+		"evade_buff":
+			return "피한 뒤 3초간 주는 피해 %s" % pct(f.v * k)
+		"cast_shield":
+			return "%s 100 쓸 때마다 최대 HP %d%% 보호막" % [DB.res(), roundi(f.v * k * 100)]
 	return ""
 
 
@@ -247,6 +267,14 @@ static func stats(run: Dictionary, legacy: Dictionary) -> Dictionary:
 	var h: Dictionary = run.hero
 	var s := {"str": h.str, "dex": h.dex, "int": h.int, "atk": 0.0, "hp": 0.0, "def": 0.0, "move": 0.0,
 		"noev": 1.0, "cdr": 1.0, "cast": 1.0, "dmg": 1.0 + run.get("dmg", 0.0), "taken": 1.0, "gold": 1.0, "soul": 1.0, "enemy": 1.0, "sight": 0}
+	var cl: Dictionary = DB.cls()
+	s.main = cl.main
+	s.crit = 0.05          # 기본 5%. 장비와 스킬로만 오른다
+	s.critdmg = 0.5        # 치명타는 기본 1.5배
+	s.offstat = 0.0
+	s.regen = 1.0
+	s.dodge_gain = 0.0
+	var evs := 0.0
 	s.fx = []       # [효과, 강화 배율]
 	for slot in h.equip:
 		var it = h.equip[slot]
@@ -264,8 +292,33 @@ static func stats(run: Dictionary, legacy: Dictionary) -> Dictionary:
 				"dmgPct": s.dmg *= 1.0 + o[k]
 				"dmgRed": s.taken *= 1.0 - o[k]
 				"moveSpd": s.move += o[k]
+				"crit": s.crit += o[k]
+				"critDmg": s.critdmg += o[k]
+				"offstat": s.offstat += o[k]
 		for f in item_fx(it):
 			s.fx.append([f, item_power(it)])
+	for e in s.fx:
+		match e[0].op:
+			"crit": s.crit += e[0].v * e[1]
+			"critdmg": s.critdmg += e[0].v * e[1]
+			"dodge_gain": s.dodge_gain += e[0].v * e[1]
+			"regen": s.regen += e[0].v * e[1]
+	# 패시브 스킬이 올려 주는 능력치
+	for id in h.skills:
+		var sd: Dictionary = DB.skills[id]
+		for k in sd.get("stat", {}):
+			var v2: float = sd.stat[k][0] + sd.stat[k][1] * (int(h.skills[id].lv) - 1)
+			if k == "evade":
+				evs += v2
+			else:
+				s[k] += v2
+		for bid in h.skills[id].br:
+			for f2 in DB.branches[bid].fx:
+				if f2.op == "st":
+					if f2.k == "evade":
+						evs += f2.v
+					else:
+						s[f2.k] += f2.v
 	var hpm := 1.0
 	for t in legacy.traits:
 		var d: Dictionary = DB.TRAITS[t]
@@ -277,16 +330,22 @@ static func stats(run: Dictionary, legacy: Dictionary) -> Dictionary:
 		s.enemy += d.get("enemy", 0.0) * lv
 		s.move += d.get("move", 0.0) * lv
 		s.sight += int(d.get("sight", 0) * lv)
-	s.hpmax = roundf((60.0 + s.str * 5.0 + s.hp + soul_value(legacy, "hpFlat") + run.get("maxhp", 0.0)) * hpm)
+	s.hpmax = roundf((60.0 + cl.hp + cl.hpLv * (int(h.level) - 1) + s.str * 5.0 + s.hp + soul_value(legacy, "hpFlat") + run.get("maxhp", 0.0)) * hpm)
 	s.speed = (1.0 + s.dex / 100.0) / maxf(0.2, s.cast)
 	s.cdspeed = (1.0 + s.int / 100.0) / maxf(0.2, s.cdr)
-	s.evade = minf(0.75, 1.0 - (1.0 - 0.5 * (1.0 - exp(-s.dex / 80.0))) * s.noev)
+	s.evade = minf(0.75, 1.0 - (1.0 - 0.5 * (1.0 - exp(-s.dex / 80.0))) * s.noev * (1.0 - minf(0.6, evs)))
 	s.movespd = 92.0 * (1.0 + 0.40 * log(1.0 + s.dex / 30.0)) * (1.0 + s.move)
-	s.crit = minf(0.6, 0.05 + s.dex * 0.0015)
 	s.status_dmg = 1.0 + s.int * 0.01
 	s.taken = maxf(0.2, s.taken)
 	var w = h.equip.get(h.hand)
 	s.wtype = item_def(w).get("wtype", "") if w != null else ""
+	if s.wtype != "":
+		var md: Dictionary = DB.items.weapons[s.wtype].mods
+		s.crit += md.get("crit", 0.0)
+		s.critdmg += md.get("critdmg", 0.0)
+		s.regen += md.get("regen", 0.0)
+	s.taken *= cl.get("taken", 1.0)
+	s.res_regen = (cl.get("regen", 0.0) + cl.get("regen_int", 0.0) * s.int) * s.regen
 	return s
 
 
@@ -330,9 +389,20 @@ static func compile(id: String, run: Dictionary, s: Dictionary) -> Dictionary:
 				tags.append(t)
 		for x in bd.fx:
 			fxs.append([x, ball * bmul.get(b, 1.0)])
-	var c := {"id": id, "lv": lv, "form": d.form, "kind": d.kind, "role": d.role, "tags": tags, "p": d.p,
+	# 주 스탯이 아닌 스탯도 일부 피해에 넣는다: 장비 줄(offstat), 전설 효과(stat_all), 스킬 가지(stat_add)
+	var power: float = s[s.main] + s.atk
+	for k2 in ["str", "dex", "int"]:
+		if k2 != s.main:
+			power += s[k2] * s.offstat
+	for e in s.fx:
+		if e[0].op == "stat_all":
+			power += s[e[0].stat] * e[0].v * e[1]
+	for e in fxs:
+		if e[0].op == "stat_add":
+			power += s[e[0].stat] * e[0].v * e[1]
+	var c := {"id": id, "lv": lv, "form": d.form, "kind": d.kind, "role": d.role, "tags": tags, "p": d.p.duplicate(), "crit": d.p.get("crit", 0.0), "critdmg": 0.0,
 		"cast": d.cast, "cd": d.cd, "cost": d.cost * costmul, "gain": d.gain, "area": 1.0 + minf(0.6, 0.03 * (lv - 1)),
-		"dmg": d.base + d.perLv * (lv - 1) + (s.str + s.atk) * d.scale, "speed": s.speed, "range": d.range,
+		"dmg": d.base + d.perLv * (lv - 1) + power * d.scale, "speed": s.speed, "range": d.range,
 		"status": [], "trig": [], "wave": 0, "wave_dmg": 0.0, "proj": 0, "count": 1, "lines": 0, "fx": {}}
 	if d.kind == "move":
 		c.cd *= pow(0.96, lv - 1)
@@ -345,17 +415,22 @@ static func compile(id: String, run: Dictionary, s: Dictionary) -> Dictionary:
 				"speed": c.speed *= 1.0 + e[0].v * e[1]
 	if s.wtype != "":
 		var wm: Dictionary = DB.items.weapons[s.wtype].mods
-		dm += wm.get("dmg", 0.0)
+		dm += wm.get("dmg", 0.0) + (wm.get("proj", 0.0) if tags.has("투사체") else 0.0)
+		c.range *= 1.0 + (wm.get("range", 0.0) if tags.has("투사체") else 0.0)
 		c.area += wm.get("area", 0.0)
 		c.speed *= 1.0 + wm.get("speed", 0.0)
 		if wm.has("status"):
 			c.status.append([wm.status[0], wm.status[1], 1])
-	c.dmg *= dm
+	c.dmg *= dm * DB.cls().get("dmg", 1.0)
 	for e in fxs:
 		var f: Dictionary = e[0]
 		var k: float = e[1]
 		match f.op:
 			"status": c.status.append([f.s, minf(1.0, f.chance * k), int(f.n), k])
+			"p": c.p[f.k] = c.p.get(f.k, 0.0) + f.v
+			"crit": c.crit += f.v * k
+			"critdmg": c.critdmg += f.v * k
+			"stat_add", "st": pass
 			"wave":
 				c.wave += int(f.n)
 				c.wave_dmg += f.dmg * k
@@ -418,7 +493,7 @@ static func _pick_w(w: Dictionary) -> String:
 static func skill_cards(run: Dictionary, legacy: Dictionary, n := 3) -> Array:
 	var h: Dictionary = run.hero
 	var w := {}
-	for s in DB.skill_list:
+	for s in DB.cls_skills():
 		# 기동기는 첫 기동기를 고른 뒤부터 카드에 섞인다
 		if s.tree == "move" and h.get("move", "") == "":
 			continue

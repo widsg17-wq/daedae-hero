@@ -25,7 +25,7 @@ func redraw() -> void:
 func _bar_top(show_btn := true) -> void:
 	var h: Dictionary = G.run.hero
 	U.panel(body, Rect2(0, 0, 1280, 62), Color(0.08, 0.07, 0.12, 0.92), U.LINE, 0, 0)
-	U.icon(body, DB.tex("characters/hero_knight_" + str(h.gender)), Rect2(12, 8, 46, 46))
+	U.icon(body, DB.hero_tex(h.gender), Rect2(12, 8, 46, 46))
 	U.label(body, "%s %d세" % [h.name, int(G.legacy.gen)], Rect2(66, 6, 200, 26), 17)
 	U.label(body, "Lv %d" % int(h.level), Rect2(66, 32, 80, 24), 16, Color("a9d4ff"))
 	U.panel(body, Rect2(196, 20, 240, 22), Color("15121e"), U.LINE)
@@ -75,26 +75,26 @@ func title() -> void:
 # ---------- 직업 ----------
 func classes() -> void:
 	U.bg(body, "scenes/scene_heritage", 0.72)
-	var data := [["warrior", "전사", "분노", "힘", Color("ff8a5a"), "characters/hero_knight_m"], ["rogue", "도적", "기세", "민첩", Color("7dea8f"), "characters/hero_spouse_m"], ["mage", "마법사", "마나", "지능", Color("7db8ff"), "characters/hero_spouse"]]
 	var x := 160.0
-	for d in data:
-		var open: bool = d[0] == "warrior"
-		var b := U.button(body, "", Rect2(x, 130, 300, 440), func():
-			G.new_family("warrior")
+	for id in ["warrior", "rogue", "mage"]:
+		var d: Dictionary = DB.classes[id]
+		var k := Color(d.color)
+		var b := U.button(body, "", Rect2(x, 110, 300, 490), func():
+			G.new_family(id)
 			main.go("depart"), U.PANEL)
-		b.disabled = not open
-		if open:
-			b.add_theme_stylebox_override("normal", U.box(U.PANEL, d[4], 4))
-		U.icon(b, DB.tex(d[5]), Rect2(60, 40, 180, 180), Color.WHITE if open else Color(0.18, 0.16, 0.24))
-		U.label(b, d[1], Rect2(0, 236, 300, 50), 36, d[4] if open else U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
-		if open:
-			U.icon(b, DB.tex("icons/icon_stat_str"), Rect2(60, 310, 48, 48))
-			U.label(b, d[3], Rect2(116, 310, 60, 48), 22)
-			U.panel(b, Rect2(60, 376, 180, 22), U.INK, U.LINE)
-			U.panel(b, Rect2(62, 378, 120, 18), U.RAGE, U.RAGE, 0, 3)
-			U.label(b, d[2], Rect2(60, 374, 180, 26), 16, U.TXT, HORIZONTAL_ALIGNMENT_CENTER)
-		else:
-			U.icon(b, DB.tex("icons/icon_lock"), Rect2(120, 310, 60, 60), Color(0.7, 0.7, 0.8))
+		b.add_theme_stylebox_override("normal", U.box(U.PANEL, k, 4))
+		U.icon(b, DB.hero_tex("m", id), Rect2(60, 16, 180, 180))
+		U.label(b, d.name, Rect2(0, 200, 300, 50), 36, k, HORIZONTAL_ALIGNMENT_CENTER)
+		U.icon(b, DB.tex("icons/icon_stat_" + d.main), Rect2(94, 262, 48, 48))
+		U.label(b, Calc.STAT_NAME[d.main], Rect2(152, 262, 80, 48), 24)
+		U.panel(b, Rect2(50, 326, 200, 24), U.INK, U.LINE)
+		U.panel(b, Rect2(52, 328, 130, 20), k, k, 0, 3)
+		U.label(b, d.res, Rect2(50, 324, 200, 28), 16, U.TXT, HORIZONTAL_ALIGNMENT_CENTER)
+		# 자원이 차는 때를 그림으로
+		U.label(b, d.how, Rect2(0, 356, 300, 26), 16, U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		var show: Array = d.show
+		for i in show.size():
+			U.icon(b, DB.skill_icon(show[i]), Rect2(24 + i * 66, 404, 54, 54))
 		x += 330
 	U.button(body, "←", Rect2(30, 24, 60, 46), func(): main.go("title"))
 
@@ -112,8 +112,8 @@ func depart() -> void:
 	U.icon(body, DB.tex("characters/hero_spouse" + ("_m" if h.gender == "f" else "")), Rect2(290, 440, 130, 130))
 	U.icon(body, DB.tex("characters/hero_child"), Rect2(400, 480, 90, 90))
 	if G.legacy.won_last:
-		U.icon(body, DB.tex("characters/hero_knight_m"), Rect2(210, 450, 120, 120), Color(0.85, 0.85, 0.95))
-	var hero := U.icon(body, DB.tex("characters/hero_knight_" + str(h.gender)), Rect2(520, 420, 150, 150))
+		U.icon(body, DB.hero_tex("m"), Rect2(210, 450, 120, 120), Color(0.85, 0.85, 0.95))
+	var hero := U.icon(body, DB.hero_tex(h.gender), Rect2(520, 420, 150, 150))
 	hero.pivot_offset = Vector2(75, 150)
 	U.panel(body, Rect2(0, 60, 1280, 96), Color(0.06, 0.05, 0.1, 0.62), U.LINE, 0, 0)
 	U.label(body, "%s %d세, 출발" % [h.name, int(G.legacy.gen)], Rect2(0, 66, 1280, 50), 34, U.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
@@ -189,7 +189,7 @@ func map() -> void:
 			else:
 				U.label(b, "?", Rect2(0, 0, s, s), 30, U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 			if here:
-				U.icon(body, DB.tex("characters/hero_knight_" + str(G.run.hero.gender)), Rect2(p + Vector2(6, -34), Vector2(60, 60)))
+				U.icon(body, DB.hero_tex(G.run.hero.gender), Rect2(p + Vector2(6, -34), Vector2(60, 60)))
 			var nm: String = ROOM[nd.type] if seen else "?"
 			b.mouse_entered.connect(func(): U.show_tip(nm))
 			b.mouse_exited.connect(U.hide_tip)
@@ -496,7 +496,7 @@ func death() -> void:
 	cart.position = Vector2(-320, 420)
 	body.add_child(cart)
 	U.icon(cart, DB.tex("items/dwarf_cart"), Rect2(0, 30, 200, 120))
-	var hr := U.icon(cart, DB.tex("characters/hero_knight_" + str(o.hero.gender)), Rect2(40, -26, 110, 110))
+	var hr := U.icon(cart, DB.hero_tex(o.hero.gender), Rect2(40, -26, 110, 110))
 	hr.pivot_offset = Vector2(55, 55)
 	hr.rotation = PI / 2
 	U.icon(cart, DB.tex("scenes/event_wounded_dwarf"), Rect2(190, -10, 170, 170))
@@ -643,7 +643,7 @@ func prep() -> void:
 				U.panel(body, r.grow(4), Color(0, 0, 0, 0), U.GOLD, 5)
 		else:
 			U.panel(body, r, U.INK, Color("2d2840"))
-	U.icon(body, DB.tex("characters/hero_knight_" + str(G.legacy.child)), Rect2(930, 130, 220, 220))
+	U.icon(body, DB.hero_tex(G.legacy.child), Rect2(930, 130, 220, 220))
 	for i in 2:
 		U.item_cell(body, sub.carry[i] if i < sub.carry.size() else null, Rect2(930 + i * 120, 380, 100, 100))
 	U.button(body, "출발", Rect2(930, 520, 220, 70), func(): main.go("depart", {"carry": sub.carry}), Color("8a5a2a"), 30)

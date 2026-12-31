@@ -74,7 +74,7 @@ func _overlay(o: Node) -> void:
 		match o.phase:
 			"stat":
 				for i in o.left():
-					o.picks[["str", "str", "str", "dex", "int"].pick_random()] += 1
+					o.picks[[DB.cls().main, DB.cls().main, "str", "dex", "int"].pick_random()] += 1
 				o._stat_ok()
 			"move":
 				o._take(arg("--move", o.cards.pick_random()))
@@ -129,7 +129,7 @@ func _loadout() -> void:
 			continue
 		if d.role == "gen" and (bg == "" or h.skills[id].lv > h.skills[bg].lv):
 			bg = id
-		if d.role == "spend" and d.form != "berserk" and (bs == "" or h.skills[id].lv >= h.skills[bs].lv):
+		if d.role == "spend" and d.form not in ["berserk", "timestop"] and (bs == "" or h.skills[id].lv >= h.skills[bs].lv):
 			bs = id
 	if arg("--give") != "":
 		return
@@ -146,7 +146,7 @@ func _screen(s: Screens) -> void:
 	match s.kind:
 		"title": main.go("classes")
 		"classes":
-			G.new_family("warrior")
+			G.new_family(arg("--cls", "warrior"))
 			G.legacy.souls = int(arg("--souls", "0"))
 			if arg("--story") != "":
 				G.new_run()
@@ -240,7 +240,7 @@ func _screen(s: Screens) -> void:
 func _showcase() -> void:
 	G.new_run()
 	var h: Dictionary = G.run.hero
-	h.str = 40.0
+	h[DB.cls().main] = 40.0
 	for id in arg("--give").split(","):
 		h.skills[id] = {"lv": 4, "br": DB.skills[id].branches.map(func(x): return x.id)}
 		if DB.skills[id].kind == "auto":
@@ -319,7 +319,8 @@ func _think(b: Battle) -> void:
 	# 사거리 끝에서 치고, 너무 붙으면 무리 반대쪽으로 물러난다
 	var to := (near.position - b.hero_pos).normalized()
 	var reach: float = G.compiled[G.run.hero.act[0]].range * 0.75 if G.compiled.has(G.run.hero.act[0]) else 36.0
-	reach = clampf(reach, 34.0, 70.0)
+	var far: bool = DB.cls().main != "str"
+	reach = clampf(reach, 34.0, 120.0 if far else 70.0)
 	var mv := to if nd > reach else Vector2.ZERO
 	if nd < reach - 8 or push.length() > 1.0:
 		mv = (push.normalized() + to.orthogonal() * 0.5)
@@ -339,4 +340,4 @@ func _think(b: Battle) -> void:
 		if w2.k == "warn" and w2.pos.distance_to(b.hero_pos) < w2.r and w2.t > w2.dur * 0.6:
 			b.in_space = not b.space_was
 	b.in_l = nd < reach + 25
-	b.in_r = r != "" and nd < 90 and G.run.hero.rage >= G.compiled[r].cost + (12 if DB.skills[r].form == "spin" and not b.spinning else 0) and b.cds.get(r, 0.0) <= 0
+	b.in_r = r != "" and nd < (maxf(90.0, minf(200.0, G.compiled[r].range)) if r != "" and far else 90.0) and G.run.hero.rage >= G.compiled[r].cost + (12 if DB.skills[r].form == "spin" and not b.spinning else 0) and b.cds.get(r, 0.0) <= 0

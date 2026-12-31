@@ -1,6 +1,7 @@
 extends Node
 ## 데이터 표(data/*.json)를 읽어 두는 곳. 규칙은 scripts/logic, 화면은 scripts/ui.
 
+var classes := {}
 var skills := {}
 var skill_list: Array = []
 var branches := {}      # 가지 id -> 가지
@@ -27,6 +28,8 @@ const STATUS := {
 	"slow": {"name": "둔화", "color": Color("9aa6c8")},
 	"frost": {"name": "동상", "color": Color("6fd6ff")},
 	"vuln": {"name": "취약", "color": Color("c77dff")},
+	"poison": {"name": "중독", "color": Color("8fe05a")},
+	"mark": {"name": "표식", "color": Color("ff5a8a")},
 }
 const STATUS_DESC := {
 	"bleed": "4초간 피해. 8번까지 겹치고, 움직이면 더 아프다",
@@ -36,6 +39,8 @@ const STATUS_DESC := {
 	"slow": "이동 속도 −40%",
 	"frost": "단계마다 느려지고 5단계가 되면 얼어붙는다",
 	"vuln": "받는 피해 +20%",
+	"poison": "6초간 지속 피해. 12번까지 겹친다",
+	"mark": "치명타를 맞기 쉬워진다",
 }
 const TRAITS := {
 	"dragon_blood": {"name": "용의 피", "good": true, "desc": "최대 HP +15%", "hp": 0.15},
@@ -53,6 +58,7 @@ const SLOT_NAME := {"weapon": "무기 1", "weapon2": "무기 2", "helmet": "투�
 
 
 func _enter_tree() -> void:
+	classes = load_json("classes")
 	skill_list = load_json("skills")
 	for s in skill_list:
 		skills[s.id] = s
@@ -90,6 +96,24 @@ func tex(path: String) -> Texture2D:
 		var p := "res://assets/%s.png" % path
 		_tex[path] = load(p) if ResourceLoader.exists(p) else null
 	return _tex[path]
+
+
+## 지금 가문의 직업 정보
+func cls() -> Dictionary:
+	return classes[G.legacy.get("cls", "warrior")]
+
+
+func res() -> String:
+	return cls().res
+
+
+func cls_skills() -> Array:
+	var c: String = G.legacy.get("cls", "warrior")
+	return skill_list.filter(func(s): return s.cls == c)
+
+
+func hero_tex(gender: String, c := "") -> Texture2D:
+	return tex("characters/%s_%s" % [(cls() if c == "" else classes[c]).art, gender])
 
 
 func skill_icon(id: String) -> Texture2D:

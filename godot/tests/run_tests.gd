@@ -23,6 +23,7 @@ func _ready() -> void:
 	story()
 	await skills()
 	await mechanics()
+	await classes()
 	print("%d개 확인, 실패 %d" % [n, fails])
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -36,11 +37,15 @@ func data() -> void:
 		for b in s.branches:
 			ok(b.parent == "" or DB.branch_skill.get(b.parent, "") == s.id, "가지 부모 " + b.name)
 			for f in b.fx:
+				if f.op == "stat_add":
+					ok(f.stat != DB.classes[s.cls].main, "부스탯 가지 " + b.name)
 				if f.op == "status":
 					ok(DB.STATUS.has(f.s), "상태 " + b.name)
 	for it in DB.items.named:
 		ok(DB.tex("items/item_" + it.id) != null, "그림 " + it.name)
+		G.new_family(it.cls[0])
 		for f in it.fx:
+			ok(not f.has("skill") or f.skill == "*" or it.cls.has(DB.skills[f.skill].cls), "직업에 맞는 효과 " + it.name)
 			ok(Calc.fx_text(f) != "", "효과 설명 " + it.name)
 			if it.rarity == "epic":
 				ok(f.op == "tag", "에픽은 태그 강화 " + it.name)
@@ -50,8 +55,8 @@ func data() -> void:
 		ok(DB.tex("scenes/" + e.art) != null, "이벤트 그림 " + e.id)
 
 
-func fresh() -> void:
-	G.new_family("warrior")
+func fresh(cls := "warrior") -> void:
+	G.new_family(cls)
 	G.new_run()
 
 
@@ -124,7 +129,7 @@ func growth() -> void:
 			ok(DB.skills[r].tree == s.tree, "선행은 같은 나무 안에서만 " + s.name)
 	for i in 100:
 		var cs := Calc.skill_cards(G.run, G.legacy)
-		ok(cs.any(func(k): return DB.skills[k].tree == "gen") and cs.any(func(k): return DB.skills[k].tree == "spend"), "카드에 회복·소모가 모두 있다")
+		ok(cs.all(func(k): return DB.skills[k].cls == "warrior") and cs.any(func(k): return DB.skills[k].tree == "gen") and cs.any(func(k): return DB.skills[k].tree == "spend"), "카드에 회복·소모가 모두 있다")
 	for i in 4:
 		G.learn("warrior_0c12s")
 	ok(Calc.available("w_charge", G.run), "휘두르기 레벨을 올리면 열림")
@@ -167,9 +172,9 @@ func maps() -> void:
 
 
 func arena(ids: Array, br := true, setup := Callable()) -> Battle:
-	fresh()
+	fresh(DB.skills[ids[0]].cls)
 	var h: Dictionary = G.run.hero
-	h.str = 60
+	h[DB.cls().main] = 60
 	h.auto = []
 	for id in ids:
 		h.skills[id] = {"lv": 4, "br": DB.skills[id].branches.map(func(b): return b.id) if br else []}
@@ -215,26 +220,141 @@ func skills() -> void:
 	for s in DB.skill_list:
 		for br in [false, true]:
 			var id: String = s.id
-			var b := arena([id] if id != "w_rupture" else ["w_axe", id], br, func(h):
+			var sup: bool = s.kind == "passive" or s.form in ["smoke", "mark", "clone", "vanish", "timestop"]
+			var ids: Array = [id]
+			if id == "w_rupture":
+				ids = ["w_axe", id]
+			elif s.cls != "warrior" and sup:
+				ids = [DB.classes[s.cls].first, {"rogue": "r_flurry", "mage": "m_fire"}[s.cls], id]
+			var b := arena(ids, br, func(h):
 				if s.role == "gen" and s.kind == "active":
-					h.act = [id, ""])
+					h.act = [id, ""]
+				elif s.form == "timestop":
+					h.act = [DB.classes[s.cls].first, id])
 			sim(b, 7.0)
 			ok(b.stats.hits > 0 or id == "w_roll", "%s 적중 (%s)" % [s.name, "가지 전부" if br else "가지 없음"])
 			b.queue_free()
 			await get_tree().process_frame
 	# 전설·에픽 장비를 하나씩 끼고 관련 스킬을 써 본다
 	for it in DB.items.named:
-		var sk := "warrior_2b0nj"
+		var sk: String = {"warrior": "warrior_2b0nj", "rogue": "r_flurry", "mage": "m_fire"}[it.cls[0]]
+		var hit: String = sk
 		for f in it.fx:
 			if f.op == "skill" or (f.op == "all_branch" and f.skill != "*"):
 				sk = f.skill
-		var b := arena([sk, "w_cry"] if sk != "w_cry" else [sk], true, func(h):
+		var b := arena([sk, "w_cry"] if it.cls[0] == "warrior" and sk != "w_cry" else [sk, hit], true, func(h):
+			if it.cls[0] != "warrior" and DB.skills[sk].kind == "active":
+				h.act = [sk, hit]
+			if it.cls[0] == "warrior":
+				pass
 			h.equip[it.slot] = Calc.gen_item(2, it.rarity, it.slot)
 			h.equip[it.slot].base = it.id)
 		sim(b, 3.0)
 		ok(b.stats.hits > 0, "장비 " + it.name)
 		b.queue_free()
 		await get_tree().process_frame
+
+
+
+## 도적·마법사의 규칙
+func classes() -> void:
+	for id in DB.classes:
+		fresh(id)
+		var cl: Dictionary = DB.cls()
+		ok(G.run.hero.skills.has(cl.first) and G.run.hero[cl.main] == cl.start[cl.main], "시작 " + cl.name)
+		ok(DB.cls_skills().all(func(s): return s.cls == id) and DB.cls_skills().size() >= 18, "직업 스킬만 " + cl.name)
+		for i in 60:
+			for k in Calc.skill_cards(G.run, G.legacy):
+				ok(DB.skills[k].cls == id, "카드 직업 " + cl.name)
+		for i in 400:
+			ok(Calc.fits(Calc.item_def(Calc.gen_item(1 + i % 4, ["common", "rare", "epic", "legendary"][i % 4]))), "장비 직업 " + cl.name)
+		for sl in DB.items.slots:
+			for r in ["common", "epic", "legendary"]:
+				ok(Calc.gen_item(1, r, sl).slot == sl, "%s %s %s 있음" % [cl.name, r, sl])
+		for g in ["m", "f"]:
+			ok(DB.hero_tex(g) != null, "용사 그림 " + cl.name)
+		var m0: float = G.run.hero[cl.main]
+		G.add_xp(Calc.xp_need(1))
+		ok(G.run.hero[cl.main] == m0 + 1, "레벨업 주 스탯 +1 " + cl.name)
+		# 치명타는 스탯으로 오르지 않는다
+		var c0: float = G.st.crit
+		G.run.hero.dex += 200
+		G.run.hero.int += 200
+		G.refresh()
+		ok(G.st.crit == c0, "민첩으로 치명타가 오르지 않는다")
+		G.run.hero.equip.ring = {"base": "plain_ring", "slot": "ring", "rarity": "rare", "opts": {"crit": 0.1, "critDmg": 0.2, "offstat": 0.5}, "plus": 0, "floor": 1, "uid": 1}
+		G.refresh()
+		ok(absf(G.st.crit - c0 - 0.1) < 0.001 and G.st.critdmg > 0.69, "장비로 치명타 확률·피해가 오른다")
+	# 부스탯
+	fresh("rogue")
+	G.run.hero.str = 100
+	G.refresh()
+	var d0: float = G.compiled.r_stab.dmg
+	G.add_branch("r_stab", "r_stab_5")
+	ok(absf(G.compiled.r_stab.dmg - d0 - 70.0 * DB.skills.r_stab.scale * DB.cls().dmg) < 0.01, "부스탯 가지: 힘 70% 반영")
+	d0 = G.compiled.r_stab.dmg
+	G.run.hero.equip.ring = {"base": "storm_loop", "slot": "ring", "rarity": "legendary", "opts": {}, "plus": 0, "floor": 1, "uid": 1}
+	G.refresh()
+	ok(G.compiled.r_stab.dmg > d0 + 40, "부스탯 전설")
+	# 도적: 회피·치명타로만 기력이 찬다
+	var b := arena(["r_stab", "r_flurry"], false)
+	b.enemies.map(func(q): q.position = Vector2(30, 30))
+	G.st.evade = 0.0
+	G.run.hero.rage = 0.0
+	for i in 30:
+		b.step(1.0 / 30.0)
+	ok(G.run.hero.rage == 0.0, "기력은 저절로 차지 않는다")
+	var e: Enemy = b.enemies[0]
+	G.st.crit = 0.0
+	b.strike(e, 1.0, {}, {})
+	ok(G.run.hero.rage == 0.0, "보통 타격은 기력을 주지 않는다")
+	G.st.crit = 1.0
+	b.crit_gate = 0.0
+	b.strike(e, 1.0, {}, {})
+	ok(G.run.hero.rage == DB.cls().crit, "치명타로 기력 회복")
+	G.run.hero.rage = 0.0
+	G.st.evade = 1.0
+	b.iframe = 0.0
+	seed(3)
+	for i in 20:
+		if G.run.hero.rage == 0.0:
+			b.iframe = 0.0
+			b.dodge_gate = 0.0
+			b.hero_hit(1.0)
+	ok(G.run.hero.rage == DB.cls().dodge, "회피로 기력 회복")
+	b.queue_free()
+	await get_tree().process_frame
+	# 은신: 다음 공격은 치명타, 적은 사라진 자리를 쫓는다
+	b = arena(["r_vanish", "r_stab"], false, func(h): h.act = ["r_stab", ""])
+	b.in_move = Vector2.RIGHT
+	b.in_space = true
+	b.step(0.03)
+	b.in_space = false
+	for i in 10:
+		b.step(0.03)
+	ok(b.arts.stealth > 0.0 and b.lure.distance_to(b.hero_pos) > 20, "은신하면 적이 놓친다")
+	b.queue_free()
+	await get_tree().process_frame
+	# 마법사: 지능이 높을수록 마나가 빨리 찬다
+	var got := []
+	for v in [10, 80]:
+		b = arena(["m_bolt"], false, func(h): h.int = v)
+		b.enemies.map(func(q): q.position = Vector2(20, 20))
+		G.run.hero.rage = 0.0
+		for i in 30:
+			b.step(1.0 / 30.0)
+		got.append(G.run.hero.rage)
+		b.queue_free()
+		await get_tree().process_frame
+	ok(got[0] > 2.0 and got[1] > got[0] * 2.0, "지능이 높을수록 마나 회복이 빠르다 %s" % str(got))
+	# 시간 정지: 정지 동안 마나를 쓰지 않는다
+	b = arena(["m_fire", "m_time"], true)
+	G.run.hero.rage = 100.0
+	b.arts.fire(G.compiled.m_time, Vector2.RIGHT, b.hero_pos)
+	ok(b.enemies.all(func(q): return q.frozen > 1.0) and b.arts.free, "시간 정지")
+	b._pay(G.compiled.m_fire.duplicate())
+	b.queue_free()
+	await get_tree().process_frame
 
 
 func mechanics() -> void:
@@ -245,7 +365,7 @@ func mechanics() -> void:
 	G.refresh()
 	G.st.evade = 0.0
 	b.hero_hit(10.0)
-	ok(G.run.hero.rage == DB.balance.rage.on_hit, "피격 시 분노 회복")
+	ok(G.run.hero.rage == DB.cls().on_hit, "피격 시 분노 회복")
 	ok(not b.use("warrior_2b0nj", Vector2.RIGHT), "분노가 모자라면 못 쓴다")
 	G.run.hero.rage = 100.0
 	ok(b.use("warrior_2b0nj", Vector2.RIGHT) and G.run.hero.rage == 90.0, "분노 10 소모")

@@ -26,10 +26,10 @@ func _show() -> void:
 	var cur = G.run.hero.equip[slot]
 	var col: Color = DB.RARITY_COLOR[it.rarity]
 	if cur == null:
-		_card(it, Rect2(440, 110, 400, 420), {}, col)
+		_card(it, Rect2(440, 104, 400, 446), {}, col)
 	else:
-		_card(cur, Rect2(200, 110, 400, 420), {}, DB.RARITY_COLOR[cur.rarity])
-		_card(it, Rect2(680, 110, 400, 420), Calc.item_opts(cur), col)
+		_card(cur, Rect2(200, 104, 400, 446), {}, DB.RARITY_COLOR[cur.rarity])
+		_card(it, Rect2(680, 104, 400, 446), Calc.item_opts(cur), col)
 		U.label(body, "▶", Rect2(600, 280, 80, 60), 40, U.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	if it.slot == "weapon" and G.run.hero.equip.weapon != null and G.run.hero.equip.weapon2 != null:
 		var o := "weapon2" if slot == "weapon" else "weapon"
@@ -38,7 +38,7 @@ func _show() -> void:
 			sure = false
 			_show(), U.PANEL2, 16)
 	var down: bool = cur != null and Calc.rarity_rank(it.rarity) < Calc.rarity_rank(cur.rarity)
-	var bt := U.button(body, "더 낮은 등급 — 정말 교체" if sure else "착용" if cur == null else "교체", Rect2(660, 560, 300, 60), func():
+	var bt := U.button(body, "더 낮은 등급 — 정말 교체" if sure else "착용" if cur == null else "교체", Rect2(660, 568, 300, 58), func():
 		if down and not sure:
 			sure = true
 			_show()
@@ -47,7 +47,7 @@ func _show() -> void:
 		Snd.play("pickup")
 		done.emit(), Color("a03a3a") if sure else Color("8a5a2a"), 22)
 	bt.name = "ok"
-	U.button(body, "버린다", Rect2(320, 560, 300, 60), func(): done.emit(), U.PANEL2, 22)
+	U.button(body, "버린다", Rect2(320, 568, 300, 58), func(): done.emit(), U.PANEL2, 22)
 
 
 func _card(i: Dictionary, r: Rect2, cmp: Dictionary, col: Color) -> void:

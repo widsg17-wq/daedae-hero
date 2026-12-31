@@ -49,8 +49,9 @@ func _draw() -> void:
 	_t(Vector2(8, 706), str(int(h.level)), 18, Color("a9d4ff"), HORIZONTAL_ALIGNMENT_CENTER, 28)
 	# 분노
 	var rr := Rect2(890, 662, 350, 24)
+	var rcol := Color(DB.cls().color)
 	var hot: bool = h.rage >= 70
-	_bar(rr, h.rage / 100.0, Color("ff7a2a") if not hot else Color("ff9a3a").lerp(Color("ffd24a"), 0.5 + 0.5 * sin(Time.get_ticks_msec() / 120.0)))
+	_bar(rr, h.rage / 100.0, rcol if not hot else rcol.lerp(Color.WHITE, 0.15 + 0.15 * sin(Time.get_ticks_msec() / 120.0)))
 	var rc: String = h.act[1]
 	if G.compiled.has(rc) and G.compiled[rc].cost > 5:
 		var x: float = rr.position.x + rr.size.x * G.compiled[rc].cost / 100.0
@@ -98,7 +99,7 @@ func _slot(r: Rect2, id: String, key: String) -> void:
 	draw_rect(r, Color("221e30"))
 	if id != "" and G.compiled.has(id):
 		var c: Dictionary = G.compiled[id]
-		var poor: bool = G.run.hero.rage < c.cost
+		var poor: bool = G.run.hero.rage < c.cost and not b.arts.free
 		draw_texture_rect(DB.skill_icon(id), r, false, Color(0.5, 0.45, 0.55) if poor else Color.WHITE)
 		var cd: float = b.cds.get(id, 0.0)
 		if c.kind == "move":

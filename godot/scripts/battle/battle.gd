@@ -12,6 +12,8 @@ var enemies: Array[Enemy] = []
 var hero: Node2D
 var hero_spr: Sprite2D
 var hero_pos := Vector2(W / 2, H / 2)
+var lure := Vector2(W / 2, H / 2)     # 몬스터가 쫓는 자리 (은신 중에는 사라진 자리)
+var arts: Arts
 var fx: Fx
 var ground: Fx
 var ents: Node2D
@@ -53,6 +55,12 @@ var spin_a := 0.0
 var spinning := false
 var counter_cd := 0.0
 var free_msg := 0.0
+var crit_gate := 0.0
+var dodge_gate := 0.0
+var crit_n := 0
+var crit_t := 0.0
+var sure_crit := false
+var spent := 0.0
 var regen_acc := 0.0
 
 var projs: Array[Dictionary] = []
@@ -99,15 +107,18 @@ func _ready() -> void:
 	shots = _Shots.new()
 	shots.b = self
 	add_child(shots)
+	arts = Arts.new()
+	arts.b = self
+	add_child(arts)
 	fx = Fx.new()
 	add_child(fx)
 	hero = _HeroNode.new()
 	hero.b = self
 	ents.add_child(hero)
 	hero_spr = Sprite2D.new()
-	hero_spr.texture = DB.tex("characters/hero_knight_" + str(G.run.hero.gender))
+	hero_spr.texture = DB.hero_tex(G.run.hero.gender)
 	hero_spr.scale = Vector2.ONE * 0.56
-	hero_spr.offset.y = -20
+	hero_spr.offset.y = -(hero_spr.texture.get_height() / 2.0 - 16.0)
 	hero.add_child(hero_spr)
 	cam = Camera2D.new()
 	cam.zoom = Vector2(2, 2)
@@ -256,6 +267,9 @@ func step(dt: float) -> void:
 			timers.remove_at(i)
 			fn.call()
 	_hero(dt)
+	if arts.stealth <= 0.0:
+		lure = hero_pos
+	arts.tick(dt)
 	grid.clear()
 	for e in enemies:
 		var k := Vector2i(e.position / 20.0)
@@ -329,13 +343,36 @@ func rage() -> float:
 
 
 func add_rage(v: float) -> void:
+	if v < 0.0:
+		_spent(-v)
 	G.run.hero.rage = clampf(G.run.hero.rage + v, 0.0, DB.balance.rage.max)
+
+
+## 자원을 100 쓸 때마다 생기는 효과
+func _spent(v: float) -> void:
+	spent += v
+	if spent < 100.0:
+		return
+	spent -= 100.0
+	var cy := passive("cycle")
+	if not cy.is_empty():
+		heal(G.st.hpmax * cy.v)
+	var cs := item_v("cast_shield")
+	if cs > 0.0:
+		_give_shield(G.st.hpmax * cs, 5.0)
+
+
+func _give_shield(v: float, t: float) -> void:
+	if shield < v:
+		shield = v
+		shield_t = t
+		shield_c = {"fx": {}}
 
 
 func passive(op: String) -> Dictionary:
 	# 패시브 스킬에 붙은 효과 하나를 찾는다
-	for id in ["w_pain", "w_wound"]:
-		if G.compiled.has(id) and G.compiled[id].fx.has(op):
+	for id in G.compiled:
+		if G.compiled[id].kind == "passive" and G.compiled[id].fx.has(op):
 			return G.compiled[id].fx[op]
 	return {}
 
@@ -350,8 +387,8 @@ func item_v(op: String, key := "", want := "") -> float:
 
 func status_power(n: String) -> float:
 	var v := item_v("status_power", "s", n)
-	if G.compiled.has("w_wound"):
-		v += G.compiled.w_wound.fx.get("status_power_" + n, {"v": 0.0}).v
+	for id in G.compiled:
+		v += G.compiled[id].fx.get("status_power_" + n, {"v": 0.0}).v
 	return v
 
 
@@ -377,6 +414,11 @@ func dmg_mult() -> float:
 	var lh := passive("lowhp")
 	if not lh.is_empty() and G.run.hero.hp < G.st.hpmax * lh.at:
 		m *= 1.0 + lh.dmg
+	var fr := passive("fullres")
+	if not fr.is_empty() and rage() >= fr.at:
+		m *= 1.0 + fr.v
+	if crit_n > 0:
+		m *= 1.0 + crit_n * passive("crit_stack").get("v", 0.0)
 	return m
 
 
@@ -395,6 +437,22 @@ func _hero(dt: float) -> void:
 		cds[id] = maxf(0.0, cds[id] - dt * G.st.cdspeed)
 	iframe = maxf(0.0, iframe - dt)
 	rage_gap -= dt
+	crit_gate -= dt
+	dodge_gate -= dt
+	if crit_t > 0.0:
+		crit_t -= dt
+		if crit_t <= 0.0:
+			crit_n = 0
+	# 마나처럼 저절로 차는 자원
+	if G.st.res_regen > 0.0:
+		var rg: float = G.st.res_regen
+		var stl := passive("still")
+		if not stl.is_empty() and in_move == Vector2.ZERO:
+			rg *= 1.0 + stl.v
+		add_rage(rg * dt)
+		var sh2 := passive("ward_shell")
+		if not sh2.is_empty() and rage() >= 99.5 and shield <= 0.0:
+			_give_shield(G.st.hpmax * sh2.v, 4.0)
 	counter_cd -= dt
 	for k in status_gate.keys():
 		status_gate[k] -= dt
@@ -431,23 +489,37 @@ func _hero(dt: float) -> void:
 		var hr := passive("highrage")
 		if not hr.is_empty() and rage() >= hr.at:
 			mv *= 1.0 + hr.move
+		if arts.stealth > 0.0:
+			mv *= 1.15 + arts.stealth_c.p.get("move", 0.0)
+		if arts.phase > 0.0:
+			mv *= 1.0 + arts.phase_c.p.move
+		if not arts.chan.is_empty():
+			mv *= 0.6
 		if not casting.is_empty():
 			mv *= 0.6
 			casting.t += dt * speed_mult()
 			if not casting.fired and casting.t >= casting.dur * 0.55:
 				casting.fired = true
-				var d2 = dir if casting.c.role == "gen" else casting.dir
-				_fire(casting.c, d2, casting.aim)
+				var d2: Vector2 = dir if casting.c.role == "gen" else casting.dir
+				var cf: Dictionary = casting.c
+				if arts.stealth > 0.0:
+					# 은신을 깨는 첫 공격은 반드시 치명타
+					cf = cf.duplicate()
+					cf.crit = 1.0
+					cf.critdmg += arts.stealth_c.p.get("cd", 0.0)
+					arts.reveal()
+				_fire(cf, d2, casting.aim)
+				arts.mimic(cf, d2, casting.aim)
 			if casting.t >= casting.dur:
 				casting = {}
 		hero_pos += in_move * mv * dt
 		spinning = false
-		if casting.is_empty() and dash.is_empty() and leap.is_empty():
+		if casting.is_empty() and dash.is_empty() and leap.is_empty() and arts.phase <= 0.0:
 			var act: Array = G.run.hero.act
-			if in_r and act[1] != "" and use(act[1], dir):
+			if in_r and act[1] != "" and use(act[1], dir, dt):
 				pass
 			elif in_l and act[0] != "":
-				use(act[0], dir)
+				use(act[0], dir, dt)
 		if spinning:
 			_spin(dt)
 	_push_hero()
@@ -471,7 +543,7 @@ func _push_hero() -> void:
 			hero_pos = o.pos + (d.normalized() if d != Vector2.ZERO else Vector2.RIGHT) * m
 
 
-func use(id: String, dir: Vector2) -> bool:
+func use(id: String, dir: Vector2, dt := 0.0) -> bool:
 	if not G.compiled.has(id):
 		return false
 	var c: Dictionary = G.compiled[id]
@@ -481,9 +553,17 @@ func use(id: String, dir: Vector2) -> bool:
 			return false
 		spinning = true
 		return true
+	if Arts.CHANNEL.has(c.form):
+		if rage() < c.cost:
+			_no_rage()
+			return false
+		if arts.stealth > 0.0:
+			arts.reveal()
+		arts.channel(c, dir, dt)
+		return true
 	if cds.get(id, 0.0) > 0.0:
 		return false
-	if rage() < c.cost:
+	if rage() < c.cost and not arts.free:
 		_no_rage()
 		return false
 	c = _pay(c)
@@ -538,12 +618,14 @@ func _move_key(dir: Vector2, dt: float) -> void:
 		cds[casting.c.id] = 0.0
 	casting = {}
 	spinning = false
-	var go := in_move if in_move != Vector2.ZERO and c.form == "roll" else dir
+	var go := in_move if in_move != Vector2.ZERO and c.form in ["roll", "slide"] else -dir if c.form == "tumble" else dir
 	Snd.play("slash", 1.6, 0.6)
 	if c.fx.has("m_cloud"):
 		_cloud(c, hero_pos)
 	if c.fx.has("m_buff"):
 		bufs[c.fx.m_buff.key] = {"v": c.fx.m_buff.v, "t": c.fx.m_buff.t}
+	if c.form in ["tumble", "hook", "slide", "vanish", "phase", "swap"] and not arts.move(c, go, dir):
+		return
 	if c.form == "blink":
 		var from := hero_pos
 		_blink_to(c, hero_pos + (in_aim - hero_pos).limit_length(c.range * minf(1.5, c.area)))
@@ -562,8 +644,11 @@ func _move_key(dir: Vector2, dt: float) -> void:
 		if c.fx.has("m_return"):
 			blink_from = {"pos": from, "t": c.fx.m_return.t}
 	else:
-		var len: float = c.range * minf(1.5, c.area)
-		glide = {"c": c, "dir": go, "left": len, "sp": 330.0 if c.form == "roll" else 400.0, "len": len, "hit": []}
+		var len: float = c.range * minf(1.5, c.area) * (1.0 + c.p.get("long", 0.0))
+		if c.form == "hook":
+			len = clampf(hero_pos.distance_to(in_aim), 40.0, len)
+			fx.add("lance", hero_pos + Vector2(0, -7), 0.25, {"to": hero_pos + go * len, "w": 2.0, "col": Color("cbb8a0")})
+		glide = {"c": c, "dir": go, "left": len, "sp": {"roll": 330.0, "tumble": 340.0, "hook": 640.0, "slide": 380.0}.get(c.form, 400.0), "len": len, "hit": []}
 		iframe = maxf(iframe, len / glide.sp + 0.08)
 		fx.burst(hero_pos, Color("cbb8a0"), 6, 70)
 
@@ -598,42 +683,54 @@ func _glide(dt: float) -> void:
 	glide.left -= stp
 	if randf() < 0.6:
 		fx.add("disc", hero_pos + Vector2(0, -7), 0.2, {"r": 8.0, "col": Color(0.85, 0.8, 0.7, 0.35)})
-	if c.form == "rush":
+	if c.form == "slide":
+		if glide.get("ice", 0.0) <= 0.0:
+			glide.ice = 0.05
+			arts.zn.append({"k": "ice", "c": c, "pos": hero_pos, "r": 20.0 * minf(1.6, c.area), "t": c.p.dur, "tick": 0.1})
+		glide.ice -= dt
+	if c.form == "hook" and c.p.has("drag"):
+		for e in glide.hit:
+			if is_instance_valid(e) and not e.dead and not e.boss:
+				e.position = hero_pos + glide.dir * 14
+	if c.form in ["rush", "hook"]:
 		for e in in_circle(hero_pos + glide.dir * 10, c.p.w):
 			if not glide.hit.has(e):
 				glide.hit.append(e)
-				strike(e, c.dmg, c, {"src": hero_pos - glide.dir * 14, "kb": 300.0})
+				strike(e, c.dmg, c, {"src": hero_pos - glide.dir * 14, "kb": 300.0 if c.form == "rush" else 10.0})
 				shake(1.6)
 	if glide.left <= 0.0:
 		var g := glide
 		glide = {}
-		if c.form == "rush":
+		if c.form in ["rush", "hook"]:
+			g.hit = g.hit.filter(func(e): return is_instance_valid(e))
 			_after(c, g.hit, hero_pos, g.dir)
 			if g.hit.is_empty():
 				for t in c.trig:
 					_trigger(t, c, hero_pos, g.dir, [])
-			if c.fx.has("m_shield") and shield < G.st.hpmax * c.fx.m_shield.v:
-				shield = G.st.hpmax * c.fx.m_shield.v
-				shield_t = c.fx.m_shield.t
-				shield_c = {"fx": {}}
+			if c.fx.has("m_shield"):
+				_give_shield(G.st.hpmax * c.fx.m_shield.v, c.fx.m_shield.t)
 
 
 func _no_rage() -> void:
 	if free_msg <= G.run.time:
 		free_msg = G.run.time + 1.2
-		fx.num(hero_pos + Vector2(0, -28), "분노 부족", Color("ff8a7a"), 8)
+		fx.num(hero_pos + Vector2(0, -28), DB.res() + " 부족", Color("ff8a7a"), 8)
 
 
 ## 자원을 내고, 과충전 가지가 있으면 더 태워 강하게
 func _pay(c0: Dictionary) -> Dictionary:
 	var c := c0
-	add_rage(-c.cost)
+	if not arts.free:
+		add_rage(-c.cost)
 	if c.fx.has("over") and rage() >= c.fx.over.cost:
 		c = c0.duplicate()
 		add_rage(-c.fx.over.cost)
 		c.dmg *= 1.0 + c.fx.over.dmg
 		c.area += c.fx.over.area
 		c.big = true
+		if c.fx.over.has("p"):
+			c.p = c.p.duplicate()
+			c.p[c.fx.over.p[0]] += c.fx.over.p[1]
 		if c.fx.over.has("trig"):
 			c.trig = c.trig.duplicate()
 			c.trig.append(c.fx.over.trig)
@@ -701,6 +798,8 @@ func _fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 			Snd.play("slash", 0.7)
 		"fissure": _fissure(c, dir)
 		"rupture": _rupture(c)
+		"thrust", "volley", "bounce", "flurry", "rain", "assassinate", "flask", "lance", "barrage", "homing", "orb", "fireball", "strikes", "meteor", "gravity", "timestop":
+			arts.fire(c, dir, aim)
 		"berserk":
 			berserk = 8.0
 			berserk_ext = 0.0
@@ -731,7 +830,7 @@ func _fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 
 ## 분노·주스탯과 무관하게 장비·패시브가 주는 피해의 기준
 func _raw(k: float) -> float:
-	return (6.0 + (G.st.str + G.st.atk) * 1.2) * k
+	return (6.0 + (G.st[G.st.main] + G.st.atk) * 1.2) * k
 
 
 func _arc(c: Dictionary, dir: Vector2, mult: float, echo := false) -> void:
@@ -1002,7 +1101,8 @@ func _chain(p: Vector2, n: int, dmg: float, stt: Array) -> void:
 		var to := best.position + Vector2(0, -8)
 		fx.add("bolt", cur, 0.22, {"pts": Fx.jag(cur, to), "col": Color("ffe14a")})
 		cur = best.position
-		strike(best, dmg, {}, {"src": cur, "status": stt})
+		var cm: float = 1.0 + passive("conduct").get("v", 0.0) if best.has_status("frost") or best.frozen > 0.0 else 1.0
+		strike(best, dmg * cm, {}, {"src": cur, "status": stt})
 
 
 func _auto(id: String, dir: Vector2) -> void:
@@ -1010,6 +1110,7 @@ func _auto(id: String, dir: Vector2) -> void:
 	if c.is_empty():
 		return
 	match c.form:
+		"smoke", "mark", "clone", "trap", "siphon", "orbit", "familiar": arts.auto(c, dir)
 		"cry":
 			var r: float = c.range * c.area
 			if in_circle(hero_pos, r).size() < 2 and rage() > 70:
@@ -1103,13 +1204,15 @@ func strike(e: Enemy, dmg: float, c := {}, o := {}) -> void:
 	if e.dead:
 		return
 	var m := dmg_mult()
-	var crit: bool = randf() < G.st.crit
+	var cc := _crit_chance(e, c)
+	var crit: bool = randf() < cc
 	if crit:
-		m *= 1.8
+		m *= 1.0 + _crit_bonus(e, c, cc)
 	if e.has_status("vuln"):
 		m *= 1.2 + 0.2 * status_power("vuln")
 	if e.frozen > 0.0:
 		m *= 1.25
+	m *= _over_mult(e)
 	if not e.s.is_empty() or e.frozen > 0:
 		if G.compiled.has("w_wound"):
 			m *= 1.12 + 0.02 * (G.compiled.w_wound.lv - 1)
@@ -1138,12 +1241,70 @@ func strike(e: Enemy, dmg: float, c := {}, o := {}) -> void:
 		depth += 1
 		_chain(e.position, 2, dmg * 0.4, [])
 		depth -= 1
+	if crit:
+		_on_crit(e, dmg * m, c)
 	damage(e, v, c)
+
+
+func _crit_chance(e: Enemy, c: Dictionary) -> float:
+	var v: float = G.st.crit + c.get("crit", 0.0) + bufs.get("crit", {"v": 0.0}).v
+	if e.s.has("mark"):
+		v += 0.3
+	var cv := passive("crit_vs")
+	if not cv.is_empty() and e.has_status(cv.s):
+		v += cv.v
+	return v
+
+
+func _crit_bonus(e: Enemy, c: Dictionary, chance: float) -> float:
+	var v: float = G.st.critdmg + c.get("critdmg", 0.0) + bufs.get("critdmg", {"v": 0.0}).v
+	if e.s.has("mark") and G.compiled.has("r_mark"):
+		v += G.compiled.r_mark.p.get("cd", 0.0)
+	if chance > 1.0 and not passive("crit_overflow").is_empty():
+		v += chance - 1.0
+	return v
+
+
+func _on_crit(e: Enemy, hit: float, c: Dictionary) -> void:
+	var cl: Dictionary = DB.cls()
+	if cl.has("crit") and crit_gate <= 0.0:
+		crit_gate = cl.crit_gap
+		add_rage(cl.crit + c.get("fx", {}).get("crit_gain", {"v": 0.0}).v + (3.0 if e.s.has("mark") else 0.0))
+	var cs := passive("crit_status")
+	if not cs.is_empty() and randf() < cs.chance:
+		inflict(e, cs.s, hit)
+	var st2 := passive("crit_stack")
+	if not st2.is_empty():
+		crit_n = mini(int(st2.max), crit_n + 1)
+		crit_t = 4.0
+
+
+## 원소 과부하: 상태이상 종류가 많을수록 아프다
+func _over_mult(e: Enemy) -> float:
+	if not G.compiled.has("m_over"):
+		return 1.0
+	var n: int = e.s.size() + (1 if e.frozen > 0.0 and not e.s.has("frost") else 0)
+	if n < 2:
+		return 1.0
+	var v: float = 1.25 + 0.03 * (G.compiled.m_over.lv - 1)
+	if n >= 3:
+		v += passive("over3").get("v", 0.0)
+	return v
 
 
 func inflict(e: Enemy, n: String, hit: float, stacks := 1, power := 1.0) -> void:
 	if e.dead:
 		return
+	if n == "burn" and e.frozen > 0.0 and depth < 1:
+		var stm := passive("steam")
+		if not stm.is_empty():
+			depth += 1
+			e.frozen = 0.0
+			fx.burst(e.position, Color.WHITE, 14, 120, 5.0)
+			_area_hit(e.position, stm.r, _raw(stm.dmg), [], Color("e8f4ff"))
+			depth -= 1
+			if e.dead:
+				return
 	var fresh := e.add_status(n, hit, stacks, power)
 	if not fresh:
 		return
@@ -1198,6 +1359,12 @@ func _kill(e: Enemy, c: Dictionary) -> void:
 		souls = roundi(souls * G.st.soul)
 		G.run.souls = int(G.run.souls) + souls
 		fx.num(e.position + Vector2(0, -18), "◆%d" % souls, Color("b99aff"), 10)
+	var kr := passive("kill_res")
+	if not kr.is_empty():
+		add_rage(kr.v)
+	if e.s.has("mark") and G.compiled.has("r_mark") and G.compiled.r_mark.p.has("bounty"):
+		add_rage(25)
+		heal(G.st.hpmax * 0.03)
 	if c.has("fx") and c.fx.has("gain_kill"):
 		add_rage(c.fx.gain_kill.v)
 	if berserk > 0.0 and berserk_c.fx.has("b_extend") and berserk_ext < berserk_c.fx.b_extend.cap:
@@ -1231,26 +1398,71 @@ func _kill(e: Enemy, c: Dictionary) -> void:
 
 
 # ---------- 맞기 ----------
+## 회피에 성공했을 때: 도적은 기력이 차고, 회피 효과들이 터진다
+func _dodged() -> void:
+	if dodge_gate > 0.0:
+		return
+	dodge_gate = 0.25
+	fx.num(hero_pos + Vector2(0, -26), "회피", Color("bfe8ff"), 9)
+	var cl: Dictionary = DB.cls()
+	if cl.has("dodge"):
+		add_rage(cl.dodge + G.st.dodge_gain)
+	var od := passive("on_dodge")
+	if not od.is_empty():
+		_trigger(od, {"dmg": _raw(1.0), "area": 1.0, "status": [], "fx": {}, "p": {}, "trig": []}, hero_pos, Vector2.RIGHT, [])
+	var db := passive("dodge_buff")
+	if not db.is_empty():
+		bufs[db.key] = {"v": db.v, "t": db.t}
+	var eb := item_v("evade_buff")
+	if eb > 0.0:
+		bufs.dmg2 = {"v": eb, "t": 3.0}
+	var dh := passive("dodge_heal")
+	if not dh.is_empty() and not status_gate.has("dodge_heal"):
+		status_gate.dodge_heal = 0.8
+		heal(G.st.hpmax * dh.v)
+
+
 func hero_hit(v: float, src: Enemy = null, dodge := true) -> bool:
+	if not glide.is_empty() and not over and not glide.has("ev"):
+		glide.ev = true
+		if DB.cls().has("dodge"):
+			_dodged()
 	if not glide.is_empty() and not over and glide.c.fx.has("dodge_rage") and not glide.has("paid"):
 		glide.paid = true
 		add_rage(glide.c.fx.dodge_rage.v)
-		fx.num(hero_pos + Vector2(0, -34), "분노 +%d" % roundi(glide.c.fx.dodge_rage.v), Color("ff9a4a"), 9)
+		fx.num(hero_pos + Vector2(0, -34), (DB.res() + " +%d") % roundi(glide.c.fx.dodge_rage.v), Color("ff9a4a"), 9)
 	if iframe > 0.0 or over:
 		return false
 	var h: Dictionary = G.run.hero
-	if dodge and randf() < G.st.evade:
+	var ev: float = 1.0 - (1.0 - G.st.evade) * (1.0 - bufs.get("evade", {"v": 0.0}).v) * (1.0 - bufs.get("evade2", {"v": 0.0}).v)
+	if dodge and randf() < minf(0.88, ev):
 		iframe = 0.15
-		fx.num(hero_pos + Vector2(0, -26), "회피", Color("bfe8ff"), 8)
+		_dodged()
 		return false
 	iframe = 0.28
 	# 방어력으로 다 막지는 못한다: 맞은 피해의 일부는 항상 들어온다
 	v = maxf(1.0, maxf(v * DB.balance.mob.pierce, v - G.st.def) * G.st.taken)
+	v *= 1.0 - arts.guard
+	# 마력 방벽: 일부를 마나로 막는다
+	if G.compiled.has("m_ward"):
+		var wc: Dictionary = G.compiled.m_ward
+		var part := minf(v * minf(0.7, 0.3 + 0.01 * (wc.lv - 1) + passive("ward").get("v", 0.0)), rage() * 2.0)
+		if part > 0.0:
+			v -= part
+			add_rage(-part * 0.5)
+			fx.add("ring", hero_pos + Vector2(0, -8), 0.2, {"r": 18.0, "col": Color("5aa9ff"), "w": 4.0})
+			var ws := passive("ward_shard")
+			if not ws.is_empty() and not status_gate.has("ward"):
+				status_gate.ward = 0.5
+				_trigger({"form": "shards", "n": ws.n, "dmg": ws.dmg}, {"dmg": _raw(1.0), "area": 1.0, "status": [], "fx": {}, "p": {}, "trig": []}, hero_pos, Vector2.RIGHT, [])
+	var wf := passive("ward_frost")
+	if not wf.is_empty() and src != null and not src.dead:
+		inflict(src, "frost", _raw(1.0), int(wf.n))
 	stats.taken += v
 	# 전사: 맞으면 분노가 차오른다
-	if rage_gap <= 0.0:
+	if rage_gap <= 0.0 and DB.cls().has("on_hit"):
 		rage_gap = DB.balance.rage.hit_gap
-		var g: float = DB.balance.rage.on_hit + item_v("rage_hit")
+		var g: float = DB.cls().on_hit + item_v("rage_hit")
 		if G.compiled.has("w_pain"):
 			g += 3 + (G.compiled.w_pain.lv - 1)
 		var lh := passive("lowhp")
@@ -1259,7 +1471,7 @@ func hero_hit(v: float, src: Enemy = null, dodge := true) -> bool:
 		if shield > 0 and shield_c.fx.has("shield_rage"):
 			g += shield_c.fx.shield_rage.v
 		add_rage(g)
-		fx.num(hero_pos + Vector2(0, -34), "분노 +%d" % roundi(g), Color("ff9a4a"), 8)
+		fx.num(hero_pos + Vector2(0, -34), (DB.res() + " +%d") % roundi(g), Color("ff9a4a"), 8)
 	if shield > 0.0:
 		var a := minf(shield, v)
 		shield -= a
@@ -1362,6 +1574,8 @@ func _projectiles(dt: float) -> void:
 				projs.remove_at(i)
 	for i in range(eshots.size() - 1, -1, -1):
 		var s := eshots[i]
+		if arts.halt > 0.0:
+			continue
 		s.pos += s.vel * dt
 		s.t -= dt
 		var gone: bool = s.t <= 0 or not Rect2(-10, -10, W + 20, H + 20).has_point(s.pos)
@@ -1569,7 +1783,7 @@ class _HeroNode extends Node2D:
 				sc.x = 0.1
 		if not b.glide.is_empty():
 			var p3: float = 1.0 - b.glide.left / b.glide.len
-			if b.glide.c.form == "roll":
+			if b.glide.c.form in ["roll", "tumble"]:
 				s.rotation = p3 * TAU * (1.0 if b.glide.dir.x >= 0 else -1.0)
 				s.position.y -= sin(p3 * PI) * 7.0 + 8.0 * sin(p3 * PI)
 			else:
@@ -1579,7 +1793,7 @@ class _HeroNode extends Node2D:
 			s.position.y -= sin(p2 * PI) * 46.0
 			s.rotation = p2 * TAU * b.face
 		s.scale = sc
-		s.modulate = Color(2.2, 1.0, 1.0) if hurt > 0 else Color(1.5, 1.1, 0.9) if b.berserk > 0 else Color.WHITE
+		s.modulate = Color(0.5, 0.45, 0.8, 0.45) if b.arts.stealth > 0 else Color(0.8, 0.7, 1.6, 0.55) if b.arts.phase > 0 else Color(2.2, 1.0, 1.0) if hurt > 0 else Color(1.5, 1.1, 0.9) if b.berserk > 0 else Color.WHITE
 	func _draw() -> void:
 		draw_circle(Vector2.ZERO, 8, Color(0, 0, 0, 0.28))
 		var h: Dictionary = G.run.get("hero", {})
@@ -1591,7 +1805,7 @@ class _HeroNode extends Node2D:
 		var q: float = clampf(h.hp / G.st.hpmax, 0, 1)
 		draw_rect(Rect2(-14, 6, 28, 7), Color(0.05, 0.03, 0.08, 0.9))
 		draw_rect(Rect2(-13, 7, 26 * q, 3), Color("5fe07a") if q > 0.5 else Color("ffd24a") if q > 0.25 else Color("ff4a4a"))
-		draw_rect(Rect2(-13, 11, 26 * h.rage / 100.0, 1.4), Color("ff7a2a"))
+		draw_rect(Rect2(-13, 11, 26 * h.rage / 100.0, 1.4), Color(DB.cls().color))
 		if b.shield > 0:
 			draw_rect(Rect2(-13, 6, 26 * clampf(b.shield / G.st.hpmax, 0, 1), 1.4), Color("8ad0ff"))
 

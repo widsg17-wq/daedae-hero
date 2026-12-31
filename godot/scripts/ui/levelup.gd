@@ -54,16 +54,20 @@ func _stat() -> void:
 	var now := G.st
 	var nx := _preview(picks)
 	var rows := {
-		"str": ["힘", Color("ff8a6a"), [["최대 HP", now.hpmax, nx.hpmax, "%d"], ["스킬 피해", now.str + now.atk, nx.str + nx.atk, "%d"]]],
-		"dex": ["민첩", Color("7dea8f"), [["시전 속도", now.speed, nx.speed, "×%.2f"], ["회피", now.evade * 100, nx.evade * 100, "%.1f%%"], ["치명타", now.crit * 100, nx.crit * 100, "%.1f%%"]]],
+		"str": ["힘", Color("ff8a6a"), [["최대 HP", now.hpmax, nx.hpmax, "%d"]]],
+		"dex": ["민첩", Color("7dea8f"), [["시전 속도", now.speed, nx.speed, "×%.2f"], ["회피", now.evade * 100, nx.evade * 100, "%.1f%%"]]],
 		"int": ["지능", Color("7db8ff"), [["쿨다운 회복", now.cdspeed, nx.cdspeed, "×%.2f"], ["상태이상 피해", now.status_dmg, nx.status_dmg, "×%.2f"]]],
 	}
+	var mn: String = DB.cls().main
+	rows[mn][2].push_front(["스킬 피해", now[mn] + now.atk, nx[mn] + nx.atk, "%d"])
+	if now.res_regen > 0.0:
+		rows.int[2].append([DB.res() + " 회복 /초", now.res_regen, nx.res_regen, "%.1f"])
 	var x := 200.0
 	for k in rows:
 		var d: Array = rows[k]
 		U.panel(body, Rect2(x, 200, 280, 330), U.PANEL, d[1] if picks[k] > 0 else U.LINE, 3)
 		U.icon(body, DB.tex("icons/icon_stat_" + k), Rect2(x + 100, 212, 80, 80))
-		U.label(body, "%s  %d" % [d[0], h[k] + picks[k]], Rect2(x, 292, 280, 40), 26, d[1], HORIZONTAL_ALIGNMENT_CENTER)
+		U.label(body, "%s%s  %d" % ["★ " if k == mn else "", d[0], h[k] + picks[k]], Rect2(x, 292, 280, 40), 26, d[1], HORIZONTAL_ALIGNMENT_CENTER)
 		var y := 340.0
 		for l in d[2]:
 			var up: bool = l[2] > l[1] + 0.0001
@@ -101,7 +105,7 @@ func _stat_ok() -> void:
 
 func _skill() -> void:
 	if cards.is_empty():
-		cards = Calc.skill_cards(G.run, G.legacy) if phase == "skill" else DB.skill_list.filter(func(q): return q.kind == "move").map(func(q): return q.id)
+		cards = Calc.skill_cards(G.run, G.legacy) if phase == "skill" else DB.cls_skills().filter(func(q): return q.kind == "move").map(func(q): return q.id)
 	if phase == "move":
 		U.label(body, "Space", Rect2(540, 64, 200, 46), 26, U.MOVE, HORIZONTAL_ALIGNMENT_CENTER)
 	var n := cards.size()

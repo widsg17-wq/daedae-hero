@@ -88,6 +88,29 @@ func _draw() -> void:
 				var q: Vector2 = e.to
 				draw_line(e.pos, q, Color(0.95, 0.2, 0.15, 0.22), e.w)
 				draw_line(e.pos, e.pos.lerp(q, p), Color(1, 0.3, 0.2, 0.35), e.w)
+			"lance":
+				var q3: Vector2 = e.to
+				var nn: Vector2 = (q3 - e.pos).normalized().orthogonal() * e.w * (1.0 - p)
+				var mid: Vector2 = e.pos.lerp(q3, 0.35)
+				draw_colored_polygon(PackedVector2Array([e.pos, mid + nn, q3, mid - nn + Vector2(0.01, 0.01)]), Color(c, 0.75 * (1.0 - p)))
+				draw_line(e.pos, q3, Color(1, 1, 1, 1.0 - p), 1.6)
+			"lob":
+				var q4: Vector2 = e.pos.lerp(e.to, p) + Vector2(0, -sin(p * PI) * 46.0)
+				draw_circle(q4, 5.0, c)
+				draw_circle(q4 + Vector2(-1.5, -1.5), 1.6, Color(1, 1, 1, 0.8))
+			"drop":
+				var h2 := (1.0 - p) * 70.0
+				var top: Vector2 = e.pos + Vector2(-h2 * 0.25, -h2)
+				if p < 0.85:
+					var w2 := 3.2 if e.ice else 2.0
+					draw_colored_polygon(PackedVector2Array([top + Vector2(2, 9), top + Vector2(-w2, -5), top + Vector2(w2, -7)]), c)
+				else:
+					draw_arc(e.pos, 5.0, 0, TAU, 10, Color(c, 0.8), 1.2)
+			"spikes":
+				for i in 9:
+					var dd: Vector2 = Vector2.from_angle(TAU * i / 9) * e.r * (0.35 if i % 2 == 0 else 0.7)
+					var up2 := 16.0 * sin(minf(1.0, p * 2.0) * PI * 0.5) * (1.0 - maxf(0.0, p - 0.6) * 2.5)
+					draw_colored_polygon(PackedVector2Array([e.pos + dd + Vector2(-3, 0), e.pos + dd + Vector2(0, -up2 - 1.0), e.pos + dd + Vector2(3, 0)]), Color("cfd3e6"))
 			"ghost":
 				var gt: Texture2D = e.tex
 				var gs := gt.get_size() * 0.56

@@ -61,13 +61,14 @@ const NAMES := {"m": ["철수", "민준", "대호", "건우", "무영", "태산"
 
 func new_run(carry: Array = []) -> void:
 	legacy.gen = int(legacy.gen) + 1
-	var b: Dictionary = DB.balance.start
+	var cl: Dictionary = DB.cls()
+	var b: Dictionary = cl.start
 	var add := Calc.soul_value(legacy, "statAll")
 	var g: String = legacy.child
 	legacy.child = ["m", "f"].pick_random()
 	var h := {"name": NAMES[g].pick_random(), "gender": g, "level": 1, "xp": 0.0, "pts": 0,
 		"str": b.str + add + legacy.stat_keep.str, "dex": b.dex + add + legacy.stat_keep.dex, "int": b.int + add + legacy.stat_keep.int,
-		"skills": {}, "act": ["", ""], "auto": [], "move": "", "equip": {}, "hand": "weapon", "hp": 1.0, "rage": b.rage, "gold": 15 + int(legacy.gold_keep)}
+		"skills": {}, "act": ["", ""], "auto": [], "move": "", "equip": {}, "hand": "weapon", "hp": 1.0, "rage": cl.start_res, "gold": 15 + int(legacy.gold_keep)}
 	h.base = {"str": h.str, "dex": h.dex, "int": h.int}
 	for s in DB.SLOTS:
 		h.equip[s] = null
@@ -77,7 +78,7 @@ func new_run(carry: Array = []) -> void:
 		legacy.vault.erase(it)
 		run.carry.append(it.uid)
 		equip(it, "", true)
-	learn("warrior_0c12s")
+	learn(cl.first)
 	refresh()
 	h.hp = st.hpmax
 	if legacy.xp_keep > 0:
@@ -103,7 +104,7 @@ func add_xp(v: float) -> int:
 	while h.xp >= Calc.xp_need(int(h.level)):
 		h.xp -= Calc.xp_need(int(h.level))
 		h.level = int(h.level) + 1
-		h.str += 1
+		h[DB.cls().main] += 1
 		h.pts = int(h.pts) + int(DB.balance.points_per_level)
 		run.ups = int(run.ups) + 1
 		n += 1

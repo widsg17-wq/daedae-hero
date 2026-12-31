@@ -63,12 +63,12 @@ func _pos(id: String) -> Vector2:
 
 
 func _skills() -> void:
-	for t in [["분노 회복", U.GREEN, Rect2(30, 72, 314, 434), "+"], ["기동 · Space", U.MOVE, Rect2(30, 516, 314, 188), "»"], ["분노 소모", U.RAGE, Rect2(356, 72, 538, 632), "−"]]:
+	for t in [[DB.res() + " 회복", U.GREEN, Rect2(30, 72, 314, 434), "+"], ["기동 · Space", U.MOVE, Rect2(30, 516, 314, 188), "»"], [DB.res() + " 소모", U.RAGE, Rect2(356, 72, 538, 632), "−"]]:
 		U.panel(body, t[2], U.PANEL, t[1].darkened(0.3), 3)
 		U.panel(body, Rect2(t[2].position, Vector2(t[2].size.x, 40)), Color(t[1], 0.2), t[1].darkened(0.3), 3)
 		U.label(body, "%s  %s" % [t[3], t[0]], Rect2(t[2].position, Vector2(t[2].size.x, 40)), 20, t[1], HORIZONTAL_ALIGNMENT_CENTER)
 	var h: Dictionary = G.run.hero
-	for s in DB.skill_list:
+	for s in DB.cls_skills():
 		for r in s.req:
 			var ok: bool = int(h.skills.get(r, {"lv": 0}).lv) >= int(s.req[r])
 			var a := _pos(r) + Vector2(27, 0)
@@ -79,7 +79,7 @@ func _skills() -> void:
 			ln.default_color = U.GOLD if ok else U.LINE
 			body.add_child(ln)
 			U.label(body, str(int(s.req[r])), Rect2(z - Vector2(22, 18), Vector2(20, 18)), 14, U.GOLD if ok else U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
-	for s in DB.skill_list:
+	for s in DB.cls_skills():
 		var id: String = s.id
 		var own: bool = h.skills.has(id)
 		var can := Calc.available(id, G.run)
@@ -179,14 +179,21 @@ func _gear() -> void:
 	U.panel(body, Rect2(700, 90, 540, 600), U.PANEL)
 	var rows := [["str", "힘", "%d" % s.str], ["dex", "민첩", "%d" % s.dex], ["int", "지능", "%d" % s.int], ["hp", "최대 HP", "%d" % s.hpmax], ["atk", "공격력", "+%d" % s.atk],
 		["dmgPct", "피해 배율", "×%.2f" % s.dmg], ["def", "방어력", "%d" % s.def], ["dmgRed", "받는 피해", "×%.2f" % s.taken], ["evade", "회피", "%.1f%%" % (s.evade * 100)],
-		["castRed", "시전 속도", "×%.2f" % s.speed], ["cdr", "쿨다운 회복", "×%.2f" % s.cdspeed], ["moveSpd", "이동 속도", "%d" % s.movespd]]
+		["castRed", "시전 속도", "×%.2f" % s.speed], ["cdr", "쿨다운 회복", "×%.2f" % s.cdspeed], ["moveSpd", "이동 속도", "%d" % s.movespd],
+		["crit", "치명타 확률", "%.0f%%" % (s.crit * 100)], ["critDmg", "치명타 피해", "+%.0f%%" % (s.critdmg * 100)]]
+	if s.offstat > 0.0:
+		rows.append(["offstat", "부스탯 반영", "%.0f%%" % (s.offstat * 100)])
+	if s.res_regen > 0.0:
+		rows.append(["cdr", DB.res() + " 회복", "%.1f/초" % s.res_regen])
+	elif DB.cls().has("dodge"):
+		rows.append(["evade", "피할 때 " + DB.res(), "+%d" % (DB.cls().dodge + s.dodge_gain)])
 	for i in rows.size():
 		var x := 724.0 + (i % 2) * 260
-		var y := 110.0 + (i / 2) * 58
+		var y := 104.0 + (i / 2) * 46
 		U.icon(body, DB.tex("icons/icon_stat_" + rows[i][0]), Rect2(x, y, 40, 40))
 		U.label(body, rows[i][1], Rect2(x + 48, y, 110, 40), 16, U.DIM)
 		U.label(body, rows[i][2], Rect2(x + 130, y, 100, 40), 20, U.TXT, HORIZONTAL_ALIGNMENT_RIGHT)
-	var y2 := 470.0
+	var y2 := 484.0
 	for e in s.fx:
 		if y2 > 660:
 			break
@@ -196,7 +203,7 @@ func _gear() -> void:
 
 static func gear_doll(p: Node, o: Vector2, cb := Callable()) -> void:
 	U.panel(p, Rect2(o, Vector2(600, 600)), U.PANEL)
-	U.icon(p, DB.tex("characters/hero_knight_" + str(G.run.hero.gender)), Rect2(o + Vector2(190, 190), Vector2(220, 220)))
+	U.icon(p, DB.hero_tex(G.run.hero.gender), Rect2(o + Vector2(190, 190), Vector2(220, 220)))
 	var at := {"helmet": Vector2(255, 30), "amulet": Vector2(420, 60), "weapon": Vector2(50, 170), "weapon2": Vector2(50, 290), "chest": Vector2(460, 180), "gloves": Vector2(460, 300), "ring": Vector2(90, 420), "legs": Vector2(255, 470), "boots": Vector2(420, 430)}
 	for s in at:
 		var it = G.run.hero.equip[s]

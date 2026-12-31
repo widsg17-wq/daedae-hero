@@ -33,6 +33,8 @@ var s := {}
 var bleed_n := 0
 var bleed_dps := 0.0
 var burn_dps := 0.0
+var poison_n := 0
+var poison_dps := 0.0
 var frost_n := 0
 var frozen := 0.0
 var dot_t := 0.0
@@ -131,7 +133,7 @@ func _go(dir: Vector2, k: float, dt: float) -> void:
 
 
 func _think(dt: float) -> void:
-	var to: Vector2 = b.hero_pos - position
+	var to: Vector2 = b.lure - position
 	var dist := to.length()
 	var dir := to / maxf(dist, 0.01)
 	act_cd -= dt
@@ -201,6 +203,12 @@ func add_status(n: String, hit: float, stacks := 1, power := 1.0) -> bool:
 		"burn":
 			burn_dps = maxf(burn_dps, hit * 0.34 * pw * G.st.status_dmg)
 			s.burn = 4.0
+		"poison":
+			poison_n = mini(12, poison_n + stacks)
+			var pone: float = hit * 0.11 * pw * G.st.status_dmg
+			poison_dps = minf(maxf(poison_dps, pone * 12.0), poison_dps + pone * stacks)
+			s.poison = 6.0
+		"mark": s.mark = 8.0
 		"para":
 			s.para = 4.0 * (0.5 if boss else 1.0) * pw
 			if not had:
@@ -247,6 +255,9 @@ func _status(dt: float) -> void:
 					bleed_n = 0
 					bleed_dps = 0.0
 				"burn": burn_dps = 0.0
+				"poison":
+					poison_n = 0
+					poison_dps = 0.0
 				"frost": frost_n = 0
 	if dot_t >= 0.5:
 		dot_t -= 0.5
@@ -254,11 +265,13 @@ func _status(dt: float) -> void:
 			b.dot(self, bleed_dps * 0.5 * (1.5 if moving else 1.0), "bleed")
 		if s.has("burn") and not dead:
 			b.dot(self, burn_dps * 0.5, "burn")
+		if s.has("poison") and not dead:
+			b.dot(self, poison_dps * 0.5, "poison")
 
 
 # ---------- 보스 ----------
 func _boss(dt: float) -> void:
-	var to: Vector2 = b.hero_pos - position
+	var to: Vector2 = b.lure - position
 	var dist := to.length()
 	var dir := to / maxf(dist, 0.01)
 	if phase == 0 and hp < hpmax * pat.phase2At:
@@ -342,7 +355,7 @@ func _pattern(dist: float, dir: Vector2) -> void:
 						b.enemy_shot(position + Vector2(0, -14), Vector2.from_angle(TAU * (i + wv * 0.5) / n) * 95.0, dmg * 0.7, "proj_fire" if def.id != "boss_1" else "proj_bone"))
 		"zone":
 			for i in int(pat.zones[phase]):
-				var p: Vector2 = b.hero_pos if i == 0 else b.hero_pos + Vector2.from_angle(randf() * TAU) * randf_range(35, 120)
+				var p: Vector2 = b.lure if i == 0 else b.lure + Vector2.from_angle(randf() * TAU) * randf_range(35, 120)
 				b.enemy_blast(p, 30.0, 1.0 + i * 0.1, dmg)
 		"slam":
 			state = "hold"
@@ -374,6 +387,8 @@ func _look(dt: float) -> void:
 		c = Color(0.45, 0.8, 1.3)
 	elif s.has("frost"):
 		c = c.lerp(Color(0.6, 0.88, 1.15), 0.2 * frost_n)
+	elif s.has("poison"):
+		c = c.lerp(Color(0.6, 1.15, 0.5), 0.3 + 0.03 * poison_n)
 	elif s.has("burn"):
 		c = c.lerp(Color(1.4, 0.75, 0.45), 0.35 + 0.15 * sin(wob * 3.0))
 	if s.has("para") and para_t < 0.4:
@@ -400,6 +415,9 @@ func _draw() -> void:
 		var w := maxf(14.0, r * 2.4)
 		draw_rect(Rect2(-w / 2 - 1, y - 1, w + 2, 4), Color(0.05, 0.03, 0.08, 0.85))
 		draw_rect(Rect2(-w / 2, y, w * clampf(hp / hpmax, 0, 1), 2), Color("ffb02e") if elite else Color("e0384a"))
+	if s.has("mark"):
+		draw_arc(Vector2(0, y - 12), 5.0, 0, TAU, 14, DB.STATUS.mark.color, 1.6)
+		draw_circle(Vector2(0, y - 12), 1.5, DB.STATUS.mark.color)
 	var i := 0
 	var n := s.size()
 	for k in s:
