@@ -1552,6 +1552,10 @@
        "n": 1
       }
      ]
+    },
+    {
+     "op": "move_evade",
+     "v": 0.25
     }
    ],
    "cls": [
@@ -2375,6 +2379,10 @@
     {
      "op": "evade_buff",
      "v": 0.2
+    },
+    {
+     "op": "move_evade",
+     "v": 0.25
     }
    ],
    "cls": [
@@ -3070,6 +3078,10 @@
      "op": "all_branch",
      "skill": "m_ward",
      "v": 0.4
+    },
+    {
+     "op": "move_evade",
+     "v": 0.25
     }
    ],
    "cls": [

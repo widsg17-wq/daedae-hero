@@ -662,6 +662,11 @@ func _move_key(dir: Vector2, dt: float) -> void:
 		_cloud(c, hero_pos)
 	if c.fx.has("m_buff"):
 		bufs[c.fx.m_buff.key] = {"v": c.fx.m_buff.v, "t": c.fx.m_buff.t}
+	if c.fx.has("evade_up"):
+		evade_up("move", c.fx.evade_up.v, c.fx.evade_up.t)
+	var me := item_v("move_evade")
+	if me > 0.0:
+		evade_up("item", me, 2.5)
 	if c.form in ["tumble", "hook", "slide", "vanish", "phase", "swap"] and not arts.move(c, go, dir):
 		return
 	if c.form == "blink":
@@ -1160,6 +1165,8 @@ func _auto(id: String, dir: Vector2) -> void:
 			bufs.dmg = {"v": 0.15, "t": 6.0}
 			if c.fx.has("buff"):
 				bufs[c.fx.buff.key] = {"v": c.fx.buff.v, "t": c.fx.buff.t}
+			if c.fx.has("evade_up"):
+				evade_up("cry", c.fx.evade_up.v, c.fx.evade_up.t)
 			var hits := in_circle(hero_pos, r)
 			for e in hits:
 				strike(e, c.dmg, c, {"src": hero_pos, "kb": 260.0})
@@ -1441,6 +1448,19 @@ func _kill(e: Enemy, c: Dictionary) -> void:
 
 
 # ---------- 맞기 ----------
+## 잠깐 얻는 회피. 땅에 예고되는 공격은 평소 회피로는 못 피하고 이것으로만 피한다
+func evade_up(key: String, v: float, t: float) -> void:
+	bufs["evade_" + key] = {"v": v, "t": t, "dur": t}
+
+
+func evade_buff() -> float:
+	var miss := 1.0
+	for k in bufs:
+		if k.begins_with("evade_"):
+			miss *= 1.0 - bufs[k].v
+	return minf(0.8, 1.0 - miss)
+
+
 ## 회피에 성공했을 때: 도적은 기력이 차고, 회피 효과들이 터진다
 func _dodged() -> void:
 	if dodge_gate > 0.0:
@@ -1459,13 +1479,16 @@ func _dodged() -> void:
 	var eb := item_v("evade_buff")
 	if eb > 0.0:
 		bufs.dmg2 = {"v": eb, "t": 3.0}
+	var de := passive("dodge_evade")
+	if not de.is_empty():
+		evade_up("reflex", de.v, de.t)
 	var dh := passive("dodge_heal")
 	if not dh.is_empty() and not status_gate.has("dodge_heal"):
 		status_gate.dodge_heal = 0.8
 		heal(G.st.hpmax * dh.v)
 
 
-func hero_hit(v: float, src: Enemy = null, dodge := true) -> bool:
+func hero_hit(v: float, src: Enemy = null, dodge := true, marked := false) -> bool:
 	if not glide.is_empty() and not over and not glide.has("ev"):
 		glide.ev = true
 		if DB.cls().has("dodge"):
@@ -1477,8 +1500,10 @@ func hero_hit(v: float, src: Enemy = null, dodge := true) -> bool:
 	if iframe > 0.0 or over:
 		return false
 	var h: Dictionary = G.run.hero
-	var ev: float = 1.0 - (1.0 - G.st.evade) * (1.0 - bufs.get("evade", {"v": 0.0}).v) * (1.0 - bufs.get("evade2", {"v": 0.0}).v)
-	if dodge and randf() < minf(0.88, ev):
+	var ev: float = evade_buff()
+	if not marked:
+		ev = minf(0.88, 1.0 - (1.0 - G.st.evade) * (1.0 - ev))
+	if (dodge or marked) and randf() < ev:
 		iframe = 0.15
 		_dodged()
 		return false
@@ -1822,6 +1847,14 @@ class _HeroNode extends Node2D:
 		s.modulate = Color(0.5, 0.45, 0.8, 0.45) if b.arts.stealth > 0 else Color(0.8, 0.7, 1.6, 0.55) if b.arts.phase > 0 else Color(2.2, 1.0, 1.0) if hurt > 0 else Color(1.5, 1.1, 0.9) if b.berserk > 0 else Color.WHITE
 	func _draw() -> void:
 		draw_circle(Vector2.ZERO, 8, Color(0, 0, 0, 0.28))
+		# 회피 버프: 발밑 하늘색 고리. 남은 시간만큼 줄어든다
+		var left := 0.0
+		for bk in b.bufs:
+			if bk.begins_with("evade_"):
+				left = maxf(left, b.bufs[bk].t / b.bufs[bk].dur)
+		if left > 0.0:
+			draw_circle(Vector2.ZERO, 15, Color(0.55, 0.9, 1.0, 0.16))
+			draw_arc(Vector2.ZERO, 15, -PI / 2, -PI / 2 + TAU * left, 36, Color("8fe8ff"), 2.0)
 		var h: Dictionary = G.run.get("hero", {})
 		if h.is_empty():
 			return

@@ -25,6 +25,7 @@ func _ready() -> void:
 	await mechanics()
 	await classes()
 	await foes()
+	await marked_evade()
 	print("%d개 확인, 실패 %d" % [n, fails])
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -331,6 +332,46 @@ func foes() -> void:
 				if G.run.hero.hp < h1:
 					break
 			ok(G.run.hero.hp < h1, "못 깨면 크게 맞는다")
+		b.queue_free()
+		await get_tree().process_frame
+
+
+## 예고 공격: 평소 회피로는 못 피하고, 회피 버프로만 피한다
+func marked_evade() -> void:
+	var b := arena(["r_stab", "r_reflex"], true)
+	b.enemies.map(func(q): q.position = Vector2(30, 30))
+	G.st.evade = 1.0
+	b.iframe = 0.0
+	ok(b.hero_hit(1.0, null, false, true), "평소 회피는 예고 공격에 안 통한다")
+	b.evade_up("test", 1.0, 5.0)
+	var n := 0
+	for i in 200:
+		b.iframe = 0.0
+		G.run.hero.hp = G.st.hpmax
+		if not b.hero_hit(1.0, null, false, true):
+			n += 1
+	ok(n > 130 and n < 190, "회피 버프는 예고 공격도 피한다 (최대 80%%) %d" % n)
+	ok(b.bufs.has("evade_reflex"), "한발 앞: 피하면 회피 버프")
+	b.iframe = 0.0
+	G.run.hero.hp = G.st.hpmax
+	ok(b.hero_hit(1.0, null, false), "남은 불·독, 대기술은 버프로도 못 피한다")
+	b.queue_free()
+	await get_tree().process_frame
+	for p in [["w_roll", "evade_move"], ["m_slide", "evade_move"]]:
+		b = arena([p[0]], true)
+		b.in_move = Vector2.RIGHT
+		b.in_space = true
+		b.step(0.03)
+		ok(b.bufs.has(p[1]), "기동기 회피 버프 " + p[0])
+		b.queue_free()
+		await get_tree().process_frame
+	for id in ["w_cry", "m_orbit", "r_smoke"]:
+		b = arena([id], true)
+		b.enemies.map(func(q): q.position = b.hero_pos + Vector2(30, 0))
+		G.run.hero.rage = 60.0
+		for i in 20:
+			b.step(1.0 / 30.0)
+		ok(b.evade_buff() > 0.2, "회피 버프 " + id)
 		b.queue_free()
 		await get_tree().process_frame
 

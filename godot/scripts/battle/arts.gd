@@ -127,7 +127,7 @@ func fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 		"barrage":
 			storm = {"c": c, "t": c.p.dur, "tick": 0.0, "a": 0.0}
 			if c.p.has("evade"):
-				b.bufs.evade2 = {"v": c.p.evade, "t": c.p.dur}
+				b.evade_up("storm", c.p.evade, c.p.dur)
 			Snd.play("levelup", 0.8, 0.6)
 		"homing":
 			var n4 := int(c.p.n)
@@ -304,7 +304,7 @@ func auto(c: Dictionary, dir: Vector2) -> void:
 				return
 			b.cds[id] = c.cd
 			var t: float = c.p.dur + 0.1 * (c.lv - 1)
-			b.bufs.evade = {"v": c.p.evade, "t": t}
+			b.evade_up("smoke", c.p.evade, t)
 			if c.p.has("cd"):
 				b.bufs.critdmg = {"v": c.p.cd, "t": t}
 			if c.p.has("gain"):
@@ -357,6 +357,8 @@ func auto(c: Dictionary, dir: Vector2) -> void:
 			b.add_rage(-c.cost)
 			b.cds[id] = c.cd
 			orbs.append({"c": c, "t": c.p.dur, "a": 0.0, "gate": {}})
+			if c.fx.has("evade_up"):
+				b.evade_up("orbit", c.fx.evade_up.v, c.p.dur)
 		"familiar":
 			if b.enemies.is_empty():
 				return

@@ -211,7 +211,7 @@ func threat(p: Vector2) -> float:
 
 
 func _hit(e: Enemy, s: Dictionary, from: Vector2, mult := 1.0) -> void:
-	if not b.hero_hit(e.dmg * s.dmg * mult, e if from.distance_to(b.hero_pos) < 100 else null, false):
+	if not b.hero_hit(e.dmg * s.dmg * mult, e if from.distance_to(b.hero_pos) < 100 else null, false, s.has("op")):
 		return
 	var d: Vector2 = (b.hero_pos - from).normalized()
 	if s.has("push"):

@@ -229,6 +229,8 @@ static func fx_text(f: Dictionary, k := 1.0) -> String:
 			return "%s 회복 속도 %s" % [DB.res(), pct(f.v * k)]
 		"evade_buff":
 			return "피한 뒤 3초간 주는 피해 %s" % pct(f.v * k)
+		"move_evade":
+			return "기동기 뒤 2.5초간 회피 %s (예고 공격도)" % pct(f.v * k)
 		"cast_shield":
 			return "%s 100 쓸 때마다 최대 HP %d%% 보호막" % [DB.res(), roundi(f.v * k * 100)]
 	return ""
