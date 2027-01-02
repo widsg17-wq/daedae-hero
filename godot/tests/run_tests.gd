@@ -354,6 +354,16 @@ func foes() -> void:
 
 ## 예고 공격: 평소 회피로는 못 피하고, 회피 버프로만 피한다
 func marked_evade() -> void:
+	var b0 := arena(["m_chain", "m_bolt"], false)
+	G.st.evade = 0.0
+	b0.iframe = 0.0
+	b0.hero_hit(99999.0, null, false)
+	ok(G.run.hero.hp > G.st.hpmax * 0.3, "체력이 가득하면 한 방에 죽지 않는다")
+	# 쓰러진 적을 잡고 있지 않는다
+	b0.enemies.map(func(q): q.hp = 1.0)
+	sim(b0, 3.0)
+	b0.queue_free()
+	await get_tree().process_frame
 	var b := arena(["r_stab", "r_reflex"], true)
 	b.enemies.map(func(q): q.position = Vector2(30, 30))
 	G.st.evade = 1.0

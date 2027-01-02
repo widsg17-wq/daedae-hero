@@ -71,10 +71,13 @@ func fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 			for e in hits2:
 				b.strike(e, c.dmg, c, {"src": hp, "kb": 0.0})
 				if not e.boss and not e.dead:
+					# 기다리는 사이 죽어 사라질 수 있으니 번호로 기억한다
+					var eid: int = e.get_instance_id()
 					for i in 8:
 						b.later(0.02 * i, func():
-							if is_instance_valid(e) and not e.dead:
-								e.position = e.position.move_toward(b.hero_pos + d_to(e) * 24.0, r2 / 6.0 * (0.5 if e.elite else 1.0)))
+							var g := alive(eid)
+							if g != null:
+								g.position = g.position.move_toward(b.hero_pos + d_to(g) * 24.0, r2 / 6.0 * (0.5 if g.elite else 1.0)))
 			b._after(c, hits2, hp, dir)
 		"pillars":
 			var lines := 1 + int(c.p.get("m", 0))
@@ -117,6 +120,11 @@ func fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 			for i in n4:
 				stakes.append({"c": c, "pos": hp + Vector2(0, -7), "vel": dir.rotated((i - (n4 - 1) / 2.0) * 0.22) * 360.0, "life": c.range / 360.0, "on": null, "t": c.p.delay, "main": i == 0, "gen": 0})
 			Snd.play("slash", 1.4, 0.7)
+
+
+func alive(id: int) -> Enemy:
+	var o = instance_from_id(id) if is_instance_id_valid(id) else null
+	return o if o != null and not o.dead else null
 
 
 func d_to(e: Enemy) -> Vector2:
@@ -162,7 +170,7 @@ func _chain(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 		seen.append(e)
 		var from := cur
 		var to := e.position
-		var tgt := e
+		var tid: int = e.get_instance_id()
 		var mm := m
 		b.later(0.05 * i, func():
 			if c.p.has("jump"):
@@ -171,7 +179,8 @@ func _chain(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 			else:
 				b.fx.add("bolt", from, 0.24, {"pts": Fx.jag(from + Vector2(0, -7), to + Vector2(0, -7)), "col": col(c)})
 			Snd.play("select", 1.5 + 0.08 * i, 0.35, 0.05)
-			if is_instance_valid(tgt) and not tgt.dead:
+			var tgt := alive(tid)
+			if tgt != null:
 				b.strike(tgt, c.dmg * mm, c, {"src": from, "kb": 10.0}))
 		m *= c.p.get("fall", 0.92) + c.p.get("grow", 0.0)
 		cur = to

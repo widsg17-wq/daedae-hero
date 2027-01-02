@@ -28,7 +28,7 @@
    "w_slam",
    "w_fissure"
   ],
-  "dmg": 1.2,
+  "dmg": 1.35,
   "taken": 0.78
  },
  "rogue": {
@@ -62,8 +62,8 @@
    "r_flask",
    "r_barrage"
   ],
-  "dmg": 1.0,
-  "taken": 0.82
+  "dmg": 1.25,
+  "taken": 0.78
  },
  "mage": {
   "name": "마법사",
@@ -95,6 +95,6 @@
    "m_beam",
    "m_meteor"
   ],
-  "dmg": 0.98
+  "dmg": 0.78
  }
 }

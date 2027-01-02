@@ -1578,6 +1578,8 @@ func hero_hit(v: float, src: Enemy = null, dodge := true, marked := false) -> bo
 	var wf := passive("ward_frost")
 	if not wf.is_empty() and src != null and not src.dead:
 		inflict(src, "frost", _raw(1.0), int(wf.n))
+	# 한 방에 죽지는 않게: 한 번에 최대 HP의 60%까지
+	v = minf(v, G.st.hpmax * 0.6)
 	stats.taken += v
 	# 전사: 맞으면 분노가 차오른다
 	if rage_gap <= 0.0 and DB.cls().has("on_hit"):
