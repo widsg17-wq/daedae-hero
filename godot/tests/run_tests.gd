@@ -375,6 +375,18 @@ func marked_evade() -> void:
 		b.queue_free()
 		await get_tree().process_frame
 
+	b = arena(["r_stab", "r_smoke"], true)
+	b.enemies.duplicate().map(func(q): b.remove_enemy(q))
+	b.scale_now = {"hp": 40.0, "dmg": 0.2}
+	var e := b._make(DB.bosses.boss_golem, b.hero_pos + Vector2(40, 0), false, true)
+	e.spawn_t = 0.0
+	e.casting = b.moves.cast(e, DB.bosses.boss_golem.moves[1])
+	for i in 6:
+		b.step(1.0 / 30.0)
+	ok(b.bufs.has("evade_smoke"), "보스 예고 범위 안이면 연막")
+	b.queue_free()
+	await get_tree().process_frame
+
 
 ## 도적·마법사의 규칙
 func classes() -> void:

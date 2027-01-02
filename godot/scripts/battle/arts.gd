@@ -300,7 +300,8 @@ func auto(c: Dictionary, dir: Vector2) -> void:
 	match c.form:
 		"smoke":
 			var r: float = c.range * c.area
-			if b.in_circle(hp, r).size() < 3:
+			# 둘러싸이거나, 예고 범위 안에 서 있으면
+			if b.in_circle(hp, r).size() < 3 and not b.moves.tele.any(func(o): return Moves.inside(o, hp)):
 				return
 			b.cds[id] = c.cd
 			var t: float = c.p.dur + 0.1 * (c.lv - 1)
