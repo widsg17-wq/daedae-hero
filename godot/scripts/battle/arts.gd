@@ -58,6 +58,9 @@ func near(p: Vector2, r: float, skip: Array = []) -> Enemy:
 
 # ---------- 직접 쓰는 스킬 ----------
 func fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
+	if Craft.FIRE.has(c.form):
+		b.craft.fire(c, dir, aim)
+		return
 	var hp: Vector2 = b.hero_pos
 	var up := Vector2(0, -7)
 	match c.form:
@@ -158,7 +161,7 @@ func fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 			var p3 := hp + (aim - hp).limit_length(c.p.reach)
 			var r3: float = c.range * c.area
 			b.ground.add("disc", p3, c.p.delay, {"r": r3, "col": Color(1, 0.4, 0.1, 0.25)})
-			b.fx.add("fall", p3, c.p.delay / 0.72, {"tex": DB.tex("projectile/proj_meteor"), "size": r3 * 1.5, "h": 330.0, "rot": 0.0})
+			b.fx.add("fall", p3, c.p.delay / 0.72, {"tex": DB.tex(c.p.get("tex", "projectile/proj_meteor")), "size": r3 * 1.5, "h": 330.0, "rot": 0.0})
 			b.later(c.p.delay, func():
 				b._blast(c, p3, r3, 1.0, dir)
 				b._cracks(p3, r3, Color("ff8a3a"))
@@ -371,7 +374,7 @@ func auto(c: Dictionary, dir: Vector2) -> void:
 
 ## 분신이 내 공격을 따라 한다
 func mimic(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
-	if clones.is_empty() or c.kind == "move" or c.has("clone") or c.form in ["barrage", "timestop"]:
+	if clones.is_empty() or c.kind == "move" or c.has("clone") or c.form in ["barrage", "timestop", "parry"]:
 		return
 	for cl in clones:
 		var c2 := c.duplicate()

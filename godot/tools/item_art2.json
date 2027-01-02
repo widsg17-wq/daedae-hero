@@ -1,0 +1,470 @@
+{
+"soldier_sword": [
+"longsword",
+"8a9ab8"
+],
+"broad_axe": [
+"hatchet",
+"b8703a"
+],
+"stone_maul": [
+"warhammer",
+"9a8a70"
+],
+"bronze_helm": [
+"iron_helm",
+"c8903a"
+],
+"scale_mail": [
+"chainmail",
+"5a9a7a"
+],
+"plate_legs": [
+"leather_pants",
+"9a8ab8"
+],
+"bronze_gauntlets": [
+"leather_gloves",
+"c8903a"
+],
+"bronze_boots": [
+"iron_boots",
+"c8903a"
+],
+"kitchen_knife": [
+"dagger",
+"c8a070"
+],
+"short_bow": [
+"longbow",
+"6a9a4a"
+],
+"fencing_sword": [
+"order_rapier",
+"c8b05a"
+],
+"cloth_hood": [
+"leather_cap",
+"4a7a5a"
+],
+"padded_vest": [
+"leather_vest",
+"4a7a5a"
+],
+"wrapped_pants": [
+"leather_pants",
+"5a5a7a"
+],
+"climbing_gloves": [
+"leather_gloves",
+"4a7a5a"
+],
+"soft_shoes": [
+"leather_boots",
+"5a5a7a"
+],
+"oak_wand": [
+"wand",
+"7a9a3a"
+],
+"crooked_staff": [
+"staff",
+"4a8a8a"
+],
+"copper_rod": [
+"priest_mace",
+"c8783a"
+],
+"felt_hat": [
+"wizard_hat",
+"8a4a9a"
+],
+"apprentice_robe": [
+"robe",
+"3a8a6a"
+],
+"linen_pants": [
+"cloth_pants",
+"c8b07a"
+],
+"ink_gloves": [
+"silk_gloves",
+"4a4a8a"
+],
+"felt_shoes": [
+"mage_shoes",
+"8a4a9a"
+],
+"band_ring": [
+"band_ring",
+null
+],
+"twin_ring": [
+"plain_ring",
+"5aa0c8"
+],
+"moss_ring": [
+"gem_ring",
+"5a9a3a"
+],
+"star_pendant": [
+"star_pendant",
+null
+],
+"copper_locket": [
+"pendant",
+"c8783a"
+],
+"seed_necklace": [
+"bone_necklace",
+"c8a03a"
+],
+"gate_cleaver": [
+"greatsword",
+"5a7ab8"
+],
+"harvest_axe": [
+"hatchet",
+"c8b03a"
+],
+"bell_hammer": [
+"warhammer",
+"c89a3a"
+],
+"triad_blade": [
+"longsword",
+"d8603a"
+],
+"avalanche_maul": [
+"warhammer",
+"7a8a9a"
+],
+"whale_harpoon": [
+"executioner_axe",
+"4a8ab8"
+],
+"wallbreaker": [
+"warhammer",
+"b85a3a"
+],
+"thousand_fist": [
+"greatsword",
+"d8a03a"
+],
+"watchman_helm": [
+"iron_helm",
+"5a7ab8"
+],
+"mirror_visor": [
+"iron_helm",
+"b8d0e8"
+],
+"fault_helm": [
+"iron_helm",
+"b8783a"
+],
+"porter_vest": [
+"chainmail",
+"a87a4a"
+],
+"heartplate": [
+"chainmail",
+"b83a4a"
+],
+"kinsman_mail": [
+"chainmail",
+"4a9ab8"
+],
+"march_greaves": [
+"leather_pants",
+"7a9a5a"
+],
+"root_greaves": [
+"leather_pants",
+"6a8a3a"
+],
+"charger_greaves": [
+"leather_pants",
+"d8603a"
+],
+"rope_gloves": [
+"leather_gloves",
+"b8905a"
+],
+"hook_gauntlets": [
+"leather_gloves",
+"5a7ab8"
+],
+"giant_hands": [
+"leather_gloves",
+"b85a3a"
+],
+"goat_boots": [
+"iron_boots",
+"c8b08a"
+],
+"cliff_boots": [
+"iron_boots",
+"7a9a5a"
+],
+"drum_boots": [
+"iron_boots",
+"d8603a"
+],
+"oath_band": [
+"band_ring",
+"d8a03a"
+],
+"orbit_band": [
+"band_ring",
+"b85a3a"
+],
+"hunters_band": [
+"gem_ring",
+"d8a03a"
+],
+"ration_pouch": [
+"pendant",
+"a87a4a"
+],
+"banner_charm": [
+"star_pendant",
+"d8503a"
+],
+"blade_root": [
+"bone_necklace",
+"b8c4d8"
+],
+"dancer_knife": [
+"wolf_fang",
+"d85a8a"
+],
+"rain_bow": [
+"hunter_bow",
+"5a8ab8"
+],
+"needle_sword": [
+"order_rapier",
+"b8c4d8"
+],
+"three_beats": [
+"order_rapier",
+"d8a03a"
+],
+"full_moon": [
+"wind_song",
+"b8c0e8"
+],
+"crescent": [
+"shadow_fang",
+"8a5ad8"
+],
+"fuse_knife": [
+"shadow_fang",
+"d8603a"
+],
+"swift_string": [
+"wind_song",
+"5ab87a"
+],
+"owl_hood": [
+"wolf_hood",
+"a8804a"
+],
+"crow_mask": [
+"shadow_mask",
+"4a4a6a"
+],
+"gambler_hat": [
+"leather_cap",
+"b83a4a"
+],
+"thorn_vest": [
+"hunter_vest",
+"6a8a3a"
+],
+"pack_cloak": [
+"wind_leather",
+"6a7a9a"
+],
+"deflect_coat": [
+"wind_leather",
+"8ac8e8"
+],
+"web_pants": [
+"scout_pants",
+"8a8a9a"
+],
+"spider_greaves": [
+"gale_greaves",
+"6a4a8a"
+],
+"chain_shadow": [
+"gale_greaves",
+"4a3a8a"
+],
+"juggler_gloves": [
+"pickpocket_gloves",
+"d8a03a"
+],
+"sawtooth_gloves": [
+"thousand_blades",
+"b8c0c8"
+],
+"whirl_gloves": [
+"thousand_blades",
+"5ab88a"
+],
+"mud_boots": [
+"hunter_boots",
+"7a6a3a"
+],
+"ghost_steps": [
+"windwalk",
+"8a7ad8"
+],
+"roof_boots": [
+"windwalk",
+"b85a4a"
+],
+"copper_dice": [
+"wind_ring",
+"c8783a"
+],
+"venom_loop": [
+"storm_loop",
+"7ad03a"
+],
+"executioner_loop": [
+"storm_loop",
+"b83a4a"
+],
+"feather_charm": [
+"hunt_charm",
+"8ac8e8"
+],
+"engineer_charm": [
+"shadow_amulet",
+"b8904a"
+],
+"coin_amulet": [
+"shadow_amulet",
+"d8b03a"
+],
+"coal_wand": [
+"wand",
+"b84a3a"
+],
+"storm_staff": [
+"pilgrim_staff",
+"c8b03a"
+],
+"choir_rod": [
+"priest_mace",
+"8a9ad8"
+],
+"tempest_wand": [
+"starlight_wand",
+"e8c83a"
+],
+"comet_staff": [
+"doom_staff",
+"7a6ad8"
+],
+"winter_rod": [
+"archsage_rod",
+"5ab8e8"
+],
+"clock_staff": [
+"hermit_staff",
+"c89a5a"
+],
+"matchstick": [
+"starlight_wand",
+"d8503a"
+],
+"snow_hood": [
+"monk_hood",
+"8ad0e8"
+],
+"thunder_crown": [
+"astrologer_hat",
+"e8c83a"
+],
+"mirror_crown": [
+"stargazer_hat",
+"b8d0e8"
+],
+"scholar_robe": [
+"mage_robe",
+"8a6a3a"
+],
+"golem_heart": [
+"night_robe",
+"5ab8d8"
+],
+"ember_robe": [
+"night_robe",
+"d8603a"
+],
+"tide_pants": [
+"silver_pants",
+"4a8ab8"
+],
+"wall_keeper": [
+"shadowsilk_pants",
+"d8603a"
+],
+"whirlwind_pants": [
+"shadowsilk_pants",
+"8ac8d8"
+],
+"chalk_gloves": [
+"healer_gloves",
+"c8c0e8"
+],
+"icicle_gloves": [
+"manaflow_gloves",
+"8ad8f0"
+],
+"gardener_gloves": [
+"manaflow_gloves",
+"b87ad8"
+],
+"puddle_shoes": [
+"pilgrim_shoes",
+"5a8ab8"
+],
+"twice_shoes": [
+"mage_shoes",
+"d87ab8"
+],
+"cloud_shoes": [
+"homecoming_boots",
+"b8d8f0"
+],
+"ash_ring": [
+"wisdom_ring",
+"8a8a90"
+],
+"triune_ring": [
+"archmage_ring",
+"d8a03a"
+],
+"scholar_ring": [
+"archmage_ring",
+"5a9a6a"
+],
+"candle_charm": [
+"star_amulet",
+"e8b05a"
+],
+"glacier_amulet": [
+"galaxy_amulet",
+"5ac8f0"
+],
+"library_key": [
+"galaxy_amulet",
+"c89a3a"
+]
+}

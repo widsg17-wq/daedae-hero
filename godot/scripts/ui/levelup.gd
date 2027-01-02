@@ -106,6 +106,9 @@ func _stat_ok() -> void:
 func _skill() -> void:
 	if cards.is_empty():
 		cards = Calc.skill_cards(G.run, G.legacy) if phase == "skill" else DB.cls_skills().filter(func(q): return q.kind == "move").map(func(q): return q.id)
+	if phase == "move" and cards.size() > 3:
+		cards.shuffle()
+		cards = cards.slice(0, 3)
 	if phase == "move":
 		U.label(body, "Space", Rect2(540, 64, 200, 46), 26, U.MOVE, HORIZONTAL_ALIGNMENT_CENTER)
 	var n := cards.size()

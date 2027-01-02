@@ -29,6 +29,8 @@ static func ok(e: Dictionary) -> bool:
 	var fl := int(G.run.map.floor)
 	if loss < w.get("loss", 0) or loss > w.get("loss_max", 99999) or win < w.get("win", 0) or win > w.get("win_max", 99999):
 		return false
+	if w.has("cls") and G.legacy.cls != w.cls:
+		return false
 	if s.mercy < w.get("mercy", -999) or s.wrath < w.get("wrath", -999):
 		return false
 	if w.has("boss") and G.run.map.get("boss", "") != w.boss:

@@ -14,6 +14,7 @@ var hero_spr: Sprite2D
 var hero_pos := Vector2(W / 2, H / 2)
 var lure := Vector2(W / 2, H / 2)     # 몬스터가 쫓는 자리 (은신 중에는 사라진 자리)
 var arts: Arts
+var craft: Craft
 var moves: Moves                        # 보스·엘리트의 기술과 땅의 예고
 var shove := Vector2.ZERO              # 밀리거나 끌려가는 속도
 var h_slow := 0.0
@@ -118,6 +119,9 @@ func _ready() -> void:
 	arts = Arts.new()
 	arts.b = self
 	add_child(arts)
+	craft = Craft.new()
+	craft.b = self
+	add_child(craft)
 	fx = Fx.new()
 	add_child(fx)
 	hero = _HeroNode.new()
@@ -287,6 +291,7 @@ func step(dt: float) -> void:
 	if arts.stealth <= 0.0:
 		lure = hero_pos
 	arts.tick(dt)
+	craft.tick(dt)
 	grid.clear()
 	for e in enemies:
 		var k := Vector2i(e.position / 20.0)
@@ -416,6 +421,8 @@ func speed_mult() -> float:
 	var m := 1.0
 	if bufs.has("speed"):
 		m += bufs.speed.v
+	if bufs.has("speed2"):
+		m += bufs.speed2.v
 	if berserk > 0.0:
 		m += 0.3
 	var hr := passive("highrage")
@@ -426,7 +433,7 @@ func speed_mult() -> float:
 
 func dmg_mult() -> float:
 	var m: float = G.st.dmg
-	for bk in ["dmg", "dmg2"]:
+	for bk in ["dmg", "dmg2", "dmg3", "dmg4"]:
 		if bufs.has(bk):
 			m *= 1.0 + bufs[bk].v
 	if berserk > 0.0:
@@ -529,6 +536,8 @@ func _hero(dt: float) -> void:
 			mv *= 0.6
 		if arts.stealth > 0.0:
 			mv *= 1.15 + arts.stealth_c.p.get("move", 0.0)
+		if not craft.sprint.is_empty():
+			mv *= 1.0 + craft.sprint.c.p.move
 		if arts.phase > 0.0:
 			mv *= 1.0 + arts.phase_c.p.move
 		if not arts.chan.is_empty():
@@ -667,6 +676,9 @@ func _move_key(dir: Vector2, dt: float) -> void:
 	var me := item_v("move_evade")
 	if me > 0.0:
 		evade_up("item", me, 2.5)
+	if Craft.MOVE.has(c.form):
+		craft.move(c, go, dir)
+		return
 	if c.form in ["tumble", "hook", "slide", "vanish", "phase", "swap"] and not arts.move(c, go, dir):
 		return
 	if c.form == "blink":
@@ -763,7 +775,9 @@ func _no_rage() -> void:
 ## 자원을 내고, 과충전 가지가 있으면 더 태워 강하게
 func _pay(c0: Dictionary) -> Dictionary:
 	var c := c0
-	if not arts.free:
+	if randf() < psum("lucky"):
+		fx.num(hero_pos + Vector2(0, -30), "공짜!", Color("ffe08a"), 10)
+	elif not arts.free:
 		add_rage(-c.cost)
 	if c.fx.has("over") and rage() >= c.fx.over.cost:
 		c = c0.duplicate()
@@ -816,6 +830,9 @@ func densest(rad: float, avoid := Vector2.INF, maxd := 260.0) -> Vector2:
 # ---------- 스킬 실행 ----------
 func _fire(c: Dictionary, dir: Vector2, aim: Vector2) -> void:
 	var big: bool = c.get("big", false)
+	if Craft.FIRE.has(c.form):
+		craft.fire(c, dir, aim)
+		return
 	match c.form:
 		"arc": _arc(c, dir, 1.0)
 		"dash":
@@ -1152,6 +1169,9 @@ func _auto(id: String, dir: Vector2) -> void:
 	var c: Dictionary = G.compiled.get(id, {})
 	if c.is_empty():
 		return
+	if Craft.AUTO.has(c.form):
+		craft.auto(c, dir)
+		return
 	match c.form:
 		"smoke", "mark", "clone", "trap", "siphon", "orbit", "familiar": arts.auto(c, dir)
 		"cry":
@@ -1258,6 +1278,14 @@ func strike(e: Enemy, dmg: float, c := {}, o := {}) -> void:
 	if e.frozen > 0.0:
 		m *= 1.25
 	m *= _over_mult(e)
+	if e.hp >= e.hpmax * 0.9:
+		m *= 1.0 + psum("opener")
+	if e.boss or e.elite:
+		m *= 1.0 + psum("bossdmg")
+	if enemies.size() >= 8:
+		m *= 1.0 + psum("crowd")
+	if not e.s.is_empty():
+		m *= 1.0 + psum("sick")
 	if not e.s.is_empty() or e.frozen > 0:
 		if G.compiled.has("w_wound"):
 			m *= 1.12 + 0.02 * (G.compiled.w_wound.lv - 1)
@@ -1412,6 +1440,15 @@ func _kill(e: Enemy, c: Dictionary) -> void:
 	var kr := passive("kill_res")
 	if not kr.is_empty():
 		add_rage(kr.v)
+	var kh := psum("kill_heal")
+	if kh > 0.0:
+		heal(G.st.hpmax * kh)
+	var ck := psum("cd_kill")
+	if ck > 0.0:
+		for k in cds:
+			cds[k] -= ck
+	if randf() < psum("gold_kill"):
+		G.gold(1)
 	if e.s.has("mark") and G.compiled.has("r_mark") and G.compiled.r_mark.p.has("bounty"):
 		add_rage(25)
 		heal(G.st.hpmax * 0.03)
@@ -1461,6 +1498,15 @@ func evade_buff() -> float:
 	return minf(0.8, 1.0 - miss)
 
 
+## 여러 패시브에 나뉘어 있는 같은 효과를 더한다
+func psum(op: String) -> float:
+	var v := 0.0
+	for id in G.compiled:
+		if G.compiled[id].kind == "passive" and G.compiled[id].fx.has(op):
+			v += G.compiled[id].fx[op].v
+	return v + item_v(op)
+
+
 ## 회피에 성공했을 때: 도적은 기력이 차고, 회피 효과들이 터진다
 func _dodged() -> void:
 	if dodge_gate > 0.0:
@@ -1489,6 +1535,10 @@ func _dodged() -> void:
 
 
 func hero_hit(v: float, src: Enemy = null, dodge := true, marked := false) -> bool:
+	if not leap.is_empty() and leap.c.kind == "move" and not over and not leap.has("ev"):
+		leap.ev = true
+		if DB.cls().has("dodge"):
+			_dodged()
 	if not glide.is_empty() and not over and not glide.has("ev"):
 		glide.ev = true
 		if DB.cls().has("dodge"):
@@ -1498,6 +1548,8 @@ func hero_hit(v: float, src: Enemy = null, dodge := true, marked := false) -> bo
 		add_rage(glide.c.fx.dodge_rage.v)
 		fx.num(hero_pos + Vector2(0, -34), (DB.res() + " +%d") % roundi(glide.c.fx.dodge_rage.v), Color("ff9a4a"), 9)
 	if iframe > 0.0 or over:
+		return false
+	if (dodge or marked) and craft.try_parry(src):
 		return false
 	var h: Dictionary = G.run.hero
 	var ev: float = evade_buff()

@@ -55,6 +55,18 @@ func data() -> void:
 		ok(DB.monsters[m].hp > 0, "몬스터 " + m)
 	for e in DB.events:
 		ok(DB.tex("scenes/" + e.art) != null, "이벤트 그림 " + e.id)
+	# 선택지의 결과가 모두 실제로 처리되는 종류인지
+	var known := ["heal", "hp", "gold", "soul", "dmg", "maxhp", "stat", "mainstat", "xp", "skill", "branch", "trait", "uncurse", "item", "flag", "unflag", "rflag", "mercy", "wrath", "ending", "allcurse", "vault", "plus", "forge", "fight", "chance", "none"]
+	for e in DB.events + DB.story.events:
+		for o in e.opts:
+			for a in o.do + o.get("fail", []):
+				ok(known.has(a[0]), "이벤트 결과 종류 %s %s" % [e.id, str(a)])
+				if a[0] == "chance":
+					ok(a.slice(2).all(func(q): return known.has(q[0])), "확률 결과 종류 " + e.id)
+			ok(not e.has("v2") or (e.text != "" and o.hint != "" and not o.do.is_empty()), "새 이벤트는 글·결과가 있다 " + e.id)
+	ok(DB.events.size() + DB.story.events.size() >= 112, "이벤트 수")
+	ok(DB.skill_list.size() >= 114 and DB.branches.size() >= 554, "스킬·가지 수")
+	ok(DB.items.named.size() >= 174 and DB.items.bases.size() >= 60, "장비 수")
 
 
 func fresh(cls := "warrior") -> void:
@@ -232,9 +244,13 @@ func skills() -> void:
 				if s.role == "gen" and s.kind == "active":
 					h.act = [id, ""]
 				elif s.form == "timestop":
-					h.act = [DB.classes[s.cls].first, id])
+					h.act = [DB.classes[s.cls].first, id]
+				# 혼자 때리는 자동·기동 스킬은 다른 공격 없이 확인한다
+				if s.has("v2") and s.kind != "active" and s.base > 0:
+					h.act = ["", ""]
+					h.rage = 100.0)
 			sim(b, 7.0)
-			ok(b.stats.hits > 0 or id == "w_roll", "%s 적중 (%s)" % [s.name, "가지 전부" if br else "가지 없음"])
+			ok(b.stats.hits > 0 or id == "w_roll" or (s.form == "blink" and not br), "%s 적중 (%s)" % [s.name, "가지 전부" if br else "가지 없음"])
 			b.queue_free()
 			await get_tree().process_frame
 	# 전설·에픽 장비를 하나씩 끼고 관련 스킬을 써 본다

@@ -229,6 +229,22 @@ static func fx_text(f: Dictionary, k := 1.0) -> String:
 			return "%s 회복 속도 %s" % [DB.res(), pct(f.v * k)]
 		"evade_buff":
 			return "피한 뒤 3초간 주는 피해 %s" % pct(f.v * k)
+		"opener":
+			return "체력이 가득 찬 적에게 피해 %s" % pct(f.v * k)
+		"bossdmg":
+			return "보스와 정예에게 피해 %s" % pct(f.v * k)
+		"crowd":
+			return "적이 여덟 이상이면 피해 %s" % pct(f.v * k)
+		"sick":
+			return "상태이상 걸린 적에게 피해 %s" % pct(f.v * k)
+		"kill_heal":
+			return "처치하면 HP %.1f%% 회복" % (f.v * k * 100)
+		"cd_kill":
+			return "처치하면 모든 재사용 대기 −%.2f초" % (f.v * k)
+		"gold_kill":
+			return "처치하면 %d%% 확률로 금화" % roundi(f.v * k * 100)
+		"lucky":
+			return "%d%% 확률로 %s 쓰지 않는다" % [roundi(f.v * k * 100), josa(DB.res(), "을", "를")]
 		"move_evade":
 			return "기동기 뒤 2.5초간 회피 %s (예고 공격도)" % pct(f.v * k)
 		"cast_shield":
@@ -275,6 +291,7 @@ static func stats(run: Dictionary, legacy: Dictionary) -> Dictionary:
 	s.critdmg = 0.5        # 치명타는 기본 1.5배
 	s.offstat = 0.0
 	s.regen = 1.0
+	s.status_dmg = 1.0
 	s.dodge_gain = 0.0
 	var evs := 0.0
 	s.fx = []       # [효과, 강화 배율]
@@ -337,7 +354,7 @@ static func stats(run: Dictionary, legacy: Dictionary) -> Dictionary:
 	s.cdspeed = (1.0 + s.int / 100.0) / maxf(0.2, s.cdr)
 	s.evade = minf(0.75, 1.0 - (1.0 - 0.5 * (1.0 - exp(-s.dex / 80.0))) * s.noev * (1.0 - minf(0.6, evs)))
 	s.movespd = 92.0 * (1.0 + 0.40 * log(1.0 + s.dex / 30.0)) * (1.0 + s.move)
-	s.status_dmg = 1.0 + s.int * 0.01
+	s.status_dmg += s.int * 0.01
 	s.taken = maxf(0.2, s.taken)
 	var w = h.equip.get(h.hand)
 	s.wtype = item_def(w).get("wtype", "") if w != null else ""
@@ -423,6 +440,8 @@ static func compile(id: String, run: Dictionary, s: Dictionary) -> Dictionary:
 		c.speed *= 1.0 + wm.get("speed", 0.0)
 		if wm.has("status"):
 			c.status.append([wm.status[0], wm.status[1], 1])
+	if d.has("status"):
+		c.status.append([d.status[0], d.status[1], int(d.status[2])])
 	c.dmg *= dm * DB.cls().get("dmg", 1.0)
 	for e in fxs:
 		var f: Dictionary = e[0]
@@ -502,7 +521,9 @@ static func skill_cards(run: Dictionary, legacy: Dictionary, n := 3) -> Array:
 		if h.skills.has(s.id):
 			w[s.id] = 3.0 if (h.act.has(s.id) or h.auto.has(s.id) or s.kind == "passive" or h.get("move", "") == s.id) else 0.8
 		elif available(s.id, run):
-			w[s.id] = 1.0 if s.tree == "move" else 4.0 if not legacy.skill_keep.has(s.id) else 8.0
+			# 깊은 칸의 스킬일수록 잘 나온다. 길을 연 보람이 있게
+			var deep: float = (s.x - (1040.0 if s.tree == "spend" else 0.0)) / 310.0
+			w[s.id] = 0.6 if s.tree == "move" else (2.5 + 2.4 * deep) * (2.0 if legacy.skill_keep.has(s.id) else 1.0)
 	var out: Array = []
 	# 회복 나무와 소모 나무에서 적어도 한 장씩
 	for tree in ["spend", "gen"]:

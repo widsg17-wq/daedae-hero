@@ -768,6 +768,267 @@
    "cls": [
     "mage"
    ]
+  },
+  {
+   "id": "soldier_sword",
+   "name": "병사의 검",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "broad_axe",
+   "name": "넓은 도끼",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "axe"
+  },
+  {
+   "id": "stone_maul",
+   "name": "돌망치",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "hammer"
+  },
+  {
+   "id": "bronze_helm",
+   "name": "청동 투구",
+   "slot": "helmet",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ]
+  },
+  {
+   "id": "scale_mail",
+   "name": "비늘 갑옷",
+   "slot": "chest",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ]
+  },
+  {
+   "id": "plate_legs",
+   "name": "덧댄 각반",
+   "slot": "legs",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ]
+  },
+  {
+   "id": "bronze_gauntlets",
+   "name": "청동 건틀릿",
+   "slot": "gloves",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ]
+  },
+  {
+   "id": "bronze_boots",
+   "name": "청동 장화",
+   "slot": "boots",
+   "v2": true,
+   "cls": [
+    "warrior"
+   ]
+  },
+  {
+   "id": "kitchen_knife",
+   "name": "부엌칼",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "dagger"
+  },
+  {
+   "id": "short_bow",
+   "name": "짧은 활",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "bow"
+  },
+  {
+   "id": "fencing_sword",
+   "name": "연습용 세검",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "rapier"
+  },
+  {
+   "id": "cloth_hood",
+   "name": "천 두건",
+   "slot": "helmet",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ]
+  },
+  {
+   "id": "padded_vest",
+   "name": "누빈 조끼",
+   "slot": "chest",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ]
+  },
+  {
+   "id": "wrapped_pants",
+   "name": "감은 바지",
+   "slot": "legs",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ]
+  },
+  {
+   "id": "climbing_gloves",
+   "name": "등반 장갑",
+   "slot": "gloves",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ]
+  },
+  {
+   "id": "soft_shoes",
+   "name": "소리 없는 신",
+   "slot": "boots",
+   "v2": true,
+   "cls": [
+    "rogue"
+   ]
+  },
+  {
+   "id": "oak_wand",
+   "name": "떡갈나무 완드",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "mage"
+   ],
+   "wtype": "wand"
+  },
+  {
+   "id": "crooked_staff",
+   "name": "굽은 지팡이",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "mage"
+   ],
+   "wtype": "staff"
+  },
+  {
+   "id": "copper_rod",
+   "name": "구리 홀",
+   "slot": "weapon",
+   "v2": true,
+   "cls": [
+    "mage"
+   ],
+   "wtype": "rod"
+  },
+  {
+   "id": "felt_hat",
+   "name": "펠트 모자",
+   "slot": "helmet",
+   "v2": true,
+   "cls": [
+    "mage"
+   ]
+  },
+  {
+   "id": "apprentice_robe",
+   "name": "견습생 로브",
+   "slot": "chest",
+   "v2": true,
+   "cls": [
+    "mage"
+   ]
+  },
+  {
+   "id": "linen_pants",
+   "name": "아마 바지",
+   "slot": "legs",
+   "v2": true,
+   "cls": [
+    "mage"
+   ]
+  },
+  {
+   "id": "ink_gloves",
+   "name": "잉크 묻은 장갑",
+   "slot": "gloves",
+   "v2": true,
+   "cls": [
+    "mage"
+   ]
+  },
+  {
+   "id": "felt_shoes",
+   "name": "펠트 신발",
+   "slot": "boots",
+   "v2": true,
+   "cls": [
+    "mage"
+   ]
+  },
+  {
+   "id": "band_ring",
+   "name": "가락지",
+   "slot": "ring",
+   "v2": true
+  },
+  {
+   "id": "twin_ring",
+   "name": "쌍가락지",
+   "slot": "ring",
+   "v2": true
+  },
+  {
+   "id": "moss_ring",
+   "name": "이끼 반지",
+   "slot": "ring",
+   "v2": true
+  },
+  {
+   "id": "star_pendant",
+   "name": "별 펜던트",
+   "slot": "amulet",
+   "v2": true
+  },
+  {
+   "id": "copper_locket",
+   "name": "구리 로켓",
+   "slot": "amulet",
+   "v2": true
+  },
+  {
+   "id": "seed_necklace",
+   "name": "해바라기씨 목걸이",
+   "slot": "amulet",
+   "v2": true
   }
  ],
  "named": [
@@ -3568,6 +3829,3111 @@
    "cls": [
     "mage"
    ]
+  },
+  {
+   "id": "gate_cleaver",
+   "name": "문지기의 대검",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "연계",
+     "stat": "dmg",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "sword",
+   "v2": true
+  },
+  {
+   "id": "harvest_axe",
+   "name": "추수꾼의 도끼",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "근접",
+     "stat": "area",
+     "v": 0.2
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "axe",
+   "v2": true
+  },
+  {
+   "id": "bell_hammer",
+   "name": "종지기의 망치",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "소환",
+     "stat": "dmg",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "hammer",
+   "v2": true
+  },
+  {
+   "id": "triad_blade",
+   "name": "삼박자 검",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_combo",
+     "desc": "삼연격의 세 번째가 한 바퀴를 베고 더 아프다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "round",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "big",
+       "v": 0.8
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_combo",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "sword",
+   "v2": true
+  },
+  {
+   "id": "avalanche_maul",
+   "name": "산사태",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_saw",
+     "desc": "구르는 바위가 둘 더 굴러간다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_saw",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "hammer",
+   "v2": true
+  },
+  {
+   "id": "whale_harpoon",
+   "name": "고래잡이 작살",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "critDmg",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_spear",
+     "desc": "작살이 두 자루 더 나간다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_spear",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "axe",
+   "v2": true
+  },
+  {
+   "id": "wallbreaker",
+   "name": "성벽을 무너뜨린 망치",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_boulder",
+     "desc": "성벽 덩어리 뒤에 여진이 터진다",
+     "fx": [
+      {
+       "op": "trigger",
+       "form": "aftershock",
+       "dmg": 0.6,
+       "r": 100,
+       "delay": 0.7,
+       "status": [
+        "slow",
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_boulder",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "hammer",
+   "v2": true
+  },
+  {
+   "id": "thousand_fist",
+   "name": "천 번의 주먹",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_flurry",
+     "desc": "폭풍 연타가 세 번 더 친다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_flurry",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "wtype": "sword",
+   "v2": true
+  },
+  {
+   "id": "watchman_helm",
+   "name": "파수꾼의 투구",
+   "rarity": "epic",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.2
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "반격",
+     "stat": "dmg",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "mirror_visor",
+   "name": "거울 면갑",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_parry",
+     "desc": "받아치기가 한 번 더 막고 더 아프게 되갚는다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "multi",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "counter",
+       "v": 1.5
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_parry",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "fault_helm",
+   "name": "단층 투구",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_quake",
+     "desc": "대지진이 한 번 더 흔들린다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_quake",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "porter_vest",
+   "name": "짐꾼의 갑옷",
+   "rarity": "epic",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.5
+    },
+    {
+     "id": "def",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "방어",
+     "stat": "area",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "heartplate",
+   "name": "심장을 덮는 갑주",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "kill_heal",
+     "v": 0.015
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_heart",
+     "v": 0.8
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "kinsman_mail",
+   "name": "혈족의 사슬 갑옷",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.3
+    },
+    {
+     "id": "def",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_spirit",
+     "desc": "선조의 혼령이 둘이 온다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_spirit",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "march_greaves",
+   "name": "행군 각반",
+   "rarity": "epic",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "moveSpd",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "강타",
+     "stat": "area",
+     "v": 0.18
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "root_greaves",
+   "name": "뿌리내린 각반",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.3
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_wall",
+     "desc": "창의 벽이 십자로 서고 오래 버틴다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "m",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "dur",
+       "v": 1.5
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_wall",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "charger_greaves",
+   "name": "돌격대장의 각반",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_cleave",
+     "desc": "연쇄 돌격이 세 번 더 뛴다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_cleave",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "rope_gloves",
+   "name": "밧줄 장갑",
+   "rarity": "epic",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "def",
+     "w": 0.8
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "제어",
+     "stat": "dmg",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "hook_gauntlets",
+   "name": "갈고리 건틀릿",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "def",
+     "w": 0.8
+    },
+    {
+     "id": "atk",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_grab",
+     "desc": "사슬이 사방을 휘감는다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "angle",
+       "v": 200
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_grab",
+     "v": 0.5
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "giant_hands",
+   "name": "거인의 손",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.2
+    },
+    {
+     "id": "critDmg",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "opener",
+     "v": 0.35
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_hand",
+     "v": 0.7
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "goat_boots",
+   "name": "산양 장화",
+   "rarity": "epic",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "이동",
+     "stat": "area",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "cliff_boots",
+   "name": "벼랑을 뛰는 장화",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.3
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_vault",
+     "desc": "산양 뛰기를 한 번 더 쓸 수 있다",
+     "fx": [
+      {
+       "op": "charges",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "skill",
+     "skill": "w_run",
+     "desc": "성난 질주가 1초 더 이어진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "dur",
+       "v": 1
+      }
+     ]
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "drum_boots",
+   "name": "북 치는 발",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.1
+    },
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_stomp",
+     "desc": "발 구르기가 두 번 더 울린다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_stomp",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "oath_band",
+   "name": "맹세의 가락지",
+   "rarity": "epic",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "함성",
+     "stat": "dmg",
+     "v": 0.5
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "orbit_band",
+   "name": "도는 도끼의 고리",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_axes",
+     "desc": "도는 도끼가 두 자루 늘어난다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_axes",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "hunters_band",
+   "name": "거인 사냥꾼의 고리",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "bossdmg",
+     "v": 0.25
+    },
+    {
+     "op": "crowd",
+     "v": 0.15
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "ration_pouch",
+   "name": "비상식량 주머니",
+   "rarity": "epic",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.5
+    },
+    {
+     "id": "dmgRed",
+     "w": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "회복",
+     "stat": "area",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "banner_charm",
+   "name": "깃발 조각",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_banner",
+     "desc": "깃발이 4초 더 서 있고 더 강해진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "dur",
+       "v": 4
+      },
+      {
+       "op": "p",
+       "k": "power",
+       "v": 0.1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_banner",
+     "v": 0.5
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "blade_root",
+   "name": "솟은 칼의 씨앗",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "w_pillar",
+     "desc": "솟는 창날이 좌우로 한 줄씩 더 솟는다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "m",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "w_pillar",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "warrior"
+   ],
+   "v2": true
+  },
+  {
+   "id": "dancer_knife",
+   "name": "춤꾼의 단검",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "연계",
+     "stat": "dmg",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "dagger",
+   "v2": true
+  },
+  {
+   "id": "rain_bow",
+   "name": "비 오는 날의 활",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "소환",
+     "stat": "dmg",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "bow",
+   "v2": true
+  },
+  {
+   "id": "needle_sword",
+   "name": "바늘 검",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "critDmg",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "치명타",
+     "stat": "dmg",
+     "v": 0.18
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "rapier",
+   "v2": true
+  },
+  {
+   "id": "three_beats",
+   "name": "세 박자",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_combo",
+     "desc": "세 번째 칼질이 한 바퀴를 베고 더 아프다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "round",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "big",
+       "v": 0.8
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_combo",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "rapier",
+   "v2": true
+  },
+  {
+   "id": "full_moon",
+   "name": "보름달",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "critDmg",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_disc",
+     "desc": "달빛 원반을 하나 더 던진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "m",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_disc",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "bow",
+   "v2": true
+  },
+  {
+   "id": "crescent",
+   "name": "그믐",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "critDmg",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_moon",
+     "desc": "초승달이 좌우로 하나씩 더 나아간다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "m",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_moon",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "dagger",
+   "v2": true
+  },
+  {
+   "id": "fuse_knife",
+   "name": "심지 달린 칼",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_bomb",
+     "desc": "폭탄 단검이 터지면 옮겨붙고 더 크게 터진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "split",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "boom",
+       "v": 14
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_bomb",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "dagger",
+   "v2": true
+  },
+  {
+   "id": "swift_string",
+   "name": "재빠른 시위",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_snipe",
+     "desc": "속사가 두 대씩 나가고 맞은 자리가 터진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "boom",
+       "v": 30
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_snipe",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "wtype": "bow",
+   "v2": true
+  },
+  {
+   "id": "owl_hood",
+   "name": "올빼미 두건",
+   "rarity": "epic",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "함정",
+     "stat": "area",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "crow_mask",
+   "name": "까마귀 가면",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_crow",
+     "desc": "까마귀가 둘 더 쪼아 댄다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_crow",
+     "v": 0.5
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "gambler_hat",
+   "name": "노름꾼의 모자",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "crit",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "lucky",
+     "v": 0.1
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_luck",
+     "v": 0.7
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "thorn_vest",
+   "name": "가시덤불 조끼",
+   "rarity": "epic",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "출혈",
+     "stat": "area",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "pack_cloak",
+   "name": "무리의 외투",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.3
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_wolf",
+     "desc": "늑대가 한 마리 더 온다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_wolf",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "deflect_coat",
+   "name": "흘려보내는 옷",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_parry",
+     "desc": "흘리기가 한 번 더 막고 0.2초 길어진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "multi",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "dur",
+       "v": 0.2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_parry",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "web_pants",
+   "name": "거미줄 바지",
+   "rarity": "epic",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "제어",
+     "stat": "dmg",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "spider_greaves",
+   "name": "거미 여왕의 각반",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_wire",
+     "desc": "철사가 십자로 걸리고 사라질 때 터진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "m",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "end",
+       "v": 2.5
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_wire",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "chain_shadow",
+   "name": "이어진 그림자",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_jump",
+     "desc": "그림자 연쇄가 세 번 더 뛴다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_jump",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "juggler_gloves",
+   "name": "곡예사 장갑",
+   "rarity": "epic",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "def",
+     "w": 0.8
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "범위",
+     "stat": "speed",
+     "v": 0.14
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "sawtooth_gloves",
+   "name": "톱니 장갑",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_saw",
+     "desc": "톱날을 하나 더 굴린다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_saw",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "whirl_gloves",
+   "name": "회오리 장갑",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "critDmg",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_spin",
+     "desc": "칼날 회오리가 두 바퀴 더 돈다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_spin",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "mud_boots",
+   "name": "진흙 장화",
+   "rarity": "epic",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "지속피해",
+     "stat": "dmg",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "ghost_steps",
+   "name": "유령의 발",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.3
+    },
+    {
+     "id": "evade",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_step",
+     "desc": "그림자 걸음을 한 번 더 쓸 수 있다",
+     "fx": [
+      {
+       "op": "charges",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "skill",
+     "skill": "r_wind",
+     "desc": "바람걸음의 회피가 15% 더 오른다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "evade",
+       "v": 0.15
+      }
+     ]
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "roof_boots",
+   "name": "지붕 위의 장화",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.3
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_vault",
+     "desc": "지붕 타기를 한 번 더 쓸 수 있다",
+     "fx": [
+      {
+       "op": "charges",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "cd_kill",
+     "v": 0.2
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "copper_dice",
+   "name": "구리 주사위 반지",
+   "rarity": "epic",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "crit",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "근접",
+     "stat": "speed",
+     "v": 0.14
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "venom_loop",
+   "name": "독사의 고리",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "sick",
+     "v": 0.18
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_venom",
+     "v": 0.6
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "executioner_loop",
+   "name": "마지막 숨의 고리",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "crit",
+     "w": 1
+    },
+    {
+     "id": "critDmg",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "bossdmg",
+     "v": 0.2
+    },
+    {
+     "op": "kill_heal",
+     "v": 0.012
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "feather_charm",
+   "name": "깃털 부적",
+   "rarity": "epic",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "회피",
+     "stat": "area",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "engineer_charm",
+   "name": "쇠뇌공의 부적",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "r_turret",
+     "desc": "쇠뇌를 하나 더 세우고 한 발 더 쏜다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "max",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "r_turret",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "coin_amulet",
+   "name": "구멍 난 동전",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.1
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "gold_kill",
+     "v": 0.08
+    },
+    {
+     "op": "stat_all",
+     "v": 0.45,
+     "stat": "int"
+    }
+   ],
+   "cls": [
+    "rogue"
+   ],
+   "v2": true
+  },
+  {
+   "id": "coal_wand",
+   "name": "숯 완드",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "화염",
+     "stat": "area",
+     "v": 0.2
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "wand",
+   "v2": true
+  },
+  {
+   "id": "storm_staff",
+   "name": "비바람 지팡이",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "번개",
+     "stat": "dmg",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "staff",
+   "v2": true
+  },
+  {
+   "id": "choir_rod",
+   "name": "성가대의 홀",
+   "rarity": "epic",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "연계",
+     "stat": "dmg",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "rod",
+   "v2": true
+  },
+  {
+   "id": "tempest_wand",
+   "name": "폭풍의 완드",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_chain",
+     "desc": "연쇄 번개가 네 번 더 튄다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 4
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_chain",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "wand",
+   "v2": true
+  },
+  {
+   "id": "comet_staff",
+   "name": "혜성 지팡이",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "critDmg",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_comet",
+     "desc": "별똥별이 셋 더 떨어진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_comet",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "staff",
+   "v2": true
+  },
+  {
+   "id": "winter_rod",
+   "name": "긴 겨울의 홀",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_nova",
+     "desc": "빙하기가 한 번 더 퍼진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_nova",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "rod",
+   "v2": true
+  },
+  {
+   "id": "clock_staff",
+   "name": "멈춘 시계 지팡이",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_bomb",
+     "desc": "시한 마력이 터지면 옮겨 가고 더 크게 터진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "split",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "boom",
+       "v": 16
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_bomb",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "staff",
+   "v2": true
+  },
+  {
+   "id": "matchstick",
+   "name": "마지막 성냥",
+   "rarity": "legendary",
+   "slot": "weapon",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1.4
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_spark",
+     "desc": "불꽃 사슬이 세 번 더 옮겨 가며 세진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 3
+      },
+      {
+       "op": "p",
+       "k": "grow",
+       "v": 0.1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_spark",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "wtype": "wand",
+   "v2": true
+  },
+  {
+   "id": "snow_hood",
+   "name": "눈 덮인 두건",
+   "rarity": "epic",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "냉기",
+     "stat": "dmg",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "thunder_crown",
+   "name": "천둥 관",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_cloud",
+     "desc": "천둥구름이 두 줄기 더 친다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_cloud",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "mirror_crown",
+   "name": "거울 관",
+   "rarity": "legendary",
+   "slot": "helmet",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_mirror",
+     "desc": "거울 막이 한 번 더 비추고 더 아프게 되돌린다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "multi",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "counter",
+       "v": 1.5
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_mirror",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "scholar_robe",
+   "name": "학자의 로브",
+   "rarity": "epic",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "방어",
+     "stat": "area",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "golem_heart",
+   "name": "골렘의 심장",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.5
+    },
+    {
+     "id": "def",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_golem",
+     "desc": "골렘이 하나 더 일어난다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_golem",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "ember_robe",
+   "name": "꺼지지 않는 로브",
+   "rarity": "legendary",
+   "slot": "chest",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.2
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_ring",
+     "desc": "불의 고리가 두 겹 더 퍼진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_ring",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "tide_pants",
+   "name": "물결 바지",
+   "rarity": "epic",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "지속시전",
+     "stat": "dmg",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "wall_keeper",
+   "name": "불의 문지기",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1.2
+    },
+    {
+     "id": "dmgRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_wall",
+     "desc": "화염 장벽이 십자로 서고 사라질 때 터진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "m",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "end",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_wall",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "whirlwind_pants",
+   "name": "회오리 바지",
+   "rarity": "legendary",
+   "slot": "legs",
+   "opts": [
+    {
+     "id": "def",
+     "w": 1
+    },
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_tornado",
+     "desc": "회오리를 하나 더 만든다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_tornado",
+     "v": 0.35
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "chalk_gloves",
+   "name": "분필 묻은 장갑",
+   "rarity": "epic",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "비전",
+     "stat": "speed",
+     "v": 0.16
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "icicle_gloves",
+   "name": "고드름 장갑",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "crit",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_icicle",
+     "desc": "고드름이 셋 더 나가고 적을 꿰뚫는다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "n",
+       "v": 3
+      },
+      {
+       "op": "p",
+       "k": "pierce",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_icicle",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "gardener_gloves",
+   "name": "수정을 기르는 장갑",
+   "rarity": "legendary",
+   "slot": "gloves",
+   "opts": [
+    {
+     "id": "atk",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_crystal",
+     "desc": "수정탑을 하나 더 세우고 한 발 더 쏜다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "max",
+       "v": 1
+      },
+      {
+       "op": "p",
+       "k": "n",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_crystal",
+     "v": 0.4
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "puddle_shoes",
+   "name": "물웅덩이 신발",
+   "rarity": "epic",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.2
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "번개",
+     "stat": "speed",
+     "v": 0.16
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "twice_shoes",
+   "name": "두 번 사라지는 신",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.3
+    },
+    {
+     "id": "evade",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_blink",
+     "desc": "점멸을 한 번 더 쓸 수 있다",
+     "fx": [
+      {
+       "op": "charges",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "skill",
+     "skill": "m_haste",
+     "desc": "시간 가속이 1초 더 이어진다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "dur",
+       "v": 1
+      }
+     ]
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "cloud_shoes",
+   "name": "구름 신발",
+   "rarity": "legendary",
+   "slot": "boots",
+   "opts": [
+    {
+     "id": "moveSpd",
+     "w": 1.3
+    },
+    {
+     "id": "hp",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_wind",
+     "desc": "바람 타기를 한 번 더 쓸 수 있다",
+     "fx": [
+      {
+       "op": "charges",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "op": "cd_kill",
+     "v": 0.2
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "ash_ring",
+   "name": "재의 반지",
+   "rarity": "epic",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1
+    },
+    {
+     "id": "castRed",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "지속피해",
+     "stat": "dmg",
+     "v": 0.25
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "triune_ring",
+   "name": "세 원소의 고리",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "sick",
+     "v": 0.18
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_arcana",
+     "v": 0.6
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "scholar_ring",
+   "name": "만학도의 고리",
+   "rarity": "legendary",
+   "slot": "ring",
+   "opts": [
+    {
+     "id": "dmgPct",
+     "w": 1.2
+    },
+    {
+     "id": "offstat",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "lucky",
+     "v": 0.08
+    },
+    {
+     "op": "stat_all",
+     "v": 0.5,
+     "stat": "str"
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "candle_charm",
+   "name": "촛농 부적",
+   "rarity": "epic",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "dmgPct",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "tag",
+     "tag": "제어",
+     "stat": "area",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "glacier_amulet",
+   "name": "빙하 조각",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1.1
+    },
+    {
+     "id": "atk",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "skill",
+     "skill": "m_spike",
+     "desc": "얼음 송곳이 좌우로 한 줄씩 더 솟는다",
+     "fx": [
+      {
+       "op": "p",
+       "k": "m",
+       "v": 2
+      }
+     ]
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_spike",
+     "v": 0.3
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
+  },
+  {
+   "id": "library_key",
+   "name": "서고의 열쇠",
+   "rarity": "legendary",
+   "slot": "amulet",
+   "opts": [
+    {
+     "id": "hp",
+     "w": 1
+    },
+    {
+     "id": "cdr",
+     "w": 1
+    }
+   ],
+   "fx": [
+    {
+     "op": "opener",
+     "v": 0.3
+    },
+    {
+     "op": "all_branch",
+     "skill": "m_know",
+     "v": 0.8
+    }
+   ],
+   "cls": [
+    "mage"
+   ],
+   "v2": true
   }
  ]
 }

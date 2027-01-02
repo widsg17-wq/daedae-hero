@@ -317,10 +317,10 @@ func event() -> void:
 			if not st.is_empty() and (gate or st.prio >= 5 or randf() < 0.7):
 				sub.ev = st
 			else:
-				var c: Array = DB.events.filter(func(e): return not G.run.seen.has(e.id))
+				var c: Array = DB.events.filter(func(e): return not G.run.seen.has(e.id) and _here(e))
 				if c.is_empty():
 					G.run.seen = []
-					c = DB.events
+					c = DB.events.filter(_here)
 				# 장비가 없으면 대장장이는 나타나지 않는다
 				if G.worn_ids().is_empty():
 					c = c.filter(func(e): return e.id != "smith")
@@ -370,6 +370,12 @@ func event() -> void:
 			U.icon(b, DB.tex("icons/icon_stat_" + o.stat[0]), Rect2(420, 20, 40, 40))
 			U.label(b, "%d%%" % int(p * 100), Rect2(462, 20, 70, 40), 20, U.GREEN if p > 0.7 else U.GOLD if p > 0.4 else U.RED)
 		y2 += 96
+
+
+## 층이 정해진 이벤트
+func _here(e: Dictionary) -> bool:
+	var f: Array = e.get("when", {}).get("floor", [0, 99])
+	return int(G.run.map.floor) >= f[0] and int(G.run.map.floor) <= f[1]
 
 
 static func stat_chance(s: Array) -> float:
@@ -423,10 +429,15 @@ func _act(a: Array) -> bool:
 			G.run.maxhp += a[1]
 			G.refresh()
 			h.hp += a[1]
-			sub.res.append(["최대 HP +%d" % int(a[1]), U.GREEN])
+			h.hp = maxf(1.0, h.hp)
+			sub.res.append(["최대 HP %+d" % int(a[1]), U.GREEN if a[1] > 0 else U.RED])
 		"stat":
 			h[a[1]] += a[2]
 			sub.res.append(["%s +%d" % [{"str": "힘", "dex": "민첩", "int": "지능"}[a[1]], int(a[2])], U.GREEN])
+		"mainstat":
+			var ms: String = DB.cls().main
+			h[ms] += a[1]
+			sub.res.append(["%s +%d" % [Calc.STAT_NAME[ms], int(a[1])], U.GREEN])
 		"xp":
 			G.add_xp(Calc.xp_need(int(h.level)) * a[1])
 			await main.levelups()

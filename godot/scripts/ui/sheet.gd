@@ -54,16 +54,17 @@ func _show() -> void:
 # ---------- 스킬 트리 ----------
 func _pos(id: String) -> Vector2:
 	var d: Dictionary = DB.skills[id]
-	# 회복 나무는 왼쪽(3칸), 소모 나무는 오른쪽(4칸)
+	# 회복 나무는 왼쪽(4칸), 소모 나무는 오른쪽(6칸)
 	if d.tree == "gen":
-		return Vector2(80 + d.x / 310.0 * 104, 146 + d.y / 120.0 * 92)
+		return Vector2(66 + d.x / 310.0 * 84, 152 + d.y / 120.0 * 94)
 	if d.tree == "move":
-		return Vector2(83 + (d.y - 600) / 120.0 * 104, 608)
-	return Vector2(414 + (d.x - 1040) / 310.0 * 142, 178 + d.y / 120.0 * 108)
+		var i := int((d.y - 600) / 120.0)
+		return Vector2(86 + (i % 3) * 106, 578 + (i / 3) * 74)
+	return Vector2(412 + (d.x - 1040) / 310.0 * 88, 168 + d.y / 120.0 * 108)
 
 
 func _skills() -> void:
-	for t in [[DB.res() + " 회복", U.GREEN, Rect2(30, 72, 314, 434), "+"], ["기동 · Space", U.MOVE, Rect2(30, 516, 314, 188), "»"], [DB.res() + " 소모", U.RAGE, Rect2(356, 72, 538, 632), "−"]]:
+	for t in [[DB.res() + " 회복", U.GREEN, Rect2(24, 72, 336, 430), "+"], ["기동 · Space", U.MOVE, Rect2(24, 510, 336, 194), "»"], [DB.res() + " 소모", U.RAGE, Rect2(366, 72, 532, 632), "−"]]:
 		U.panel(body, t[2], U.PANEL, t[1].darkened(0.3), 3)
 		U.panel(body, Rect2(t[2].position, Vector2(t[2].size.x, 40)), Color(t[1], 0.2), t[1].darkened(0.3), 3)
 		U.label(body, "%s  %s" % [t[3], t[0]], Rect2(t[2].position, Vector2(t[2].size.x, 40)), 20, t[1], HORIZONTAL_ALIGNMENT_CENTER)
@@ -71,14 +72,15 @@ func _skills() -> void:
 	for s in DB.cls_skills():
 		for r in s.req:
 			var ok: bool = int(h.skills.get(r, {"lv": 0}).lv) >= int(s.req[r])
-			var a := _pos(r) + Vector2(27, 0)
-			var z := _pos(s.id) - Vector2(27, 0)
+			var a := _pos(r) + Vector2(24, 0)
+			var z := _pos(s.id) - Vector2(24, 0)
+			var mx := a.x + 10.0
 			var ln := Line2D.new()
-			ln.points = PackedVector2Array([a, Vector2((a.x + z.x) / 2, a.y), Vector2((a.x + z.x) / 2, z.y), z])
+			ln.points = PackedVector2Array([a, Vector2(mx, a.y), Vector2(mx, z.y), z])
 			ln.width = 3
 			ln.default_color = U.GOLD if ok else U.LINE
 			body.add_child(ln)
-			U.label(body, str(int(s.req[r])), Rect2(z - Vector2(22, 18), Vector2(20, 18)), 14, U.GOLD if ok else U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+			U.label(body, str(int(s.req[r])), Rect2(z - Vector2(17, 17), Vector2(16, 16)), 12, U.GOLD if ok else U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	for s in DB.cls_skills():
 		var id: String = s.id
 		var own: bool = h.skills.has(id)
@@ -86,19 +88,19 @@ func _skills() -> void:
 		var p := _pos(id)
 		var on: bool = h.act.has(id) or h.auto.has(id) or h.get("move", "") == id
 		var col := U.GOLD if sel == id else U.RAGE if on else Color("cbb98a") if own else U.LINE
-		var n := U.panel(body, Rect2(p - Vector2(26, 26), Vector2(52, 52)), U.PANEL2, col, 4 if sel == id else 3, 26 if s.kind == "passive" else 8)
-		U.icon(n, DB.skill_icon(id), Rect2(5, 5, 42, 42), Color.WHITE if own else Color(0.55, 0.5, 0.65) if can else Color(0.2, 0.18, 0.26))
+		var n := U.panel(body, Rect2(p - Vector2(23, 23), Vector2(46, 46)), U.PANEL2, col, 4 if sel == id else 3, 26 if s.kind == "passive" else 8)
+		U.icon(n, DB.skill_icon(id), Rect2(4, 4, 38, 38), Color.WHITE if own else Color(0.55, 0.5, 0.65) if can else Color(0.2, 0.18, 0.26))
 		if not own and not can:
-			U.icon(n, DB.tex("icons/icon_lock"), Rect2(17, 17, 18, 18))
+			U.icon(n, DB.tex("icons/icon_lock"), Rect2(14, 14, 18, 18))
 		if own:
 			U.label(n, str(int(h.skills[id].lv)), Rect2(2, -4, 40, 20), 15, U.GOLD)
-		U.label(body, s.name, Rect2(p + Vector2(-60, 24), Vector2(120, 20)), 13, U.TXT if own else U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		U.label(body, s.name, Rect2(p + Vector2(-60, 21), Vector2(120, 16)), 11, U.TXT if own else U.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 		# 가지: 가진 것은 색, 아직은 어둡게
 		var bn: int = s.branches.size()
 		for i in bn:
 			var b: Dictionary = s.branches[i]
 			var has: bool = own and h.skills[id].br.has(b.id)
-			U.panel(body, Rect2(p + Vector2(-bn * 5.0 + i * 10.0, 44), Vector2(8, 8)), U.branch_color(b.id) if has else U.INK, U.branch_color(b.id) if has else U.LINE, 1, 4)
+			U.panel(body, Rect2(p + Vector2(-bn * 4.0 + i * 8.0, 38), Vector2(6, 6)), U.branch_color(b.id) if has else U.INK, U.branch_color(b.id) if has else U.LINE, 1, 3)
 		U.tip(n, func(): return U.skill_tip(id))
 		n.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
